@@ -1,0 +1,148 @@
+{
+  "provenance": "Actual Gemini after-roads response. Semantic review passed despite side-facing buildings; copied without correction.",
+  "objects": [
+    {
+      "id": "plaza1",
+      "name": "中央石畳広場",
+      "role": "platform",
+      "variant": 1,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "店舗付き住宅1",
+      "role": "building",
+      "variant": 4,
+      "pos": [
+        -12,
+        4.7,
+        -10
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "店舗付き住宅2",
+      "role": "building",
+      "variant": 4,
+      "pos": [
+        12,
+        4.7,
+        -10
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b3",
+      "name": "店舗付き住宅3",
+      "role": "building",
+      "variant": 4,
+      "pos": [
+        -12,
+        4.7,
+        10
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b4",
+      "name": "町家1",
+      "role": "building",
+      "variant": 5,
+      "pos": [
+        12,
+        4.0425,
+        10
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b5",
+      "name": "町家2",
+      "role": "building",
+      "variant": 5,
+      "pos": [
+        -12,
+        4.0425,
+        24
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b6",
+      "name": "倉庫1",
+      "role": "building",
+      "variant": 6,
+      "pos": [
+        12,
+        3.610478036432758,
+        24
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "compilation": {
+    "source": {
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 30,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 8,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -8,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -30,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

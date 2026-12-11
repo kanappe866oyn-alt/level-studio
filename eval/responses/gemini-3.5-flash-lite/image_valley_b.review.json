@@ -1,0 +1,88 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "__generated_terrain"
+        ],
+        "detail": "幅64m、奥行64mの自然公園が起伏のある地形として構築され、建物は配置されていません。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "formation_1_1"
+        ],
+        "detail": "参考画像の自然地形を模した高台や崖が適切に構築されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "bridge_1",
+          "terrace_1_stairs_1",
+          "river_1_1",
+          "formation_1_1"
+        ],
+        "detail": "川、橋、階段、岩の塔、段丘などの要素が適切に配置され自然な景色を構成しています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "起伏のある地形にパス情報に基づいた歩ける道が配置されています。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [
+          "river_1_1",
+          "river_1_2",
+          "river_1_3",
+          "river_1_4"
+        ],
+        "detail": "中央を斜めに流れる川が地形に反映されています。"
+      },
+      {
+        "index": 5,
+        "passed": false,
+        "objectIds": [
+          "bridge_1"
+        ],
+        "detail": "橋が1つ確認できますが、「複数存在している」という要件に対して追加の橋が不足しています。"
+      },
+      {
+        "index": 6,
+        "passed": true,
+        "objectIds": [
+          "terrace_1_floor_1",
+          "terrace_1_floor_2"
+        ],
+        "detail": "段丘や高台が複数段にわたって配置されています。"
+      },
+      {
+        "index": 7,
+        "passed": true,
+        "objectIds": [
+          "terrace_1_stairs_1"
+        ],
+        "detail": "高台へ登るための階段が設置されています。"
+      },
+      {
+        "index": 8,
+        "passed": true,
+        "objectIds": [
+          "formation_1_1"
+        ],
+        "detail": "奥側に高い崖や岩の塔が複数そびえている様子が再現されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

@@ -1,0 +1,336 @@
+{
+  "brief": {
+    "imageObservations": [
+      "中央を斜めに流れる川が配置されている",
+      "川に架かる橋が複数存在している",
+      "段丘や高台が複数段にわたって配置されている",
+      "高台へ登るための階段が複数設置されている",
+      "奥側に高い崖や岩の塔が複数そびえている",
+      "高台の上や平場に木々や小さな構造物が点在している"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園を作る"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園を作る"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "起伏のある地形に、歩ける道を一本通す。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の地形と雰囲気を参考に、起伏のある自然公園を作る",
+        "source": "request",
+        "evidence": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。起伏のある地形に、歩ける道を一本通す。建物は不要。"
+      },
+      {
+        "description": "参考画像の自然地形を模した景観を構築する",
+        "source": "theme",
+        "evidence": "参考画像の自然地形"
+      },
+      {
+        "description": "川、橋、階段、岩の塔、段丘などの要素を画像から取り入れ、自然な公園の景色を構成する",
+        "source": "image",
+        "evidence": "中央の川、複数の高台、階段、岩の塔、橋の存在"
+      }
+    ],
+    "spatialStrategy": "幅64m×奥行64mのエリア全体を自然公園として設計する。中央を北西から南東へ蛇行する川を配置し、それをまたぐ橋や、川沿いに広がる段丘・高台を設ける。高低差を結ぶ階段や、公園内を散策できる一本の主要な歩行路を通す。奥側には岩の塔（formations）を配置して自然のランドマークとし、木々や植物をバランスよく散りばめて緑豊かな景観を作り上げる。建物は一切配置せず、歩行専用のオープンな空間とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64を基準として中央に幅6mの川を斜めに配置。川の両岸に高低差のある段丘と平場を設け、階段と橋で接続する。公園内を巡る歩行路をpathsで一本通し、奥の北東エリアに岩の塔の群れを配置する。建物は設置せず、木や植物で自然の雰囲気を演出する。",
+      "overall_intent": "参考画像の自然地形と雰囲気を再現し、建物なしで起伏のある豊かな公園空間を歩いて巡れるようにする。",
+      "key_decisions": [
+        {
+          "object_id": "ground_base",
+          "reason": "64x64mの公園の基本地面"
+        },
+        {
+          "object_id": "river_main",
+          "reason": "中央を流れる自然な川の表現"
+        },
+        {
+          "object_id": "rock_formations_back",
+          "reason": "奥側の風景を引き締める岩の塔"
+        }
+      ],
+      "tradeoffs": [
+        "歩行体験をスムーズにするため、過度な複雑さを避け、主要な道と高台へのアクセスを明確にした"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "公園の地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57",
+        "material": 0
+      },
+      {
+        "id": "bridge_1",
+        "name": "川にかかる木橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          1,
+          0
+        ],
+        "size": [
+          4,
+          0.4,
+          8
+        ],
+        "rot": [
+          0,
+          0.785,
+          0
+        ],
+        "color": "#8b5a2b",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stair_1",
+        "name": "高台への階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          -10,
+          1.5,
+          -10
+        ],
+        "size": [
+          3,
+          3,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "tree_1",
+        "name": "公園の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -15,
+          2,
+          -15
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_2",
+        "name": "公園の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          15,
+          2,
+          15
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4c9a2a",
+      "hills": [
+        {
+          "x": -18,
+          "z": -18,
+          "radius": 14,
+          "rise": 4
+        },
+        {
+          "x": 18,
+          "z": 18,
+          "radius": 14,
+          "rise": 4
+        },
+        {
+          "x": -18,
+          "z": 18,
+          "radius": 12,
+          "rise": 3
+        },
+        {
+          "x": 18,
+          "z": -18,
+          "radius": 12,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -18,
+          "z": -18,
+          "width": 10,
+          "depth": 10,
+          "height": 4
+        },
+        {
+          "x": 18,
+          "z": 18,
+          "width": 10,
+          "depth": 10,
+          "height": 4
+        }
+      ],
+      "paths": [
+        {
+          "width": 3,
+          "points": [
+            {
+              "x": -24,
+              "z": 24,
+              "height": 0
+            },
+            {
+              "x": -18,
+              "z": 10,
+              "height": 1
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": 18,
+              "z": -10,
+              "height": 1
+            },
+            {
+              "x": 24,
+              "z": -24,
+              "height": 0
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": -32,
+              "z": -10
+            },
+            {
+              "x": -10,
+              "z": -2
+            },
+            {
+              "x": 0,
+              "z": 0
+            },
+            {
+              "x": 10,
+              "z": 2
+            },
+            {
+              "x": 32,
+              "z": 10
+            }
+          ]
+        }
+      ],
+      "terraces": [
+        {
+          "x": -18,
+          "z": -18,
+          "width": 12,
+          "depth": 12,
+          "direction": "north",
+          "levels": 2,
+          "rise": 2,
+          "height": 2,
+          "link": "stairs"
+        }
+      ],
+      "formations": [
+        {
+          "x": 22,
+          "z": -22,
+          "count": 4,
+          "height": 12,
+          "spread": 6
+        }
+      ]
+    }
+  }
+}

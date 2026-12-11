@@ -1,0 +1,4 @@
+// The everyday nouns a request uses for each role, as one alternation per role. generationFidelity reads counts and sizes with them,
+// and the model selection uses them to bring in the models of a role the request names in plain words ("塔", "橋", "池") when no
+// model carries that word itself.
+export const SUBJECT_WORDS = { landform: '地形|丘|谷|山|広場|平場|landform', ground: '地面|土台|ステージ|マップ', tree: '木|樹木|樹|tree', rock: '岩|岩石|rock', water: '水辺|水|川|池|湖|water', bridge: '橋|歩道橋|高架|bridge', building: '家の外観モデル|家屋|住宅|建物|建築|ビル|building', wall: '壁|wall', cover: '遮蔽物|cover', tower: '塔|タワー|tower', spawn: 'スタート|開始地点|入口|スポーン|spawn', goal: 'ゴール|目的地|goal', climb: '階段|climb', platform: '足場|屋上|platform', corridor: '通路|回廊|corridor', path: '小道|散歩道|通り|街路|路地|道|path', plant: '植栽|草花|草|花|低木|plant', landmark: '目印|ランドマーク|見どころ|名所|landmark' };

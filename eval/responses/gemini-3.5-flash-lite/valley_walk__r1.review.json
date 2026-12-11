@@ -1,0 +1,41 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_from_request",
+          "__generated_terrain"
+        ],
+        "detail": "中央に東西方向へ抜ける谷が構築され、地形データのpathsに基づき谷底に歩ける道が適切に配置されているため合格。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形データのridgesに基づき、谷の北側と南側にそれぞれ連続した尾根が配置されているため合格。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "最終配置および地形構築元を確認したところ建物は一切配置されていないため合格。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "dress_tree_0",
+          "dress_tree_1",
+          "dress_plant_17",
+          "dress_rock_97"
+        ],
+        "detail": "木々や下草、岩などの自然要素が適切に配置され、谷の散歩道というテーマにふさわしい落ち着いた自然景観が構成されているため合格。"
+      }
+    ],
+    "omissions": []
+  }
+]

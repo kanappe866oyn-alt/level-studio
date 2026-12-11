@@ -1,0 +1,212 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "谷底を歩ける道が通る"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅64m、奥行64mの自然地形を生成する",
+        "source": "request",
+        "evidence": "幅64m、奥行64mの自然地形"
+      },
+      {
+        "description": "中央に東西へ延びる谷を配置する",
+        "source": "request",
+        "evidence": "中央に東西へ延びる谷があり"
+      },
+      {
+        "description": "谷底に歩ける道を配置する",
+        "source": "request",
+        "evidence": "谷底を歩ける道が通る"
+      },
+      {
+        "description": "谷の北側と南側に連続した尾根を配置する",
+        "source": "request",
+        "evidence": "谷の北側と南側にはそれぞれ連続した尾根が並ぶ"
+      },
+      {
+        "description": "建物を配置しない",
+        "source": "request",
+        "evidence": "建物は不要"
+      },
+      {
+        "description": "テーマに沿った谷の散歩道として景観を構成する",
+        "source": "theme",
+        "evidence": "谷の散歩道"
+      }
+    ],
+    "spatialStrategy": "64x64mの地面の中央に、東西に長く伸びる谷を配置する。谷の底には歩行可能な道を通す。谷の北側と南側には、谷に沿って連続する尾根をそれぞれ配置し、自然地形の景観を形成する。建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズは幅64m、奥行64mとする。中央の谷は、Z軸方向（南北）に-10mから10mの範囲を谷底とし、東西（X軸方向）に-30mから30mまで延びるように配置する。谷底の標高は-3mとする。谷の北側の尾根はZ=-20m付近に、南側の尾根はZ=20m付近に配置し、標高は3mとする。谷底の道は、谷の形状に合わせて東西に敷設する。",
+      "overall_intent": "ユーザーの要求に基づき、中央に東西に伸びる谷と、その両側に尾根が連なる自然豊かな地形を生成する。谷底には散歩道が通り、プレイヤーが自然の中を探索できるような景観を目指す。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "ユーザーの要求する自然地形、谷、尾根、道をterrainDesignで表現するため。"
+        },
+        {
+          "object_id": "ground_01",
+          "reason": "ステージの基盤となる地面として、指定された幅と奥行きで配置する。"
+        }
+      ],
+      "tradeoffs": [
+        "谷の深さや尾根の高さは、歩行のしやすさと景観のバランスを考慮して設定した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_01",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#6B8E23",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 15,
+          "points": [
+            {
+              "x": -30,
+              "z": 0,
+              "rise": -3
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -3
+            },
+            {
+              "x": 30,
+              "z": 0,
+              "rise": -3
+            }
+          ]
+        },
+        {
+          "radius": 10,
+          "points": [
+            {
+              "x": -30,
+              "z": -20,
+              "rise": 3
+            },
+            {
+              "x": 0,
+              "z": -20,
+              "rise": 3
+            },
+            {
+              "x": 30,
+              "z": -20,
+              "rise": 3
+            }
+          ]
+        },
+        {
+          "radius": 10,
+          "points": [
+            {
+              "x": -30,
+              "z": 20,
+              "rise": 3
+            },
+            {
+              "x": 0,
+              "z": 20,
+              "rise": 3
+            },
+            {
+              "x": 30,
+              "z": 20,
+              "rise": 3
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -30,
+              "z": 0,
+              "height": -2.8
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": -2.8
+            },
+            {
+              "x": 30,
+              "z": 0,
+              "height": -2.8
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

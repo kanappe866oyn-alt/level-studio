@@ -1,0 +1,247 @@
+{
+  "brief": {
+    "imageObservations": [
+      "草地に設置された低い崖と中央の石造りの階段",
+      "階段の両脇に立つ2本の塔状の柱",
+      "上段には木や岩、柵などの自然の要素が見える"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "崖の上に登れる道を一本通す"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の崖の雰囲気を参考に、崖の上に登れる道を一本通した自然地形を作る",
+        "source": "request",
+        "evidence": "添付画像の崖の雰囲気を参考に、幅64m、奥行64mの地形を作る。崖の上に登れる道を一本通す。建物は不要。"
+      },
+      {
+        "description": "崖のある景色というテーマに沿った景観の構築",
+        "source": "theme",
+        "evidence": "崖のある景色"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mの地面をベースにし、中央付近に高さ6mの崖(台地)を配置する。崖の下の平地から上の平地へ向かって自然に登る緩やかな道(path)を一本通し、画像にあるような崖上の景色と階段・通路の構造を再現する。建物は配置せず、自然の岩や植物で景観を整える。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64を基準とし、中央から奥側(-Z方向)にかけて高さ6mの崖(pad)を配置する。手前の低地(Z: 10〜32)から奥の高地(Z: -32〜-10)へ接続する幅6mの緩やかな道(path)を中央(X: 0)に通す。崖上と手前を接続する直線階段(climb)と踊り場を配置し、雰囲気を再現する。",
+      "overall_intent": "添付画像を参考に、崖とそこへ登る道を中心とした自然な景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "ground",
+          "reason": "指定された幅64m、奥行64mの全体ベース"
+        },
+        {
+          "object_id": "upper_plateau",
+          "reason": "崖の上の高台を形成するため"
+        },
+        {
+          "object_id": "access_path",
+          "reason": "崖の上に登る道を一本通すという要求を満たすため"
+        }
+      ],
+      "tradeoffs": [
+        "建物を含めない指定のため、自然物と地形の起伏のみで景観の密度を保つようにした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "upper_plateau",
+        "name": "崖の上の高台",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          3,
+          -16
+        ],
+        "size": [
+          64,
+          6,
+          32
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "access_stairs",
+        "name": "崖を登る階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          3,
+          0
+        ],
+        "size": [
+          6,
+          6,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "pillar_left",
+        "name": "左側の石柱",
+        "type": "cylinder",
+        "role": "prop",
+        "pos": [
+          -4,
+          2,
+          6
+        ],
+        "size": [
+          1.2,
+          4,
+          1.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "pillar_right",
+        "name": "右側の石柱",
+        "type": "cylinder",
+        "role": "prop",
+        "pos": [
+          4,
+          2,
+          6
+        ],
+        "size": [
+          1.2,
+          4,
+          1.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7942",
+      "hills": [
+        {
+          "x": -20,
+          "z": -20,
+          "radius": 16,
+          "rise": 6
+        },
+        {
+          "x": 20,
+          "z": -20,
+          "radius": 16,
+          "rise": 6
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -16,
+          "width": 64,
+          "depth": 32,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 16,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 3
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

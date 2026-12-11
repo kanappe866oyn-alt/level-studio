@@ -1,0 +1,16 @@
+{
+  "source": "手で作った読み取り。保存回答に空中庭園の例はなかったため、実AIを呼ばずに再現する。",
+  "text": "空中庭園を跳んで進むアスレチック",
+  "blueprint": {
+    "mode": "athletic",
+    "theme": "floating_gardens",
+    "layout": "sky",
+    "title": "空中庭園のアスレチック",
+    "contents": { "scenery": [{ "item": "flower_field", "count": 3 }, { "item": "tree", "count": 6 }] },
+    "requirements": [
+      { "kind": "place", "value": "garden", "quote": "空中庭園", "match": "same" },
+      { "kind": "object", "value": "flower_field", "quote": "花畑", "match": "same" },
+      { "kind": "object", "value": "tree", "quote": "木", "match": "same" }
+    ]
+  }
+}

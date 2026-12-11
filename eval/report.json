@@ -1,0 +1,513 @@
+{
+  "date": "2026-10-26T11:11:16.983Z",
+  "model": "gemini-2.5-flash",
+  "summary": {
+    "total": 10,
+    "generated": 9,
+    "passed": 9,
+    "firstTry": 9,
+    "complete": 0,
+    "fidelity": [
+      [
+        "ok",
+        0
+      ],
+      [
+        "unverified",
+        9
+      ],
+      [
+        "missing",
+        0
+      ]
+    ],
+    "apiCalls": 0,
+    "failures": [
+      [
+        "needs_repair_call",
+        1
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "hill_town",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 3,
+      "material": "grass",
+      "objects": 128,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "building": 3,
+        "tree": 27,
+        "plant": 80,
+        "rock": 16
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 16
+      },
+      "terrain": {
+        "relief": 4,
+        "meanSlope": 0.19,
+        "p95Slope": 0.81,
+        "color": "#8B9C6E"
+      },
+      "colorAdjusted": true,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 1
+    },
+    {
+      "id": "ridge_park",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "material": "grass",
+      "objects": 123,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 14
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 14
+      },
+      "terrain": {
+        "relief": 11,
+        "meanSlope": 0.28,
+        "p95Slope": 0.85,
+        "color": "#8B9C6B"
+      },
+      "colorAdjusted": true,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0.5
+    },
+    {
+      "id": "forest_clearing",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 1,
+      "material": "grass",
+      "objects": 124,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "spawn": 1,
+        "goal": 1,
+        "tree": 24,
+        "plant": 80,
+        "rock": 16
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 24,
+        "plants": 80,
+        "rocks": 16
+      },
+      "terrain": {
+        "relief": 1.1,
+        "meanSlope": 0.06,
+        "p95Slope": 0.22,
+        "color": "#5C7D4F"
+      },
+      "colorAdjusted": true,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 1.4
+    },
+    {
+      "id": "terraced_village",
+      "source": "replay",
+      "calls": 0,
+      "status": "failed",
+      "category": "needs_repair_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0
+    },
+    {
+      "id": "canyon_road",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 1,
+      "material": "rock",
+      "objects": 50,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 4,
+        "plant": 24,
+        "rock": 20
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 4,
+        "plants": 24,
+        "rocks": 20
+      },
+      "terrain": {
+        "relief": 10,
+        "meanSlope": 0.54,
+        "p95Slope": 0.73,
+        "color": "#6B5B4C"
+      },
+      "colorAdjusted": false,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0.5
+    },
+    {
+      "id": "mountain_pass",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "material": "rock",
+      "objects": 62,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 4,
+        "plant": 24,
+        "rock": 32
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 4,
+        "plants": 24,
+        "rocks": 32
+      },
+      "terrain": {
+        "relief": 10,
+        "meanSlope": 0.15,
+        "p95Slope": 0.65,
+        "color": "#7C7C7C"
+      },
+      "colorAdjusted": false,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0.4
+    },
+    {
+      "id": "flat_plaza",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "material": "平坦",
+      "objects": 1,
+      "roles": {
+        "ground": 1
+      },
+      "collisions": 0,
+      "rank": "-",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": null,
+      "terrain": null,
+      "colorAdjusted": false,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0
+    },
+    {
+      "id": "three_hills",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "material": "grass",
+      "objects": 125,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 16
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 16
+      },
+      "terrain": {
+        "relief": 6,
+        "meanSlope": 0.22,
+        "p95Slope": 0.57,
+        "color": "#8B9C6B"
+      },
+      "colorAdjusted": true,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0.4
+    },
+    {
+      "id": "hill_fort",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "material": "rock",
+      "objects": 63,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "building": 1,
+        "tree": 4,
+        "plant": 24,
+        "rock": 32
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 4,
+        "plants": 24,
+        "rocks": 32
+      },
+      "terrain": {
+        "relief": 8,
+        "meanSlope": 0.47,
+        "p95Slope": 2.09,
+        "color": "#8B7355"
+      },
+      "colorAdjusted": false,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0.7
+    },
+    {
+      "id": "exact_counts",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "material": "grass",
+      "objects": 67,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 5,
+        "rock": 3,
+        "spawn": 1,
+        "plant": 56
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 0,
+        "plants": 56,
+        "rocks": 0
+      },
+      "terrain": {
+        "relief": 3,
+        "meanSlope": 0.19,
+        "p95Slope": 0.48,
+        "color": "#647839"
+      },
+      "colorAdjusted": true,
+      "fidelity": {
+        "status": "unverified",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": null
+      },
+      "modelVersions": [],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 0.2
+    }
+  ]
+}

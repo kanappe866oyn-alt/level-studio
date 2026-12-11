@@ -1,0 +1,122 @@
+{
+  "quaternius-stylized-nature/Flower_3_Single": {
+    "role": "plant",
+    "variant": 12,
+    "sha256": "2fab3bfcf912b275bdd535cba125ce75d50dedcfdfce3c11c7a125a82ff822f1"
+  },
+  "quaternius-stylized-nature/Flower_3_Group": {
+    "role": "plant",
+    "variant": 13,
+    "sha256": "3be995a238f81ca82971cf3832ced4c595d0c50270745bddf8fd56a964e873a2"
+  },
+  "quaternius-stylized-nature/Flower_4_Single": {
+    "role": "plant",
+    "variant": 14,
+    "sha256": "d545d6bf34acdc7688a05a6451c3947382942fcb4e7b25865b017589bed01b5d"
+  },
+  "quaternius-stylized-nature/Flower_4_Group": {
+    "role": "plant",
+    "variant": 15,
+    "sha256": "91a2602266d94f85776425cb72f6db47dffe179b9461b89a943a63c370c2305c"
+  },
+  "quaternius-stylized-nature/Bush_Common": {
+    "role": "plant",
+    "variant": 16,
+    "sha256": "dacb8b81eed0047c2607823a90bff850ca9c793194a69695ca2101d50e45f3da"
+  },
+  "quaternius-stylized-nature/Bush_Common_Flowers": {
+    "role": "plant",
+    "variant": 17,
+    "sha256": "823564ea18151a4dd3081b2f6ae9b49f13c027e727758cfbb0513c3bcd8bfc6f"
+  },
+  "quaternius-stylized-nature/Clover_1": {
+    "role": "plant",
+    "variant": 18,
+    "sha256": "0329195bc4ec3b79a94e3e6f250a748b85686c329e92397e913d824b6f96b07e"
+  },
+  "quaternius-stylized-nature/Clover_2": {
+    "role": "plant",
+    "variant": 19,
+    "sha256": "4edef02c54ef60c9ceb29ef7ccc590be5a48237e1973c2514eb66049fd445ece"
+  },
+  "quaternius-stylized-nature/Fern_1": {
+    "role": "plant",
+    "variant": 20,
+    "sha256": "9853d34a5533ee5fb559e5211d34bbffc3657b609a55daf2a937b4d2c2486290"
+  },
+  "quaternius-stylized-nature/Grass_Common_Short": {
+    "role": "plant",
+    "variant": 21,
+    "sha256": "c8102854f0aff3b051276a0c9c5681e0318c1dd0a547f52dfc669642a5df7643"
+  },
+  "quaternius-stylized-nature/Grass_Common_Tall": {
+    "role": "plant",
+    "variant": 22,
+    "sha256": "b338797ef5997c1a98f94cb7d00fedbd26ecd015e1a216172256c85744b20e7a"
+  },
+  "quaternius-stylized-nature/Grass_Wispy_Short": {
+    "role": "plant",
+    "variant": 23,
+    "sha256": "99acbbdee44201e4a9d2089953f0cd11d5c982df7d44d71141aac756351dc020"
+  },
+  "quaternius-stylized-nature/Grass_Wispy_Tall": {
+    "role": "plant",
+    "variant": 24,
+    "sha256": "86aa7d45a8ab4f811c6920880a13b76cbb891df9497b6ca1a1a7e4c64f3b2aec"
+  },
+  "quaternius-stylized-nature/Plant_1": {
+    "role": "plant",
+    "variant": 25,
+    "sha256": "654e4d1a99df5296d7d65c3f89ab4aa3ffa291c45f18560b328e64add6e8fa6e"
+  },
+  "quaternius-stylized-nature/Plant_1_Big": {
+    "role": "plant",
+    "variant": 26,
+    "sha256": "fc2eda58c4b057a70e7a101fbd6de34d6452c158059a54655bea65d2d038b3e9"
+  },
+  "quaternius-stylized-nature/Plant_7": {
+    "role": "plant",
+    "variant": 27,
+    "sha256": "dc08bbe67422da3de329ae1bbb23311fd97191b1b34b1bc711bf190c79a13b75"
+  },
+  "quaternius-stylized-nature/Plant_7_Big": {
+    "role": "plant",
+    "variant": 28,
+    "sha256": "8d6c29d012ae7de21106b858daca593c6b0ad9c1cf4ae3ac1b5524a09027fc21"
+  },
+  "quaternius-stylized-nature/Mushroom_Common": {
+    "role": "plant",
+    "variant": 29,
+    "sha256": "e94da1928251db7792d1a45739d98a8c1d693be3ed0dd48a8d05c69f8538e299"
+  },
+  "quaternius-stylized-nature/Mushroom_Laetiporus": {
+    "role": "plant",
+    "variant": 30,
+    "sha256": "0905d33b3dc3c531acafd2bedd36ac3d0ea46bd535d72db049fabc811b4823a5"
+  },
+  "quaternius-stylized-nature/CommonTree_1": {
+    "role": "tree",
+    "variant": 16,
+    "sha256": "2c1d725e19089c8d01321508711f3b8ce1a8d35f5362735e6139819f021785f1"
+  },
+  "quaternius-stylized-nature/CommonTree_3": {
+    "role": "tree",
+    "variant": 17,
+    "sha256": "e225c836fa6b0349558dac319e79418aed23d16950d7cfabac44839f0a8620aa"
+  },
+  "quaternius-stylized-nature/Pine_1": {
+    "role": "tree",
+    "variant": 18,
+    "sha256": "7e0588e8d188c47631481f5e3ea496740c955316fdb062f16211d842eca82142"
+  },
+  "quaternius-stylized-nature/Pine_3": {
+    "role": "tree",
+    "variant": 19,
+    "sha256": "5baab7355ae6c041c29dfc96dd3269c68e6a48565af80b98ad775a68be286c60"
+  },
+  "quaternius-stylized-nature/TwistedTree_1": {
+    "role": "tree",
+    "variant": 20,
+    "sha256": "c9b9e01e757cb647e73744a148d78b92a446152f19215f1b8ee9a8c32439e815"
+  }
+}

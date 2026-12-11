@@ -1,0 +1,87 @@
+{
+  "date": "2026-10-26T23:24:34.823Z",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "total": 1,
+    "generated": 1,
+    "passed": 1,
+    "firstTry": 0,
+    "complete": 0,
+    "fidelity": [
+      [
+        "ok",
+        1
+      ],
+      [
+        "unverified",
+        0
+      ],
+      [
+        "missing",
+        0
+      ]
+    ],
+    "apiCalls": 1,
+    "failures": []
+  },
+  "results": [
+    {
+      "id": "text_image_c",
+      "source": "replay",
+      "calls": 1,
+      "status": "ok",
+      "repairedByCall": true,
+      "localFixes": 2,
+      "material": "grass",
+      "objects": 108,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "bridge": 1,
+        "water": 1,
+        "cliff": 4,
+        "tree": 21,
+        "plant": 70,
+        "rock": 9
+      },
+      "collisions": 2,
+      "rank": "S",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 21,
+        "plants": 70,
+        "rocks": 9
+      },
+      "terrain": {
+        "relief": 4.8,
+        "meanSlope": 0.11,
+        "p95Slope": 0.43,
+        "color": "#4c9a66"
+      },
+      "colorAdjusted": false,
+      "fidelity": {
+        "status": "ok",
+        "unmetRequirements": [],
+        "failedGoals": [],
+        "omissions": [],
+        "imageFeatures": "3/3"
+      },
+      "modelVersions": [
+        "gemini-3.5-flash-lite"
+      ],
+      "monotone": false,
+      "visual": {
+        "status": "unchecked",
+        "note": ""
+      },
+      "structureOk": true,
+      "visualProxyOk": true,
+      "complete": false,
+      "seconds": 11.9
+    }
+  ]
+}

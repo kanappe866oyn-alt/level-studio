@@ -1,0 +1,13 @@
+【未実行】このコードは実行されておらず、curved_public_shelter.glb および manifest.json はまだ生成されていません。sha256・triangles・bounds・size の値は実行時に実際のデータから計算されます。
+
+【構成部材】
+- 支持柱×4: CylinderGeometry(r=0.055, 8セグ, テーパーベース) — 金属材
+- 矩形フレーム横梁×4 + 中央ラテラル梁×1 + 上部縦梁×2: beam()ヘルパー — 金属材
+- 曲面屋根: 正弦カーブ(sine arc)のパラメトリックメッシュ 24×16セグ(768三角形) — 屋根金属材
+- 前後左右エッジトリム×4: BoxGeometry — 金属材
+- 背面部分スクリーン: PlaneGeometry(6×8セグ, 高さ70%) — 半透明スクリーン材
+
+【推定三角形数】約1,200（12,000以下 ✓）
+【材質数】3（matMetal / matRoof / matScreen、10以下 ✓）
+
+【注意点】GLTFExporterのparse()第2・3引数がバージョンによりシグネチャ差異あり。Three.js r150以降では parse(input, onSuccess, onError, options) 形式が標準。parseAsync()が利用可能なバージョン(r152+)では差し替え可能。

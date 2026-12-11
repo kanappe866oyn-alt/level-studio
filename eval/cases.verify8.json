@@ -1,0 +1,22 @@
+[
+  {
+    "id": "text_only_c",
+    "theme": "岩山と川と広場",
+    "buildings": false,
+    "request": "幅56m、奥行56m。北側に高い岩山(岩壁)を並べ、中央を東西に川が流れ、橋を1本かける。南側は平らな広場にし、広場から橋まで歩ける道を通す。建物は不要。"
+  },
+  {
+    "id": "image_only_c",
+    "theme": "",
+    "buildings": false,
+    "image": "docs/nature-backdrop-rest-preview.jpg",
+    "request": "添付画像のステージを作る。"
+  },
+  {
+    "id": "text_image_c",
+    "theme": "川と橋の景色",
+    "buildings": false,
+    "image": "docs/nature-backdrop-entry-preview.jpg",
+    "request": "添付画像を参考に、幅56m、奥行56mの景色を作る。川を東西に流し、橋で渡れる道を一本通す。建物は不要。"
+  }
+]

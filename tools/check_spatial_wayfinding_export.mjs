@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spatialLabelKind } from '../src/core/spatialAppearance.js';
+
+const source = 'output/spatial-map-wayfinding-finish.glb';
+const buffer = readFileSync(new URL(`../${source}`, import.meta.url));
+assert.equal(buffer.readUInt32LE(0), 0x46546c67);
+assert.equal(buffer.readUInt32LE(8), buffer.length);
+const jsonLength = buffer.readUInt32LE(12);
+const gltf = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'));
+const binaryStart = 20 + jsonLength + 8;
+const project = JSON.parse(readFileSync(new URL('../output/spatial-map-wayfinding-finish.json', import.meta.url), 'utf8'));
+const floors = project.objects.filter(o => spatialLabelKind(o) === 'floor');
+const results = floors.map(floor => {
+  const node = gltf.nodes.find(n => n.name === `[bridge]_${floor.name}`);
+  assert.ok(node, floor.name);
+  const material = gltf.materials[gltf.meshes[node.mesh].primitives[0].material];
+  const image = gltf.images[gltf.textures[material.pbrMetallicRoughness.baseColorTexture.index].source];
+  assert.equal(image.mimeType, 'image/png');
+  const view = gltf.bufferViews[image.bufferView];
+  const png = buffer.subarray(binaryStart + (view.byteOffset || 0), binaryStart + (view.byteOffset || 0) + view.byteLength);
+  assert.equal(png.readUInt32BE(16), 512);
+  assert.equal(png.readUInt32BE(20), 512);
+  const file = `output/spatial-wayfinding-${floor.id}.png`;
+  writeFileSync(new URL(`../${file}`, import.meta.url), png);
+  return { name: floor.name, label: floor.spatialAppearance.label, embedded: true, texture: file, width: 512, height: 512 };
+});
+assert.equal(results.length, 4);
+writeFileSync(new URL('../output/spatial-wayfinding-export-report.json', import.meta.url), JSON.stringify({ source, images: gltf.images.length, floors: results }, null, 2));
+console.log(JSON.stringify(results));

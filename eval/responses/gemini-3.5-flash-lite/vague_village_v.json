@@ -1,0 +1,183 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "建物を2棟"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "のどかな丘の村としての景観と空間を構築する",
+        "source": "theme",
+        "evidence": "のどかな丘の村"
+      },
+      {
+        "description": "2棟の建物を配置し村の雰囲気を演出する",
+        "source": "request",
+        "evidence": "建物を2棟"
+      }
+    ],
+    "spatialStrategy": "全体の地面サイズを64x64の正方形(grass)とし、なだらかな丘の地形(hills, ridges)を配置してのどかな村の起伏を表現する。中央部に小径(paths)を通し、その両脇にサイズの異なる2棟のbuildingを配置する。建物周辺にはそれぞれ平場(pads)を用意して自然に馴染ませ、村の景観を整える。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64の地表に対し、hillsを(-15, -10, 5, 4)と(18, 15, 6, 5)に配置してのどかな丘を形成する。pathsで南北を結ぶ曲がり道を作り、その沿道に建物2棟を配置する。1棟目はvariant 1（10.8x14.6m）を(-12, 0)付近に、2棟目はvariant 2（7.7x10.6m）を(14, -8)付近のpads上に設置して動線と景観を確保する。",
+      "overall_intent": "のどかな丘の村というテーマに沿い、過度な設備を置かずに自然な起伏と2棟の建物による素朴な村の景色を作る。",
+      "key_decisions": [
+        {
+          "object_id": "bldg_1",
+          "reason": "指定された2棟のうちの1棟目。大きなvariant 1を使用し村の主要な建物とする"
+        },
+        {
+          "object_id": "bldg_2",
+          "reason": "指定された2棟のうちの2棟目。variant 2を使用し村落の密度と多様性を持たせる"
+        }
+      ],
+      "tradeoffs": [
+        "戦闘やアスレチック要素は不要なため省き、景観と歩行の快適性を最優先にした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "bldg_1",
+        "name": "村の建物1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -12,
+          0,
+          0
+        ],
+        "size": [
+          10.8,
+          6,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "bldg_2",
+        "name": "村の建物2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          14,
+          0,
+          -8
+        ],
+        "size": [
+          7.7,
+          5,
+          10.6
+        ],
+        "rot": [
+          0,
+          0.5,
+          0
+        ],
+        "variant": 2
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7f4b",
+      "hills": [
+        {
+          "x": -18,
+          "z": -12,
+          "radius": 20,
+          "rise": 4
+        },
+        {
+          "x": 20,
+          "z": 15,
+          "radius": 22,
+          "rise": 5
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -5,
+              "z": -25,
+              "rise": 3
+            },
+            {
+              "x": 5,
+              "z": 0,
+              "rise": 2
+            },
+            {
+              "x": -2,
+              "z": 25,
+              "rise": 4
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": -12,
+          "z": 0,
+          "width": 14,
+          "depth": 18,
+          "height": 0
+        },
+        {
+          "x": 14,
+          "z": -8,
+          "width": 10,
+          "depth": 13,
+          "height": 0
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": -30,
+              "height": 0
+            },
+            {
+              "x": 2,
+              "z": -10,
+              "height": 0
+            },
+            {
+              "x": -2,
+              "z": 10,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 30,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

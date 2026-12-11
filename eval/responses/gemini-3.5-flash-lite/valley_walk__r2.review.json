@@ -1,0 +1,24 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_from_request",
+          "__generated_terrain"
+        ],
+        "detail": "中央に東西へ延びる谷が形成され、指定された構築元データに基づいて谷底を歩ける道が配置されているため合格。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "谷の北側と南側の両方に連続した尾根が配置される地形が構築されており合格。"
+      }
+    ],
+    "omissions": []
+  }
+]

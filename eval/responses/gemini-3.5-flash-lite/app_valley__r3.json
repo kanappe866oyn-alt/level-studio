@@ -1,0 +1,185 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。",
+        "source": "request",
+        "evidence": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。"
+      },
+      {
+        "description": "谷の両側は連続した尾根。",
+        "source": "request",
+        "evidence": "谷の両側は連続した尾根。"
+      },
+      {
+        "description": "建物は不要。",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mのエリアの中央（南北中央、X軸方向）に東西へ延びる谷を配置する。地形デザイン(terrainDesign)を用いて、中央の谷底に沿って東西を貫く歩行可能な道(paths)を通し、その北側と南側に連続する尾根(ridgesあるいはhills)を形成する。建物は一切配置せず、自然の谷と尾根の景観を重視した自由制作の空間とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。中央(Z=0)に東西(-Xから+X)へ直線的に延びる谷を配置するため、terrainDesignのenabledをtrueとし、baseHeightを0とする。中央を通る道(paths)はX:-30から+30、Z:0、幅6mで高さ0に設定する。北側(Z < 0)と南側(Z > 0)に連続する尾根(ridges)を配置し、それぞれ北側の尾根はZ:-20付近に最高高さ+8mの稜線を持ち、南側の尾根はZ:+20付近に最高高さ+8mの稜線を持つように定義する。中央の谷底はrise=-4mとして低い谷を表現する。建物や戦闘設備は一切配置しない。",
+      "overall_intent": "東西に走る谷と、その両側にそびえる連続した尾根のダイナミックな自然景観を地形のみで美しく構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "中央の谷と両側の尾根を持つダイナミックな自然地形をterrainDesignによって精密に構築する。"
+        }
+      ],
+      "tradeoffs": [
+        "戦闘やゲームプレイの要素を排除し、純粋に景観と地形の美しさに特化させた。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面土台",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#333333"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a6b41",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 14,
+          "points": [
+            {
+              "x": -32,
+              "z": -22,
+              "rise": 7
+            },
+            {
+              "x": 0,
+              "z": -22,
+              "rise": 8
+            },
+            {
+              "x": 32,
+              "z": -22,
+              "rise": 7
+            }
+          ]
+        },
+        {
+          "radius": 14,
+          "points": [
+            {
+              "x": -32,
+              "z": 22,
+              "rise": 7
+            },
+            {
+              "x": 0,
+              "z": 22,
+              "rise": 8
+            },
+            {
+              "x": 32,
+              "z": 22,
+              "rise": 7
+            }
+          ]
+        },
+        {
+          "radius": 10,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "rise": -4
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "rise": -4
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "height": -4
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": -5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "height": -4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,178 @@
+/* (2026-12-08, docs chapter 64) The editor in the logo's colours: black, a solid off-white, and the cyan -> blue -> violet
+   glow kept for the one or two actions that make something (生成, テストプレイ). Loaded after theme.css; it changes only
+   colour, type size, spacing and button feedback, never layout that a tool or a test reads. The stage's own sky colours
+   are not touched: the 3D view stays the brightest thing on the screen. */
+.app {
+  --ls-bg: #000000;
+  --ls-panel: #0b0b12;
+  --ls-panel-2: #13131d;
+  --ls-raise: #1b1b28;
+  --ls-line: #232233;
+  --ls-line-2: #353450;
+  --ls-text: #ecebf7;
+  --ls-text-2: #b3b1ca;
+  --ls-text-3: #807e98;
+  --ls-cyan: #2ce6f2;
+  --ls-blue: #3d6bff;
+  --ls-violet: #9b3bff;
+  --ls-danger: #ff6b7a;
+  --ls-ok: #5fe0a0;
+  --ls-warn: #ffc76b;
+  --ls-glow: linear-gradient(100deg, #1fc9e0 0%, #3d6bff 52%, #8d3bff 100%);
+  --ls-glow-soft: linear-gradient(100deg, rgba(44, 230, 242, .16), rgba(61, 107, 255, .16) 52%, rgba(155, 59, 255, .16));
+  --ls-press: cubic-bezier(.2, .9, .3, 1.25);
+  /* one type scale for the whole editor: 11 / 12 / 13 / 15 / 18 */
+  --ls-t1: 11px; --ls-t2: 12px; --ls-t3: 13px; --ls-t4: 15px; --ls-t5: 18px;
+  /* the older tokens point at the new ones, so every rule written with them follows */
+  --bg-app: var(--ls-bg);
+  --bg-panel: var(--ls-panel);
+  --bg-panel2: var(--ls-panel-2);
+  --bg-input: #07070c;
+  --bg-hover: var(--ls-raise);
+  --border: var(--ls-line);
+  --text: var(--ls-text);
+  --text-dim: var(--ls-text-3);
+  --accent: #7d9bff;
+  --accent-2: var(--ls-cyan);
+  background: var(--ls-bg);
+  color: var(--ls-text);
+}
+
+/* ---- frame: toolbar, sidebars, dock ---- */
+.app .toolbar { background: var(--ls-panel); border-bottom: 1px solid var(--ls-line); }
+.app .sidebar { background: var(--ls-panel); }
+.app .sidebar.left { border-right: 1px solid var(--ls-line); }
+.app .sidebar.right { border-left: 1px solid var(--ls-line); }
+.app .sidebar-toggle { background: var(--ls-panel); color: var(--ls-text-3); }
+.app .sidebar-toggle:hover { background: var(--ls-raise); color: var(--ls-text); }
+.app .bottom { background: var(--ls-panel); border-top: 1px solid var(--ls-line); box-shadow: none; }
+.app .panel-title { padding: 14px 14px 10px; background: transparent; border-bottom: 0; color: var(--ls-text); font-size: var(--ls-t3); font-weight: 700; letter-spacing: .02em; }
+.app .panel-title small { display: block; margin-top: 3px; color: var(--ls-text-3); font-size: var(--ls-t1); font-weight: 500; letter-spacing: 0; }
+.app .block { border-bottom-color: var(--ls-line); font-size: var(--ls-t2); }
+.app .block-title { color: var(--ls-text-2); font-size: var(--ls-t2); font-weight: 700; }
+.app .inp, .app .sel { background: #07070c; border-color: var(--ls-line-2); color: var(--ls-text); }
+.app .inp:focus, .app .sel:focus { border-color: var(--ls-blue); outline: none; box-shadow: 0 0 0 3px rgba(61, 107, 255, .22); }
+.app .inp::placeholder { color: var(--ls-text-3); }
+.app button:focus-visible, .app .tbtn:focus-visible, .app .scene-action:focus-visible { outline: 2px solid var(--ls-cyan); outline-offset: 2px; }
+
+/* ---- brand at the top left: the logo mark and the wordmark ---- */
+.app .studio-brand { gap: 10px; margin-right: 10px; color: var(--ls-text); }
+.app .studio-brand .studio-logo { width: 30px; height: 30px; display: block; border-radius: 7px; }
+.app .studio-brand .studio-word { font-family: 'Unbounded', 'Yu Gothic UI', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .04em; line-height: 1.1; }
+.app .studio-brand small { font-family: inherit; color: var(--ls-text-3); font-size: 8.5px; font-weight: 500; letter-spacing: .14em; margin-top: 4px; }
+
+/* ---- buttons: one quiet base, a glow for "make", an outline for "erase" ---- */
+.app .btn, .app .tbtn {
+  color: var(--ls-text); border: 1px solid var(--ls-line-2); background: var(--ls-panel-2);
+  transition: background-color .16s, border-color .16s, color .16s, box-shadow .16s, transform .18s var(--ls-press), opacity .16s;
+}
+.app .tbtn { border-color: transparent; background: transparent; color: var(--ls-text-2); }
+.app .toolbar .tbtn, .app .toolbar-options .tbtn { font-size: var(--ls-t2); }
+.app .btn:hover:not(:disabled), .app .tbtn:hover:not(:disabled) { background: var(--ls-raise); border-color: var(--ls-line-2); color: var(--ls-text); filter: none; }
+.app .btn:active:not(:disabled), .app .tbtn:active:not(:disabled) { transform: translateY(1px) scale(.97); transition-duration: .06s; }
+.app .btn:disabled, .app .tbtn:disabled { opacity: .38; }
+/* chosen state: a soft glow fill and a bright edge, the same everywhere (move / scale / rotate, view buttons, chips) */
+.app .tbtn.on, .app .tbtn[aria-pressed="true"], .app .dg-chip.on {
+  background: var(--ls-glow-soft); border-color: rgba(125, 155, 255, .55); color: #fff; box-shadow: inset 0 0 0 1px rgba(44, 230, 242, .12);
+}
+.app .tgroup { background: var(--ls-panel-2); border: 1px solid var(--ls-line); box-shadow: none; }
+.app .focus-toggle { border-color: var(--ls-line-2); }
+
+/* the primary actions: テストプレイ, 生成, 作り直す and the card's rebuild */
+.app .play-btn:not(.playing), .app .btn.b-blue, .app .tbtn.primary {
+  color: #fff; border: 1px solid rgba(255, 255, 255, .16); background: var(--ls-glow);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 6px 18px -8px rgba(61, 107, 255, .9);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+}
+.app .play-btn:not(.playing):hover, .app .btn.b-blue:hover:not(:disabled), .app .tbtn.primary:hover:not(:disabled) {
+  background: var(--ls-glow); border-color: rgba(255, 255, 255, .34); filter: brightness(1.1) saturate(1.05);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .26), 0 8px 24px -8px rgba(110, 90, 255, 1);
+}
+.app .play-btn:not(.playing):active, .app .btn.b-blue:active:not(:disabled), .app .tbtn.primary:active:not(:disabled) { box-shadow: inset 0 2px 6px rgba(0, 0, 0, .3); }
+.app .btn.b-blue:disabled, .app .tbtn.primary:disabled { background: var(--ls-raise); border-color: var(--ls-line-2); box-shadow: none; text-shadow: none; color: var(--ls-text-3); opacity: 1; }
+.app .play-btn.playing { color: #ffe9ec; background: #3a121b; border-color: rgba(255, 107, 122, .6); }
+.app .play-btn.playing:hover { background: #4d1824; border-color: var(--ls-danger); }
+.app .glb-btn-inline { color: var(--ls-text); background: var(--ls-panel-2); border: 1px solid var(--ls-line-2); box-shadow: none; }
+.app .glb-btn-inline:hover { color: #fff; background: var(--ls-raise); border-color: #4b4a6a; }
+.app .scene-action:active { transform: translateY(1px) scale(.97); }
+.app .top-right-buttons, .app .stage-view-buttons { background: rgba(8, 8, 13, .82); border-color: rgba(255, 255, 255, .1); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); }
+.app .play-hint { background: rgba(8, 8, 13, .92); border-color: rgba(255, 255, 255, .1); color: var(--ls-text-2); }
+
+/* quiet ones: the older coloured buttons become the base look, so only "make" glows */
+.app .btn.b-green, .app .btn.b-teal, .app .btn.b-gray, .app .btn.b-purple { background: var(--ls-panel-2); border-color: var(--ls-line-2); color: var(--ls-text); }
+/* erasing: an outline in the warning colour, filled only while pointed at */
+.app .btn.b-red, .app .btn.ls-danger, .app .tbtn.danger { background: transparent; border-color: rgba(255, 107, 122, .5); color: #ffb3bb; }
+.app .btn.b-red:hover:not(:disabled), .app .btn.ls-danger:hover:not(:disabled), .app .tbtn.danger:hover:not(:disabled) { background: rgba(255, 107, 122, .14); border-color: var(--ls-danger); color: #fff; }
+
+/* ---- the stage's parts list ---- */
+.app .h-list { padding: 4px 10px 10px; }
+.app .h-item { border: 1px solid transparent; border-radius: 7px; background: transparent; font-size: var(--ls-t2); color: var(--ls-text-2); transition: background-color .14s, color .14s, border-color .14s; }
+.app .h-item:hover { background: var(--ls-panel-2); color: var(--ls-text); }
+.app .h-item.on { position: relative; background: var(--ls-glow-soft); border-color: rgba(125, 155, 255, .45); color: #fff; }
+.app .h-item.on::before { content: ''; position: absolute; left: -1px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--ls-cyan), var(--ls-violet)); }
+.app .chip { border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700; text-shadow: none; color: #08080d; }
+.app .ls-history { display: flex; gap: 6px; }
+.app .ls-history .btn { flex: 1; font-size: var(--ls-t2); }
+.app .ls-research { margin-top: auto; border-top: 1px solid var(--ls-line); border-bottom: 0; }
+.app .ls-research .inp { margin: 6px 0 8px; }
+.app .ls-research .kv { color: var(--ls-text-3); font-size: var(--ls-t1); }
+
+/* ---- the chosen part (right panel) ---- */
+.app .insp-empty { padding: 26px 18px; text-align: left; color: var(--ls-text-3); font-size: var(--ls-t2); line-height: 1.75; }
+.app .insp-empty strong { display: block; margin-bottom: 6px; color: var(--ls-text-2); font-size: var(--ls-t3); }
+.app .insp-title { font-size: var(--ls-t4); }
+.app .lbl { color: var(--ls-text-3); font-size: var(--ls-t1); font-weight: 600; }
+.app .ls-clear { margin: auto 12px 12px; }
+
+/* ---- the one-sentence dock ---- */
+.app .dg-title { font-size: var(--ls-t4); font-weight: 700; color: var(--ls-text); }
+.app .dg-title::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 2px; background: var(--ls-glow); transform: rotate(45deg) translateY(-2px); }
+.app .dg-chip { background: transparent; border-color: var(--ls-line-2); color: var(--ls-text-2); transition: background-color .16s, border-color .16s, color .16s, transform .18s var(--ls-press); }
+.app .dg-chip:hover { color: var(--ls-text); border-color: #4b4a6a; }
+.app .dg-chip:active { transform: scale(.96); }
+.app .dg-input { background: #07070c; border-color: var(--ls-line-2); font-size: var(--ls-t3); line-height: 1.6; }
+.app .dg-go { font-size: var(--ls-t4); font-weight: 700; letter-spacing: .04em; border-radius: 9px; }
+.app .dg-example { background: transparent; border: 1px solid var(--ls-line); color: var(--ls-text-3); border-radius: 999px; padding: 4px 11px; }
+.app .dg-example:hover { color: var(--ls-text); border-color: rgba(125, 155, 255, .55); background: var(--ls-panel-2); }
+.app .dg-label { color: var(--ls-text-3); }
+.app .dg-current small, .app .dr-mode { color: #8fb0ff; }
+.app .generation-status { color: var(--ls-text-2); }
+
+/* ---- panels inside the 3D view: one glass, so the stage shows through and reads first ---- */
+.app .diorama-report, .app .diorama-editbar, .app .diorama-report-open {
+  background: rgba(8, 8, 13, .84); border: 1px solid rgba(255, 255, 255, .1); color: var(--ls-text);
+  backdrop-filter: blur(10px) saturate(1.2); box-shadow: 0 14px 40px -16px rgba(0, 0, 0, .8);
+}
+.app .diorama-report { border-radius: 12px; }
+.app .diorama-editbar { border-radius: 12px; }
+.app .dr-head h3 { font-size: var(--ls-t5); letter-spacing: .01em; }
+.app .dr-story { color: var(--ls-text-2); font-size: var(--ls-t2); }
+
+/* ---- waiting and empty states inside the 3D view ---- */
+.ls-stage-state { position: absolute; inset: 0; z-index: 29; display: grid; place-items: center; pointer-events: none; }
+.ls-wait-card {
+  position: relative; width: min(420px, calc(100% - 48px)); padding: 18px 20px 20px; border-radius: 14px; overflow: hidden;
+  background: rgba(8, 8, 13, .88); border: 1px solid rgba(255, 255, 255, .1); color: var(--ls-text);
+  backdrop-filter: blur(12px); box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .9);
+}
+.ls-wait-card strong { display: block; font-size: var(--ls-t4); margin-bottom: 6px; }
+.ls-wait-card p { margin: 0; color: var(--ls-text-2); font-size: var(--ls-t2); line-height: 1.7; }
+.ls-wait-bar { position: relative; height: 3px; margin-top: 14px; border-radius: 3px; background: var(--ls-line); overflow: hidden; }
+.ls-wait-bar::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 3px; background: var(--ls-glow); animation: ls-wait 1.4s cubic-bezier(.77, 0, .18, 1) infinite; }
+@keyframes ls-wait { from { transform: translateX(-10%); } to { transform: translateX(250%); } }
+.ls-empty-hint { align-self: start; margin-top: 9%; max-width: min(460px, calc(100% - 48px)); padding: 16px 20px; border-radius: 14px; text-align: center;
+  background: rgba(8, 8, 13, .62); border: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(6px); }
+.ls-empty-hint strong { display: block; color: var(--ls-text); font-size: var(--ls-t4); margin-bottom: 6px; }
+.ls-empty-hint p { margin: 0; color: var(--ls-text-2); font-size: var(--ls-t2); line-height: 1.75; }
+.app .stage-loading { background: rgba(8, 8, 13, .88); border: 1px solid rgba(255, 255, 255, .1); }
+
+.app .autosave-status { color: var(--ls-text-3); font-size: var(--ls-t1); }
+.app .autosave-status.failed { color: var(--ls-warn); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app .btn, .app .tbtn, .app .dg-chip, .app .h-item { transition: none; }
+  .app .btn:active:not(:disabled), .app .tbtn:active:not(:disabled), .app .scene-action:active { transform: none; }
+  .ls-wait-bar::after { animation: none; width: 100%; opacity: .6; }
+}
+/* the sight-line button keeps its own red while the lines are shown: it is a mode, not a choice */
+.app .dr-sight .tbtn.on { background: #eb4d3d; border-color: #ff8a7d; color: #fff; box-shadow: none; }

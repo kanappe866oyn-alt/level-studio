@@ -1,0 +1,180 @@
+{
+ "design_rationale": {
+  "ground_size": [
+   56,
+   56
+  ],
+  "spatial_plan": "北に岩山、中央に東西の川、橋1本、南に広場と道",
+  "overall_intent": "ページ記録に基づく再現",
+  "key_decisions": [
+   {
+    "object_id": "br1",
+    "reason": "橋"
+   },
+   {
+    "object_id": "p1",
+    "reason": "広場から橋への道"
+   }
+  ],
+  "tradeoffs": []
+ },
+ "objects": [
+  {
+   "id": "ground_from_request",
+   "name": "Ground",
+   "type": "box",
+   "role": "ground",
+   "pos": [
+    0,
+    -0.5,
+    0
+   ],
+   "size": [
+    56,
+    1,
+    56
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#6B8E23"
+  },
+  {
+   "id": "br1",
+   "name": "橋",
+   "type": "box",
+   "role": "bridge",
+   "pos": [
+    0,
+    0.5,
+    0
+   ],
+   "size": [
+    6,
+    0.5,
+    10
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#deb887"
+  },
+  {
+   "id": "p1",
+   "name": "広場からの通路",
+   "type": "box",
+   "role": "path",
+   "pos": [
+    0,
+    0.1,
+    14
+   ],
+   "size": [
+    4,
+    0.1,
+    18
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#333333"
+  }
+ ],
+ "terrainDesign": {
+  "enabled": true,
+  "baseHeight": 0,
+  "material": "grass",
+  "surfaceColor": "#4a7c3b",
+  "hills": [],
+  "ridges": [
+   {
+    "radius": 8,
+    "points": [
+     {
+      "x": -24,
+      "z": -24,
+      "rise": 10
+     },
+     {
+      "x": 0,
+      "z": -25,
+      "rise": 12
+     },
+     {
+      "x": 24,
+      "z": -24,
+      "rise": 10
+     }
+    ]
+   }
+  ],
+  "pads": [
+   {
+    "x": 0,
+    "z": 18,
+    "width": 30,
+    "depth": 20,
+    "height": 0
+   }
+  ],
+  "paths": [
+   {
+    "width": 4,
+    "points": [
+     {
+      "x": 0,
+      "z": 18,
+      "height": 0
+     },
+     {
+      "x": 0,
+      "z": 0,
+      "height": 0
+     }
+    ]
+   }
+  ],
+  "rivers": [
+   {
+    "width": 8,
+    "points": [
+     {
+      "x": -28,
+      "z": 0
+     },
+     {
+      "x": 0,
+      "z": -1
+     },
+     {
+      "x": 28,
+      "z": 0
+     }
+    ]
+   }
+  ],
+  "terraces": [],
+  "formations": [
+   {
+    "x": -15,
+    "z": -22,
+    "count": 4,
+    "height": 12,
+    "spread": 6
+   },
+   {
+    "x": 15,
+    "z": -22,
+    "count": 4,
+    "height": 12,
+    "spread": 6
+   }
+  ]
+ }
+}

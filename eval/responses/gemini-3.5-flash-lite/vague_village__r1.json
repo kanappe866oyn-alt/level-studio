@@ -1,0 +1,206 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "建物を2棟。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "のどかな丘の村の景観を構築する",
+        "source": "theme",
+        "evidence": "のどかな丘の村。"
+      },
+      {
+        "description": "建物を2棟配置する",
+        "source": "request",
+        "evidence": "建物を2棟。"
+      }
+    ],
+    "spatialStrategy": "全体の地面サイズを40x40mの草地とし、のどかな丘の村を表現するために緩やかな丘陵地帯（hills）を配置する。建物2棟はそれぞれ村の主要道路や広場の脇に適切に間隔を空けて配置し、通行の妨げにならないようにする。周辺には木や植物を配置してのどかな雰囲気を演出する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        40,
+        40
+      ],
+      "spatial_plan": "地面40x40mを基準に、terrainDesignで緩やかな丘(hills)を複数配置。建物1(variant 1: 10.8x14.6m)を(-10, 0, -5)付近に配置し、対応するpadを設定。建物2(variant 2: 7.7x10.6m)を(10, 0, 5)付近に配置し、対応するpadを設定。周囲に木や植物を配置してのどかな村の雰囲気を演出する。",
+      "overall_intent": "のどかな丘の村というテーマに沿い、緩やかな起伏のある地形と2棟の建物を調和させた平穏な景観を作る。",
+      "key_decisions": [
+        {
+          "object_id": "building_1",
+          "reason": "要求された2棟の建物のうち1棟目を村の左側に配置"
+        },
+        {
+          "object_id": "building_2",
+          "reason": "要求された2棟の建物のうち2棟目を村の右側に配置"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作のため対戦・アスレチック要素は除外し、景観と自然な配置を優先した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "building_1",
+        "name": "村の建物1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -10,
+          2.5,
+          -5
+        ],
+        "size": [
+          10.8,
+          5,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "building_2",
+        "name": "村の建物2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          10,
+          2.5,
+          5
+        ],
+        "size": [
+          7.7,
+          5,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      },
+      {
+        "id": "tree_1",
+        "name": "シンボルツリー",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          0,
+          2,
+          -12
+        ],
+        "size": [
+          3,
+          4,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_2",
+        "name": "村の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -15,
+          2,
+          10
+        ],
+        "size": [
+          2.5,
+          3.5,
+          2.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#558833",
+      "hills": [
+        {
+          "x": -12,
+          "z": -12,
+          "radius": 15,
+          "rise": 3
+        },
+        {
+          "x": 12,
+          "z": 12,
+          "radius": 15,
+          "rise": 2.5
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -10,
+          "z": -5,
+          "width": 13.2,
+          "depth": 17,
+          "height": 0
+        },
+        {
+          "x": 10,
+          "z": 5,
+          "width": 10.1,
+          "depth": 13,
+          "height": 0
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -10,
+              "z": 15,
+              "height": 0
+            },
+            {
+              "x": -10,
+              "z": 3,
+              "height": 0
+            },
+            {
+              "x": 10,
+              "z": -3,
+              "height": 0
+            },
+            {
+              "x": 10,
+              "z": -15,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

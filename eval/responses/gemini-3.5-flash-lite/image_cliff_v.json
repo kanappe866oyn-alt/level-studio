@@ -1,0 +1,315 @@
+{
+  "brief": {
+    "imageObservations": [
+      "草地に石の階段と手すりが設置されており、階段の上には崖の上の平地が広がっている。",
+      "手前には木や岩、植物などの自然物が点在している。"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "climb",
+        "targetRole": "climb",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "崖の上に登れる道を一本通す"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の崖の雰囲気を参考に、崖の上に登れる道を一本通した景色を作る",
+        "source": "request",
+        "evidence": "添付画像の崖の雰囲気を参考に、幅64m、奥行64mの地形を作る。崖の上に登れる道を一本通す。建物は不要。"
+      },
+      {
+        "description": "テーマ「崖のある景色」に沿った自然な起伏と景観を構築する",
+        "source": "theme",
+        "evidence": "崖のある景色"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mの地面を配置し、後方（北部）に高さ8mの崖（台地）をterrainDesignで構築する。手前の低地から崖上の平地へ向けて、中央に一本の道（path）と直線階段（climb）を通し、歩いて往復できる動線を確保する。建物は配置せず、自然の景観を主役にする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64を基準とし、北側(Z=-16付近)に高さ8mの崖状の平場(pad)を配置する。低地(Z=16付近)から崖上へアクセスするため、中央(X=0)に幅4mの道(path)とvariant=1の直線階段(climb)を接続し、自然な登り道を形成する。",
+      "overall_intent": "添付画像を参考に、建物なしで崖と登り道を中心とした美しい自然景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_1",
+          "reason": "指定された64x64mの全体地面を構築する"
+        },
+        {
+          "object_id": "platform_cliff_top",
+          "reason": "崖の上にある平らな地形を表現する"
+        },
+        {
+          "object_id": "stair_access",
+          "reason": "崖の上に登るための道を一本通す要件を満たす"
+        }
+      ],
+      "tradeoffs": [
+        "戦闘やゲームのギミックを排し、景観と歩行による到達性に特化した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_1",
+        "name": "メイン地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4a7c59",
+        "material": 0
+      },
+      {
+        "id": "platform_cliff_top",
+        "name": "崖上の平場",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          8,
+          -16
+        ],
+        "size": [
+          64,
+          0.2,
+          32
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#5c5c5c",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stair_access",
+        "name": "崖への登り階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          4,
+          -0.2
+        ],
+        "size": [
+          4,
+          8,
+          8
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8b8682",
+        "variant": 1
+      },
+      {
+        "id": "tree_left_1",
+        "name": "背景の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -18,
+          8,
+          -24
+        ],
+        "size": [
+          3,
+          10,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_right_1",
+        "name": "背景の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          18,
+          8,
+          -24
+        ],
+        "size": [
+          3,
+          12,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_left_1",
+        "name": "崖上の岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          -10,
+          8.5,
+          -20
+        ],
+        "size": [
+          4,
+          3,
+          3
+        ],
+        "rot": [
+          0,
+          0.4,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_right_1",
+        "name": "崖上の岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          12,
+          8.3,
+          -18
+        ],
+        "size": [
+          3,
+          2.5,
+          3
+        ],
+        "rot": [
+          0,
+          -0.2,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#52795d",
+      "hills": [
+        {
+          "x": -20,
+          "z": 16,
+          "radius": 16,
+          "rise": 2
+        },
+        {
+          "x": 20,
+          "z": 16,
+          "radius": 16,
+          "rise": 2
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 16,
+          "points": [
+            {
+              "x": -24,
+              "z": -16,
+              "rise": 8
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "rise": 8
+            },
+            {
+              "x": 24,
+              "z": -16,
+              "rise": 8
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -16,
+          "width": 64,
+          "depth": 32,
+          "height": 8
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 24,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "height": 8
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

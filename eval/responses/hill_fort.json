@@ -1,0 +1,198 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "8",
+        "evidence": "中央に高さ8mの丘があり、頂上に平場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "1",
+        "evidence": "建物を1棟置く"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に高さ8mの丘を配置し、その頂上に建物を置くための平場を設ける。",
+        "source": "request",
+        "evidence": "中央に高さ8mの丘があり、頂上に平場があって建物を1棟置く。"
+      },
+      {
+        "description": "丘の周囲を巡りながら頂上へ緩やかに登る道を設ける。",
+        "source": "request",
+        "evidence": "道は丘をぐるりと回りながら緩やかに登って頂上へ着く。"
+      },
+      {
+        "description": "ステージ全体が丘の上の砦のような景観を持つ。",
+        "source": "theme",
+        "evidence": "丘の砦"
+      }
+    ],
+    "spatialStrategy": "64x64mの地面の中央に、高さ8mの丘を主役として配置する。丘の頂上には建物を配置するための平場を設け、そこが主要なランドマークとなる。地面レベルから丘の頂上へは、丘の周囲を螺旋状に巡る緩やかな道を接続し、アクセス経路とする。これにより、中央の丘と頂上の建物に視線と動線を集中させる。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面は64x64mとする。中央に高さ8mの丘を配置するため、terrainDesignで中心(0,0)にradius 25m、rise 8mのhillを配置する。丘の頂上にはbuildingを配置するための平場(pad)を設ける。このpadは中心(0,0)にwidth 14m、depth 14m、height 8mとする。buildingはvariant3 (12.9x12.9m)を使用し、padの中心(0, 8 + 12.9/2, 0)に配置する。道は地面レベルから丘の頂上まで緩やかに登るように設計する。道の幅は4mとし、地面レベルの開始点(-28, 0, 0)から丘を時計回りに回りながら、頂上のpadの端点(0, 8, 6)まで接続する。道の勾配は1/3以下を維持する。",
+      "overall_intent": "中央の丘を主役とし、その頂上にある建物へのアクセス経路を明確にすることで、ユーザーの探索心を刺激し、テーマである「丘の砦」の雰囲気を表現する。",
+      "key_decisions": [
+        {
+          "object_id": "ground01",
+          "reason": "ユーザーの要求する幅64m、奥行64mの地面を確保するため。"
+        },
+        {
+          "object_id": "building01",
+          "reason": "ユーザーの要求する『建物を1棟置く』を満たし、丘の頂上のランドマークとするため。Variant3は12.9x12.9mで、padの14x14mに収まる。"
+        },
+        {
+          "object_id": "__generated_terrain",
+          "reason": "ユーザーの要求する『中央に高さ8mの丘』と『頂上に平場』、そして『丘をぐるりと回りながら緩やかに登る道』をterrainDesign機能で実現するため。"
+        }
+      ],
+      "tradeoffs": [
+        "道の勾配を緩やかに保つため、丘を大きく回り込む経路とした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground01",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      },
+      {
+        "id": "building01",
+        "name": "Fortress Building",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          0,
+          8.45,
+          0
+        ],
+        "size": [
+          12.9,
+          12.9,
+          12.9
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 3
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "rock",
+      "surfaceColor": "#8B7355",
+      "hills": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 25,
+          "rise": 8
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 14,
+          "depth": 14,
+          "height": 8
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -28,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": -20,
+              "z": -20,
+              "height": 2
+            },
+            {
+              "x": 0,
+              "z": -28,
+              "height": 4
+            },
+            {
+              "x": 20,
+              "z": -20,
+              "height": 6
+            },
+            {
+              "x": 28,
+              "z": 0,
+              "height": 7
+            },
+            {
+              "x": 20,
+              "z": 20,
+              "height": 7.5
+            },
+            {
+              "x": 0,
+              "z": 6,
+              "height": 8
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

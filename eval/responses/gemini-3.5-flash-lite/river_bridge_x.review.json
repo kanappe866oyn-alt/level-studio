@@ -1,0 +1,42 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "__generated_terrain",
+          "river_water"
+        ],
+        "detail": "幅64m、奥行64mのグラウンドと地形が構築されており、中央に川（water）が流れています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "stone_bridge"
+        ],
+        "detail": "川にかかる石の橋が1本正しく配置されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "stone_bridge"
+        ],
+        "detail": "地形の構築元で両岸に丘と道（paths）が設定されており、橋までつながる構成が満たされています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "river_water"
+        ],
+        "detail": "中央に川の要素（river_water）が確実に存在しています。"
+      }
+    ],
+    "omissions": []
+  }
+]

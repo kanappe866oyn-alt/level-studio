@@ -1,0 +1,389 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vite-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "pages-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "tmp/pages-dist",
+        "--base",
+        "/level-studio/",
+        "--port",
+        "4174",
+        "--strictPort"
+      ],
+      "port": 4174,
+      "env": {
+        "LEVEL_STUDIO_BASE": "/level-studio/"
+      }
+    },
+    {
+      "name": "vite-dev-5174",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "vite-dev-5174-bigheap",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "before-worktree-5175",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/kanap/my-ai-world-wt-ai",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5175",
+        "--strictPort"
+      ],
+      "port": 5175,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5176-bigheap",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5176",
+        "--strictPort"
+      ],
+      "port": 5176,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5177-bigheap",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5177",
+        "--strictPort"
+      ],
+      "port": 5177,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5178-bigheap",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5178",
+        "--strictPort"
+      ],
+      "port": 5178,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5181-ch47",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
+      "port": 5181,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5182-ch48",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5182",
+        "--strictPort"
+      ],
+      "port": 5182,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5183-ch49",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5183",
+        "--strictPort"
+      ],
+      "port": 5183,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5186-water",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5186",
+        "--strictPort"
+      ],
+      "port": 5186,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5184-ch50",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5184",
+        "--strictPort"
+      ],
+      "port": 5184,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5190-finish",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5190",
+        "--strictPort"
+      ],
+      "port": 5190,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5191-detail",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5191",
+        "--strictPort"
+      ],
+      "port": 5191,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5192-fix58",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5192",
+        "--strictPort"
+      ],
+      "port": 5192,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5193-variety",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5193",
+        "--strictPort"
+      ],
+      "port": 5193,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5194-ch61",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5194",
+        "--strictPort"
+      ],
+      "port": 5194,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5195-ch62",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5195",
+        "--strictPort"
+      ],
+      "port": 5195,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5196-design",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5196",
+        "--strictPort"
+      ],
+      "port": 5196,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5207-ch69",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5207",
+        "--strictPort"
+      ],
+      "port": 5207,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "before-ch69-5208",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/kanap/AppData/Local/Temp/claude/s/181580248808/scratchpad/wt-before",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5208",
+        "--strictPort"
+      ],
+      "port": 5208,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5209-ch70",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5209",
+        "--strictPort"
+      ],
+      "port": 5209,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    },
+    {
+      "name": "vite-dev-5251-ch72",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5251",
+        "--strictPort"
+      ],
+      "port": 5251,
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=8192"
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "東西に高い尾根が並ぶ",
+        "source": "request",
+        "evidence": "東西に高い尾根が並び"
+      },
+      {
+        "description": "尾根の間の細い谷を南北に一本の道が通る峡谷",
+        "source": "request",
+        "evidence": "その間の細い谷を南北に一本の道が通る峡谷"
+      },
+      {
+        "description": "道は谷底を歩ける勾配であること",
+        "source": "request",
+        "evidence": "道は谷底を歩ける勾配で"
+      },
+      {
+        "description": "道の北端に小さな平場がある",
+        "source": "request",
+        "evidence": "北端に小さな平場がある"
+      },
+      {
+        "description": "峡谷のテーマを表現する",
+        "source": "theme",
+        "evidence": "峡谷"
+      }
+    ],
+    "spatialStrategy": "64x64mの地面の中央に、東西に走る2本の高い尾根を配置し、その間に南北に伸びる谷を形成する。谷底には、南から北へ向かって緩やかな勾配で登る一本の道を配置し、道の北端に小さな平場を設ける。これにより、プレイヤーは谷底の道を歩き、峡谷の景観を体験できるような動線とする。建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "- 地面は64x64mとする。- 尾根は東西に走るため、Z軸に沿って配置する。地面の中心(0,0)から西側(-X)と東側(+X)にそれぞれ尾根を配置し、中央に谷を作る。- 尾根の幅をそれぞれ約20mとし、谷の幅を約20mとする。- 西側の尾根はX座標-20m付近、東側の尾根はX座標+20m付近に配置する。- 谷底の道は南北に走るため、X座標0m付近に配置する。- 道の南端を標高0mとし、北端を標高4mとする。勾配は約1/8で歩行可能。- 北端の平場は道の終点に接続し、標高4m、幅10m、奥行10mとする。X座標0m、Z座標-27m付近に配置する。",
+      "overall_intent": "ユーザーの要求に基づき、東西に高い尾根が並び、その間の谷を南北に道が通る峡谷の景観を再現する。歩行可能な勾配の道と北端の平場を設け、建物は配置しない。",
+      "key_decisions": [
+        {
+          "object_id": "ground01",
+          "reason": "ユーザーの要求する幅64m、奥行64mの地面を確保するため。"
+        },
+        {
+          "object_id": "ridge_west",
+          "reason": "東西に高い尾根を配置するという要求を満たすため、西側に尾根を配置。"
+        },
+        {
+          "object_id": "ridge_east",
+          "reason": "東西に高い尾根を配置するという要求を満たすため、東側に尾根を配置。"
+        },
+        {
+          "object_id": "path_valley",
+          "reason": "尾根の間の谷を南北に一本の道が通るという要求を満たすため、歩行可能な勾配の道を配置。"
+        },
+        {
+          "object_id": "pad_north",
+          "reason": "道の北端に小さな平場があるという要求を満たすため、平場を配置。"
+        }
+      ],
+      "tradeoffs": [
+        "峡谷の険しさを表現しつつ、道が歩行可能な勾配であるという条件を両立させるため、尾根の高さと谷の深さを調整した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground01",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "rock",
+      "surfaceColor": "#6B5B4C",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 20,
+          "points": [
+            {
+              "x": -20,
+              "z": 30,
+              "rise": 10
+            },
+            {
+              "x": -20,
+              "z": -30,
+              "rise": 10
+            }
+          ]
+        },
+        {
+          "radius": 20,
+          "points": [
+            {
+              "x": 20,
+              "z": 30,
+              "rise": 10
+            },
+            {
+              "x": 20,
+              "z": -30,
+              "rise": 10
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -27,
+          "width": 10,
+          "depth": 10,
+          "height": 4
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 30,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -22,
+              "height": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

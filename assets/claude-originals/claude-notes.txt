@@ -1,0 +1,30 @@
+3モデルの形状制作はClaude Code。ルートの実行用ファイルはCodexが作成した収集用ヘルパー。各モデルの原コードはparts以下。
+
+timber_market_stall
+【未実行】このコードはNode.js環境で `node timber_market_stall.mjs`（またはpackage.jsonに `"type":"module"` を設定の上 `node timber_market_stall.js`）として実行してください。three.js と GLTFExporter が node_modules に存在する必要があります。実行されていないため sha256・三角形数・bounds の実測値はマニフェストに記録されておらず、GLBファイルも未生成です。
+
+【設計概要】
+- 部材: 4本の角柱（前2.8m/後2.2m）、5本の上部梁フレーム、傾斜した布の日よけ（PlaneGeometry頂点変位でスロープ表現）、カウンター天板+幕板+底棚+4脚、背面3段棚+3本縦支柱、カウンター上5個+棚2段各4個=合計13個の商品箱
+- 素材: wood_post（暗褐色 rough=0.88）、wood_plank（中褐色 rough=0.82）、cloth_awning（砂黄色 rough=0.96 DoubleSide）、wood_crate（濃褐色 rough=0.90）= 計4マテリアル
+- 推定三角形数: BoxGeometry各12三角形 × 約40メッシュ + Plane約48三角形 = 約530三角形（12000以下）
+- 単位m、Y-up、+Z正面、XZ中心0、minY=0へ移動後エクスポート
+
+stone_courtyard_fountain
+【未実行】このコードはClaude Codeの応答として生成されたものであり、実際には実行されていない。そのため stone_courtyard_fountain.glb および manifest.json はまだ書き出されておらず、manifest 内の triangles / materials / size / bounds / sha256 は実行時に計算・記録される実際の値であり、現時点では不明。実行するには Node.js 環境で `node stone_courtyard_fountain.mjs`（または `.js` + package.json の type:module）として起動し、three パッケージがインストールされている必要がある。
+
+【形状設計の概要】17個のメッシュで構成: 2段の円形基壇（darkStoneMat）、主水盤外壁・天端リング・縁トーラス（stoneMat/carvedMat）、水盤内壁・底面（wetStoneMat/DoubleSide でくぼみを表現）、中央台柱ベース・シャフト・支持カラー（carvedMat）、上段皿外壁・天端リング・縁トーラス・内壁・底面（各種）、頂部フィニアル球（carvedMat）。材質4種、三角形数は推定1500〜2500程度（12000以下）。くぼんだ水盤はCylinderGeometry openEnded=true の内壁＋底面ディスクで実現。Y-up / +Z正面 / XZ中心 / 最低Y=0 に準拠。
+
+curved_public_shelter
+【未実行】このコードは実行されておらず、curved_public_shelter.glb および manifest.json はまだ生成されていません。sha256・triangles・bounds・size の値は実行時に実際のデータから計算されます。
+
+【構成部材】
+- 支持柱×4: CylinderGeometry(r=0.055, 8セグ, テーパーベース) — 金属材
+- 矩形フレーム横梁×4 + 中央ラテラル梁×1 + 上部縦梁×2: beam()ヘルパー — 金属材
+- 曲面屋根: 正弦カーブ(sine arc)のパラメトリックメッシュ 24×16セグ(768三角形) — 屋根金属材
+- 前後左右エッジトリム×4: BoxGeometry — 金属材
+- 背面部分スクリーン: PlaneGeometry(6×8セグ, 高さ70%) — 半透明スクリーン材
+
+【推定三角形数】約1,200（12,000以下 ✓）
+【材質数】3（matMetal / matRoof / matScreen、10以下 ✓）
+
+【注意点】GLTFExporterのparse()第2・3引数がバージョンによりシグネチャ差異あり。Three.js r150以降では parse(input, onSuccess, onError, options) 形式が標準。parseAsync()が利用可能なバージョン(r152+)では差し替え可能。

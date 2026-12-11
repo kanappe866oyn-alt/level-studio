@@ -1,0 +1,169 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m"
+      },
+      {
+        "kind": "height",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "6",
+        "evidence": "北側に高さ6mの広い台地"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "台地の上に建物を2棟置く"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高さ6mの広い台地を配置し、南の低地から緩い坂道で登れるようにする",
+        "source": "request",
+        "evidence": "北側に高さ6mの広い台地があり、南の低地から緩い坂道で登れる"
+      },
+      {
+        "description": "台地の上に建物を2棟置く。建物の内部は不要",
+        "source": "request",
+        "evidence": "台地の上に建物を2棟置く。建物の内部は不要"
+      },
+      {
+        "description": "高原の村というテーマに沿った景観を作る",
+        "source": "theme",
+        "evidence": "高原の村"
+      }
+    ],
+    "spatialStrategy": "幅64m奥行64mの地面を北側(-Z方向)に高さ6mの台地として整備し、南側(+Z方向)の低地から坂道（paths）でアクセスできるようにする。台地上に建物を2棟配置し、周囲の景観と動線を自然に繋げる。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64mを基準に配置。北側(Z=-16周辺)に高さ6mの広範な台地(pads)を設置。南側(+Z)の低地から台地へ至る緩やかな坂道(paths)を配置。台地上の安全な位置(Z=-18付近)に建物2棟(building)を配置し、互いに干渉しないように間隔を空ける。",
+      "overall_intent": "高原の村の雰囲気に合わせ、北側の高台と南の低地を坂道で結び、高台上に2棟の建物を配置する。",
+      "key_decisions": [
+        {
+          "object_id": "plateau_pad",
+          "reason": "北側の高さ6mの広い台地を形成するため"
+        },
+        {
+          "object_id": "access_path",
+          "reason": "南の低地から台地へ登る緩い坂道を形成するため"
+        },
+        {
+          "object_id": "building_1",
+          "reason": "台地上の建物を2棟置く要求を満たすため"
+        },
+        {
+          "object_id": "building_2",
+          "reason": "台地上の建物を2棟置く要求を満たすため"
+        }
+      ],
+      "tradeoffs": [
+        "建物の実寸サイズが台地内にしっかりと収まるように配置スペースを確保した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "building_1",
+        "name": "村の建物1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -8,
+          7.3,
+          -18
+        ],
+        "size": [
+          7.7,
+          2.6,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      },
+      {
+        "id": "building_2",
+        "name": "村の建物2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          8,
+          7.3,
+          -18
+        ],
+        "size": [
+          7.7,
+          2.6,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c59",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -16,
+          "width": 44,
+          "depth": 28,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 24,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -2,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

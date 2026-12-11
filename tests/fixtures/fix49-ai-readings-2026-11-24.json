@@ -1,0 +1,168 @@
+{
+ "a3": {
+  "mode": "athletic",
+  "theme": "volcano_forge",
+  "mood": "day",
+  "water": true,
+  "layout": "tower",
+  "modules": [
+   "mover"
+  ],
+  "escape": true,
+  "onTopic": true,
+  "title": "火山の頂上を目指せ",
+  "concept": "溶岩が流れる火山の中を、動く足場を跳び移って頂上を目指すアスレチックステージ。",
+  "palette": {},
+  "requirements": [
+   {
+    "kind": "place",
+    "value": "volcano",
+    "quote": "火山",
+    "match": "same",
+    "source": "ai"
+   },
+   {
+    "kind": "play",
+    "value": "escape",
+    "quote": "溶岩が流れる火山",
+    "source": "ai"
+   },
+   {
+    "kind": "object",
+    "value": "moving_platform",
+    "quote": "動く足場",
+    "match": "same",
+    "source": "ai"
+   }
+  ],
+  "tuning": {},
+  "contents": {
+   "centerpiece": "forge",
+   "scenery": [
+    {
+     "item": "rock",
+     "count": 5
+    }
+   ]
+  },
+  "skeleton": {
+   "shape": "rise",
+   "count": 2,
+   "areas": [
+    {
+     "role": "火山",
+     "size": "large",
+     "height": "low",
+     "at": "center"
+    },
+    {
+     "role": "頂上",
+     "size": "small",
+     "height": "high",
+     "at": "top"
+    }
+   ]
+  }
+ },
+ "a6": {
+  "mode": "athletic",
+  "theme": "candy_land",
+  "mood": "day",
+  "water": true,
+  "layout": "factory",
+  "modules": [
+   "conveyor",
+   "gears",
+   "spring",
+   "lift"
+  ],
+  "escape": false,
+  "onTopic": true,
+  "title": "お菓子の国のアスレチック",
+  "concept": "お菓子の国を舞台にしたアスレチックステージ。ベルトコンベアや回る歯車、バネ、リフトなどの仕掛けを乗り越えてゴールを目指します。",
+  "requirements": [
+   {
+    "kind": "object",
+    "value": "cake",
+    "quote": "お菓子",
+    "match": "similar",
+    "source": "ai"
+   }
+  ],
+  "tuning": {},
+  "contents": {
+   "centerpiece": "cake",
+   "scenery": [
+    {
+     "item": "balloon",
+     "count": 4
+    }
+   ]
+  },
+  "skeleton": {
+   "shape": "auto",
+   "areas": []
+  }
+ },
+ "a8": {
+  "mode": "free",
+  "theme": "haunted",
+  "mood": "night",
+  "water": false,
+  "layout": "mansion",
+  "modules": [],
+  "escape": false,
+  "onTopic": true,
+  "title": "古いお屋敷の探索",
+  "concept": "古いお屋敷の中を、様々な部屋をめぐって探索するステージ。",
+  "requirements": [
+   {
+    "kind": "place",
+    "value": "manor",
+    "quote": "古いお屋敷",
+    "match": "same",
+    "source": "ai"
+   },
+   {
+    "kind": "place",
+    "value": "room",
+    "quote": "部屋",
+    "match": "same",
+    "source": "ai"
+   }
+  ],
+  "tuning": {},
+  "contents": {
+   "centerpiece": "manor",
+   "scenery": [
+    {
+     "item": "bookshelf",
+     "count": 4
+    },
+    {
+     "item": "furniture",
+     "count": 4
+    }
+   ],
+   "rooms": [
+    {
+     "kind": "room",
+     "count": 4,
+     "name": "古い部屋"
+    }
+   ],
+   "hall": "hall"
+  },
+  "skeleton": {
+   "shape": "auto",
+   "areas": [
+    {
+     "role": "お屋敷",
+     "size": "medium",
+     "height": "level",
+     "at": "center"
+    }
+   ]
+  }
+ }
+}

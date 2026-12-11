@@ -1,0 +1,219 @@
+{
+  "brief": {
+    "imageObservations": [
+      "手前に石柱と一本の通路がある平場が広がっている",
+      "中央奥に高台へ続く中央階段が配置されている",
+      "階段を登った先の中央奥から左右にかけて険しい岩の塔や崖が並んでいる",
+      "左側には特徴的な緑色のキノコのような大樹が立っている"
+    ],
+    "requirements": [],
+    "designGoals": [
+      {
+        "description": "添付画像にある中央階段、石柱、岩山、キノコのような大樹を持つ自然ステージを再現する",
+        "source": "image",
+        "evidence": "添付画像のステージを作る。"
+      }
+    ],
+    "spatialStrategy": "地面サイズは64x64m。手前の平場中央付近にスポーン地点を置き、その左右に石柱(cover)を配置する。正面には中央階段(climb)を置き、上の高台(platform)へと登れるようにする。高台の奥や周辺には岩の塔(formations)や特徴的な大きな木(tree)を配置して景観を整える。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64mを基準とする。手前(+Z側)に平場をとり、中央(0, 0, 16)に幅3m・高さ3mの階段を設置し、その下端に平場、上端にelevation=3のプラットフォームを接続する。階段の左右手前(x=-3, +3, z=18)に石柱(cover)を置く。奥側(z=-10〜-25)に岩の塔(formations)を配置し、左側(x=-12, z=5)に大きなキノコ型の木(tree)を配置する。",
+      "overall_intent": "画像の構成を忠実に再現した自由制作の自然ステージ。手前の平場から階段を経て高台へと向かう明快な動線を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "stairs_main",
+          "reason": "画像の中央階段を再現し、下段の平場から高台へ登る動線を作るため"
+        },
+        {
+          "object_id": "tree_giant",
+          "reason": "画像左手に見える特徴的なキノコ型の巨大な木を配置し景観の主役にするため"
+        }
+      ],
+      "tradeoffs": [
+        "画像の岩の壁面をformationsで表現することで、自然な岩山の起伏を効率よく構築した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "spawn_01",
+        "name": "スポーン",
+        "type": "box",
+        "role": "spawn",
+        "pos": [
+          0,
+          0.1,
+          24
+        ],
+        "size": [
+          2,
+          0.2,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "pillar_left",
+        "name": "石柱左",
+        "type": "box",
+        "role": "cover",
+        "pos": [
+          -3,
+          1.25,
+          18
+        ],
+        "size": [
+          1.2,
+          2.5,
+          1.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 2
+      },
+      {
+        "id": "pillar_right",
+        "name": "石柱右",
+        "type": "box",
+        "role": "cover",
+        "pos": [
+          3,
+          1.25,
+          18
+        ],
+        "size": [
+          1.2,
+          2.5,
+          1.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 2
+      },
+      {
+        "id": "platform_upper",
+        "name": "高台",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          3,
+          5
+        ],
+        "size": [
+          30,
+          0.4,
+          20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stairs_main",
+        "name": "中央階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          1.5,
+          14.5
+        ],
+        "size": [
+          4,
+          3,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "stairFrom": "spawn_01",
+        "stairTo": "platform_upper",
+        "supportId": "__generated_terrain",
+        "variant": 1
+      },
+      {
+        "id": "giant_tree",
+        "name": "大樹",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -12,
+          4,
+          2
+        ],
+        "size": [
+          5,
+          8,
+          5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7c41",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 5,
+          "width": 30,
+          "depth": 20,
+          "height": 3
+        }
+      ],
+      "paths": [],
+      "rivers": [],
+      "terraces": [],
+      "formations": [
+        {
+          "x": 10,
+          "z": -5,
+          "count": 5,
+          "height": 12,
+          "spread": 15
+        },
+        {
+          "x": -10,
+          "z": -8,
+          "count": 4,
+          "height": 10,
+          "spread": 12
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "4",
+        "evidence": "北の高さ4mの広場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "建物を3棟"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "南から北へ緩やかな坂道で繋がる、高さ4mの広場がある小さな街を形成する。",
+        "source": "request",
+        "evidence": "南の低地から北の高さ4mの広場へ緩い坂道が続く小さな街"
+      },
+      {
+        "description": "建物を道の両脇の平場に配置する。",
+        "source": "request",
+        "evidence": "道の両脇の平場に置く"
+      },
+      {
+        "description": "建物の内部は不要。",
+        "source": "request",
+        "evidence": "建物の内部は不要"
+      },
+      {
+        "description": "地面そのものに起伏をつける。",
+        "source": "request",
+        "evidence": "地面そのものに起伏をつける"
+      },
+      {
+        "description": "テーマは「丘の街」であり、起伏のある地形と街並みを表現する。",
+        "source": "theme",
+        "evidence": "丘の街"
+      }
+    ],
+    "spatialStrategy": "地面は64x64m。南側を低地(baseHeight=0m)とし、北側を高さ4mの広場とする。この高低差を繋ぐように、南から北へ緩やかな坂道（path）を中央に配置する。道の両脇には建物を配置するための平場（pads）を設ける。建物は3棟あり、道の両側に分散して配置する。全体的に起伏のある地形（hills/ridges）を生成し、「丘の街」のテーマを表現する。プレイヤーは南の低地から坂道を登り、北の広場へ到達できる動線とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面は64x64m。南端(Z=32)を低地、北端(Z=-32)を高さ4mの広場とする。中央に幅6mの坂道（path）を南(-Z)から北(+Z)へ配置する。坂道の始点(0,0,30)は標高0m、終点(0,4,-30)は標高4mとする。道の両脇に建物を配置するための平場（pads）を設ける。pad_1は道の西側(-X)に(-18,0,15)に幅12m、奥行15m、高さ0m。pad_2は道の東側(+X)に(18,0,0)に幅12m、奥行15m、高さ2m。pad_3は道の西側(-X)に(-18,4,-15)に幅12m、奥行15m、高さ4m。建物はbuilding_1をpad_1上、building_2をpad_2上、building_3をpad_3上に配置する。",
+      "overall_intent": "南の低地から北の広場へ続く緩やかな坂道と、その両脇に配置された建物群によって「丘の街」の景観と探索体験を提供する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_main",
+          "reason": "ユーザーの要求する幅64m、奥行64mの地面を確保するため。"
+        },
+        {
+          "object_id": "path_main",
+          "reason": "南の低地から北の高さ4mの広場へ繋がる緩い坂道という要求を満たすため。勾配を1/3以下に抑えるため、全長60mで4mの高低差を設けた。"
+        },
+        {
+          "object_id": "pad_1",
+          "reason": "建物配置のための平場として、道の西側に標高0mの平場を設けた。"
+        },
+        {
+          "object_id": "pad_2",
+          "reason": "建物配置のための平場として、道の東側に標高2mの平場を設けた。"
+        },
+        {
+          "object_id": "pad_3",
+          "reason": "建物配置のための平場として、道の西側に標高4mの平場を設けた。北の広場の一部としても機能する。"
+        },
+        {
+          "object_id": "building_1",
+          "reason": "ユーザーの要求する3棟の建物の1つ。pad_1上に配置し、道の脇に建物を置くという要求を満たす。"
+        },
+        {
+          "object_id": "building_2",
+          "reason": "ユーザーの要求する3棟の建物の1つ。pad_2上に配置し、道の脇に建物を置くという要求を満たす。"
+        },
+        {
+          "object_id": "building_3",
+          "reason": "ユーザーの要求する3棟の建物の1つ。pad_3上に配置し、道の脇に建物を置くという要求を満たす。"
+        }
+      ],
+      "tradeoffs": [
+        "建物の内部は不要という要求のため、内部構造は設計せず、外観のみを重視した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_main",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#6B8E23"
+      },
+      {
+        "id": "building_1",
+        "name": "Building 1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -18,
+          5.4,
+          15
+        ],
+        "size": [
+          10.8,
+          10.8,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      },
+      {
+        "id": "building_2",
+        "name": "Building 2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          18,
+          6.3,
+          0
+        ],
+        "size": [
+          7.7,
+          10.6,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 2
+      },
+      {
+        "id": "building_3",
+        "name": "Building 3",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -18,
+          9.45,
+          -15
+        ],
+        "size": [
+          12.9,
+          12.9,
+          12.9
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 3
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#8B9C6E",
+      "hills": [
+        {
+          "x": -25,
+          "z": 20,
+          "radius": 20,
+          "rise": 2
+        },
+        {
+          "x": 20,
+          "z": 10,
+          "radius": 15,
+          "rise": 3
+        },
+        {
+          "x": -10,
+          "z": -20,
+          "radius": 25,
+          "rise": 4
+        },
+        {
+          "x": 25,
+          "z": -25,
+          "radius": 20,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -18,
+          "z": 15,
+          "width": 12,
+          "depth": 15,
+          "height": 0
+        },
+        {
+          "x": 18,
+          "z": 0,
+          "width": 12,
+          "depth": 15,
+          "height": 2
+        },
+        {
+          "x": -18,
+          "z": -15,
+          "width": 12,
+          "depth": 15,
+          "height": 4
+        },
+        {
+          "x": 0,
+          "z": -30,
+          "width": 20,
+          "depth": 10,
+          "height": 4
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 30,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 2
+            },
+            {
+              "x": 0,
+              "z": -30,
+              "height": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

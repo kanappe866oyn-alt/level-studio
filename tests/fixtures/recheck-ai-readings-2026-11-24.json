@@ -1,0 +1,181 @@
+{
+ "sa13": {
+  "mode": "athletic",
+  "theme": "candy_land",
+  "mood": "day",
+  "water": true,
+  "layout": "factory",
+  "modules": [
+   "conveyor",
+   "gears",
+   "spring",
+   "lift"
+  ],
+  "escape": false,
+  "onTopic": true,
+  "title": "お菓子の国のアスレチック",
+  "concept": "お菓子の国をモチーフにした工場エリアやリフトを巡るアスレチックステージ。",
+  "requirements": [
+   {
+    "kind": "object",
+    "value": "candy_house",
+    "quote": "お菓子",
+    "match": "similar",
+    "source": "ai"
+   }
+  ],
+  "tuning": {},
+  "contents": {
+   "centerpiece": "cake",
+   "scenery": [
+    {
+     "item": "balloon",
+     "count": 4
+    }
+   ]
+  },
+  "skeleton": {
+   "shape": "auto",
+   "areas": []
+  }
+ },
+ "sp19": {
+  "mode": "fps",
+  "theme": "canyon_dam",
+  "mood": "day",
+  "water": true,
+  "layout": "docks",
+  "modules": [],
+  "escape": false,
+  "onTopic": true,
+  "title": "港の倉庫街",
+  "concept": "港の倉庫街を舞台にした銃撃戦ステージ。コンテナや倉庫を遮蔽物として利用した近距離戦を楽しめます。",
+  "palette": {},
+  "requirements": [
+   {
+    "kind": "place",
+    "value": "harbor",
+    "quote": "港の倉庫街",
+    "match": "similar",
+    "source": "ai"
+   },
+   {
+    "kind": "object",
+    "value": "warehouse",
+    "quote": "倉庫",
+    "match": "same",
+    "source": "ai"
+   }
+  ],
+  "tuning": {},
+  "contents": {
+   "scenery": [
+    {
+     "item": "container",
+     "count": 8
+    },
+    {
+     "item": "crate",
+     "count": 6
+    }
+   ]
+  },
+  "skeleton": {
+   "shape": "auto",
+   "areas": []
+  }
+ },
+ "a4": {
+  "mode": "fps",
+  "theme": "school",
+  "mood": "day",
+  "water": false,
+  "layout": "threelane",
+  "modules": [],
+  "escape": false,
+  "onTopic": true,
+  "title": "学校の旗取り戦",
+  "concept": "学校の校舎と校庭を舞台に、2つのチームが旗を取り合うFPSの対戦ステージ。",
+  "palette": {},
+  "requirements": [
+   {
+    "kind": "place",
+    "value": "school",
+    "quote": "学校の校舎",
+    "match": "same",
+    "source": "ai"
+   },
+   {
+    "kind": "place",
+    "value": "plaza",
+    "quote": "校庭",
+    "match": "similar",
+    "source": "ai"
+   },
+   {
+    "kind": "object",
+    "value": "flag",
+    "quote": "旗",
+    "match": "same",
+    "source": "ai"
+   },
+   {
+    "kind": "players",
+    "value": "other",
+    "quote": "2チーム",
+    "source": "ai"
+   }
+  ],
+  "tuning": {
+   "players": 5
+  },
+  "contents": {
+   "centerpiece": "school",
+   "scenery": [
+    {
+     "item": "flag",
+     "count": 2
+    },
+    {
+     "item": "bench",
+     "count": 4
+    },
+    {
+     "item": "tree",
+     "count": 6
+    }
+   ],
+   "rooms": [
+    {
+     "kind": "classroom",
+     "count": 4,
+     "name": "教室"
+    },
+    {
+     "kind": "room",
+     "count": 2,
+     "name": "職員室"
+    }
+   ],
+   "hall": "gym"
+  },
+  "skeleton": {
+   "shape": "center",
+   "count": 2,
+   "areas": [
+    {
+     "role": "校庭",
+     "size": "large",
+     "height": "level",
+     "at": "center"
+    },
+    {
+     "role": "校舎",
+     "size": "large",
+     "height": "level",
+     "at": "back"
+    }
+   ]
+  }
+ }
+}

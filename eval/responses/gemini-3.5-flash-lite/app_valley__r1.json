@@ -1,0 +1,185 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に東西へ延びる谷があり、谷底を歩ける道が通る",
+        "source": "request",
+        "evidence": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。"
+      },
+      {
+        "description": "谷の両側は連続した尾根",
+        "source": "request",
+        "evidence": "谷の両側は連続した尾根。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "64m四方の空間の中央（東西方向）に谷を配置し、その谷底に東西を結ぶ歩道を通す。谷の両側には連続する尾根を配置し、テーマである『谷と尾根』の景観を構築する。建物は一切配置せず、自然の地形美を最優先する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。terrainDesignのenabledをtrueにし、ベースの高さを0とする。東西方向に延びる谷を表現するため、ridgesを用いて中央付近(z=0)に負の起伏(谷底)を形成し、その両側に連続する正の起伏(尾根)を配置する。谷底に沿ってpathsを用いて東西をつなぐ道を通す。建物や過剰なプロップは配置せず、地形のみで構成する。",
+      "overall_intent": "自然な谷と連続する尾根の景観を地形機能のみで表現し、谷底を通る散策路を歩けるようにする。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "中央の谷と両側の連続する尾根を表現するメインの地形として地形デザイン機能を使用する。"
+        }
+      ],
+      "tradeoffs": [
+        "建物なしの自然風景のため、構造物による動線の誘導ではなく、地形と道のみで空間を構成する。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b5323"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b6f36",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 16,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "rise": -5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "rise": -5
+            }
+          ]
+        },
+        {
+          "radius": 14,
+          "points": [
+            {
+              "x": -32,
+              "z": -18,
+              "rise": 6
+            },
+            {
+              "x": 0,
+              "z": -18,
+              "rise": 6
+            },
+            {
+              "x": 32,
+              "z": -18,
+              "rise": 6
+            }
+          ]
+        },
+        {
+          "radius": 14,
+          "points": [
+            {
+              "x": -32,
+              "z": 18,
+              "rise": 6
+            },
+            {
+              "x": 0,
+              "z": 18,
+              "rise": 6
+            },
+            {
+              "x": 32,
+              "z": 18,
+              "rise": 6
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "height": -5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": -5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "height": -5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

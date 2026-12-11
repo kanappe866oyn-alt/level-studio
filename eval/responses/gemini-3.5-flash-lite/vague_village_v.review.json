@@ -1,0 +1,28 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "bldg_1",
+          "bldg_2",
+          "dress_tree_0",
+          "dress_tree_1"
+        ],
+        "detail": "指定されたのどかな丘の村のテーマに基づき、なだらかな地形と木々、建物が適切に配置され、のどかな村の景観と空間が構築されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "bldg_1",
+          "bldg_2"
+        ],
+        "detail": "要求通りに2棟の建物（bldg_1, bldg_2）が配置され、村の雰囲気が十分に演出されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

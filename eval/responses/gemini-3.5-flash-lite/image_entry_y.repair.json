@@ -1,0 +1,278 @@
+{
+  "design_rationale": {
+    "ground_size": [
+      48,
+      48
+    ],
+    "spatial_plan": "Ground 48x48 -> River flowing north to south near x=2 to x=5 -> Wooden bridge placed across the river at the center (0,0,0) -> Terraced stone cliff (terraces) added on the left (west) side to reflect image features -> Natural trees and rocks distributed avoiding pathways and water.",
+    "overall_intent": "Create a natural river landscape with a wooden bridge and multi-tiered stone terraces on the left, fulfilling all requirements without unnecessary buildings.",
+    "key_decisions": [
+      {
+        "object_id": "bridge_1",
+        "reason": "Placed across the river at the center to connect the east and west sides."
+      },
+      {
+        "object_id": "cliff_wall",
+        "reason": "Provides the high stone terrace on the west side as seen in the reference image."
+      }
+    ],
+    "tradeoffs": [
+      "Removed overlapping water boxes in favor of the structured terrainDesign.rivers property."
+    ]
+  },
+  "objects": [
+    {
+      "id": "ground_base",
+      "name": "地面",
+      "type": "box",
+      "role": "ground",
+      "pos": [
+        0,
+        -0.5,
+        0
+      ],
+      "size": [
+        48,
+        1,
+        48
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#4a7c59",
+      "material": 0
+    },
+    {
+      "id": "bridge_1",
+      "name": "木の橋",
+      "type": "box",
+      "role": "bridge",
+      "pos": [
+        0,
+        0.2,
+        0
+      ],
+      "size": [
+        4,
+        0.4,
+        6
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8B5A2B",
+      "supportId": "__generated_terrain"
+    },
+    {
+      "id": "cliff_wall",
+      "name": "石垣の高台",
+      "type": "box",
+      "role": "cliff",
+      "pos": [
+        -14,
+        2,
+        0
+      ],
+      "size": [
+        16,
+        4,
+        30
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#808080",
+      "color2": "#696969",
+      "supportId": "__generated_terrain"
+    },
+    {
+      "id": "tree_1",
+      "name": "松の木",
+      "type": "cylinder",
+      "role": "tree",
+      "pos": [
+        -16,
+        5,
+        -8
+      ],
+      "size": [
+        2,
+        6,
+        2
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#1b4d3e",
+      "supportId": "__generated_terrain"
+    },
+    {
+      "id": "tree_2",
+      "name": "広葉樹",
+      "type": "sphere",
+      "role": "tree",
+      "pos": [
+        14,
+        2,
+        10
+      ],
+      "size": [
+        4,
+        4,
+        4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#2e8b57",
+      "supportId": "__generated_terrain"
+    },
+    {
+      "id": "rock_1",
+      "name": "岸辺の岩",
+      "type": "box",
+      "role": "rock",
+      "pos": [
+        -6,
+        0.8,
+        -5
+      ],
+      "size": [
+        3,
+        1.6,
+        3
+      ],
+      "rot": [
+        0,
+        0.5,
+        0
+      ],
+      "color": "#708090",
+      "supportId": "__generated_terrain"
+    },
+    {
+      "id": "rock_2",
+      "name": "岸辺の岩2",
+      "type": "box",
+      "role": "rock",
+      "pos": [
+        -5,
+        1,
+        3
+      ],
+      "size": [
+        4,
+        2,
+        3.5
+      ],
+      "rot": [
+        0,
+        -0.3,
+        0
+      ],
+      "color": "#708090",
+      "supportId": "__generated_terrain"
+    }
+  ],
+  "terrainDesign": {
+    "enabled": true,
+    "baseHeight": 0,
+    "material": "grass",
+    "surfaceColor": "#557a46",
+    "hills": [
+      {
+        "x": 16,
+        "z": -12,
+        "radius": 14,
+        "rise": 3
+      }
+    ],
+    "ridges": [],
+    "pads": [
+      {
+        "x": -14,
+        "z": 0,
+        "width": 16,
+        "depth": 30,
+        "height": 4
+      }
+    ],
+    "paths": [
+      {
+        "width": 4,
+        "points": [
+          {
+            "x": 0,
+            "z": 22,
+            "height": 0
+          },
+          {
+            "x": 0,
+            "z": 3,
+            "height": 0
+          },
+          {
+            "x": 0,
+            "z": -3,
+            "height": 0
+          },
+          {
+            "x": 0,
+            "z": -22,
+            "height": 0
+          }
+        ]
+      }
+    ],
+    "rivers": [
+      {
+        "width": 8,
+        "points": [
+          {
+            "x": 6,
+            "z": -24
+          },
+          {
+            "x": 3,
+            "z": -10
+          },
+          {
+            "x": -2,
+            "z": 0
+          },
+          {
+            "x": 2,
+            "z": 12
+          },
+          {
+            "x": 5,
+            "z": 24
+          }
+        ]
+      }
+    ],
+    "terraces": [
+      {
+        "x": -14,
+        "z": 0,
+        "width": 14,
+        "depth": 28,
+        "direction": "east",
+        "levels": 3,
+        "rise": 1.2,
+        "height": 1.5
+      }
+    ],
+    "formations": []
+  }
+}

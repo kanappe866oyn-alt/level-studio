@@ -1,0 +1,49 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_01",
+          "__generated_terrain"
+        ],
+        "detail": "地面の幅と奥行きがともに64mで構築されており、自然公園として適切なサイズを満たしています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元にpathsおよびhills・ridgesが定義されており、起伏のある地形と道が正しく計画されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "配置リストに建物（building）に該当するオブジェクトは一切含まれていません。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "tree_01",
+          "tree_02",
+          "rock_01"
+        ],
+        "detail": "参考画像の雰囲気を反映した緑豊かな自然地形や樹木、岩などの自然物が適切に配置されています。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の定義内にパスデータが含まれており、歩ける道を通すという要求が満たされています。"
+      }
+    ],
+    "omissions": []
+  }
+]

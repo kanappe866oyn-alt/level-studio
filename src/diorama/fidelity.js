@@ -1,0 +1,414 @@
+// Did the stage keep what the request asked for? Each requirement (requirements.js) is judged from the built stage
+// and its report, by code, as one of:
+//   met      反映できた        partial  一部だけ        missed   反映できなかった        unknown  確かめられない
+// with a short reason for the card. Nothing here changes the stage; it is the yardstick for later work.
+// The play-time estimate and every threshold are explained in docs/diorama-fidelity-2026-11-14.md.
+import { WALKING } from '../core/spatialGeometry.js';
+import { TAGS, stageTags } from './tags.js';
+import { THEMES } from './themes.js';
+import { PLAY_MECHANICS, readPlayWords } from './mechanics.js';
+import { MODULES } from './plans/course.js';
+import { FLOW_KINDS, flowAsked, readFlowWords } from './flow.js';
+import { VERTICAL_KINDS, verticalAsked, readVerticalWords } from './vertical.js';
+import { SIZE_RANGES } from './sizeRanges.js';
+import { REQUIREMENT_KINDS, UNBUILT_PLAY, extractRequirementsLocal, extractLayoutLocal, LAYOUT_KIND, LAYOUT_LABEL, atWords } from './requirements.js';
+
+export const STATUS_LABELS = { met: '反映できた', partial: '一部だけ', missed: '反映できなかった', unknown: '確かめられない' };
+const MODE_NAMES = { fps: 'FPS', free: '自由', athletic: 'アスレチック' };
+// the factory type's four sections are built in (it does not list them as course modules)
+const FACTORY_MODULES = ['conveyor', 'gears', 'spring', 'lift', 'blink'];
+// (2026-11-17) the tower course is a climb round the tower from the bottom to the top
+const LAYOUT_PLAY = { factory: FACTORY_MODULES, sky: ['steps'], tower: ['climb'] };
+
+// ---- play time ----
+// free:     a stroll that visits every area once (nearest unvisited area next, along the walkable path) at half the
+//           walking speed (people look around, turn and stop), plus 20 s at each area.
+// athletic: the main path at 70 % of the walking speed (lining up jumps), 2 s per jump (take-off, landing and the odd
+//           retry), 1 s per spring, 12 s per obstacle section (waiting for the moving part's timing).
+// fps:      the length of a match is set by its rules (rounds, score), not by the map: no estimate.
+export const PLAY_TIME = { walk: WALKING.speed, strollFactor: 0.5, areaStop: 20, courseFactor: 0.7, perJump: 2, perSpring: 1, perSection: 12 };
+
+export function estimatePlayTime({ mode, analysis, plan, report }) {
+  const P = PLAY_TIME;
+  if (mode === 'fps') return null;
+  const m = analysis?.metrics || report?.metrics || {};
+  if (mode === 'athletic') {
+    if (!m.pathLength) return null;
+    const sections = report?.course?.modules?.length ?? (report?.layout === 'factory' ? FACTORY_MODULES.length : 0);
+    const parts = [
+      { label: `主経路 ${m.pathLength}m`, seconds: m.pathLength / (P.walk * P.courseFactor) },
+      { label: `ジャンプ ${m.jumps || 0}回`, seconds: (m.jumps || 0) * P.perJump },
+      { label: `バネ ${m.springs || 0}回`, seconds: (m.springs || 0) * P.perSpring },
+      { label: `仕掛けの区間 ${sections}`, seconds: sections * P.perSection },
+    ];
+    return finish(parts, 'athletic');
+  }
+  // free: the stroll
+  const nav = analysis?.nav;
+  const areas = plan?.districts || [];
+  if (!nav || !plan?.anchors?.spawn || !areas.length) return null;
+  const at = p => nav.nearest(p[0], p[2], p[1]);
+  let here = at(plan.anchors.spawn), walked = 0, visited = 0;
+  const left = areas.map(d => ({ d, node: at(d.p) })).filter(a => a.node >= 0);
+  while (left.length) {
+    const s = nav.search(here);
+    let best = -1, bestLen = Infinity;
+    left.forEach((a, i) => {
+      if (!s.reached(a.node)) return;
+      const path = nav.pathTo(s.prev, a.node);
+      let len = 0;
+      for (let k = 1; k < path.length; k++) len += Math.hypot(path[k].x - path[k - 1].x, path[k].h - path[k - 1].h, path[k].z - path[k - 1].z);
+      if (len < bestLen) { bestLen = len; best = i; }
+    });
+    if (best < 0) break;
+    walked += bestLen; visited++;
+    here = left[best].node;
+    left.splice(best, 1);
+  }
+  const parts = [
+    { label: `全${visited}エリアを巡る道のり ${Math.round(walked)}m`, seconds: walked / (P.walk * P.strollFactor) },
+    { label: `各エリアで${P.areaStop}秒`, seconds: visited * P.areaStop },
+  ];
+  return finish(parts, 'free');
+}
+function finish(parts, basis) {
+  const seconds = Math.round(parts.reduce((s, p) => s + p.seconds, 0));
+  return { seconds, minutes: Math.round(seconds / 6) / 10, basis, parts: parts.map(p => ({ ...p, seconds: Math.round(p.seconds) })) };
+}
+export const minutesText = sec => (sec < 60 ? '1分未満' : `約${Math.round(sec / 60)}分`);
+
+// the island's footprint (㎡): the ground pieces' extent seen from above (what 「小さな島」「広大な」 are about)
+export function stageFootprint(objects = []) {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const o of objects) {
+    if (o.role !== 'diorama' || o.diorama?.kind !== 'terrain' || !o.pos || !o.size) continue;
+    x0 = Math.min(x0, o.pos[0] - o.size[0] / 2); x1 = Math.max(x1, o.pos[0] + o.size[0] / 2);
+    z0 = Math.min(z0, o.pos[2] - o.size[2] / 2); z1 = Math.max(z1, o.pos[2] + o.size[2] / 2);
+  }
+  return Number.isFinite(x0) ? Math.round((x1 - x0) * (z1 - z0)) : null;
+}
+
+// ---- size: where the stage sits among the checked maps of the same mode (sizeRanges.js) ----
+// Position among the checked maps of the same mode, against their median: 15 % or more below / above is clearly the
+// small / large side, 7.5–15 % is a little, anything closer is ordinary. (The maps of one mode are close in size: the
+// generator does not size them to the request yet, so a third-split would call half-ordinary maps small.)
+export const CLEAR_GAP = 0.15, SLIGHT_GAP = 0.075;
+function sizePosition(mode, key, value) {
+  const median = SIZE_RANGES[mode]?.[key]?.median;
+  if (!median || !Number.isFinite(value)) return null;
+  const d = (value - median) / median;
+  return d <= -CLEAR_GAP ? 'small' : d >= CLEAR_GAP ? 'large' : d <= -SLIGHT_GAP ? 'smallish' : d >= SLIGHT_GAP ? 'largeish' : 'middle';
+}
+// requested side: 'small' or 'large' -> met / partial / missed
+const cleanQuote = s => String(s || '').replace(/[、。・「」（）\s]/g, '').replace(/^(の|な)/, '');
+function sideStatus(pos, want) {
+  if (pos === want) return 'met';
+  if (pos === `${want}ish`) return 'partial';
+  return 'missed';
+}
+const POSITION_TEXT = { small: '小さい方', smallish: 'やや小さい方', middle: 'ふつう', largeish: 'やや大きい方', large: '大きい方' };
+
+// ---- judging ----
+// (2026-11-23, docs chapter 47) the layout words of the local reading (requirements.js extractLayoutLocal)
+function judgeLayoutItem(req, { report, plan }) {
+  const r = (status, reason) => ({ ...req, label: LAYOUT_LABEL, status, reason });
+  if (req.value === 'unread') return r('unknown', '位置の言葉を読み取れませんでした（手元の読み取り。AIの読み取りなら読めることがあります）');
+  if (req.value === 'rise' || req.value === 'fall') {
+    const s = plan?.anchors?.spawn, g = plan?.anchors?.goal;
+    if (!s || !g) return r('unknown', 'スタートとゴールの高さを測れませんでした');
+    const d = Math.round((g[1] - s[1]) * 10) / 10;
+    const ok = req.value === 'rise' ? d >= 2 : d <= -2;
+    return r(ok ? 'met' : d === 0 || Math.abs(d) < 2 ? 'partial' : 'missed', `ゴールはスタートより${d >= 0 ? `${d}m 高い` : `${-d}m 低い`}（依頼 ${req.value === 'rise' ? '登る' : '下る'}）`);
+  }
+  if (req.value === 'order') {
+    if (report.joined?.stages?.length > 1) return r('met', `${report.joined.stages.map(s => s.title).join(' → ')} の順につないだ`);
+    if (report.mode === 'athletic') return r('met', 'コースは台地を順に渡ります');
+    return r('unknown', '場所の順番は読み取りましたが、1つのステージで作ったため順番は確かめられません');
+  }
+  if (req.value === 'at') {
+    const ds = (plan?.districts || []).filter(d => d.p);
+    const d = ds.find(x => String(x.name).includes(req.role));
+    if (!d || ds.length < 2) return r('missed', `「${req.role}」の場所がありません`);
+    const cx = ds.reduce((a, x) => a + x.p[0], 0) / ds.length, cz = ds.reduce((a, x) => a + x.p[2], 0) / ds.length;
+    const dx = d.p[0] - cx, dz = d.p[2] - cz;
+    const side = Math.hypot(dx, dz) < 6 ? 'center' : Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 'right' : 'left') : (dz > 0 ? 'front' : 'back');
+    // met: on the asked side of the middle and the farthest that way of the places (or the one nearest the middle)
+    const along = { right: q => q.p[0], left: q => -q.p[0], front: q => q.p[2], back: q => -q.p[2] }[req.at];
+    const near = req.at === 'center' ? ds.every(x => x === d || Math.hypot(x.p[0] - cx, x.p[2] - cz) >= Math.hypot(dx, dz) - 0.5)
+      : along(d) - along({ p: [cx, 0, cz] }) > 3 && ds.every(x => along(x) <= along(d) + 2);
+    return r(near ? 'met' : side === req.at ? 'partial' : 'missed', `「${req.role}」は${atWords(near ? req.at : side)}（依頼 ${atWords(req.at)}）`);
+  }
+  return r('unknown', '検査できない指定です');
+}
+
+function judgeOne(req, ctx) {
+  const { mode, report, metrics, tags, playTime } = ctx;
+  if (req.kind === LAYOUT_KIND) return judgeLayoutItem(req, ctx);
+  const r = (status, reason) => ({ ...req, label: REQUIREMENT_KINDS[req.kind], status, reason });
+  const v = req.value;
+  switch (req.kind) {
+    case 'flow': {
+      const made = report.flow?.steps?.some(s => s.kind === v || (v === 'bridge' && s.bridge));
+      const checked = report.checks?.filter(c => c.id.startsWith('flow_')) || [];
+      const ok = made && checked.length > 0 && checked.every(c => c.ok) && !report.flow?.missing?.some(m => m.kind === v);
+      return r(ok ? 'met' : made ? 'partial' : 'missed', ok ? `「${FLOW_KINDS[v]?.name || v}」があり、開閉の順を検査しました` : report.flow?.missing?.find(m => m.kind === v)?.why || '頼んだ流れは設置できていません');
+    }
+    case 'vertical': {
+      const yes = v === 'basement' ? metrics.basement >= 1 : v === 'basement2' ? metrics.basement >= 2
+        : v === 'roof' ? !!metrics.roofDeck : v === 'tower' ? (ctx.plan?.floorGraph?.floors || 1) > 1 && !!metrics.roofDeck
+          : v === 'cave' || v === 'tunnel' ? report.layout === 'cave' : (metrics.levels || 0) >= 2;
+      const reachable = report.checks?.find(c => c.id === 'reach')?.ok;
+      return r(yes && reachable ? 'met' : yes ? 'partial' : 'missed', yes ? `「${VERTICAL_KINDS[v]?.name || v}」が実際にあり、${reachable ? '到達検査を通りました' : '到達検査が通っていません'}` : '頼んだ上下の場所はありません');
+    }
+    case 'time': {
+      const want = Number(v);
+      if (!playTime) return r('unknown', mode === 'fps' ? '対戦の時間はルール（ラウンド数）で決まり、マップからは目安を出しません' : '遊ぶ時間の目安を出せませんでした');
+      // the type could not be made long enough: say so (tuning.js limits)
+      const capped = (report.tuning?.limits || []).find(l => l.kind === 'time');
+      const got = playTime.seconds / 60, text = `目安 ${minutesText(playTime.seconds)}（依頼 ${want}分${capped ? `・${capped.text}` : ''}）`;
+      if (got < want / 2) return r('missed', text);
+      if (got < want * 0.8) return r('partial', text);
+      if (got > want * 2) return r('partial', `${text}・依頼より長め`);
+      return r('met', text);
+    }
+    case 'size': {
+      const floors = v.match(/^(\d+)floors$/), metres = v.match(/^(\d+)m$/);
+      if (floors) {
+        const n = Number(floors[1]), levels = metrics.levels || 0;
+        // (2026-11-26, docs chapter 51) the house walk (mansion) and the rooms crossed (rooms) are one floor: say so on the
+        // card (「洋館の2階の寝室を調べる」 showed only 「歩ける高さの段 1」)
+        if (levels < n && ['mansion', 'rooms'].includes(report.layout)) return r('missed', `${n}階は作れません（この型は1階だけ。部屋は1階に置きました）`);
+        return r(levels >= n ? 'met' : levels >= n - 1 ? 'partial' : 'missed', `歩ける高さの段 ${levels}（依頼 ${n}階）`);
+      }
+      const length = metrics.pathLength;
+      if (metres) {
+        const want = Number(metres[1]);
+        if (!length) return r('unknown', '主経路の長さを測れませんでした');
+        const ratio = length / want;
+        return r(ratio >= 0.7 && ratio <= 1.4 ? 'met' : ratio >= 0.5 && ratio <= 2 ? 'partial' : 'missed', `主経路 ${length}m（依頼 ${want}m）`);
+      }
+      const isLength = v === 'short' || v === 'long';
+      // (2026-12-08, docs chapter 65) a town or island is sized among towns: 村（いちばん小さい）・町・大きな町
+      const town = ctx.plan?.town;
+      if (!isLength && report.layout === 'town' && town?.scale) {
+        const order = ['village', 'town', 'city'], got = order.indexOf(town.scale), want = v === 'small' ? 0 : 2;
+        const word = { village: 'いちばん小さい「村」', town: '中くらいの「町」', city: 'いちばん大きい「大きな町」' }[town.scale];
+        const [w, d] = town.size || [];
+        const text = `${town.island ? '島' : '町'}の広さ ${w && d ? `約${w}m×${d}m・` : ''}エリア${((n) => (n < 10 ? `${n}つ` : n))((town.areas || []).filter(a => !a.mirror).length)}（町・島の3つの大きさのうち、${word}の大きさ）`;
+        return r(got === want ? 'met' : Math.abs(got - want) === 1 ? 'partial' : 'missed', text);
+      }
+      const key = isLength ? 'pathLength' : 'footprint';
+      const value = key === 'footprint' ? ctx.footprint : metrics[key];
+      const pos = sizePosition(mode, key, value);
+      if (!pos) return r('unknown', '大きさを測れませんでした');
+      const wantPos = v === 'small' || v === 'short' ? 'small' : 'large';
+      // (2026-12-10, docs chapter 71) the walkable floor of any type (it said 「島の広さ」 for a lakeside village too)
+      const what = isLength ? `主経路 ${value}m` : `歩ける広さ ${value}㎡`;
+      const posText = isLength ? POSITION_TEXT[pos].replace(/小さい/, '短い').replace(/大きい/, '長い') : POSITION_TEXT[pos];
+      const sizeCap = (report.tuning?.limits || []).find(l => l.kind === 'size');
+      // (2026-12-10, docs chapter 71) the type is already made as small (large) as it can be, the way asked: not a miss.
+      // The card says it is the smallest (largest) of this type instead of the failure colour.
+      const atBound = sizeCap?.bound === (wantPos === 'small' ? 'min' : 'max');
+      if (atBound && sideStatus(pos, wantPos) !== 'met') {
+        const most = wantPos === 'small' ? (isLength ? 'いちばん短い' : 'いちばん狭い') : (isLength ? 'いちばん長い' : 'いちばん広い');
+        return r('met', `${what}（この型で${most}大きさで作りました。${MODE_NAMES[mode]}モードのマップの中では${posText}）`);
+      }
+      const text = `${what}（${MODE_NAMES[mode]}モードのマップの中では${posText}${sizeCap ? `・${sizeCap.text}` : ''}）`;
+      return r(sideStatus(pos, wantPos), text);
+    }
+    case 'players': {
+      const vs = v.match(/^(\d+)v(\d+)$/), people = v.match(/^(\d+)p$/);
+      if (!vs && !people) return r('unknown', '人数を読み取れませんでした');
+      if (mode === 'fps') {
+        const per = vs ? Math.max(Number(vs[1]), Number(vs[2])) : Math.ceil(Number(people[1]) / 2);
+        const est = playersPerTeam(metrics.walkableArea);
+        if (!est) return r('unknown', '歩ける面積を測れませんでした');
+        const ratio = per / est, text = `2チームの対戦・広さの目安 ${est}対${est}（依頼 ${vs ? `${vs[1]}対${vs[2]}` : `${people[1]}人`}）`;
+        return r(ratio >= 0.7 && ratio <= 1.4 ? 'met' : ratio >= 0.5 && ratio <= 2 ? 'partial' : 'missed', text);
+      }
+      if (report.layout === 'race') {
+        const n = vs ? Number(vs[1]) + Number(vs[2]) : Number(people[1]);
+        return r(n <= 2 ? 'met' : 'partial', `2本の道で${n <= 2 ? '' : '2人ずつ'}競争できます（依頼 ${n}人）`);
+      }
+      return r('unknown', `${MODE_NAMES[mode]}モードには人数の決まりがありません`);
+    }
+    case 'place': case 'object': {
+      if (v === 'none') return r('missed', 'この部品はまだありません');
+      const name = TAGS[v] || v;
+      // (2026-11-17, docs chapter 42) the asked word is the tag's own name (「要塞」 in 「城・要塞」, 「旅館」 in 「温泉旅館」)
+      // or a built piece is named by it (「古城」「校庭」): the thing itself is there, whatever the reading said
+      const q = cleanQuote(req.quote);
+      const named = q.length >= 2 && (ctx.names || []).find(n => n.includes(q));
+      const covered = q.length >= 2 && ((TAGS[v] || '').includes(q) || (q === 'お城' && v === 'keep'));
+      if (named) return r('met', `「${named}」を置きました`);
+      if (v === 'indoor' && ctx.plan?.floorGraph?.building === 'hospital' && /病院/.test(q) && tags.has('ward')) return r('met', '病室と診察室を持つ病院の内部を作りました');
+      // a stand-in: the thing itself is not made yet; the near one counts as part of it when it is there
+      if (req.match === 'similar' && !covered) return r(tags.has(v) ? 'partial' : 'missed', tags.has(v) ? `まだ作れません。近い「${name}」で代用` : `まだ作れません（近い「${name}」もありません）`);
+      if (tags.has(v)) return r('met', `「${name}」を置きました`);
+      return r('missed', `「${name}」はこの型・世界観では置かれていません`);
+    }
+    case 'play': {
+      if (FLOW_KINDS[v]) return judgeOne({ ...req, kind: 'flow' }, ctx);
+      if (v === 'defend' && ['bomb2', 'bomb3'].includes(report.layout)) {
+        const n = report.layout === 'bomb2' ? 2 : 3;
+        const ok = report.tactical?.sites?.length === n && tags.has('bomb_site') && report.checks?.every(c => c.ok);
+        return r(ok ? 'met' : 'missed', ok ? `攻撃側と防衛側を分けた${n}か所の爆弾設置場所があり、検査を通りました` : '攻防の目標地点が不足しているか、検査を通りません');
+      }
+      // (2026-11-23, docs chapter 47) a way of playing the generator has no pieces for (旗取り…): said plainly, at generation too
+      if (v === 'none') return { ...r('missed', 'この遊び方はまだ作れません（ステージには入っていません）'), cannotBuild: true };
+      if (v === 'race') return r(report.layout === 'race' ? 'met' : 'missed', report.layout === 'race' ? '2本の道で競争するコース' : '競争用の2本の道ではありません');
+      // (2026-11-16) a way of playing with a type or pieces of its own (mechanics.js): met when the stage carries it and
+      // its walker check passes, partial when it is built but the check fails
+      if (PLAY_MECHANICS[v] || MODULES[v]?.askOnly) {
+        const m = report.mechanics?.[v];
+        const name = PLAY_MECHANICS[v]?.name || MODULES[v].name;
+        if (m) return r(m.ok ? 'met' : 'partial', m.ok ? `「${name}」があり、検査を通りました（${m.detail}）` : `「${name}」はありますが、検査を通りません（${m.detail}）`);
+        if (MODULES[v] && (report.course?.modules || []).includes(v)) return r('met', `「${name}」の区間があります`);
+        const where = { vehicle: 'FPS の「乗り物で走り回る撃ち合い」', defend: 'FPS の「宝を守る側と奪う側」', hide: 'FPS と自由モード', variety: 'アスレチックのコース' }[v] || 'アスレチックのコース';
+        return r('missed', `「${name}」はこの型にはありません（${where}で作れます）`);
+      }
+      if (mode !== 'athletic') return r('missed', 'アスレチックの仕掛けはこのモードにはありません');
+      if (v === 'escape') return r(report.course?.escape ? 'met' : 'missed', report.course?.escape ? `${report.course.escape.name}が下から迫ります` : '迫ってくるマグマや水はありません');
+      // the sections listed by the course, and what a type is made of by itself (the sky course is jumping from
+      // island to island, i.e. stepping stones all the way)
+      const built = [...(report.course?.modules || []), ...(LAYOUT_PLAY[report.layout] || [])];
+      const name = MODULES[v]?.name || v;
+      return r(built.includes(v) ? 'met' : 'missed', built.includes(v) ? `「${name}」の区間があります` : `「${name}」の区間はありません`);
+    }
+    case 'difficulty': {
+      if (mode !== 'athletic') return r('unknown', `${MODE_NAMES[mode]}モードの難しさは検査できません`);
+      const cps = metrics.checkpoints || 0, jumps = metrics.jumps || 0, pos = sizePosition('athletic', 'jumps', jumps);
+      const jumpText = `ジャンプ ${jumps}回（コースの中では${pos ? POSITION_TEXT[pos].replace(/小さい/, '少ない').replace(/大きい/, '多い') : '—'}）`;
+      if (v === 'restart') {
+        if (report.layout === 'tiers') return r('missed', '落ちても下の段からやり直す型です');
+        return r(cps === 0 ? 'met' : 'missed', cps === 0 ? '休憩地点がなく、落ちるとスタートに戻ります' : `休憩地点が${cps}か所あり、落ちてもそこから再開します`);
+      }
+      if (v === 'easy') {
+        // fewer jumps than most courses, and somewhere to start again after a fall
+        const few = sideStatus(pos, 'small'), safe = cps > 0 || report.layout === 'tiers';
+        return r(few === 'met' && safe ? 'met' : few !== 'missed' || safe ? 'partial' : 'missed', `${jumpText}・休憩地点 ${cps}か所`);
+      }
+      if (v === 'hard') return r(sideStatus(pos, 'large'), `${jumpText}・休憩地点 ${cps}か所`);
+      return r('unknown', 'この難しさは検査できません');
+    }
+    case 'mood': {
+      const mood = report.mood || 'day';
+      const moodName = { day: '昼', sunset: '夕暮れ', night: '夜', morning: '朝' };
+      if (moodName[v]) return r(mood === v ? 'met' : 'missed', `時間帯は${moodName[mood]}（依頼 ${moodName[v]}）`);
+      if (v === 'snow') { const snowy = THEMES[report.themeId]?.base === 'snow'; return r(snowy ? 'met' : 'missed', snowy ? '雪の世界観です' : '雪の世界観ではありません'); }
+      if (v === 'dark') return r(mood === 'night' ? 'met' : 'missed', mood === 'night' ? '夜の暗さで作りました' : `時間帯は${moodName[mood]}で、暗くはありません`);
+      return r('unknown', 'この雰囲気は検査できません');
+    }
+    // (2026-11-17) an 「other」 item whose value is a tag (「狭い通路」 corridor, 「溶岩」 lava) is judged as a thing
+    default: return TAGS[v] ? { ...judgeOne({ ...req, kind: 'object' }, ctx), kind: req.kind, label: REQUIREMENT_KINDS[req.kind] } : r('unknown', '検査できない指定です');
+  }
+}
+
+// players per team the floor suits: the catalog FPS maps' median walkable area counts as 5 per team, in proportion
+function playersPerTeam(area) {
+  const median = SIZE_RANGES.fps?.walkableArea?.median;
+  if (!median || !area) return null;
+  return Math.max(2, Math.min(10, Math.round(5 * area / median)));
+}
+
+// requirements: from the AI blueprint when it returned them, otherwise the local reading of the text
+// (2026-11-16, docs chapter 41) the AI is told not to list the mode's own way of playing (撃ち合い・チーム戦・跳んで渡る・
+// 歩ける ...) as a requirement, yet at temperature 0 it still returns some of them as play "none" (6 of 36 requests). Such an
+// item asks for nothing the stage lacks: it is left out, like a malformed item, and counted (`modeItself`). A play item
+// naming anything else (a car, ice, a chandelier ...) is never left out.
+const MODE_ITSELF = /^.{0,6}(撃ち合|打ち合|銃撃戦|チーム戦|対戦|撃ち合える|戦える|戦う|拠点を(取り合|奪い合)|敵に(出会|会)|近距離|遠距離|ジャンプ|跳んで|跳び移|飛び移|跳ねて|登って|登る|登れる|ゆっくり歩|歩ける|歩いて|散歩|散策|探検|見て回|狙撃|スナイパー)[^車乗宝隠氷滑落雪]{0,8}$/;
+// (2026-11-17) a place or thing named only by the mode's own word (「障害物」「障害物コース」「アスレチック」「マップ」)
+// (2026-11-17, docs chapter 42) 「スナイパー」「狙撃手」 too: the sniper type itself; such a noun is left out whatever tag
+// the reading gave it, and an 「other」 item that is the mode's own way of playing (「近距離」「すぐ敵に出会える」
+// 「きびしいジャンプコース」) is left out like a play item
+const MODE_NOUN = /^(障害物|障害物コース|アスレチック|アスレチックコース|コース|ステージ|マップ|フィールド|戦場|対戦マップ|スナイパー|狙撃手)$/;
+// words of a way of playing that is more than the mode: such an item is always kept
+const MORE_THAN_MODE = /車|乗り|宝|隠|かくれ|鬼|氷|滑|すべ|落ち|落下|雪|仕掛|ギミック|迷路|動く|よけ|避け|かわ|競争|レース|逃げ|迫/;
+export function isModeItself(r) {
+  const q = String(r?.quote || '').trim();
+  // (2026-11-24, docs chapter 48) 「旗を取り合う対戦」 is a way of playing there are no pieces for, not the mode itself
+  if (new RegExp(UNBUILT_PLAY.source).test(q)) return false;
+  // (2026-11-18) 「障害物」 returned as a way of playing is the mode's own noun too
+  if ((r?.kind === 'place' || r?.kind === 'object' || (r?.kind === 'play' && r?.value === 'none')) && MODE_NOUN.test(q)) return true;
+  if (r?.kind === 'other') return MODE_ITSELF.test(q) && !MORE_THAN_MODE.test(q);
+  if (r?.value !== 'none') return false;
+  return r.kind === 'play' && MODE_ITSELF.test(q) && !MORE_THAN_MODE.test(q);
+}
+// (round 2 of widening, 2026-11-17) at temperature 0 the AI still returns some ways of playing it was given a value
+// for as play "none" (「動く家具」 -> mover, 「レールの上を走るアスレチック」 -> the coaster track). Such an item is read
+// again from its own words: a course section whose words it contains, a way of playing (mechanics.js), or the thing an
+// asked-only type is built of. Anything else stays none.
+const TYPE_THINGS = [[/ジェットコースター|コースターのレール|レールの上を走|レールを伝/, 'object', 'coaster'], [/港の倉庫|倉庫街|コンテナヤード/, 'place', 'harbor']];
+function rereadNone(r) {
+  const flow = readFlowWords(r?.quote || '')[0];
+  if (flow && (r?.kind === 'play' || r?.kind === 'other' || (r?.kind === 'object' && flow === 'key'))) return { ...r, kind: 'flow', value: flow };
+  if (r?.kind === 'place' && r.value === 'none' && r.quote === '岬') return { ...r, value: 'cliff', match: 'same' };
+  const vertical = readVerticalWords(r?.quote || '')[0];
+  if (vertical && (r?.value === 'none' || r?.kind === 'size')) return { ...r, kind: 'vertical', value: vertical };
+  if (r?.value !== 'none' || r.kind !== 'play') return r;
+  const q = String(r.quote || '');
+  const mod = Object.entries(MODULES).find(([, m]) => (m.words || []).some(w => w.length >= 2 && q.includes(w)));
+  if (mod) return { ...r, value: mod[0], reread: 'none' };
+  const play = readPlayWords(q)[0];
+  if (play) return { ...r, value: play, reread: 'none' };
+  const thing = TYPE_THINGS.find(([re]) => re.test(q));
+  if (thing) return { ...r, kind: thing[1], value: thing[2], match: 'same', reread: 'none' };
+  return r;
+}
+export function isWorldItself(r, text = '', themeId = null) {
+  if (!(r?.kind === 'object' || r?.kind === 'place') || r.source === 'local') return false;
+  const q = String(r.quote || '').trim(), t = String(text || '');
+  const names = [THEMES[themeId]?.name, ...(THEMES[themeId]?.names || [])].filter(n => n && n.length > q.length && n.includes(q));
+  if (!q || !names.length || !t.includes(q)) return false;
+  // every place the quote appears in the sentence is inside the world's name
+  const rest = names.reduce((s, n) => s.split(n).join('＿'), t);
+  return !rest.includes(q);
+}
+export function requirementsFor(request = {}) {
+  const extra = [
+    ...flowAsked(request).map(value => ({ kind: 'flow', value, quote: FLOW_KINDS[value].word, source: 'local' })),
+    ...verticalAsked(request).map(value => ({ kind: 'vertical', value, quote: VERTICAL_KINDS[value].name, source: 'local' })),
+  ];
+  const ai0 = request.blueprint?.requirements;
+  const ai = Array.isArray(ai0) ? ai0.map(rereadNone).map(r => {
+    // A saved reading used a gate as a stand-in for the key's door. Judge the
+    // actual lock-and-key sequence rather than looking for a decorative gate.
+    if (r.kind === 'object' && /^(扉|ドア)$/.test(r.quote || '') && flowAsked(request).includes('key')) return { ...r, kind: 'flow', value: 'key' };
+    return r;
+  }) : ai0;
+  if (Array.isArray(ai)) {
+    const modeItself = ai.filter(isModeItself);
+    // (2026-11-26, docs chapter 50) a thing the AI made out of the world's own name (「お菓子の国」 -> object 「お菓子」 as a
+    // cake or a candy house, which the stage then lacks or replaces): the sentence asked for the world, not for a thing,
+    // so the item is left out like the mode's own words (counted as `worldItself`)
+    const worldItself = ai.filter(r => isWorldItself(r, request.text, request.blueprint?.theme));
+    const list = modeItself.length || worldItself.length ? ai.filter(r => !isModeItself(r) && !worldItself.includes(r)) : [...ai];
+    // (2026-11-24, docs chapter 48) a way of playing there are no pieces for (旗取り…) is said with the AI reading too:
+    // the AI often returns the flag as a thing (object 「旗」) and no way of playing, so the sentence's own words add it
+    for (const m of String(request.text || '').matchAll(UNBUILT_PLAY)) {
+      const q = m[0];
+      if (!list.some(r => r.kind === 'play' && r.value === 'none' && (String(r.quote || '').includes(q) || q.includes(String(r.quote || '')) && r.quote))) list.push({ kind: 'play', value: 'none', quote: q, source: 'local' });
+    }
+    for (const r of extra) if (!list.some(q => q.kind === r.kind && q.value === r.value)) list.push(r);
+    return { list, source: 'ai', ...(modeItself.length ? { modeItself: modeItself.map(r => r.quote) } : {}), ...(worldItself.length ? { worldItself: worldItself.map(r => r.quote) } : {}) };
+  }
+  return { list: [...extractRequirementsLocal(request.text || ''), ...extractLayoutLocal(request.text || ''), ...extra], source: 'local' };
+}
+
+export function judgeFidelity({ requirements, source, objects, report, analysis, plan }) {
+  const metrics = analysis?.metrics || report.metrics || {};
+  const playTime = estimatePlayTime({ mode: report.mode, analysis, plan, report });
+  const tags = stageTags(objects, report.layout, report.themeId);
+  const footprint = stageFootprint(objects);
+  const names = objects.map(o => String(o.name || '')).filter(Boolean);
+  const items = requirements.map(req => judgeOne(req, { mode: report.mode, report, metrics, tags, playTime, footprint, names, plan }));
+  const count = s => items.filter(i => i.status === s).length;
+  return {
+    source,
+    // without the AI only numbers and size words are read (the card says so)
+    localOnly: source === 'local',
+    items,
+    total: items.length, met: count('met'), partial: count('partial'), missed: count('missed'), unknown: count('unknown'),
+    playTime, footprint,
+  };
+}

@@ -1,0 +1,233 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの谷"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの谷"
+      },
+      {
+        "kind": "count",
+        "role": "water",
+        "targetRole": "water",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "中央に川が流れ"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "exact",
+        "value": "1",
+        "evidence": "石の橋を1本かける"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅64m、奥行64mの谷を作成し、中央に川を流す",
+        "source": "request",
+        "evidence": "幅64m、奥行64mの谷。中央に川が流れ"
+      },
+      {
+        "description": "川にかかる1本の石の橋を配置する",
+        "source": "request",
+        "evidence": "石の橋を1本かける"
+      },
+      {
+        "description": "両岸を丘にし、歩ける道を橋までつなぐ",
+        "source": "request",
+        "evidence": "両岸は丘にして、歩ける道を橋までつなぐ"
+      }
+    ],
+    "spatialStrategy": "64x64mのグラウンドをベースに、中央を南北に走る川（water）と谷地形をridgesで形成する。東西の両岸に高い丘を配置し、中央で川を横切る石の橋（bridge）を架ける。両岸の丘から橋に向かって歩行可能なパス（paths）を通し、建物は配置せず自然景観を重視した空間構成とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64を基準とし、中央X=0付近に南北の谷と川を配置。東西の丘(X=-20およびX=20)から中央の石の橋(0, 3.5, 0)へ向かうパスを構築。",
+      "overall_intent": "川と両岸の丘、それをつなぐ石橋による自然豊かな谷の景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "river_water",
+          "reason": "中央に川を流すため"
+        },
+        {
+          "object_id": "stone_bridge",
+          "reason": "両岸をつなぐ石の橋を1本かけるため"
+        }
+      ],
+      "tradeoffs": [
+        "建物不要の指示に忠実に従い、人工物を石橋のみに限定した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "river_water",
+        "name": "川",
+        "type": "box",
+        "role": "water",
+        "pos": [
+          0,
+          0.1,
+          0
+        ],
+        "size": [
+          8,
+          0.5,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3399ff",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stone_bridge",
+        "name": "石の橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          3.5,
+          0
+        ],
+        "size": [
+          6,
+          0.8,
+          14
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#888888",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7a3a",
+      "hills": [
+        {
+          "x": -22,
+          "z": 0,
+          "radius": 18,
+          "rise": 5
+        },
+        {
+          "x": 22,
+          "z": 0,
+          "radius": 18,
+          "rise": 5
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": -32,
+              "rise": -3
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -3.5
+            },
+            {
+              "x": 0,
+              "z": 32,
+              "rise": -3
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -22,
+              "z": 0,
+              "height": 3.5
+            },
+            {
+              "x": -7,
+              "z": 0,
+              "height": 3.5
+            }
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 7,
+              "z": 0,
+              "height": 3.5
+            },
+            {
+              "x": 22,
+              "z": 0,
+              "height": 3.5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

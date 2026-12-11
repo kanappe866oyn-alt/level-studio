@@ -1,0 +1,45 @@
+{
+  "name": "my-ai-world",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "preview:lan": "vite preview --host 0.0.0.0",
+    "desktop:run": "npm run build && electron .",
+    "desktop:package": "npm run build && node tools/package_desktop.mjs",
+    "desktop:smoke": "electron desktop/smoke.mjs",
+    "test": "node --test --test-concurrency=4 tests/*.test.mjs",
+    "test:quality": "node tools/generation_quality_test.js",
+    "test:spatial-matrix": "node tools/check_spatial_matrix.mjs",
+    "test:terrain-matrix": "node tools/check_terrain_layouts.mjs",
+    "test:nowrite": "node tools/test_nowrite.mjs"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.4.2",
+    "@types/three": "^0.182.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "three": "^0.182.0",
+    "three-mesh-bvh": "0.8.3"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "@eslint/js": "^9.39.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "electron": "44.9.0",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "vite": "^7.2.4"
+  }
+}

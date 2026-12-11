@@ -1,0 +1,304 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "高さ0mの平場"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "高さ3mの平場"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "6",
+        "evidence": "高さ6mの平場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "建物を2棟"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "南から北へ三段に上がる段々の村を表現する。",
+        "source": "request",
+        "evidence": "南から北へ三段に上がる段々の村"
+      },
+      {
+        "description": "高さ0m、3m、6mの平場を緩い坂道で接続する。",
+        "source": "request",
+        "evidence": "高さ0m、3m、6mの平場を緩い坂道でつなぎ"
+      },
+      {
+        "description": "2棟の建物を中段（高さ3m）の平場に配置する。",
+        "source": "request",
+        "evidence": "建物を2棟、中段の平場に置く"
+      }
+    ],
+    "spatialStrategy": "地面を64x64mとし、南側を高さ0mの平場、中央を高さ3mの平場、北側を高さ6mの平場として配置する。各平場は緩やかな坂道（paths）で接続し、南から北へ向かう動線を作る。2棟の建物は中央の高さ3mの平場に配置し、村の中心的な景観を形成する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面は64x64mとする。南側（+Z方向）に高さ0mの平場を配置し、中央（Z=0付近）に高さ3mの平場を配置、北側（-Z方向）に高さ6mの平場を配置する。各平場の奥行きは約20mとする。高さ0mの平場はZ座標を約22m、高さ3mの平場はZ座標を約0m、高さ6mの平場はZ座標を約-22mとする。各平場間は幅6mの緩やかな坂道（paths）で接続する。高さ0mと3mの間の坂道はZ座標約12mから10mの範囲、高さ3mと6mの間の坂道はZ座標約-10mから-12mの範囲に配置する。建物は中段の平場（高さ3m）に2棟配置し、それぞれZ座標約-5mと5m、X座標約-10mと10mに配置する。",
+      "overall_intent": "南から北へ段階的に高くなる三段の村を表現し、緩やかな坂道で各段を結び、中央の平場に建物を配置することで、自然な景観と探索の楽しさを提供する。",
+      "key_decisions": [
+        {
+          "object_id": "ground",
+          "reason": "ユーザーの要求に基づき、ステージ全体の基盤となる地面のサイズを決定した。"
+        },
+        {
+          "object_id": "__generated_terrain_pad_0",
+          "reason": "ユーザーの要求「高さ0mの平場」を満たすため、南側に配置した。"
+        },
+        {
+          "object_id": "__generated_terrain_pad_1",
+          "reason": "ユーザーの要求「高さ3mの平場」を満たすため、中央に配置した。この平場に建物を配置する。"
+        },
+        {
+          "object_id": "__generated_terrain_pad_2",
+          "reason": "ユーザーの要求「高さ6mの平場」を満たすため、北側に配置した。"
+        },
+        {
+          "object_id": "__generated_terrain_path_0",
+          "reason": "高さ0mと3mの平場を接続する緩やかな坂道として配置した。"
+        },
+        {
+          "object_id": "__generated_terrain_path_1",
+          "reason": "高さ3mと6mの平場を接続する緩やかな坂道として配置した。"
+        },
+        {
+          "object_id": "building_0",
+          "reason": "ユーザーの要求「建物を2棟、中段の平場に置く」を満たすため、中段の平場に配置した。"
+        },
+        {
+          "object_id": "building_1",
+          "reason": "ユーザーの要求「建物を2棟、中段の平場に置く」を満たすため、中段の平場に配置した。"
+        }
+      ],
+      "tradeoffs": [
+        "各平場の奥行きを確保しつつ、坂道の勾配を緩やかに保つため、平場間の距離を適切に調整した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      },
+      {
+        "id": "building_0",
+        "name": "building_variant1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -10,
+          3.9,
+          -5
+        ],
+        "size": [
+          10.8,
+          7.8,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      },
+      {
+        "id": "building_1",
+        "name": "building_variant2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          10,
+          3.35,
+          5
+        ],
+        "size": [
+          7.7,
+          6.7,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 2
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#7C9F5A",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 22,
+          "width": 50,
+          "depth": 20,
+          "height": 0
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "width": 50,
+          "depth": 20,
+          "height": 3
+        },
+        {
+          "x": 0,
+          "z": -22,
+          "width": 50,
+          "depth": 20,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 12,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 10,
+              "height": 0.5
+            },
+            {
+              "x": 0,
+              "z": 8,
+              "height": 1
+            },
+            {
+              "x": 0,
+              "z": 6,
+              "height": 1.5
+            },
+            {
+              "x": 0,
+              "z": 4,
+              "height": 2
+            },
+            {
+              "x": 0,
+              "z": 2,
+              "height": 2.5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 3
+            }
+          ]
+        },
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": -10,
+              "height": 3
+            },
+            {
+              "x": 0,
+              "z": -12,
+              "height": 3.5
+            },
+            {
+              "x": 0,
+              "z": -14,
+              "height": 4
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "height": 4.5
+            },
+            {
+              "x": 0,
+              "z": -18,
+              "height": 5
+            },
+            {
+              "x": 0,
+              "z": -20,
+              "height": 5.5
+            },
+            {
+              "x": 0,
+              "z": -22,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,3731 @@
+{
+  "metadata": {
+    "game_mode": "free",
+    "theme": "none",
+    "generator": "gemini",
+    "edited_by_human": false,
+    "quality_rating": null,
+    "design_rationale": {
+      "ground_size": [
+        60,
+        64
+      ],
+      "overall_intent": "幅60m・奥行64mの敷地に高さ2mずつの3段テラスを設計し、中央に水のない乾いた直線状の渓谷を配置しました。低地を広く確保するlower-wideレイアウトを採用して活動しやすい導入部を広げ、草地は起伏のない平坦な設定としています。岩壁の背景は省き、岩と植生の密度をsparseにして見通しの良い開放的な景観を構成しました。",
+      "spatial_plan": "中央の幅6m、曲がり幅0.00mの渓谷を挟み、両岸に高さ2mずつ上昇する3段の地形を配置。低地・中段・高台の奥行は22.5・17.1・15.4m。段の広さに合わせて階段4本と橋2本を接続。",
+      "key_decisions": [
+        {
+          "object_id": "nature_bridge_0",
+          "reason": "低地でも対岸へ移動でき、どちらの岸からも登れるようにします。"
+        },
+        {
+          "object_id": "nature_bridge_2",
+          "reason": "高台の展望地点をつなぎ、同じ道を戻らず周回できる構成にします。"
+        },
+        {
+          "object_id": "nature_goal",
+          "reason": "最上段に目的地を置き、高所へ移動する理由を作ります。"
+        },
+        {
+          "object_id": "bank_1_2",
+          "reason": "低地を広く取る構成です。各段に最低12mの奥行を確保し、残る広さを配分します。狭いステージでは均等に近づきます。"
+        },
+        {
+          "object_id": "bank_0_1",
+          "reason": "段と岸ごとに外縁の広さと絞り込みを変え、川の曲がり方にも違いを付けます。階段前と橋の接続部は形を保ちます。"
+        },
+        {
+          "object_id": "bank_0_1",
+          "reason": "中段には木立、低地には岸辺の岩、高台には岩群と開けた展望空間を設けます。階段の前と橋の出入口には植生を置きません。"
+        },
+        {
+          "object_id": "bank_0_0_plaza",
+          "reason": "石柱のある入口広場から橋と階段を見つけやすくします。"
+        },
+        {
+          "object_id": "bank_0_1_plaza",
+          "reason": "両岸の中段に腰掛けのある休憩広場を置き、上り道の途中に区切りを作ります。"
+        },
+        {
+          "object_id": "bank_0_1",
+          "reason": "両岸の中段に、休憩広場の脇から分かれて主経路へ戻る散策路を設けます。道沿いの起伏を抑え、岩や植生を通路から離します。"
+        },
+        {
+          "object_id": "bank_1_2_landmark",
+          "reason": "展望広場の脇に塔を置き、対岸からも目指す場所を認識できるようにします。"
+        },
+        {
+          "object_id": "bank_0_1_stair_post_-1",
+          "reason": "階段の両脇を石の目印で示し、足元の金色の石を上り方向へ向けます。高台では橋と展望広場への方向にも同じ目印を使います。"
+        }
+      ],
+      "tradeoffs": [
+        "川と岸辺は共通の流路座標で作ります。橋と階段の接続部は平坦に保ち、曲がり幅は岸の広さに合わせて制限します。洞窟・大規模な山は未対応です。",
+        "川は通行不可です。橋を使って渡ります。水流・泳ぎ・滝の動作は実装していません。",
+        "岩と植生は地形に接地させ、回転後の輪郭と通路の余白を検査します。狭い地形や急な起伏では、密度指定より少なく配置することがあります。"
+      ],
+      "reference_alignment": {
+        "imageObservations": [],
+        "instructions": [
+          "幅：60m（指定との一致を確認）",
+          "奥行：64m（指定との一致を確認）",
+          "一段の高さ：2m（指定との一致を確認）",
+          "川の水：なし（指定との一致を確認）",
+          "奥の岩壁：なし（指定との一致を確認）"
+        ],
+        "preferences": [
+          "川の曲がり幅：0m → 0m（候補を採用・指示の好み）",
+          "段の広さ：低地を広く → 低地を広く（候補を採用・指示の好み）",
+          "岩と植生の量：少なめ → 少なめ（候補を採用・指示の好み）",
+          "草地の起伏：0m → 0m（候補を採用・指示の好み）"
+        ],
+        "unsupported": []
+      }
+    },
+    "nature_plan": {
+      "width": 60,
+      "depth": 64,
+      "rise": 2,
+      "channelWidth": 6,
+      "waterEnabled": false,
+      "density": "sparse",
+      "terrainSeed": 34812,
+      "relief": 0,
+      "edgeRoughness": 0.03,
+      "riverBend": 0,
+      "terraceLayout": "lower-wide",
+      "backdropEnabled": false,
+      "groundColor": "#8f866b",
+      "rockColor": "#6e685f",
+      "waterColor": "#5c5344",
+      "foliageColor": "#687a4e",
+      "intent": "幅60m・奥行64mの敷地に高さ2mずつの3段テラスを設計し、中央に水のない乾いた直線状の渓谷を配置しました。低地を広く確保するlower-wideレイアウトを採用して活動しやすい導入部を広げ、草地は起伏のない平坦な設定としています。岩壁の背景は省き、岩と植生の密度をsparseにして見通しの良い開放的な景観を構成しました。"
+    }
+  },
+  "analysis": {
+    "path_exists": false,
+    "path_length": 0,
+    "cover_density": 0,
+    "sightline_score": 0
+  },
+  "objects": [
+    {
+      "id": "nature_ground",
+      "type": "box",
+      "role": "ground",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Ground",
+      "pos": [
+        0,
+        -2.5,
+        0
+      ],
+      "size": [
+        60,
+        1,
+        64
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "渓谷の土台"
+    },
+    {
+      "id": "bank_0_0",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        -15.5,
+        -0.8,
+        18.775000000000006
+      ],
+      "size": [
+        25,
+        2.4,
+        22.450000000000003
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#898167",
+      "color2": "#6e685f",
+      "name": "西岸の1段目の地形",
+      "terrainProfile": {
+        "seed": 34812,
+        "relief": 0,
+        "edgeRoughness": 0.03,
+        "cliffRelief": 0.1125,
+        "outerInset": 0.02297478842224226,
+        "shoreline": {
+          "side": 1,
+          "sections": [
+            [
+              -0.5,
+              0
+            ],
+            [
+              -0.4166666666666667,
+              0
+            ],
+            [
+              -0.33333333333333337,
+              0
+            ],
+            [
+              -0.25,
+              0
+            ],
+            [
+              -0.16666666666666669,
+              0
+            ],
+            [
+              -0.08333333333333331,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0.08333333333333337,
+              0
+            ],
+            [
+              0.16666666666666663,
+              0
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.41666666666666663,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bank_0_0_stairs",
+      "type": "box",
+      "role": "climb",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Climb",
+      "pos": [
+        -15.5,
+        1.4,
+        6.300000000000004
+      ],
+      "size": [
+        3,
+        2,
+        2.5
+      ],
+      "rot": [
+        0,
+        3.141592653589793,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上の地形へ登る階段"
+    },
+    {
+      "id": "bank_0_0_stair_base",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        -15.5,
+        -0.8,
+        6.300000000000004
+      ],
+      "size": [
+        3,
+        2.4,
+        2.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "color2": "#6e685f",
+      "name": "階段下の岩盤"
+    },
+    {
+      "id": "bank_0_0_plaza",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.5,
+        0.41999999999999993,
+        24.387500000000006
+      ],
+      "size": [
+        3.6,
+        0.12,
+        3.6
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8e8982",
+      "name": "入口の小広場"
+    },
+    {
+      "id": "bank_0_0_approach",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.5,
+        0.41999999999999993,
+        20.681250000000006
+      ],
+      "size": [
+        1.8,
+        0.12,
+        3.812500000000001
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8e8982",
+      "name": "橋から広場へ続く石の小道"
+    },
+    {
+      "id": "bank_0_0_entry_post_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -17.05,
+        1.28,
+        25.687500000000007
+      ],
+      "size": [
+        0.4,
+        1.6,
+        0.4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "入口を示す石柱"
+    },
+    {
+      "id": "bank_0_0_entry_cap_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -17.05,
+        2.1599999999999997,
+        25.687500000000007
+      ],
+      "size": [
+        0.6,
+        0.16,
+        0.6
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8e8982",
+      "name": "入口の石柱の笠石"
+    },
+    {
+      "id": "bank_0_0_entry_post_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -13.95,
+        1.28,
+        25.687500000000007
+      ],
+      "size": [
+        0.4,
+        1.6,
+        0.4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "入口を示す石柱"
+    },
+    {
+      "id": "bank_0_0_entry_cap_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -13.95,
+        2.1599999999999997,
+        25.687500000000007
+      ],
+      "size": [
+        0.6,
+        0.16,
+        0.6
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8e8982",
+      "name": "入口の石柱の笠石"
+    },
+    {
+      "id": "bank_0_0_direction_-1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.87,
+        0.42499999999999993,
+        10.220000000000004
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        -0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_0_0_direction_1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.13,
+        0.42499999999999993,
+        10.220000000000004
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_0_0_stair_post_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -17.6,
+        1.075,
+        8.850000000000005
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_0_0_stair_cap_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -17.6,
+        1.8199999999999998,
+        8.850000000000005
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_0_0_stair_post_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -13.4,
+        1.075,
+        8.850000000000005
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_0_0_stair_cap_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -13.4,
+        1.8199999999999998,
+        8.850000000000005
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_0_0_rock_0",
+      "type": "box",
+      "role": "rock",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        -9.533018035348505,
+        1.4897770439733646,
+        13.910509390312253
+      ],
+      "size": [
+        3.2181994671603715,
+        2.1795540879467294,
+        3.270917713034898
+      ],
+      "rot": [
+        0,
+        1.4455690367927603,
+        0
+      ],
+      "color": "#706a62",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/1.glb",
+        "size": [
+          3.4200847148895264,
+          2.3162826597690582,
+          3.476110100746155
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_0_tree_1",
+      "type": "box",
+      "role": "tree",
+      "variant": 11,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        -21.793906660284847,
+        2.986229551827069,
+        25.738822435378104
+      ],
+      "size": [
+        4.484100475283513,
+        5.1724591036541385,
+        4.484100944414735
+      ],
+      "rot": [
+        0,
+        4.713325006573937,
+        0
+      ],
+      "color": "#73845b",
+      "name": "外縁の木立",
+      "modelDimensions": {
+        "path": "/tree/11.glb",
+        "size": [
+          4.557756185531616,
+          3.6258081197738647,
+          4.557756662368774
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_0_tree_2",
+      "type": "box",
+      "role": "tree",
+      "variant": 11,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        -21.494369043502957,
+        3.028710886836052,
+        12.562321332911035
+      ],
+      "size": [
+        4.557756185531616,
+        5.257421773672104,
+        4.557756662368774
+      ],
+      "rot": [
+        0,
+        0.7561141056560428,
+        0
+      ],
+      "color": "#607048",
+      "name": "崖際の木立",
+      "modelDimensions": {
+        "path": "/tree/11.glb",
+        "size": [
+          4.557756185531616,
+          3.6258081197738647,
+          4.557756662368774
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_0_rock_3",
+      "type": "box",
+      "role": "rock",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        -9.016635057050735,
+        1.2547055687469326,
+        10.114761821519588
+      ],
+      "size": [
+        2.524014449681883,
+        1.7094111374938654,
+        2.565361052248627
+      ],
+      "rot": [
+        0,
+        1.519520095756913,
+        0
+      ],
+      "color": "#6e6960",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/1.glb",
+        "size": [
+          3.4200847148895264,
+          2.3162826597690582,
+          3.476110100746155
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_0_plant_0",
+      "type": "box",
+      "role": "plant",
+      "variant": 5,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -18.478155364044753,
+        0.7400535335282203,
+        26.82419376347155
+      ],
+      "size": [
+        0.8233096792976858,
+        0.680107067056441,
+        0.8449350819922984
+      ],
+      "rot": [
+        0,
+        5.471237127787402,
+        0
+      ],
+      "color": "#74855c",
+      "name": "木立の足元の低木",
+      "modelDimensions": {
+        "path": "/plant/5.glb",
+        "size": [
+          1.9148447513580322,
+          1.5817856639623642,
+          1.9651408791542053
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_0_plant_2",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -6.648208008079557,
+        0.7999999999999999,
+        14.493916394126945
+      ],
+      "size": [
+        0.9868469152838479,
+        0.8,
+        0.9029232427606749
+      ],
+      "rot": [
+        0,
+        3.1559086543429733,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_1",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        -15.5,
+        0.19999999999999996,
+        -3.514999999999997
+      ],
+      "size": [
+        25,
+        4.4,
+        17.130000000000003
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8f866b",
+      "color2": "#6e685f",
+      "name": "西岸の2段目の地形",
+      "terrainProfile": {
+        "seed": 34849,
+        "relief": 0,
+        "edgeRoughness": 0.03,
+        "cliffRelief": 0.1125,
+        "outerInset": 0.05125249239857996,
+        "shoreline": {
+          "side": 1,
+          "sections": [
+            [
+              -0.5,
+              0
+            ],
+            [
+              -0.4166666666666667,
+              0
+            ],
+            [
+              -0.33333333333333337,
+              0
+            ],
+            [
+              -0.25,
+              0
+            ],
+            [
+              -0.16666666666666669,
+              0
+            ],
+            [
+              -0.08333333333333331,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0.08333333333333337,
+              0
+            ],
+            [
+              0.16666666666666663,
+              0
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.41666666666666663,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        },
+        "trail": {
+          "width": 1.8,
+          "points": [
+            [
+              -1.4695761589768237e-17,
+              -0.27
+            ],
+            [
+              -0.06211657082460498,
+              -0.2607999730980484
+            ],
+            [
+              -0.11999999999999997,
+              -0.23382685902179845
+            ],
+            [
+              -0.16970562748477142,
+              -0.19091883092036782
+            ],
+            [
+              -0.20784609690826528,
+              -0.135
+            ],
+            [
+              -0.2318221983093764,
+              -0.06988114217768059
+            ],
+            [
+              -0.24,
+              0
+            ],
+            [
+              -0.23182219830937636,
+              0.06988114217768064
+            ],
+            [
+              -0.20784609690826528,
+              0.13499999999999995
+            ],
+            [
+              -0.16970562748477142,
+              0.19091883092036782
+            ],
+            [
+              -0.11999999999999997,
+              0.23382685902179845
+            ],
+            [
+              -0.06211657082460503,
+              0.2607999730980484
+            ],
+            [
+              -1.4695761589768237e-17,
+              0.27
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bank_0_1_stairs",
+      "type": "box",
+      "role": "climb",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Climb",
+      "pos": [
+        -15.5,
+        3.4,
+        -13.329999999999998
+      ],
+      "size": [
+        3,
+        2,
+        2.5
+      ],
+      "rot": [
+        0,
+        3.141592653589793,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上の地形へ登る階段"
+    },
+    {
+      "id": "bank_0_1_stair_base",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        -15.5,
+        0.19999999999999996,
+        -13.329999999999998
+      ],
+      "size": [
+        3,
+        4.4,
+        2.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "color2": "#6e685f",
+      "name": "階段下の岩盤"
+    },
+    {
+      "id": "bank_0_1_plaza",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.5,
+        2.4200000000000004,
+        -3.514999999999997
+      ],
+      "size": [
+        7.2,
+        0.12,
+        4.4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#817c74",
+      "name": "木立の休憩広場"
+    },
+    {
+      "id": "bank_0_1_seat_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -18.45,
+        2.7050000000000005,
+        -5.014999999999997
+      ],
+      "size": [
+        0.8,
+        0.45,
+        0.65
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#817c74",
+      "name": "広場脇の石の腰掛け"
+    },
+    {
+      "id": "bank_0_1_seat_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -12.55,
+        2.7050000000000005,
+        -2.014999999999997
+      ],
+      "size": [
+        0.8,
+        0.45,
+        0.65
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#817c74",
+      "name": "広場脇の石の腰掛け"
+    },
+    {
+      "id": "bank_0_1_direction_-1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.87,
+        2.4250000000000003,
+        -9.409999999999998
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        -0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_0_1_direction_1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -15.13,
+        2.4250000000000003,
+        -9.409999999999998
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_0_1_stair_post_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -17.6,
+        3.075,
+        -10.779999999999998
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_0_1_stair_cap_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -17.6,
+        3.8200000000000003,
+        -10.779999999999998
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_0_1_stair_post_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -13.4,
+        3.075,
+        -10.779999999999998
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_0_1_stair_cap_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        -13.4,
+        3.8200000000000003,
+        -10.779999999999998
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_0_1_tree_0",
+      "type": "box",
+      "role": "tree",
+      "variant": 11,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        -25.107674528844655,
+        4.3157276228486445,
+        -9.305056618864924
+      ],
+      "size": [
+        2.5243851633069796,
+        3.8314552456972883,
+        2.524385427410762
+      ],
+      "rot": [
+        0,
+        3.7678691268044315,
+        0
+      ],
+      "color": "#64754b",
+      "name": "外縁の木立",
+      "modelDimensions": {
+        "path": "/tree/11.glb",
+        "size": [
+          4.557756185531616,
+          3.6258081197738647,
+          4.557756662368774
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_1_rock_2",
+      "type": "box",
+      "role": "rock",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        -7.651257241144776,
+        3.2917337813839755,
+        1.0186988077809138
+      ],
+      "size": [
+        2.8633160263765602,
+        1.7834675627679506,
+        2.328279211108203
+      ],
+      "rot": [
+        0,
+        5.052559802847716,
+        0
+      ],
+      "color": "#68625a",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/2.glb",
+        "size": [
+          3.048760414123535,
+          1.8989749141037464,
+          2.479071617126465
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_1_plant_0",
+      "type": "box",
+      "role": "plant",
+      "variant": 5,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -22.59651962300797,
+        2.742939067149678,
+        -8.896494886040045
+      ],
+      "size": [
+        0.8302958962495751,
+        0.6858781342993555,
+        0.8521048018941656
+      ],
+      "rot": [
+        0,
+        1.4251127885021952,
+        0
+      ],
+      "color": "#74855c",
+      "name": "木立の足元の低木",
+      "modelDimensions": {
+        "path": "/plant/5.glb",
+        "size": [
+          1.9148447513580322,
+          1.5817856639623642,
+          1.9651408791542053
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_1_plant_1",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -4.865413744091796,
+        2.7207859978517055,
+        2.1261845835276176
+      ],
+      "size": [
+        0.7914166811155156,
+        0.6415719957034102,
+        0.7241128335312011
+      ],
+      "rot": [
+        0,
+        2.754143674738926,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_1_plant_2",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -24.8391702408065,
+        2.8000000000000003,
+        -6.824724756039239
+      ],
+      "size": [
+        0.9868469152838479,
+        0.8,
+        0.9029232427606749
+      ],
+      "rot": [
+        0,
+        6.179930135330079,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_2",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        -15.5,
+        1.2000000000000002,
+        -22.29
+      ],
+      "size": [
+        25,
+        6.4,
+        15.42
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#968d74",
+      "color2": "#6e685f",
+      "name": "西岸の3段目の地形",
+      "terrainProfile": {
+        "seed": 34886,
+        "relief": 0,
+        "edgeRoughness": 0.03,
+        "cliffRelief": 0.1125,
+        "outerInset": 0.04178636623879515,
+        "shoreline": {
+          "side": 1,
+          "sections": [
+            [
+              -0.5,
+              0
+            ],
+            [
+              -0.4166666666666667,
+              0
+            ],
+            [
+              -0.33333333333333337,
+              0
+            ],
+            [
+              -0.25,
+              0
+            ],
+            [
+              -0.16666666666666669,
+              0
+            ],
+            [
+              -0.08333333333333331,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0.08333333333333337,
+              0
+            ],
+            [
+              0.16666666666666663,
+              0
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.41666666666666663,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bank_0_2_direction_-1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -12.87,
+        4.425000000000001,
+        -22.66
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        -2.356194490192345,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "展望地点の橋へ向かう道しるべ"
+    },
+    {
+      "id": "bank_0_2_direction_1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        -12.87,
+        4.425000000000001,
+        -21.919999999999998
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        -0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "展望地点の橋へ向かう道しるべ"
+    },
+    {
+      "id": "bank_0_2_rock_0",
+      "type": "box",
+      "role": "rock",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        -7.549393048975617,
+        5.382403326810394,
+        -17.133456201622636
+      ],
+      "size": [
+        2.9011162240586312,
+        1.9648066536207869,
+        2.9486402386423047
+      ],
+      "rot": [
+        0,
+        6.090169216816102,
+        0
+      ],
+      "color": "#78726a",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/1.glb",
+        "size": [
+          3.4200847148895264,
+          2.3162826597690582,
+          3.476110100746155
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_2_tree_1",
+      "type": "box",
+      "role": "tree",
+      "variant": 11,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        -25.610496008303016,
+        6.15,
+        -28.166324448673052
+      ],
+      "size": [
+        2.940997191555522,
+        3.5,
+        2.9409974992456847
+      ],
+      "rot": [
+        0,
+        0.008403734369268277,
+        0
+      ],
+      "color": "#697b4f",
+      "name": "外縁の木立",
+      "modelDimensions": {
+        "path": "/tree/11.glb",
+        "size": [
+          4.557756185531616,
+          3.6258081197738647,
+          4.557756662368774
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_2_rock_2",
+      "type": "box",
+      "role": "rock",
+      "variant": 3,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        -23.40052312752232,
+        6.056916692840261,
+        -16.985213528860733
+      ],
+      "size": [
+        2.8676623078096077,
+        3.313833385680522,
+        2.887344013795003
+      ],
+      "rot": [
+        0,
+        2.799135964574107,
+        0
+      ],
+      "color": "#656058",
+      "name": "展望地の岩群",
+      "modelDimensions": {
+        "path": "/rock/3.glb",
+        "size": [
+          4.818166732788086,
+          5.56781101226807,
+          4.851235389709473
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_2_plant_0",
+      "type": "box",
+      "role": "plant",
+      "variant": 5,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -23.331055477612026,
+        4.745824600771136,
+        -27.03565836802577
+      ],
+      "size": [
+        0.8372821132014643,
+        0.69164920154227,
+        0.8592745217960328
+      ],
+      "rot": [
+        0,
+        3.6621737563965744,
+        0
+      ],
+      "color": "#74855c",
+      "name": "木立の足元の低木",
+      "modelDimensions": {
+        "path": "/plant/5.glb",
+        "size": [
+          1.9148447513580322,
+          1.5817856639623642,
+          1.9651408791542053
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_2_plant_1",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -9.952149731226612,
+        4.800000000000001,
+        -18.18538656980478
+      ],
+      "size": [
+        0.9868469152838479,
+        0.8,
+        0.9029232427606749
+      ],
+      "rot": [
+        0,
+        1.652493795925269,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_0_2_plant_2",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        -20.600293531327107,
+        4.700355230475224,
+        -16.545597240083133
+      ],
+      "size": [
+        0.7410115817096085,
+        0.6007104609504469,
+        0.6779942967020465
+      ],
+      "rot": [
+        0,
+        2.149844284820878,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        15.5,
+        -0.8,
+        18.775000000000006
+      ],
+      "size": [
+        25,
+        2.4,
+        22.450000000000003
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#898167",
+      "color2": "#6e685f",
+      "name": "東岸の1段目の地形",
+      "terrainProfile": {
+        "seed": 34915,
+        "relief": 0,
+        "edgeRoughness": 0.03,
+        "cliffRelief": 0.1125,
+        "outerInset": 0.023963562460127073,
+        "shoreline": {
+          "side": -1,
+          "sections": [
+            [
+              -0.5,
+              0
+            ],
+            [
+              -0.4166666666666667,
+              0
+            ],
+            [
+              -0.33333333333333337,
+              0
+            ],
+            [
+              -0.25,
+              0
+            ],
+            [
+              -0.16666666666666669,
+              0
+            ],
+            [
+              -0.08333333333333331,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0.08333333333333337,
+              0
+            ],
+            [
+              0.16666666666666663,
+              0
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.41666666666666663,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bank_1_0_stairs",
+      "type": "box",
+      "role": "climb",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Climb",
+      "pos": [
+        15.5,
+        1.4,
+        6.300000000000004
+      ],
+      "size": [
+        3,
+        2,
+        2.5
+      ],
+      "rot": [
+        0,
+        3.141592653589793,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上の地形へ登る階段"
+    },
+    {
+      "id": "bank_1_0_stair_base",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        15.5,
+        -0.8,
+        6.300000000000004
+      ],
+      "size": [
+        3,
+        2.4,
+        2.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "color2": "#6e685f",
+      "name": "階段下の岩盤"
+    },
+    {
+      "id": "bank_1_0_direction_-1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.13,
+        0.42499999999999993,
+        10.220000000000004
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        -0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_1_0_direction_1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.87,
+        0.42499999999999993,
+        10.220000000000004
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_1_0_stair_post_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        13.4,
+        1.075,
+        8.850000000000005
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_1_0_stair_cap_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        13.4,
+        1.8199999999999998,
+        8.850000000000005
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_1_0_stair_post_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        17.6,
+        1.075,
+        8.850000000000005
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_1_0_stair_cap_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        17.6,
+        1.82,
+        8.850000000000005
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_1_0_rock_0",
+      "type": "box",
+      "role": "rock",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        6.063535254448652,
+        1.2778301369357945,
+        27.83742635136145
+      ],
+      "size": [
+        2.8186720655839888,
+        1.755660273871589,
+        2.2919773831376413
+      ],
+      "rot": [
+        0,
+        0.26863850836359154,
+        0
+      ],
+      "color": "#6a645b",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/2.glb",
+        "size": [
+          3.048760414123535,
+          1.8989749141037464,
+          2.479071617126465
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0_tree_1",
+      "type": "box",
+      "role": "tree",
+      "variant": 11,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        21.86249696277082,
+        3.028710886836052,
+        10.874627616601536
+      ],
+      "size": [
+        4.557756185531616,
+        5.257421773672104,
+        4.557756662368774
+      ],
+      "rot": [
+        0,
+        0.049031390559938486,
+        0
+      ],
+      "color": "#687a4e",
+      "name": "外縁の木立",
+      "modelDimensions": {
+        "path": "/tree/11.glb",
+        "size": [
+          4.557756185531616,
+          3.6258081197738647,
+          4.557756662368774
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0_tree_2",
+      "type": "box",
+      "role": "tree",
+      "variant": 4,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        25.354625954292715,
+        4.15,
+        26.00103215091257
+      ],
+      "size": [
+        4.3378615208230915,
+        7.5,
+        4.208650722550847
+      ],
+      "rot": [
+        0,
+        1.569342151114071,
+        0
+      ],
+      "color": "#64754b",
+      "name": "崖際の木立",
+      "modelDimensions": {
+        "path": "/tree/4.glb",
+        "size": [
+          4.609691879297671,
+          6.065847865821388,
+          4.472384137993814
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0_rock_3",
+      "type": "box",
+      "role": "rock",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        5.5320230554789305,
+        1.2153620962399345,
+        24.335087081561337
+      ],
+      "size": [
+        2.618090069258585,
+        1.6307241924798692,
+        2.128875969299642
+      ],
+      "rot": [
+        0,
+        2.041172985013616,
+        0
+      ],
+      "color": "#6d675e",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/2.glb",
+        "size": [
+          3.048760414123535,
+          1.8989749141037464,
+          2.479071617126465
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0_plant_0",
+      "type": "box",
+      "role": "plant",
+      "variant": 5,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        25.508480840444886,
+        0.7480862352311963,
+        11.916562551130559
+      ],
+      "size": [
+        0.8427577967583505,
+        0.6961724704623923,
+        0.8648940319893882
+      ],
+      "rot": [
+        0,
+        1.3399662076567613,
+        0
+      ],
+      "color": "#74855c",
+      "name": "木立の足元の低木",
+      "modelDimensions": {
+        "path": "/plant/5.glb",
+        "size": [
+          1.9148447513580322,
+          1.5817856639623642,
+          1.9651408791542053
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0_plant_1",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        24.100537262993424,
+        0.7939812870447565,
+        22.784999581971988
+      ],
+      "size": [
+        0.9719980444991961,
+        0.7879625740895136,
+        0.8893371532136901
+      ],
+      "rot": [
+        0,
+        5.1905897838476065,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_0_plant_2",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        8.708711113381572,
+        0.6725590920334806,
+        27.877741512230976
+      ],
+      "size": [
+        0.6724352480145172,
+        0.5451181840669614,
+        0.6152498480569392
+      ],
+      "rot": [
+        0,
+        1.875346723718508,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_1",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        15.5,
+        0.19999999999999996,
+        -3.514999999999997
+      ],
+      "size": [
+        25,
+        4.4,
+        17.130000000000003
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#8f866b",
+      "color2": "#6e685f",
+      "name": "東岸の2段目の地形",
+      "terrainProfile": {
+        "seed": 34952,
+        "relief": 0,
+        "edgeRoughness": 0.03,
+        "cliffRelief": 0.1125,
+        "outerInset": 0.05064918636706121,
+        "shoreline": {
+          "side": -1,
+          "sections": [
+            [
+              -0.5,
+              0
+            ],
+            [
+              -0.4166666666666667,
+              0
+            ],
+            [
+              -0.33333333333333337,
+              0
+            ],
+            [
+              -0.25,
+              0
+            ],
+            [
+              -0.16666666666666669,
+              0
+            ],
+            [
+              -0.08333333333333331,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0.08333333333333337,
+              0
+            ],
+            [
+              0.16666666666666663,
+              0
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.41666666666666663,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        },
+        "trail": {
+          "width": 1.8,
+          "points": [
+            [
+              1.4695761589768237e-17,
+              -0.27
+            ],
+            [
+              0.06211657082460498,
+              -0.2607999730980484
+            ],
+            [
+              0.11999999999999997,
+              -0.23382685902179845
+            ],
+            [
+              0.16970562748477142,
+              -0.19091883092036782
+            ],
+            [
+              0.20784609690826528,
+              -0.135
+            ],
+            [
+              0.2318221983093764,
+              -0.06988114217768059
+            ],
+            [
+              0.24,
+              0
+            ],
+            [
+              0.23182219830937636,
+              0.06988114217768064
+            ],
+            [
+              0.20784609690826528,
+              0.13499999999999995
+            ],
+            [
+              0.16970562748477142,
+              0.19091883092036782
+            ],
+            [
+              0.11999999999999997,
+              0.23382685902179845
+            ],
+            [
+              0.06211657082460503,
+              0.2607999730980484
+            ],
+            [
+              1.4695761589768237e-17,
+              0.27
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bank_1_1_stairs",
+      "type": "box",
+      "role": "climb",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Climb",
+      "pos": [
+        15.5,
+        3.4,
+        -13.329999999999998
+      ],
+      "size": [
+        3,
+        2,
+        2.5
+      ],
+      "rot": [
+        0,
+        3.141592653589793,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上の地形へ登る階段"
+    },
+    {
+      "id": "bank_1_1_stair_base",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        15.5,
+        0.19999999999999996,
+        -13.329999999999998
+      ],
+      "size": [
+        3,
+        4.4,
+        2.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "color2": "#6e685f",
+      "name": "階段下の岩盤"
+    },
+    {
+      "id": "bank_1_1_plaza",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.5,
+        2.4200000000000004,
+        -3.514999999999997
+      ],
+      "size": [
+        7.2,
+        0.12,
+        4.4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#817c74",
+      "name": "木立の休憩広場"
+    },
+    {
+      "id": "bank_1_1_seat_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        12.55,
+        2.7050000000000005,
+        -5.014999999999997
+      ],
+      "size": [
+        0.8,
+        0.45,
+        0.65
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#817c74",
+      "name": "広場脇の石の腰掛け"
+    },
+    {
+      "id": "bank_1_1_seat_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        18.45,
+        2.7050000000000005,
+        -2.014999999999997
+      ],
+      "size": [
+        0.8,
+        0.45,
+        0.65
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#817c74",
+      "name": "広場脇の石の腰掛け"
+    },
+    {
+      "id": "bank_1_1_direction_-1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.13,
+        2.4250000000000003,
+        -9.409999999999998
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        -0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_1_1_direction_1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.87,
+        2.4250000000000003,
+        -9.409999999999998
+      ],
+      "size": [
+        0.16,
+        0.15,
+        0.78
+      ],
+      "rot": [
+        0,
+        0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "階段へ向かう道しるべ"
+    },
+    {
+      "id": "bank_1_1_stair_post_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        13.4,
+        3.075,
+        -10.779999999999998
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_1_1_stair_cap_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        13.4,
+        3.8200000000000003,
+        -10.779999999999998
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_1_1_stair_post_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        17.6,
+        3.075,
+        -10.779999999999998
+      ],
+      "size": [
+        0.38,
+        1.35,
+        0.38
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "上り階段の石の目印"
+    },
+    {
+      "id": "bank_1_1_stair_cap_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        17.6,
+        3.8200000000000003,
+        -10.779999999999998
+      ],
+      "size": [
+        0.56,
+        0.14,
+        0.56
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d0bc82",
+      "name": "上り階段の金色の笠石"
+    },
+    {
+      "id": "bank_1_1_tree_1",
+      "type": "box",
+      "role": "tree",
+      "variant": 4,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        24.989123180042952,
+        6.130744423700447,
+        1.594728464494649
+      ],
+      "size": [
+        3.441284255970162,
+        7.4614888474008945,
+        3.3387795808759604
+      ],
+      "rot": [
+        0,
+        0.028757301902767634,
+        0
+      ],
+      "color": "#697b4f",
+      "name": "崖際の木立",
+      "modelDimensions": {
+        "path": "/tree/4.glb",
+        "size": [
+          4.609691879297671,
+          6.065847865821388,
+          4.472384137993814
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_1_rock_2",
+      "type": "box",
+      "role": "rock",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        4.9163344469852746,
+        3.223456440636485,
+        1.462113735353392
+      ],
+      "size": [
+        2.6440806356333195,
+        1.6469128812729692,
+        2.1500099603847267
+      ],
+      "rot": [
+        0,
+        3.4370360884975963,
+        0
+      ],
+      "color": "#767068",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/2.glb",
+        "size": [
+          3.048760414123535,
+          1.8989749141037464,
+          2.479071617126465
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_1_plant_0",
+      "type": "box",
+      "role": "plant",
+      "variant": 5,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        21.993070544050315,
+        2.750971768852654,
+        1.7018985068107462
+      ],
+      "size": [
+        0.8497440137102398,
+        0.7019435377053069,
+        0.8720637518912554
+      ],
+      "rot": [
+        0,
+        3.57702717555114,
+        0
+      ],
+      "color": "#74855c",
+      "name": "木立の足元の低木",
+      "modelDimensions": {
+        "path": "/plant/5.glb",
+        "size": [
+          1.9148447513580322,
+          1.5817856639623642,
+          1.9651408791542053
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_1_plant_1",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        5.309258230997875,
+        2.8000000000000003,
+        3.797020200804372
+      ],
+      "size": [
+        0.9868469152838479,
+        0.8,
+        0.9029232427606749
+      ],
+      "rot": [
+        0,
+        5.736192994434185,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_2",
+      "type": "box",
+      "role": "landform",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landform",
+      "pos": [
+        15.5,
+        1.2000000000000002,
+        -22.29
+      ],
+      "size": [
+        25,
+        6.4,
+        15.42
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#968d74",
+      "color2": "#6e685f",
+      "name": "東岸の3段目の地形",
+      "terrainProfile": {
+        "seed": 34989,
+        "relief": 0,
+        "edgeRoughness": 0.03,
+        "cliffRelief": 0.1125,
+        "outerInset": 0.041161612341832195,
+        "shoreline": {
+          "side": -1,
+          "sections": [
+            [
+              -0.5,
+              0
+            ],
+            [
+              -0.4166666666666667,
+              0
+            ],
+            [
+              -0.33333333333333337,
+              0
+            ],
+            [
+              -0.25,
+              0
+            ],
+            [
+              -0.16666666666666669,
+              0
+            ],
+            [
+              -0.08333333333333331,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0.08333333333333337,
+              0
+            ],
+            [
+              0.16666666666666663,
+              0
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.41666666666666663,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "bank_1_2_plaza",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.5,
+        4.420000000000001,
+        -26.145
+      ],
+      "size": [
+        3.6,
+        0.12,
+        3.6
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "高台の展望広場"
+    },
+    {
+      "id": "bank_1_2_approach",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.5,
+        4.420000000000001,
+        -23.3175
+      ],
+      "size": [
+        1.8,
+        0.12,
+        2.0549999999999997
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "橋から広場へ続く石の小道"
+    },
+    {
+      "id": "bank_1_2_curb_-1_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        13.84,
+        4.6000000000000005,
+        -27.345
+      ],
+      "size": [
+        0.18,
+        0.24,
+        1.2
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "展望広場の石の縁取り"
+    },
+    {
+      "id": "bank_1_2_curb_-1_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        13.84,
+        4.6000000000000005,
+        -24.945
+      ],
+      "size": [
+        0.18,
+        0.24,
+        1.2
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "展望広場の石の縁取り"
+    },
+    {
+      "id": "bank_1_2_curb_1_-1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        17.16,
+        4.6000000000000005,
+        -27.345
+      ],
+      "size": [
+        0.18,
+        0.24,
+        1.2
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "展望広場の石の縁取り"
+    },
+    {
+      "id": "bank_1_2_curb_1_1",
+      "type": "box",
+      "role": "wall",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Wall",
+      "pos": [
+        17.16,
+        4.6000000000000005,
+        -24.945
+      ],
+      "size": [
+        0.18,
+        0.24,
+        1.2
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "展望広場の石の縁取り"
+    },
+    {
+      "id": "bank_1_2_landmark_base",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        18.7,
+        4.42,
+        -26.145
+      ],
+      "size": [
+        2.2,
+        0.1200000000000001,
+        2.2
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#97928c",
+      "name": "展望塔の石の台座"
+    },
+    {
+      "id": "bank_1_2_landmark",
+      "type": "box",
+      "role": "landmark",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Landmark",
+      "pos": [
+        18.7,
+        7.33,
+        -26.145
+      ],
+      "size": [
+        1.586897684787705,
+        5.7,
+        1.6685631357822959
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#6e685f",
+      "name": "対岸からも見える展望塔",
+      "modelDimensions": {
+        "path": "/landmark/2.glb",
+        "size": [
+          1.3776782751083374,
+          4.948501874692738,
+          1.448576807975769
+        ],
+        "defaultScale": 2
+      }
+    },
+    {
+      "id": "bank_1_2_direction_-1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.13,
+        4.53,
+        -23.875
+      ],
+      "size": [
+        0.16,
+        0.1,
+        0.78
+      ],
+      "rot": [
+        0,
+        -0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "展望広場へ向かう道しるべ"
+    },
+    {
+      "id": "bank_1_2_direction_1",
+      "type": "box",
+      "role": "corridor",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Corridor",
+      "pos": [
+        15.87,
+        4.53,
+        -23.875
+      ],
+      "size": [
+        0.16,
+        0.1,
+        0.78
+      ],
+      "rot": [
+        0,
+        0.7853981633974483,
+        0
+      ],
+      "color": "#cbb574",
+      "name": "展望広場へ向かう道しるべ"
+    },
+    {
+      "id": "bank_1_2_rock_0",
+      "type": "box",
+      "role": "rock",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        4.835450286976993,
+        5.23206470317665,
+        -17.598478619421087
+      ],
+      "size": [
+        2.457154148377796,
+        1.664129406353298,
+        2.4974054932268746
+      ],
+      "rot": [
+        0,
+        4.913238688386934,
+        0
+      ],
+      "color": "#706a61",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/1.glb",
+        "size": [
+          3.4200847148895264,
+          2.3162826597690582,
+          3.476110100746155
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_2_tree_1",
+      "type": "box",
+      "role": "tree",
+      "variant": 11,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Tree",
+      "pos": [
+        25.027050712145865,
+        6.165889616920067,
+        -27.119410665252616
+      ],
+      "size": [
+        2.6943529777328465,
+        3.5317792338401324,
+        2.6943532596188375
+      ],
+      "rot": [
+        0,
+        4.297096507020515,
+        0
+      ],
+      "color": "#6f8056",
+      "name": "外縁の木立",
+      "modelDimensions": {
+        "path": "/tree/11.glb",
+        "size": [
+          4.557756185531616,
+          3.6258081197738647,
+          4.557756662368774
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_2_rock_2",
+      "type": "box",
+      "role": "rock",
+      "variant": 3,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        25.00624535046518,
+        6.1000000000000005,
+        -17.48834191678483
+      ],
+      "size": [
+        2.942227538862946,
+        3.4,
+        2.9624210104597695
+      ],
+      "rot": [
+        0,
+        3.2652742931065255,
+        0
+      ],
+      "color": "#68625a",
+      "name": "展望地の岩群",
+      "modelDimensions": {
+        "path": "/rock/3.glb",
+        "size": [
+          4.818166732788086,
+          5.56781101226807,
+          4.851235389709473
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_2_rock_3",
+      "type": "box",
+      "role": "rock",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Rock",
+      "pos": [
+        8.98090317286551,
+        5.3479484405887945,
+        -17.623748392664083
+      ],
+      "size": [
+        3.043818703272622,
+        1.8958968811775887,
+        2.475053310193
+      ],
+      "rot": [
+        0,
+        3.9913209074280087,
+        0
+      ],
+      "color": "#6e6860",
+      "name": "岸辺の岩群",
+      "modelDimensions": {
+        "path": "/rock/2.glb",
+        "size": [
+          3.048760414123535,
+          1.8989749141037464,
+          2.479071617126465
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_2_plant_0",
+      "type": "box",
+      "role": "plant",
+      "variant": 5,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        22.433637526750363,
+        4.7538573024741115,
+        -27.79809326947185
+      ],
+      "size": [
+        0.856730230662129,
+        0.7077146049482215,
+        0.8792334717931226
+      ],
+      "rot": [
+        0,
+        5.814088143445519,
+        0
+      ],
+      "color": "#74855c",
+      "name": "木立の足元の低木",
+      "modelDimensions": {
+        "path": "/plant/5.glb",
+        "size": [
+          1.9148447513580322,
+          1.5817856639623642,
+          1.9651408791542053
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "bank_1_2_plant_2",
+      "type": "box",
+      "role": "plant",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Plant",
+      "pos": [
+        22.22260906331991,
+        4.800000000000001,
+        -18.201881645867868
+      ],
+      "size": [
+        0.9868469152838479,
+        0.8,
+        0.9029232427606749
+      ],
+      "rot": [
+        0,
+        1.231643379324735,
+        0
+      ],
+      "color": "#74855c",
+      "name": "岩と木立に沿う草",
+      "modelDimensions": {
+        "path": "/plant/1.glb",
+        "size": [
+          1.32218599319458,
+          1.0718468874692917,
+          1.2097443342208862
+        ],
+        "defaultScale": 1
+      }
+    },
+    {
+      "id": "nature_bridge_0",
+      "type": "box",
+      "role": "bridge",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Bridge",
+      "pos": [
+        0,
+        0.30000000000000004,
+        18.775000000000006
+      ],
+      "size": [
+        6.4,
+        0.2,
+        4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a68a62",
+      "name": "両岸をつなぐ木の橋"
+    },
+    {
+      "id": "nature_bridge_0_rail_-1",
+      "type": "box",
+      "role": "barrier",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Barrier",
+      "pos": [
+        0,
+        0.9500000000000001,
+        16.935000000000006
+      ],
+      "size": [
+        6.2,
+        1.1,
+        0.22
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a68a62",
+      "name": "橋の木製欄干"
+    },
+    {
+      "id": "nature_bridge_0_rail_1",
+      "type": "box",
+      "role": "barrier",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Barrier",
+      "pos": [
+        0,
+        0.9500000000000001,
+        20.615000000000006
+      ],
+      "size": [
+        6.2,
+        1.1,
+        0.22
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a68a62",
+      "name": "橋の木製欄干"
+    },
+    {
+      "id": "nature_bridge_2",
+      "type": "box",
+      "role": "bridge",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Bridge",
+      "pos": [
+        0,
+        4.300000000000001,
+        -22.29
+      ],
+      "size": [
+        6.4,
+        0.2,
+        4
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a68a62",
+      "name": "両岸をつなぐ木の橋"
+    },
+    {
+      "id": "nature_bridge_2_rail_-1",
+      "type": "box",
+      "role": "barrier",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Barrier",
+      "pos": [
+        0,
+        4.95,
+        -24.13
+      ],
+      "size": [
+        6.2,
+        1.1,
+        0.22
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a68a62",
+      "name": "橋の木製欄干"
+    },
+    {
+      "id": "nature_bridge_2_rail_1",
+      "type": "box",
+      "role": "barrier",
+      "variant": 2,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Barrier",
+      "pos": [
+        0,
+        4.95,
+        -20.45
+      ],
+      "size": [
+        6.2,
+        1.1,
+        0.22
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a68a62",
+      "name": "橋の木製欄干"
+    },
+    {
+      "id": "nature_spawn",
+      "type": "box",
+      "role": "spawn",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Spawn",
+      "pos": [
+        -15.5,
+        0.5299999999999999,
+        24.387500000000006
+      ],
+      "size": [
+        1.5,
+        0.1,
+        1.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#52c6b5",
+      "name": "川沿いのスタート"
+    },
+    {
+      "id": "nature_goal",
+      "type": "box",
+      "role": "goal",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Goal",
+      "pos": [
+        15.5,
+        4.630000000000001,
+        -26.145
+      ],
+      "size": [
+        1.5,
+        0.3,
+        1.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e5c46c",
+      "name": "東岸の展望地点"
+    },
+    {
+      "id": "bank_0_1_checkpoint",
+      "type": "box",
+      "role": "checkpoint",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Checkpoint",
+      "pos": [
+        -15.5,
+        2.5300000000000002,
+        -3.514999999999997
+      ],
+      "size": [
+        1.5,
+        0.1,
+        1.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#66b5ce",
+      "name": "中段の休憩地点"
+    },
+    {
+      "id": "bank_1_1_checkpoint",
+      "type": "box",
+      "role": "checkpoint",
+      "variant": 1,
+      "material": 1,
+      "customModelUrl": null,
+      "prefab_name": "Prefab_Checkpoint",
+      "pos": [
+        15.5,
+        2.5300000000000002,
+        -3.514999999999997
+      ],
+      "size": [
+        1.5,
+        0.1,
+        1.5
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "color": "#66b5ce",
+      "name": "中段の休憩地点"
+    }
+  ],
+  "logs": {
+    "participantId": "User_01",
+    "aiGenerateCount": 1,
+    "manualEditCount": 0,
+    "undoCount": 0,
+    "redoCount": 0,
+    "generationTimes": [
+      208.71
+    ],
+    "promptHistory": [
+      "幅60m、奥行64m。一段の高さ2m。水なし。川筋は直線。低地を広く。奥の岩壁はなし。岩と植生は少なめ。草地は平坦。"
+    ]
+  },
+  "aiReview": null
+}

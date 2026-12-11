@@ -1,0 +1,101 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "40",
+        "evidence": "幅40m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "40",
+        "evidence": "奥行40m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "石畳の広場を表現する",
+        "source": "theme",
+        "evidence": "石畳の広場"
+      },
+      {
+        "description": "起伏のない平らな広場にする",
+        "source": "request",
+        "evidence": "平らな"
+      },
+      {
+        "description": "建物を配置しない",
+        "source": "request",
+        "evidence": "建物は不要"
+      }
+    ],
+    "spatialStrategy": "幅40m、奥行40mの広場全体を一つの平坦な石畳の地面として構成する。起伏や追加の構造物は配置せず、開放的な空間を維持する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        40,
+        40
+      ],
+      "spatial_plan": "地面40x40を中央(0,0,0)に配置する。ユーザーの要求通り、起伏は付けず、平坦な石畳の広場として設計する。建物も不要とされているため、他のオブジェクトは配置しない。",
+      "overall_intent": "ユーザーの要求に基づき、幅40m、奥行40mの平坦な石畳の広場をシンプルに作成する。起伏や建物を排除し、広々とした空間を提供する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_01",
+          "reason": "ユーザーの要求する広場のサイズと平坦な地面の基盤として配置。"
+        }
+      ],
+      "tradeoffs": []
+    },
+    "objects": [
+      {
+        "id": "ground_01",
+        "name": "stone_paved_plaza",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          40,
+          0.1,
+          40
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#808080"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": false,
+      "baseHeight": 0,
+      "material": "paving",
+      "surfaceColor": "#A9A9A9",
+      "hills": [],
+      "ridges": [],
+      "pads": [],
+      "paths": []
+    }
+  }
+}

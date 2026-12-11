@@ -1,0 +1,199 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m、奥行56m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m、奥行56m。"
+      },
+      {
+        "kind": "count",
+        "role": "water",
+        "targetRole": "water",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "その手前を流れる小川を作る。"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "小川には橋をかける。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "奥へ向かって3段に高くなる段々の丘を構築する",
+        "source": "request",
+        "evidence": "奥へ向かって3段に高くなる段々の丘"
+      },
+      {
+        "description": "段々の丘の手前を流れる小川を作り、橋を架ける",
+        "source": "request",
+        "evidence": "その手前を流れる小川を作る。小川には橋をかける。"
+      }
+    ],
+    "spatialStrategy": "幅56m、奥行56mの地面を配置し、北側に奥へ向かって3段に高くなる段丘(terraces)を配置する。南側手前エリアには東西に流れる小川(rivers)を配置し、中央付近に川を渡る橋(bridge)を架ける。建物は配置せず、自然の風景と段丘・小川・橋の構造美を重視する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        56,
+        56
+      ],
+      "spatial_plan": "地面56x56を基準とする。北側(-Z側)に幅40、奥行30の3段の段丘(terraces)を配置し、奥へ向かって段階的に高くする。南側(+Z側)に東西方向の小川(rivers)を幅6mで配置し、小川を跨ぐように中央にbridgeを配置する。歩行用パスで段丘へのアクセスを確保する。",
+      "overall_intent": "奥に向かって3段に高くなる段々の丘と、その手前を流れる小川、および小川に架かる橋を美しく調和させる。",
+      "key_decisions": [
+        {
+          "object_id": "ground_base",
+          "reason": "ステージ全体の基準となる56x56の地面"
+        },
+        {
+          "object_id": "river_stream",
+          "reason": "手前を流れる小川をriversで表現"
+        },
+        {
+          "object_id": "crossing_bridge",
+          "reason": "小川を安全に渡るための橋"
+        }
+      ],
+      "tradeoffs": [
+        "建物不要の指示に忠実に従い、人工物を最小限に抑えて自然景観を優先した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          56,
+          1,
+          56
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57"
+      },
+      {
+        "id": "crossing_bridge",
+        "name": "小川の橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          0.2,
+          5
+        ],
+        "size": [
+          6,
+          0.4,
+          10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8b5a2b",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4c995f",
+      "hills": [],
+      "ridges": [],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 15,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 5,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -5,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -15,
+              "height": 3
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": -28,
+              "z": 5
+            },
+            {
+              "x": 28,
+              "z": 5
+            }
+          ]
+        }
+      ],
+      "terraces": [
+        {
+          "x": 0,
+          "z": -15,
+          "width": 40,
+          "depth": 26,
+          "direction": "north",
+          "levels": 3,
+          "rise": 1.5,
+          "height": 1
+        }
+      ],
+      "formations": []
+    }
+  }
+}

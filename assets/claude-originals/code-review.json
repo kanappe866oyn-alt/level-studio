@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "sha256": "0cc1b5544e06aa76d78bf5a81cc8299bf3ed34afab1e32a44441a0a7524aea2b",
+  "parts": [
+    {
+      "id": "timber_market_stall",
+      "sha256": "88b2ed9b11976b7bc5a11f05cd2f518ba6e4eced7eca4d33818dd1c6820b3e2d",
+      "previousModelSha256": "ff7ad4d21b8ce854e7d02d64c637a2e83dc8ccff518640e2a98b0be0ef398719"
+    },
+    {
+      "id": "stone_courtyard_fountain",
+      "sha256": "67829b0a6a1559b6a636333196fd360667f9fee1c7265d9c2bdbfc2d5ef4ace5"
+    },
+    {
+      "id": "curved_public_shelter",
+      "sha256": "a91858faaa9144abd3a271f999bf6b263f437ceb3692647c742cd138ca2a6fa5"
+    }
+  ],
+  "note": "収集用ヘルパーは固定の3ファイルを参照。各制作コードは個別のレビューとハッシュを確認済み。"
+}

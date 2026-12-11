@@ -1,0 +1,7 @@
+【未実行】このコードはNode.js環境で `node timber_market_stall.mjs`（またはpackage.jsonに `"type":"module"` を設定の上 `node timber_market_stall.js`）として実行してください。three.js と GLTFExporter が node_modules に存在する必要があります。実行されていないため sha256・三角形数・bounds の実測値はマニフェストに記録されておらず、GLBファイルも未生成です。
+
+【設計概要】
+- 部材: 4本の角柱（前2.8m/後2.2m）、5本の上部梁フレーム、傾斜した布の日よけ（PlaneGeometry頂点変位でスロープ表現）、カウンター天板+幕板+底棚+4脚、背面3段棚+3本縦支柱、カウンター上5個+棚2段各4個=合計13個の商品箱
+- 素材: wood_post（暗褐色 rough=0.88）、wood_plank（中褐色 rough=0.82）、cloth_awning（砂黄色 rough=0.96 DoubleSide）、wood_crate（濃褐色 rough=0.90）= 計4マテリアル
+- 推定三角形数: BoxGeometry各12三角形 × 約40メッシュ + Plane約48三角形 = 約530三角形（12000以下）
+- 単位m、Y-up、+Z正面、XZ中心0、minY=0へ移動後エクスポート

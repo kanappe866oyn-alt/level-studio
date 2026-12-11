@@ -1,0 +1,34 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "formation_1_3",
+          "formation_1_4",
+          "formation_1_5"
+        ],
+        "detail": "北側に高い岩山（岩壁）が複数配置されており、条件を満たしています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "river_1",
+          "bridge_main"
+        ],
+        "detail": "中央を東西に川が流れ、その上に橋が1本かけられています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "南側に広場が構築され、地形のパスデータにより広場から橋まで歩ける道が通されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

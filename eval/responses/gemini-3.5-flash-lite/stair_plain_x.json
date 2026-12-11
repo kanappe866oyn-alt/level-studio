@@ -1,0 +1,188 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m、奥行48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m、奥行48m"
+      },
+      {
+        "kind": "height",
+        "role": "platform",
+        "targetRole": "platform",
+        "comparison": "exact",
+        "value": "4",
+        "evidence": "高さ4mの台地"
+      },
+      {
+        "kind": "width",
+        "role": "climb",
+        "targetRole": "climb",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "幅3mの階段"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "建物を1棟置く"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "高さ4mの台地の上に平らな広場を作り、幅3mの階段で登れるようにする。台地の上には建物を1棟置く。",
+        "source": "request",
+        "evidence": "幅48m、奥行48m。高さ4mの台地の上に平らな広場を作り、幅3mの階段で登れるようにする。台地の上には建物を1棟置く。"
+      }
+    ],
+    "spatialStrategy": "48x48mのグラウンドの中央に高さ4m、広さ24x24mの台地(platform)を配置する。台地の南側に幅3mの直線階段(climb)を接続し、地上から台地上の広場へアクセスできるようにする。台地上の広場にはvariant1の建物(building)を1棟配置し、周囲に十分な余白と動線を確保する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        48
+      ],
+      "spatial_plan": "地面サイズ48x48 -> ground=(0,0), size=[48, 1, 48]。台地platform=(0, 2, -2), size=[24, 4, 24], surfaceY=4。階段climb=(0, 2, 11), size=[3, 4, 6], stairFrom=ground, stairTo=platform。建物building=(0, 4.35, -4), size=[10.8, 7.7, 14.6], supportId=platform。",
+      "overall_intent": "48x48mのフィールドに高さ4mの台地と平らな広場を築き、幅3mの階段で安全に登れる構成とする。台地の上には建物を1棟配置し、整然とした景観を作る。",
+      "key_decisions": [
+        {
+          "object_id": "platform_plateau",
+          "reason": "高さ4mの台地と上の広場を形成するため"
+        },
+        {
+          "object_id": "stair_main",
+          "reason": "地上から台地へ幅3mで登る動線を確保するため"
+        },
+        {
+          "object_id": "building_main",
+          "reason": "台地の上に要求された建物を配置するため"
+        }
+      ],
+      "tradeoffs": [
+        "台地と建物のサイズをフィールド中央にバランスよく収めた。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          48,
+          1,
+          48
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "platform_plateau",
+        "name": "Plateau Platform",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          2,
+          -2
+        ],
+        "size": [
+          24,
+          4,
+          24
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "surfaceY": 4,
+        "terrainProfile": {
+          "seed": 1,
+          "relief": 0,
+          "edgeRoughness": 0
+        }
+      },
+      {
+        "id": "stair_main",
+        "name": "Access Stair",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          2,
+          11
+        ],
+        "size": [
+          3,
+          4,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "building_main",
+        "name": "Main Building",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          0,
+          7.85,
+          -4
+        ],
+        "size": [
+          10.8,
+          7.7,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "platform_plateau",
+        "variant": 1
+      }
+    ],
+    "terrainDesign": {
+      "enabled": false,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7c3a",
+      "hills": [],
+      "ridges": [],
+      "pads": [],
+      "paths": []
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。",
+        "source": "request",
+        "evidence": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。"
+      },
+      {
+        "description": "谷の両側は連続した尾根。建物は不要。",
+        "source": "request",
+        "evidence": "谷の両側は連続した尾根。建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅64m奥行64mの地面をベースにし、中央に東西(-Xから+X)へ走る谷をterrainDesignのridgesで形成する。谷の両側には連続した尾根を配置し、谷底には東西を貫くpath（歩ける道）を通す。建物や不要な戦闘設備は配置せず、自然の谷と尾根の景観を重視した自由制作とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。中央(Z=0)に東西(-32m〜+32m)へ延びる谷をridgesにより作成し、南側と北側にそれぞれ高い尾根を配置して谷を挟み込む。谷底の最低標高部に沿って、西端から東端へ抜けるpaths（幅4m）を通す。建物や他のオブジェクトは一切配置しない。",
+      "overall_intent": "自然な谷と連続した尾根、およびその谷底を通る一本の道をミニマルかつ美しく構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "中央の谷と両側の尾根をterrainDesignによって一体的に表現する。"
+        }
+      ],
+      "tradeoffs": [
+        "建物や装飾を一切置かず、テーマである谷と尾根の地形美に集中している。"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#556b2f",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 16,
+          "points": [
+            {
+              "x": -32,
+              "z": -16,
+              "rise": 6
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "rise": 6
+            },
+            {
+              "x": 32,
+              "z": -16,
+              "rise": 6
+            }
+          ]
+        },
+        {
+          "radius": 16,
+          "points": [
+            {
+              "x": -32,
+              "z": 16,
+              "rise": 6
+            },
+            {
+              "x": 0,
+              "z": 16,
+              "rise": 6
+            },
+            {
+              "x": 32,
+              "z": 16,
+              "rise": 6
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "height": -3
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": -3
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "height": -3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

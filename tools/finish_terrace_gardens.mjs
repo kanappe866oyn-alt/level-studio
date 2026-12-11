@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { placeTerrainGardenClusters } from '../src/core/terrainGardenClusters.js';
+import { recheckSpatialStage } from '../src/core/spatialRecheck.js';
+import { validateProjectImport } from '../src/core/projectImport.js';
+import ASSETS from '../src/assets.json' with { type: 'json' };
+
+const source = process.argv[2] || 'output/terrace-crossings-browser.json';
+const target = process.argv[3] || 'output/terrace-gardens.json';
+const project = JSON.parse(fs.readFileSync(source, 'utf8'));
+const design = project.metadata.design_rationale.spatial_design, plan = design.plan;
+const areas = plan.areas.map(a => ({ ...a, x: a.gx * 16, z: a.gz * 16, y: a.level * 4 }));
+const stage = { objects: project.objects, areas, plan };
+const finished = placeTerrainGardenClusters(stage);
+assert.ok(finished.gardenClusters.models > 0);
+assert.deepEqual(finished.objects.slice(0, stage.objects.length), stage.objects);
+assert.deepEqual(placeTerrainGardenClusters(finished).objects, finished.objects);
+const next = { ...project, objects: finished.objects };
+const imported = validateProjectImport(next, ASSETS.SEMANTIC_PREFABS, ASSETS.MODE_CONFIG);
+assert.deepEqual(imported.objects, next.objects);
+const report = recheckSpatialStage(imported.objects, design);
+assert.ok(report.passed, report.issues.join('\n'));
+fs.writeFileSync(target, JSON.stringify(next, null, 2));
+fs.writeFileSync('output/terrace-gardens-report.json', JSON.stringify({ source, target, ...finished.gardenClusters, routes: report.routes, walking: report.terrainJoins.walking, entrances: report.buildingApproaches, report }, null, 2));
+console.log(JSON.stringify({ objects: next.objects.length, ...finished.gardenClusters, routes: report.routes, walking: report.terrainJoins.walking }));

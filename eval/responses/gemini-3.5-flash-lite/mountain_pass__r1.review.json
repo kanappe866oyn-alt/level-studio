@@ -1,0 +1,38 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "北側に高い連続した山並みが尾根および地形として表現され、南側から山へ登る曲がりくねった道が正しく構築されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "道は山の手前の高さ5mの小さな峠の平場に向けて正しく接続され終わっています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建物や不要な建築物は一切配置されていません。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "ground_from_request"
+        ],
+        "detail": "山道のテーマに沿った自然豊かな地形と植栽、道が美しく構成されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

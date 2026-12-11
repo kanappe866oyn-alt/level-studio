@@ -1,0 +1,211 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m、奥行48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m、奥行48m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "左(西)側に2段の段丘の高台を作り、階段で登れるようにする。",
+        "source": "request",
+        "evidence": "左(西)側に2段の段丘の高台を作り、階段で登れるようにする。"
+      },
+      {
+        "description": "右(東)側に川を南北に流し、橋をかける。",
+        "source": "request",
+        "evidence": "右(東)側に川を南北に流し、橋をかける。"
+      }
+    ],
+    "spatialStrategy": "幅48m、奥行48mの地面を配置する。西側にterracesを用いて2段の高台を構築し、stairsで登れるようにする。東側にriversを用いて南北に通る川を流し、その川を跨ぐようにbridgeを配置する。建物は一切配置せず、自然豊かな段丘と川の風景を構成する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        48
+      ],
+      "spatial_plan": "- 地面サイズは48x48m。\n- 西側(x=-12周辺)に2段の高台をterraces(direction: east, levels: 2)で構築し、最上段へ登るための階段(climb)を配置する。\n- 東側(x=12周辺)に南北へ向かう川をriversで流し、中央付近に川を渡る橋(bridge)を配置する。\n- 建物は配置せず、自然地形のみで構成する。",
+      "overall_intent": "左側の2段の段丘と右側の川、そしてそれらを結ぶ動線を自然な配置で構築する。",
+      "key_decisions": [
+        {
+          "object_id": "terraces_west",
+          "reason": "左側に2段の高台を作成するための段丘設定"
+        },
+        {
+          "object_id": "river_east",
+          "reason": "右側に南北へ流れる川を配置"
+        },
+        {
+          "object_id": "bridge_main",
+          "reason": "川を安全に渡るための橋の配置"
+        }
+      ],
+      "tradeoffs": [
+        "建物を含めず、地形と橋による景観美を最優先とした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          48,
+          1,
+          48
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57"
+      },
+      {
+        "id": "upper_terrace_platform",
+        "name": "段丘上段の平場",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          -14,
+          2.5,
+          0
+        ],
+        "size": [
+          14,
+          0.2,
+          20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#6e5c46",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stairs_to_terrace",
+        "name": "段丘への階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          -7.5,
+          1.25,
+          0
+        ],
+        "size": [
+          3,
+          2.5,
+          6
+        ],
+        "rot": [
+          0,
+          -1.57,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "bridge_main",
+        "name": "川にかかる橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          12,
+          0.6,
+          0
+        ],
+        "size": [
+          4,
+          0.4,
+          12
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8b5a2b",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#527a42",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -14,
+          "z": 0,
+          "width": 16,
+          "depth": 24,
+          "height": 2.5
+        }
+      ],
+      "paths": [],
+      "rivers": [
+        {
+          "width": 8,
+          "points": [
+            {
+              "x": 12,
+              "z": -24
+            },
+            {
+              "x": 12,
+              "z": 24
+            }
+          ]
+        }
+      ],
+      "terraces": [
+        {
+          "x": -14,
+          "z": 0,
+          "width": 16,
+          "depth": 24,
+          "direction": "east",
+          "levels": 2,
+          "rise": 1.25,
+          "height": 0,
+          "link": "stairs"
+        }
+      ],
+      "formations": []
+    }
+  }
+}

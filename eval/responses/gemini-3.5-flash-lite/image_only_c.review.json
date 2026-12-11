@@ -1,0 +1,49 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "pillar_left",
+          "pillar_right",
+          "stairs_main",
+          "platform_upper",
+          "giant_tree",
+          "formation_1_1",
+          "formation_1_3",
+          "formation_1_5",
+          "formation_2_1",
+          "formation_2_2",
+          "formation_2_3",
+          "formation_2_4"
+        ],
+        "detail": "添付画像の指示通り、手前の石柱、中央階段、高台、キノコ型の大樹、および奥に広がる岩山や崖の自然ステージの特徴が適切に再現されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "stairs_main",
+          "platform_upper"
+        ],
+        "detail": "中央奥に高台へ続く中央階段と高台が正しく配置されており、段丘・多段の高台の構造が反映されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "formation_1_1",
+          "formation_1_3",
+          "formation_1_5",
+          "formation_2_1",
+          "formation_2_2",
+          "formation_2_3",
+          "formation_2_4"
+        ],
+        "detail": "階段を登った先の中央奥から左右にかけて、険しい岩の塔や崖が適切に配置されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

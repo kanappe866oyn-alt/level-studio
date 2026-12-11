@@ -1,0 +1,373 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "50",
+        "evidence": "幅50m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "50",
+        "evidence": "奥行50m"
+      },
+      {
+        "kind": "count",
+        "role": "tree",
+        "targetRole": "tree",
+        "comparison": "exact",
+        "value": "5",
+        "evidence": "木をちょうど5本"
+      },
+      {
+        "kind": "count",
+        "role": "rock",
+        "targetRole": "rock",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "岩をちょうど3個"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "起伏のある地形を持つ公園",
+        "source": "request",
+        "evidence": "起伏のある公園"
+      },
+      {
+        "description": "木と岩が配置された公園",
+        "source": "theme",
+        "evidence": "木と岩の公園"
+      }
+    ],
+    "spatialStrategy": "50x50mの地面に起伏を設け、自然な公園の景観を形成する。5本の木と3個の岩を地形に合わせてバランス良く配置し、通行を妨げないようにする。建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        50,
+        50
+      ],
+      "spatial_plan": "地面は50x50mとする。中央に緩やかな丘を配置し、その周囲に木と岩を散りばめる。木は公園の四隅と中央付近に1本ずつ、岩は丘の斜面や麓に配置する。spawnは中央付近の平坦な場所に配置する。",
+      "overall_intent": "ユーザーの要求に基づき、起伏のある自然な公園を表現する。指定された数の木と岩を配置し、建物は設けない。",
+      "key_decisions": [
+        {
+          "object_id": "ground01",
+          "reason": "ユーザーの要求「幅50m、奥行50m」を満たすため。"
+        },
+        {
+          "object_id": "tree01",
+          "reason": "ユーザーの要求「木をちょうど5本」を満たすため、公園の景観を考慮して配置。"
+        },
+        {
+          "object_id": "tree02",
+          "reason": "ユーザーの要求「木をちょうど5本」を満たすため、公園の景観を考慮して配置。"
+        },
+        {
+          "object_id": "tree03",
+          "reason": "ユーザーの要求「木をちょうど5本」を満たすため、公園の景観を考慮して配置。"
+        },
+        {
+          "object_id": "tree04",
+          "reason": "ユーザーの要求「木をちょうど5本」を満たすため、公園の景観を考慮して配置。"
+        },
+        {
+          "object_id": "tree05",
+          "reason": "ユーザーの要求「木をちょうど5本」を満たすため、公園の景観を考慮して配置。"
+        },
+        {
+          "object_id": "rock01",
+          "reason": "ユーザーの要求「岩をちょうど3個」を満たすため、地形に合わせて配置。"
+        },
+        {
+          "object_id": "rock02",
+          "reason": "ユーザーの要求「岩をちょうど3個」を満たすため、地形に合わせて配置。"
+        },
+        {
+          "object_id": "rock03",
+          "reason": "ユーザーの要求「岩をちょうど3個」を満たすため、地形に合わせて配置。"
+        },
+        {
+          "object_id": "spawn01",
+          "reason": "プレイヤーの開始地点として、公園の中央付近の平坦な場所に配置。"
+        }
+      ],
+      "tradeoffs": []
+    },
+    "objects": [
+      {
+        "id": "ground01",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          50,
+          0.1,
+          50
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      },
+      {
+        "id": "tree01",
+        "name": "tree",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -18,
+          2.5,
+          -18
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree02",
+        "name": "tree",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          18,
+          2.5,
+          -18
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree03",
+        "name": "tree",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -18,
+          2.5,
+          18
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree04",
+        "name": "tree",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          18,
+          2.5,
+          18
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree05",
+        "name": "tree",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          0,
+          2.5,
+          0
+        ],
+        "size": [
+          2,
+          5,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock01",
+        "name": "rock",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -10,
+          1.5,
+          -10
+        ],
+        "size": [
+          3,
+          3,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock02",
+        "name": "rock",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          10,
+          1.5,
+          -5
+        ],
+        "size": [
+          3,
+          3,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock03",
+        "name": "rock",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          5,
+          1.5,
+          10
+        ],
+        "size": [
+          3,
+          3,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "spawn01",
+        "name": "spawn point",
+        "type": "sphere",
+        "role": "spawn",
+        "pos": [
+          0,
+          0.9,
+          0
+        ],
+        "size": [
+          0.5,
+          1.8,
+          0.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#6B8E23",
+      "hills": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 20,
+          "rise": 5
+        },
+        {
+          "x": 15,
+          "z": 15,
+          "radius": 10,
+          "rise": 3
+        },
+        {
+          "x": -15,
+          "z": -15,
+          "radius": 10,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 10,
+          "depth": 10,
+          "height": 0.5
+        }
+      ],
+      "paths": []
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "central_plaza"
+        ],
+        "detail": "中央(0, 0.05, 0)にサイズ20x20の石畳の広場が配置されているため合格です。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "building_1",
+          "building_2",
+          "building_3",
+          "central_plaza"
+        ],
+        "detail": "広場の周囲を囲むように3棟の建物が適切に配置されているため合格です。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "ground_base"
+        ],
+        "detail": "地面は平らなベースとして構築されており、建物の内部空間は不要という条件を満たしているため合格です。"
+      }
+    ],
+    "omissions": []
+  }
+]

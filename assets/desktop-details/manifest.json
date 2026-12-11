@@ -1,0 +1,136 @@
+{
+  "source": "Claude CodeとCodexによる独自形状制作",
+  "externalAssets": false,
+  "license": "project-original",
+  "models": [
+    {
+      "id": "book_notebook_stack",
+      "label": "本とノートの束",
+      "description": "青い布張りの本と茶色の本、薄い深緑のノートを少しずらして重ねた机上の束。象牙色のページ断面、背表紙の帯としおりが見える。",
+      "aliases": [
+        "本",
+        "ノート",
+        "資料",
+        "積んだ本"
+      ],
+      "family": "book",
+      "category": "desktop",
+      "source": "Claude Codeの形状データ、Codexが机上用途の説明と原点を調整",
+      "size": [
+        0.3073161244392395,
+        0.0820000022649765,
+        0.2342190146446228
+      ],
+      "measured": {
+        "size": [
+          0.3073161244392395,
+          0.0820000022649765,
+          0.2342190146446228
+        ],
+        "center": [
+          0,
+          0.04100000113248825,
+          0
+        ],
+        "minY": 0
+      },
+      "triangles": 240,
+      "meshes": 7,
+      "materials": 7,
+      "bytes": 30284,
+      "sha256": "a9d19bc7a093b9a3951000c9fd57e6efee0503a6a1d351b05b725cb299aa71da",
+      "path": "book_notebook_stack.glb",
+      "originShift": [
+        0.007360272109508514,
+        9.499490083442197e-11,
+        -0.005000002682209015
+      ]
+    },
+    {
+      "id": "ceramic_mug_stationery",
+      "label": "マグカップとペン立て",
+      "description": "内側の空いた青緑のマグカップと暗い飲み物、コルクのコースター、3本の筆記具が入った小さなペン立て。取っ手は曲線。",
+      "aliases": [
+        "マグカップ",
+        "ペン立て",
+        "文具",
+        "筆記具"
+      ],
+      "family": "writingSupplies",
+      "category": "desktop",
+      "source": "Codexによる独自形状制作",
+      "size": [
+        0.25099998712539673,
+        0.15700000524520874,
+        0.12800000607967377
+      ],
+      "measured": {
+        "size": [
+          0.25099998712539673,
+          0.15700000524520874,
+          0.12800000607967377
+        ],
+        "center": [
+          0,
+          0.07850000262260437,
+          0
+        ],
+        "minY": 0
+      },
+      "triangles": 1568,
+      "meshes": 7,
+      "materials": 7,
+      "bytes": 157384,
+      "sha256": "6c459f94c4e5fc81e0288bbb95ff08b646a514279e2e0cd9cf7a888d8a13a2a1",
+      "path": "ceramic_mug_stationery.glb",
+      "originShift": [
+        0.02250000089406967,
+        9.499490083442197e-11,
+        0
+      ]
+    },
+    {
+      "id": "craft_tool_tray",
+      "label": "制作道具のトレー",
+      "description": "浅い松材の木製トレーに、クルミ材の柄を持つドライバー・黒ゴムグリップのプライヤー・アルミ製目盛り付き定規・六角頭ボルト2本が整然と収まった手工具セット",
+      "aliases": [
+        "工具",
+        "制作道具",
+        "道具",
+        "工具トレー"
+      ],
+      "family": "handTools",
+      "category": "desktop",
+      "source": "Claude Codeの形状データ、Codexが原点を調整",
+      "size": [
+        0.36000001430511475,
+        0.05000000074505806,
+        0.23000000417232513
+      ],
+      "measured": {
+        "size": [
+          0.36000001430511475,
+          0.05000000074505806,
+          0.23000000417232513
+        ],
+        "center": [
+          0,
+          0.02500000037252903,
+          0
+        ],
+        "minY": 0
+      },
+      "triangles": 436,
+      "meshes": 6,
+      "materials": 6,
+      "bytes": 47772,
+      "sha256": "b25b21746767b878018f362a8f3e50311570bc3a551e9584402d754a87999e73",
+      "path": "craft_tool_tray.glb",
+      "originShift": [
+        0,
+        2.607703289414509e-11,
+        0
+      ]
+    }
+  ]
+}

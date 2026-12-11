@@ -1,0 +1,345 @@
+{
+  "date": "2026-10-24T11:20:44.919Z",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "total": 10,
+    "generated": 8,
+    "passed": 8,
+    "firstTry": 8,
+    "apiCalls": 0,
+    "failures": [
+      [
+        "needs_repair_call",
+        2
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "hill_town__r1",
+      "source": "replay",
+      "calls": 0,
+      "status": "failed",
+      "category": "needs_repair_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.1
+    },
+    {
+      "id": "hill_town__r2",
+      "source": "replay",
+      "calls": 0,
+      "status": "failed",
+      "category": "needs_repair_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.3
+    },
+    {
+      "id": "ridge_park__r1",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 121,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 12
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 12
+      },
+      "terrain": {
+        "relief": 6,
+        "meanSlope": 0.24,
+        "p95Slope": 0.69,
+        "color": "#4b7336"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.4
+    },
+    {
+      "id": "ridge_park__r2",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 125,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 16
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 16
+      },
+      "terrain": {
+        "relief": 6,
+        "meanSlope": 0.23,
+        "p95Slope": 0.67,
+        "color": "#3d7a46"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.3
+    },
+    {
+      "id": "mountain_pass__r1",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 62,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 4,
+        "plant": 24,
+        "rock": 32
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 4,
+        "plants": 24,
+        "rocks": 32
+      },
+      "terrain": {
+        "relief": 20.5,
+        "meanSlope": 0.38,
+        "p95Slope": 1.11,
+        "color": "#596b49"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.4
+    },
+    {
+      "id": "mountain_pass__r2",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 117,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 8
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 8
+      },
+      "terrain": {
+        "relief": 7.5,
+        "meanSlope": 0.24,
+        "p95Slope": 0.74,
+        "color": "#4b6b3c"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.3
+    },
+    {
+      "id": "image_valley__r1",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 125,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 16
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 16
+      },
+      "terrain": {
+        "relief": 3,
+        "meanSlope": 0.1,
+        "p95Slope": 0.23,
+        "color": "#558b6e"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.3
+    },
+    {
+      "id": "image_valley__r2",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 125,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 27,
+        "plant": 80,
+        "rock": 16
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 27,
+        "plants": 80,
+        "rocks": 16
+      },
+      "terrain": {
+        "relief": 5,
+        "meanSlope": 0.24,
+        "p95Slope": 0.58,
+        "color": "#557a46"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.3
+    },
+    {
+      "id": "exact_counts__r1",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 2,
+      "objects": 66,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 5,
+        "rock": 3,
+        "plant": 56
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 0,
+        "plants": 56,
+        "rocks": 0
+      },
+      "terrain": {
+        "relief": 3,
+        "meanSlope": 0.13,
+        "p95Slope": 0.3,
+        "color": "#4c7c2b"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.4
+    },
+    {
+      "id": "exact_counts__r2",
+      "source": "replay",
+      "calls": 0,
+      "status": "ok",
+      "repairedByCall": false,
+      "localFixes": 0,
+      "objects": 66,
+      "roles": {
+        "ground": 1,
+        "landform": 1,
+        "tree": 5,
+        "rock": 3,
+        "plant": 56
+      },
+      "collisions": 0,
+      "rank": "SS",
+      "navigation": {
+        "status": "checked",
+        "reachable": null,
+        "unreachable": null
+      },
+      "dressing": {
+        "trees": 0,
+        "plants": 56,
+        "rocks": 0
+      },
+      "terrain": {
+        "relief": 3,
+        "meanSlope": 0.13,
+        "p95Slope": 0.33,
+        "color": "#527949"
+      },
+      "colorAdjusted": false,
+      "modelVersions": [],
+      "monotone": false,
+      "seconds": 0.3
+    }
+  ]
+}

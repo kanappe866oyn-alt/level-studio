@@ -1,0 +1,133 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "歩ける道を一本通す。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "起伏のある自然公園の地形を作る",
+        "source": "request",
+        "evidence": "起伏のある地形"
+      },
+      {
+        "description": "起伏のある地形に沿って歩ける道を一本通す",
+        "source": "request",
+        "evidence": "起伏のある地形に歩ける道を一本通す。"
+      }
+    ],
+    "spatialStrategy": "幅64m・奥行64mの公園全体にterrainDesignのhillsを用いて緩やかな起伏を持たせ、自然な景観を構築する。paths機能を使用して、起伏を縫うように公園内を貫く一本の散策路を配置する。建物は配置せず、自然公園の景観を最優先する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。terrainDesignでenabled=trueとし、baseHeight=0、surfaceColor=#4c8c4a（落ち着いた緑）を設定。hillsにより南側と北西に緩やかな丘陵を配置し、pathsを用いて中央を蛇行しながら南から北へ抜ける幅4mの散策路を配置する。建物は不要のため一切配置しない。",
+      "overall_intent": "起伏に富んだ自然豊かな公園風景を再現し、一本の自然な散策路を通すことで散歩を楽しめる空間を作る。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "幅64m奥行64mの起伏のある自然公園の地面を表現するため"
+        }
+      ],
+      "tradeoffs": [
+        "建物を含めず、自然の起伏と道のみで美観と散策の楽しさを両立させた。"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4c8c4a",
+      "hills": [
+        {
+          "x": -18,
+          "z": -18,
+          "radius": 20,
+          "rise": 4
+        },
+        {
+          "x": 20,
+          "z": 15,
+          "radius": 22,
+          "rise": 5
+        },
+        {
+          "x": -15,
+          "z": 20,
+          "radius": 18,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": -6,
+              "z": 15,
+              "height": 1
+            },
+            {
+              "x": 4,
+              "z": 0,
+              "height": 2
+            },
+            {
+              "x": -4,
+              "z": -15,
+              "height": 2.5
+            },
+            {
+              "x": 0,
+              "z": -28,
+              "height": 1.5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

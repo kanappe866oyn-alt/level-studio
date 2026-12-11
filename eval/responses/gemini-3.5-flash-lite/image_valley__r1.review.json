@@ -1,0 +1,33 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "__generated_terrain",
+          "tree_1",
+          "tree_2",
+          "rock_1"
+        ],
+        "detail": "幅64m、奥行64mの自然公園が起伏のある地形として作成されており、参考画像の雰囲気も満たされています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元に散策路(paths)が定義されており、起伏のある地形に一本の道が通されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建築物を示す役割(building)のオブジェクトは一切配置されていません。"
+      }
+    ],
+    "omissions": []
+  }
+]

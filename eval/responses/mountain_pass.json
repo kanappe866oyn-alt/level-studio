@@ -1,0 +1,210 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "北側に高い連続した山並み"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "南から山へ登る曲がりくねった道が続く"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "5",
+        "evidence": "高さ5mの小さな峠の平場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高い連続した山並みを配置する。",
+        "source": "request",
+        "evidence": "北側に高い連続した山並みがあり"
+      },
+      {
+        "description": "南から山へ登る曲がりくねった道を作る。",
+        "source": "request",
+        "evidence": "南から山へ登る曲がりくねった道が続く"
+      },
+      {
+        "description": "道は山の手前の高さ5mの小さな峠の平場で終わる。",
+        "source": "request",
+        "evidence": "道は山の手前の高さ5mの小さな峠の平場で終わる"
+      },
+      {
+        "description": "建物は配置しない。",
+        "source": "request",
+        "evidence": "建物は不要"
+      },
+      {
+        "description": "山道のテーマを表現する。",
+        "source": "theme",
+        "evidence": "山道"
+      }
+    ],
+    "spatialStrategy": "64x64mの地面を基盤とする。北側（-Z方向）に広範囲にわたる高い山並みを配置し、南側（+Z方向）から山へ向かって緩やかに上昇する曲がりくねった道を設計する。道は山の手前、標高5mの平坦な峠で終点とする。この峠は山並みの一部として形成される。全体として、プレイヤーが南から北へ向かって山道を登り、景色を楽しみながら峠に到達するような動線を意識する。建物は配置せず、自然の景観を重視する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面は64x64mとする。北側（-Z方向）に山並みを形成するため、groundの中心(0,0)から-Z方向に広がるようにridgeを配置する。ridgeは-Z方向に向かって徐々に高くなるように設定し、最高点を約10mとする。道は南側（+Z方向）のground端から始まり、北へ向かってridgeを登るように曲がりくねったpathを配置する。道の終点となる峠の平場は、ridgeの途中の標高5m地点にpadとして設ける。padはridgeの-Z方向の端、X軸中央付近に配置する。",
+      "overall_intent": "南から北へ向かって山道を登り、最終的に標高5mの峠の平場に到達する、自然豊かな山岳ステージを構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "ユーザーの要求する山並みと曲がりくねった道を表現するため、terrainDesignのridgeとpath機能を使用する。建物不要の指示から、自然地形を主役とする。"
+        },
+        {
+          "object_id": "mountain_ridge",
+          "reason": "北側に高い連続した山並みを表現するため、groundの北側（-Z方向）に沿ってridgeを配置し、徐々に標高を上げることで山並みを形成する。"
+        },
+        {
+          "object_id": "winding_path",
+          "reason": "南から山へ登る曲がりくねった道を作るため、groundの南端から始まり、山並みに沿って標高を上げながら曲がりくねるpathを設計する。"
+        },
+        {
+          "object_id": "mountain_pass_pad",
+          "reason": "道が終点となる高さ5mの小さな峠の平場を表現するため、pathの終点に標高5mのpadを配置する。"
+        }
+      ],
+      "tradeoffs": [
+        "山並みはterrainDesignのridgeで表現するため、個別のlandformオブジェクトは配置しない。これにより、より自然で連続的な地形を生成する。",
+        "道の曲がりくねり具合は、pathのpointsの数と配置で調整し、自然な山道に見えるようにする。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground01",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "rock",
+      "surfaceColor": "#7C7C7C",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 20,
+          "points": [
+            {
+              "x": 0,
+              "z": -10,
+              "rise": 2
+            },
+            {
+              "x": 5,
+              "z": -20,
+              "rise": 6
+            },
+            {
+              "x": -5,
+              "z": -30,
+              "rise": 10
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -15,
+          "width": 10,
+          "depth": 10,
+          "height": 5
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 30,
+              "height": 0.1
+            },
+            {
+              "x": 5,
+              "z": 15,
+              "height": 1
+            },
+            {
+              "x": -5,
+              "z": 0,
+              "height": 2.5
+            },
+            {
+              "x": 0,
+              "z": -10,
+              "height": 4
+            },
+            {
+              "x": 0,
+              "z": -15,
+              "height": 5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

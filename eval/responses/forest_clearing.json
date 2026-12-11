@@ -1,0 +1,215 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "60",
+        "evidence": "幅60m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "60",
+        "evidence": "奥行60m"
+      },
+      {
+        "kind": "width",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "16",
+        "evidence": "中央に直径16mほどの平らな広場"
+      },
+      {
+        "kind": "depth",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "16",
+        "evidence": "中央に直径16mほどの平らな広場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "周囲がなだらかな丘に囲まれた森の中の開けた広場を表現する",
+        "source": "request",
+        "evidence": "周囲がなだらかな丘に囲まれた森の中の開けた広場"
+      },
+      {
+        "description": "中央に直径16mほどの平らな広場を配置する",
+        "source": "request",
+        "evidence": "中央に直径16mほどの平らな広場"
+      },
+      {
+        "description": "南から細い道が広場に入るようにする",
+        "source": "request",
+        "evidence": "南から細い道が入る"
+      },
+      {
+        "description": "テーマは森の広場",
+        "source": "theme",
+        "evidence": "森の広場"
+      }
+    ],
+    "spatialStrategy": "地面は60m x 60m。中央に直径16mの平らな広場を配置し、その周囲をなだらかな丘で囲む。南側から中央の広場へ続く細い道を設ける。建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        60,
+        60
+      ],
+      "spatial_plan": "地面は幅60m、奥行60mとする。中央(0,0)に幅16m、奥行16mの平らな広場(pad)を配置する。この広場の標高は0.0mとする。広場の周囲には、地面の縁に向かって緩やかに高くなる丘(hills)を配置し、広場を囲むような地形を形成する。南側(+Z方向)の地面の端から中央の広場まで、幅3mの細い道(path)を配置し、広場と地面の標高に合わせて接続する。",
+      "overall_intent": "ユーザーの要求通り、幅60m、奥行60mの地面に、中央の開けた広場をなだらかな丘で囲み、南から道が続く森の広場を再現する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_01",
+          "reason": "ユーザーの要求に基づき、ステージの基本となる地面のサイズを幅60m、奥行60mに設定した。"
+        },
+        {
+          "object_id": "__generated_terrain (pad)",
+          "reason": "中央に直径16mの平らな広場という要求を満たすため、terrainDesignのpads機能を使用し、中央(0,0)に16x16mの平場を配置した。"
+        },
+        {
+          "object_id": "__generated_terrain (hills)",
+          "reason": "周囲がなだらかな丘に囲まれたという要求を満たすため、terrainDesignのhills機能を使用し、中央の広場を囲むように緩やかな起伏を配置した。"
+        },
+        {
+          "object_id": "__generated_terrain (path)",
+          "reason": "南から細い道が入るという要求を満たすため、terrainDesignのpaths機能を使用し、南端から中央の広場へ続く道を配置した。"
+        }
+      ],
+      "tradeoffs": []
+    },
+    "objects": [
+      {
+        "id": "ground_01",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          60,
+          0.1,
+          60
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      },
+      {
+        "id": "spawn_01",
+        "name": "spawn",
+        "type": "sphere",
+        "role": "spawn",
+        "pos": [
+          0,
+          0.9,
+          25
+        ],
+        "size": [
+          1,
+          1.8,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "goal_01",
+        "name": "goal",
+        "type": "sphere",
+        "role": "goal",
+        "pos": [
+          0,
+          0.9,
+          0
+        ],
+        "size": [
+          1,
+          1.8,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#5C7D4F",
+      "hills": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 28,
+          "rise": 2
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 10,
+          "rise": -0.5
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 16,
+          "depth": 16,
+          "height": 0
+        }
+      ],
+      "paths": [
+        {
+          "width": 3,
+          "points": [
+            {
+              "x": 0,
+              "z": 29,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 8,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

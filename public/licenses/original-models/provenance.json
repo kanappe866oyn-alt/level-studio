@@ -1,0 +1,5390 @@
+{
+  "source": "Claude Codeによる独自形状制作（本プロジェクト内のコードから生成）",
+  "externalAssets": false,
+  "license": "project-original",
+  "note": "本プロジェクト内の形状コード（assets/original-models）から生成した独自制作。外部素材なし。CC0等の配布ライセンスを自動付与しない。",
+  "models": [
+    {
+      "id": "torii_gate",
+      "key": "prop/75",
+      "label": "朱塗りの鳥居",
+      "pack": "shrine-set",
+      "size": [
+        4.900000095367432,
+        4.340000152587891,
+        0.46000000834465027
+      ],
+      "triangles": 512,
+      "sha256": "bb10c48ddc5aac514ce8088528f13d21616b91f969e1c1e7d1185c393755b41d"
+    },
+    {
+      "id": "shrine_haiden",
+      "key": "prop/76",
+      "label": "神社の拝殿",
+      "pack": "shrine-set",
+      "size": [
+        9.300000190734863,
+        5.639999866485596,
+        8.347999572753906
+      ],
+      "triangles": 1756,
+      "sha256": "9d0d6731b96e8487f7060fbff2e3993a3d91188209348461e9c71d050df27614"
+    },
+    {
+      "id": "shrine_honden",
+      "key": "prop/77",
+      "label": "神社の本殿",
+      "pack": "shrine-set",
+      "size": [
+        4.300000190734863,
+        5.832409381866455,
+        6.308000087738037
+      ],
+      "triangles": 1640,
+      "sha256": "0f0acf6128fcf394b505711e6c75d911b2fae6c757b1f2eee0926a3363e11d43"
+    },
+    {
+      "id": "stone_lantern",
+      "key": "prop/78",
+      "label": "石灯籠",
+      "pack": "shrine-set",
+      "size": [
+        1.0717003345489502,
+        2.276249885559082,
+        1.0717003345489502
+      ],
+      "triangles": 496,
+      "sha256": "2edf35eca5e804334a946b3ce71e09147c57c2f8e86e782e087ca2d36fdfdf67"
+    },
+    {
+      "id": "komainu_guardian",
+      "key": "prop/79",
+      "label": "狛犬",
+      "pack": "shrine-set",
+      "size": [
+        0.949999988079071,
+        1.740355134010315,
+        0.9290381669998169
+      ],
+      "triangles": 2084,
+      "sha256": "a2e4cf46cb4b93587ebdd0d04d487b2b8c6924c4bc2c6ba3eade907aaba85289"
+    },
+    {
+      "id": "temizuya_pavilion",
+      "key": "prop/80",
+      "label": "手水舎",
+      "pack": "shrine-set",
+      "size": [
+        3,
+        3.259999990463257,
+        2.0999999046325684
+      ],
+      "triangles": 740,
+      "sha256": "ca07d3d08da53cdd8171e74c39588e1c6ab66c6f168125eafbb181c54f867841"
+    },
+    {
+      "id": "offering_box",
+      "key": "prop/81",
+      "label": "賽銭箱",
+      "pack": "shrine-set",
+      "size": [
+        1.399999976158142,
+        0.8600000143051147,
+        0.800000011920929
+      ],
+      "triangles": 240,
+      "sha256": "ef8fa675f6babf175092dc6b5cfa13299951e136443f6d2ae3cdfc01bf23f6af"
+    },
+    {
+      "id": "votive_plaque_rack",
+      "key": "prop/82",
+      "label": "絵馬掛け",
+      "pack": "shrine-set",
+      "size": [
+        2.700000047683716,
+        2.5,
+        0.8999999761581421
+      ],
+      "triangles": 928,
+      "sha256": "1c889633742dd9e01c0753364ce865fdc29a9e5b6c8bfbfaf01da5701a4d1bd9"
+    },
+    {
+      "id": "shrine_amulet_office",
+      "key": "prop/83",
+      "label": "社務所",
+      "pack": "shrine-set",
+      "size": [
+        5.800000190734863,
+        3.5299999713897705,
+        3.950000047683716
+      ],
+      "triangles": 364,
+      "sha256": "d1a04986511d121a88416a5c915cfdafbeab6eec4ae243e5e6df31045926436e"
+    },
+    {
+      "id": "lab_bench",
+      "key": "prop/84",
+      "label": "実験台",
+      "pack": "scene-set",
+      "size": [
+        2.700000047683716,
+        2.015000104904175,
+        0.9650000333786011
+      ],
+      "triangles": 2312,
+      "sha256": "1cad14de2c40af58efa2ea35f43422ba573b01de81a3c9eeba884fd9dcc75c94"
+    },
+    {
+      "id": "specimen_capsule",
+      "key": "prop/85",
+      "label": "培養カプセル",
+      "pack": "scene-set",
+      "size": [
+        1.399999976158142,
+        2.9557361602783203,
+        1.399999976158142
+      ],
+      "triangles": 2676,
+      "sha256": "032f9b22d4912dc58c3135b9ffce626db4042500a26eb10ee9d861e3b01d7d41"
+    },
+    {
+      "id": "hologram_table",
+      "key": "prop/86",
+      "label": "ホログラム投影台",
+      "pack": "scene-set",
+      "size": [
+        1.7000000476837158,
+        2.3710758686065674,
+        1.7000000476837158
+      ],
+      "triangles": 3392,
+      "sha256": "f0dcc6ade4abab05254e7bf03713b77eb4bd6aa6d5a7586786d699caa4db9f16"
+    },
+    {
+      "id": "server_rack",
+      "key": "prop/87",
+      "label": "サーバーラック",
+      "pack": "scene-set",
+      "size": [
+        0.7699999809265137,
+        2.186343193054199,
+        0.8999999761581421
+      ],
+      "triangles": 948,
+      "sha256": "99956df557e734fe8ea8e4b6fc35b41396db3a0b287116572d23e1731147b69b"
+    },
+    {
+      "id": "cafe_counter",
+      "key": "prop/88",
+      "label": "カフェカウンター",
+      "pack": "scene-set",
+      "size": [
+        3.299999952316284,
+        1.5900986194610596,
+        0.8600000143051147
+      ],
+      "triangles": 1644,
+      "sha256": "f983bbd51d63cc090708fdbe364c0882a3e3570f8dbeb26b7ec649e50f71759b"
+    },
+    {
+      "id": "display_case",
+      "key": "prop/89",
+      "label": "ガラス展示ケース",
+      "pack": "scene-set",
+      "size": [
+        1.159999966621399,
+        1.190000057220459,
+        0.6800000071525574
+      ],
+      "triangles": 784,
+      "sha256": "9c31469801803fb5c8f459725dced1097209be3c44e610511656a5904131b7c8"
+    },
+    {
+      "id": "sculpture_on_plinth",
+      "key": "prop/90",
+      "label": "台座の彫刻",
+      "pack": "scene-set",
+      "size": [
+        0.9828852415084839,
+        1.7957732677459717,
+        1.0222108364105225
+      ],
+      "triangles": 1968,
+      "sha256": "a3bd1af23b1806b1e9ab6d354bffc2bb724005d022a226d485635e284960177d"
+    },
+    {
+      "id": "easel_painting",
+      "key": "prop/91",
+      "label": "イーゼルの絵",
+      "pack": "scene-set",
+      "size": [
+        1.024458646774292,
+        1.7372456789016724,
+        1.097743034362793
+      ],
+      "triangles": 264,
+      "sha256": "ac8b70724c6fd0fc4083430319e66ab253efcd81d40f674df539273af7e6edae"
+    },
+    {
+      "id": "wooden_cart",
+      "key": "prop/92",
+      "label": "木製の荷馬車",
+      "pack": "scene-set",
+      "size": [
+        1.7691999673843384,
+        1.607200026512146,
+        3.7073581218719482
+      ],
+      "triangles": 2844,
+      "sha256": "338de79014703f6d3cb58c60c7f910452232f583941876e6130515fa2cd21f7a"
+    },
+    {
+      "id": "town_sedan",
+      "key": "vehicle/4",
+      "label": "乗用車",
+      "pack": "town-set",
+      "size": [
+        1.899999976158142,
+        1.4700000286102295,
+        4.484999656677246
+      ],
+      "triangles": 728,
+      "sha256": "2f1249cc39d4d5f0cce9c1347f3e400a2a238b9ff8c7c37d4f68673a134f8937"
+    },
+    {
+      "id": "town_delivery_van",
+      "key": "vehicle/5",
+      "label": "配達バン",
+      "pack": "town-set",
+      "size": [
+        2,
+        2,
+        5.099999904632568
+      ],
+      "triangles": 676,
+      "sha256": "3d268ddda5eb6793bf0b68cab54e29d62b6da99068fcd0af9c9d294f158b772e"
+    },
+    {
+      "id": "fishing_boat",
+      "key": "vehicle/6",
+      "label": "漁船",
+      "pack": "town-set",
+      "size": [
+        2.465737819671631,
+        3.9000000953674316,
+        6
+      ],
+      "triangles": 892,
+      "sha256": "b3ab034527101ebcfee71732c312b7d435339ee7e7d697b930bf2193ead946d9"
+    },
+    {
+      "id": "wooden_pier",
+      "key": "prop/93",
+      "label": "木の桟橋",
+      "pack": "town-set",
+      "size": [
+        6,
+        1.7000000476837158,
+        2.4662392139434814
+      ],
+      "triangles": 1440,
+      "sha256": "3e92fa0a3840d3299832c83b506da4979137974a6ebe6114f5a8770b74610381"
+    },
+    {
+      "id": "harbor_lighthouse",
+      "key": "prop/94",
+      "label": "灯台",
+      "pack": "town-set",
+      "size": [
+        5.199999809265137,
+        12.300000190734863,
+        5.199999809265137
+      ],
+      "triangles": 1984,
+      "sha256": "89c054c8140261b4cd1d335fea59ec50607ffb2ec62c6dcfb3e780bb425fd773"
+    },
+    {
+      "id": "mooring_bollard",
+      "key": "prop/95",
+      "label": "係留ボラード",
+      "pack": "town-set",
+      "size": [
+        0.6399999856948853,
+        0.6934999823570251,
+        0.6399999856948853
+      ],
+      "triangles": 1244,
+      "sha256": "7a8d981146c12bbab373c80b7c720bb1cd9ce756a1c86c414598713babf48c08"
+    },
+    {
+      "id": "fish_crates",
+      "key": "prop/96",
+      "label": "魚の木箱",
+      "pack": "town-set",
+      "size": [
+        1.5099999904632568,
+        0.7739999890327454,
+        0.5143786668777466
+      ],
+      "triangles": 1436,
+      "sha256": "b6cd0813610c87257ef4bf2abba79475868a08894bde68017af663bd132ac425"
+    },
+    {
+      "id": "vending_machine",
+      "key": "prop/97",
+      "label": "自動販売機",
+      "pack": "town-set",
+      "size": [
+        0.8999999761581421,
+        1.909999966621399,
+        0.8199999928474426
+      ],
+      "triangles": 1128,
+      "sha256": "5f11049ac0182e670425a558eb0af2f973cf5922f001c1f1ef8a0686078eb563"
+    },
+    {
+      "id": "post_box",
+      "key": "prop/98",
+      "label": "郵便ポスト",
+      "pack": "town-set",
+      "size": [
+        0.6000000238418579,
+        1.4800000190734863,
+        0.6180000305175781
+      ],
+      "triangles": 744,
+      "sha256": "05126db971a8a8f27f48d332e6b10e7e3c898a2af2c3a457e6fdcac7638bffac"
+    },
+    {
+      "id": "city_bicycle",
+      "key": "prop/99",
+      "label": "自転車",
+      "pack": "town-set",
+      "size": [
+        0.5,
+        1.0080000162124634,
+        1.9359999895095825
+      ],
+      "triangles": 1780,
+      "sha256": "1dffd973cff6dbede6c4f80f259167b58b6c84252b480f6cb736bcdbfc2c1c87"
+    },
+    {
+      "id": "camp_chair",
+      "key": "prop/100",
+      "label": "キャンプチェア",
+      "pack": "town-set",
+      "size": [
+        0.6019999980926514,
+        1.1294230222702026,
+        0.5754331350326538
+      ],
+      "triangles": 392,
+      "sha256": "ddca0f14ac016a4f49adc93d3da79177b259bd5a75f6c990572fbb09b2a09835"
+    },
+    {
+      "id": "camp_lantern",
+      "key": "prop/101",
+      "label": "キャンプランタン",
+      "pack": "town-set",
+      "size": [
+        0.23398269712924957,
+        0.43799999356269836,
+        0.23999999463558197
+      ],
+      "triangles": 484,
+      "sha256": "b63025177d138307fed2d65b2af4c5678145cffafcbe2f4217f42e452f2ee4bb"
+    },
+    {
+      "id": "stone_fireplace",
+      "key": "prop/102",
+      "label": "石造りの暖炉",
+      "pack": "town-set",
+      "size": [
+        1.899999976158142,
+        3.25,
+        0.75
+      ],
+      "triangles": 584,
+      "sha256": "a46d5a96a901778471aa5074a31fc714cdfb0807d53be93a324b6eb458460872"
+    },
+    {
+      "id": "upright_piano",
+      "key": "prop/103",
+      "label": "アップライトピアノ",
+      "pack": "town-set",
+      "size": [
+        1.6200000047683716,
+        1.415000081062317,
+        0.940000057220459
+      ],
+      "triangles": 888,
+      "sha256": "09f4eb44ed9f49d177d9fce7b0f3882179fc3661374126376cf92619385c41b1"
+    },
+    {
+      "id": "bathtub",
+      "key": "prop/104",
+      "label": "浴槽",
+      "pack": "town-set",
+      "size": [
+        1.7000000476837158,
+        0.8899999856948853,
+        0.8149999976158142
+      ],
+      "triangles": 376,
+      "sha256": "0cc1a647336eab56ee346bca4cd3fceaf7f3dc0994815a058bc10c09ca1dd9e7"
+    },
+    {
+      "id": "machiya_townhouse",
+      "key": "building/12",
+      "label": "二階建ての木造町家",
+      "pack": "world-set-1",
+      "size": [
+        6.119999885559082,
+        7.360000133514404,
+        9.898811340332031
+      ],
+      "triangles": 1272,
+      "sha256": "d94cef8704699feda86b8124eeb1dca7a7113ff421db0cea8f0d6980a07108ab"
+    },
+    {
+      "id": "cherry_blossom_tree",
+      "key": "tree/21",
+      "label": "花を満開にした桜の木",
+      "pack": "world-set-1",
+      "size": [
+        7.75070858001709,
+        6.460000038146973,
+        7.478707313537598
+      ],
+      "triangles": 3696,
+      "sha256": "a23eaba1f987f0f3a6e3215a8fd4efaaeff9042559550a17bedf0c829d12c7a8"
+    },
+    {
+      "id": "city_bus",
+      "key": "vehicle/7",
+      "label": "路線バス",
+      "pack": "world-set-1",
+      "size": [
+        3.1600000858306885,
+        3.5199999809265137,
+        10.779999732971191
+      ],
+      "triangles": 1324,
+      "sha256": "f30d872e75c0b409cce5abc1c50e5ce1127efe15b46cda310c117bbc20584dee"
+    },
+    {
+      "id": "concrete_jersey_barrier",
+      "key": "cover/10",
+      "label": "コンクリートの道路バリア",
+      "pack": "world-set-1",
+      "size": [
+        3,
+        0.9223674535751343,
+        0.6434327363967896
+      ],
+      "triangles": 556,
+      "sha256": "75f70c38ff28b11f18f390b378e3bc3358889e008df13ca1332487cecf2654b9"
+    },
+    {
+      "id": "stone_windmill",
+      "key": "landmark/3",
+      "label": "白い塔と四枚羽根の風車",
+      "pack": "world-set-1",
+      "size": [
+        7.674396991729736,
+        11.137198448181152,
+        6.099999904632568
+      ],
+      "triangles": 2080,
+      "sha256": "4321e6fd39bf98954429d6db9cdc9720e58c4e985c6262ebe9062fff6dc255f8"
+    },
+    {
+      "id": "kura_storehouse",
+      "key": "building/13",
+      "label": "白壁の土蔵",
+      "pack": "world-set-2",
+      "size": [
+        6.119999885559082,
+        7.474999904632568,
+        8.047109603881836
+      ],
+      "triangles": 580,
+      "sha256": "80e65ae002a4f3743f478c3525f42a23e4c70726bdc7bdc23aa8583d21a1cd0b"
+    },
+    {
+      "id": "brick_shopfront",
+      "key": "building/14",
+      "label": "煉瓦造りの二階建て店舗",
+      "pack": "world-set-2",
+      "size": [
+        7.5,
+        9.789999961853027,
+        10.537847518920898
+      ],
+      "triangles": 1140,
+      "sha256": "c7957bb70e58fbe63b52653789b0b8259b2e2a5ad7b809efa72e64d2e4df1139"
+    },
+    {
+      "id": "stone_church",
+      "key": "building/15",
+      "label": "石造りの教会",
+      "pack": "world-set-2",
+      "size": [
+        8.399999618530273,
+        21.5,
+        17.450000762939453
+      ],
+      "triangles": 1028,
+      "sha256": "f97a5d55a609e4867d160a5e6d93738b5b487ef66bb1fa27427830e67e456174"
+    },
+    {
+      "id": "wooden_schoolhouse",
+      "key": "building/16",
+      "label": "木造の学校校舎",
+      "pack": "world-set-2",
+      "size": [
+        25,
+        13.5,
+        13.450000762939453
+      ],
+      "triangles": 1260,
+      "sha256": "186d1996fe6a0eff8b61ab50035a1fe2fd68f96bfa0520086be944720dd06b49"
+    },
+    {
+      "id": "small_clinic",
+      "key": "building/17",
+      "label": "平屋の診療所",
+      "pack": "world-set-2",
+      "size": [
+        13.399999618530273,
+        5.703690528869629,
+        10.299999237060547
+      ],
+      "triangles": 732,
+      "sha256": "3ed885d79132916fbf30fa6800037f8c841f5868e40a551c2199466d87a4d824"
+    },
+    {
+      "id": "log_cabin",
+      "key": "building/18",
+      "label": "ログハウス",
+      "pack": "world-set-2",
+      "size": [
+        8.899999618530273,
+        6.679999828338623,
+        9.25
+      ],
+      "triangles": 1840,
+      "sha256": "2d0c6ff838d96923e58731586b35480bdd0f75f8749995301ff6b04b97a12c2e"
+    },
+    {
+      "id": "thatched_farmhouse",
+      "key": "building/19",
+      "label": "茅葺きの民家",
+      "pack": "world-set-2",
+      "size": [
+        12.15999984741211,
+        8.357397079467773,
+        10.079999923706055
+      ],
+      "triangles": 1140,
+      "sha256": "d908e9598711e26e1d2e1fbebc171f847f4e4a5bfcc8186b2dea850d4b4574cb"
+    },
+    {
+      "id": "three_story_inn",
+      "key": "building/20",
+      "label": "三階建ての宿",
+      "pack": "world-set-2",
+      "size": [
+        11.199999809265137,
+        13.050000190734863,
+        13.600000381469727
+      ],
+      "triangles": 1800,
+      "sha256": "b3d1ad23adcfb956c3628065584f928d76d7ede9a77db0317773713af06e7033"
+    },
+    {
+      "id": "white_birch",
+      "key": "tree/22",
+      "label": "白い幹の白樺",
+      "pack": "world-set-2",
+      "size": [
+        4.069216728210449,
+        9.162607192993164,
+        4.225626468658447
+      ],
+      "triangles": 1616,
+      "sha256": "5cc28be63594a2096495c61d61298de6d49af22aac01e1eb6ea05d68501f9ebb"
+    },
+    {
+      "id": "weeping_willow",
+      "key": "tree/23",
+      "label": "枝垂れる柳",
+      "pack": "world-set-2",
+      "size": [
+        6.1199469566345215,
+        6.690000057220459,
+        6.389400482177734
+      ],
+      "triangles": 1376,
+      "sha256": "5b804c959de52950903bd39368473604ed18e4ed4f790f31d38695f216c95c98"
+    },
+    {
+      "id": "bamboo_clump",
+      "key": "tree/24",
+      "label": "竹の一株",
+      "pack": "world-set-2",
+      "size": [
+        3.555507183074951,
+        8.095538139343262,
+        3.9139981269836426
+      ],
+      "triangles": 2240,
+      "sha256": "6da59b77826e32fb2c7e1b9089b3c01cdca7d0be4f5c88dd38727845d47fe40f"
+    },
+    {
+      "id": "small_palm",
+      "key": "tree/25",
+      "label": "小型のヤシ",
+      "pack": "world-set-2",
+      "size": [
+        5.924648761749268,
+        4.610269069671631,
+        5.86833381652832
+      ],
+      "triangles": 3680,
+      "sha256": "29beac5fc28d5b6909f26f73a1b7183a71c1240ebbc1cf5d31f762bf0bcd834a"
+    },
+    {
+      "id": "ginkgo_golden",
+      "key": "tree/26",
+      "label": "黄葉したイチョウ",
+      "pack": "world-set-2",
+      "size": [
+        5.046853542327881,
+        10.84000015258789,
+        5.0140461921691895
+      ],
+      "triangles": 2056,
+      "sha256": "2f856297133b322a326a39102d1fc75e9cf904554ca0e911da54b6967d8dda36"
+    },
+    {
+      "id": "garden_pine_niwaki",
+      "key": "tree/27",
+      "label": "庭木の松",
+      "pack": "world-set-2",
+      "size": [
+        5.591080665588379,
+        4.884406089782715,
+        2.58353853225708
+      ],
+      "triangles": 912,
+      "sha256": "567a6a1cb80f4cf9938dba27f85b9b0eddf6f9b547b6bf20ec1a9413b88c4017"
+    },
+    {
+      "id": "young_broadleaf_sapling",
+      "key": "tree/28",
+      "label": "支柱のある広葉樹の若木",
+      "pack": "world-set-2",
+      "size": [
+        2.2699999809265137,
+        4.181241035461426,
+        2.1500000953674316
+      ],
+      "triangles": 756,
+      "sha256": "c1c045968d98469f7aea292795913046493b7720f6b0ef5890e41dce4a3b2051"
+    },
+    {
+      "id": "low_fruit_tree",
+      "key": "tree/29",
+      "label": "実のなる背の低い果樹",
+      "pack": "world-set-2",
+      "size": [
+        3.3987386226654053,
+        3.7300000190734863,
+        3.375692367553711
+      ],
+      "triangles": 1726,
+      "sha256": "0e362fd7f176997af42eac6ad596b87f8e0a2e06c6b6a37f14f787b863f9ae11"
+    },
+    {
+      "id": "round_boulder",
+      "key": "rock/8",
+      "label": "苔むした丸い岩",
+      "pack": "world-set-2",
+      "size": [
+        2.7905073165893555,
+        1.303925633430481,
+        1.8660125732421875
+      ],
+      "triangles": 420,
+      "sha256": "424d9d532a34fdde09b4a18919b215d4710c4e5d44f6ad8738190247eef3bd0c"
+    },
+    {
+      "id": "stepping_stones",
+      "key": "rock/9",
+      "label": "飛び石の列",
+      "pack": "world-set-2",
+      "size": [
+        0.9344580173492432,
+        0.2255725860595703,
+        4.606977939605713
+      ],
+      "triangles": 480,
+      "sha256": "c79a40dd1078a601c05219a132dcc0b5e8effcb9d4b723d1f4b22a68716d78ae"
+    },
+    {
+      "id": "rock_spire",
+      "key": "rock/10",
+      "label": "積み重なった岩柱",
+      "pack": "world-set-2",
+      "size": [
+        2.7534499168395996,
+        6.827064514160156,
+        2.374811887741089
+      ],
+      "triangles": 1220,
+      "sha256": "25d74e16e8311cb55620b25c850edfda591de452aca52fe71f70f414107d0b29"
+    },
+    {
+      "id": "sandstone_mass",
+      "key": "rock/11",
+      "label": "縞模様の砂岩の塊",
+      "pack": "world-set-2",
+      "size": [
+        5.1097259521484375,
+        2.555276393890381,
+        2.507903575897217
+      ],
+      "triangles": 800,
+      "sha256": "c662186feb8adc9ef94552701192127a7c664b53a8347066783c1c5a3d59d2bc"
+    },
+    {
+      "id": "ice_block",
+      "key": "rock/12",
+      "label": "透き通った氷塊",
+      "pack": "world-set-2",
+      "size": [
+        3.343167781829834,
+        2.751765251159668,
+        2.1501569747924805
+      ],
+      "triangles": 310,
+      "sha256": "e1ec577c17c205638e843eca5c99ca2beeee350650ba5286dc049bac066aa67c"
+    },
+    {
+      "id": "lava_rock",
+      "key": "rock/13",
+      "label": "亀裂の光る溶岩岩",
+      "pack": "world-set-2",
+      "size": [
+        2.8981399536132812,
+        1.419980764389038,
+        2.476271867752075
+      ],
+      "triangles": 880,
+      "sha256": "0abc11d578b19ea81c2a9a7c7631ee5837fb36c9568cf96c38529b2f41f59869"
+    },
+    {
+      "id": "ore_outcrop",
+      "key": "rock/14",
+      "label": "結晶と金が覗く鉱石の露頭",
+      "pack": "world-set-2",
+      "size": [
+        3.3241231441497803,
+        2.283376932144165,
+        2.3106255531311035
+      ],
+      "triangles": 854,
+      "sha256": "0c3e54a6b5fb12e5086a2c632533dfd2e597302decae0a232b520ed24a748f92"
+    },
+    {
+      "id": "box_truck",
+      "key": "vehicle/8",
+      "label": "箱型の中型トラック",
+      "pack": "world-set-3",
+      "size": [
+        3.200000047683716,
+        3.5924038887023926,
+        8.899999618530273
+      ],
+      "triangles": 1100,
+      "sha256": "e84e2d8fea576f7496c4892c1883f5e348cdfc55319b866aa4416c01dd21395a"
+    },
+    {
+      "id": "patrol_car",
+      "key": "vehicle/9",
+      "label": "白黒のパトカー",
+      "pack": "world-set-3",
+      "size": [
+        1.9900000095367432,
+        1.7599999904632568,
+        4.949999809265137
+      ],
+      "triangles": 988,
+      "sha256": "c8326391192bb8f1ff668ce720c952e6ce187aeb755f8d9de928882d432ecf8e"
+    },
+    {
+      "id": "ambulance_van",
+      "key": "vehicle/10",
+      "label": "救急車",
+      "pack": "world-set-3",
+      "size": [
+        2.190000057220459,
+        2.5389232635498047,
+        6.199999809265137
+      ],
+      "triangles": 824,
+      "sha256": "a5657ce36bba3e0736983bb316a71a85f0fdb95d539e3e1a887fba69e5996f14"
+    },
+    {
+      "id": "street_motorcycle",
+      "key": "vehicle/11",
+      "label": "赤い燃料タンクのバイク",
+      "pack": "world-set-3",
+      "size": [
+        0.800000011920929,
+        1.1690000295639038,
+        2.365000009536743
+      ],
+      "triangles": 1192,
+      "sha256": "a24004aec94995f715cb92a5422f3987c7706ff6a094a7deb681cd7a5646ff98"
+    },
+    {
+      "id": "commuter_train_car",
+      "key": "vehicle/12",
+      "label": "通勤電車の一両",
+      "pack": "world-set-3",
+      "size": [
+        2.990000009536743,
+        4.980000019073486,
+        19.75562286376953
+      ],
+      "triangles": 1060,
+      "sha256": "87db75107a6418515fc0b25ce407c5335bbc9faeb42b6b9def807da12cd26e24"
+    },
+    {
+      "id": "sailing_ship",
+      "key": "vehicle/13",
+      "label": "三本マストの帆船",
+      "pack": "world-set-3",
+      "size": [
+        5.800000190734863,
+        14.850000381469727,
+        16.885684967041016
+      ],
+      "triangles": 1088,
+      "sha256": "a842aad8c192dd057baa0d29983e78560c5633cb3f7701d4b9b34c30ac1574bd"
+    },
+    {
+      "id": "light_aircraft",
+      "key": "vehicle/14",
+      "label": "高翼の小型プロペラ機",
+      "pack": "world-set-3",
+      "size": [
+        8.600000381469727,
+        2.4954423904418945,
+        7
+      ],
+      "triangles": 1008,
+      "sha256": "4222eb75ac6b057888b53a5222a2bc73f0c341bfd60ba68e8b049eccd5b8b701"
+    },
+    {
+      "id": "battle_tank",
+      "key": "vehicle/15",
+      "label": "オリーブ色の戦車",
+      "pack": "world-set-3",
+      "size": [
+        4.300000190734863,
+        5.1521453857421875,
+        10.449999809265137
+      ],
+      "triangles": 1364,
+      "sha256": "8d2e92ff6b26767dcb86cc29abfc229ae39359871416e7feebc3cb7831987f51"
+    },
+    {
+      "id": "low_stone_wall",
+      "key": "cover/11",
+      "label": "低い石垣",
+      "pack": "world-set-3",
+      "size": [
+        4.349928379058838,
+        1.187000036239624,
+        0.7142407894134521
+      ],
+      "triangles": 444,
+      "sha256": "d862d8156a11ee7be3ec0435953cee80db2d1e99c61c86293ef4b14ffa69d7db"
+    },
+    {
+      "id": "wooden_stake_fence",
+      "key": "barrier/3",
+      "label": "木の杭柵",
+      "pack": "world-set-3",
+      "size": [
+        4.400000095367432,
+        1.5246899127960205,
+        0.22500000894069672
+      ],
+      "triangles": 816,
+      "sha256": "65d59417654bb433a0d8ce284272266f8271eb412fb00cf4a59620ca6091c4e4"
+    },
+    {
+      "id": "chain_link_fence",
+      "key": "barrier/4",
+      "label": "金網の防護柵",
+      "pack": "world-set-3",
+      "size": [
+        4.320000171661377,
+        2.200000047683716,
+        0.3199999928474426
+      ],
+      "triangles": 616,
+      "sha256": "427e9e3dba8f685f9e0d4912e590e13845f489fc09632cd0dac2eb99c4f27e49"
+    },
+    {
+      "id": "construction_barricade",
+      "key": "barrier/5",
+      "label": "橙と白の工事用柵",
+      "pack": "world-set-3",
+      "size": [
+        2.4204649925231934,
+        1.4248555898666382,
+        1
+      ],
+      "triangles": 408,
+      "sha256": "7277e671c4c1203ff50f9622d2eb7733b91e04e2b068bc0c95f1d84e9c03dc86"
+    },
+    {
+      "id": "checkpoint_gate",
+      "key": "barrier/6",
+      "label": "遮断棒と詰所の検問ゲート",
+      "pack": "world-set-3",
+      "size": [
+        8.549999237060547,
+        2.694999933242798,
+        2.0999999046325684
+      ],
+      "triangles": 332,
+      "sha256": "7ab669832ab30aff61ee100aabb93d056d60426db7091902b568b1f394e93c77"
+    },
+    {
+      "id": "tire_wall",
+      "key": "cover/12",
+      "label": "積み重ねたタイヤの壁",
+      "pack": "world-set-3",
+      "size": [
+        4.639999866485596,
+        0.8024871349334717,
+        1.0139250755310059
+      ],
+      "triangles": 2412,
+      "sha256": "e14c7c23a728831cfbe13899b31b4914f5e856f8830e278cf70630a9823fd3ab"
+    },
+    {
+      "id": "broken_brick_wall",
+      "key": "cover/13",
+      "label": "折れた煉瓦壁の瓦礫",
+      "pack": "world-set-3",
+      "size": [
+        4.434760093688965,
+        2.3760194778442383,
+        2.155747413635254
+      ],
+      "triangles": 608,
+      "sha256": "4c018833e46dadc1296122f349705e947b20d9c77175f56b8462828976b1ab29"
+    },
+    {
+      "id": "clock_tower",
+      "key": "landmark/4",
+      "label": "四面時計の煉瓦の時計塔",
+      "pack": "world-set-3",
+      "size": [
+        5.800000190734863,
+        23.200000762939453,
+        5.800000190734863
+      ],
+      "triangles": 2596,
+      "sha256": "6cb96d126652bff9a114b7e70e6bc4bcc4902646479b305dba8696c860dec2be"
+    },
+    {
+      "id": "wooden_watchtower",
+      "key": "tower/5",
+      "label": "木造の見張り台",
+      "pack": "world-set-3",
+      "size": [
+        4,
+        10.615752220153809,
+        4.144533157348633
+      ],
+      "triangles": 772,
+      "sha256": "bc5c8bf86759998137bf6079ccc43560f791642f2e7e0ded44455c78b31d5f8b"
+    },
+    {
+      "id": "riveted_water_tower",
+      "key": "landmark/5",
+      "label": "鋲打ちの給水塔",
+      "pack": "world-set-3",
+      "size": [
+        6.33809232711792,
+        15.817983627319336,
+        6.097261428833008
+      ],
+      "triangles": 1824,
+      "sha256": "cc5fa0bc1a9340b0122eb47ef2a464f80b970079e5cc51300c4d5d94508b05fc"
+    },
+    {
+      "id": "memorial_obelisk",
+      "key": "landmark/6",
+      "label": "三段の基壇の記念碑",
+      "pack": "world-set-3",
+      "size": [
+        6.199999809265137,
+        9.100000381469727,
+        7.099999904632568
+      ],
+      "triangles": 348,
+      "sha256": "3d5e4243d9218120bb3bfff1c0f1142f6ba49044d662d22cc1276aadb34fb97c"
+    },
+    {
+      "id": "plaza_fountain_statue",
+      "key": "landmark/7",
+      "label": "噴水つきの広場像",
+      "pack": "world-set-3",
+      "size": [
+        6.800000190734863,
+        5.52211332321167,
+        6.800000190734863
+      ],
+      "triangles": 1212,
+      "sha256": "45440a6abebcc41a4de202fff26711a9c0848b5be83d1b5aa6c594a0c9840784"
+    },
+    {
+      "id": "five_story_pagoda",
+      "key": "landmark/8",
+      "label": "五重塔",
+      "pack": "world-set-3",
+      "size": [
+        11,
+        21.350000381469727,
+        11.850000381469727
+      ],
+      "triangles": 2004,
+      "sha256": "0cc8898ecda6578dabc868cbb033b128c1a51354fe213ba7a4d69d8bd0c4e044"
+    },
+    {
+      "id": "castle_keep",
+      "key": "building/21",
+      "label": "石垣の上の城郭の天守",
+      "pack": "world-set-4",
+      "size": [
+        17.200000762939453,
+        25.200000762939453,
+        17.200000762939453
+      ],
+      "triangles": 2452,
+      "sha256": "acfaf262255f0bcb5b3f863e451660eb434cf4378808615c351dad2900508425"
+    },
+    {
+      "id": "glass_tower",
+      "key": "building/22",
+      "label": "ガラス張りの高層ビル",
+      "pack": "world-set-4",
+      "size": [
+        17.200000762939453,
+        43.40999984741211,
+        17.100000381469727
+      ],
+      "triangles": 848,
+      "sha256": "6be8aa0c1ff275fcc8ca6b0807696e5ad4c49b0389ac8eed7e8c647800a04cc1"
+    },
+    {
+      "id": "station_building",
+      "key": "building/23",
+      "label": "煉瓦造りの駅舎",
+      "pack": "world-set-4",
+      "size": [
+        18.399999618530273,
+        11.5,
+        12.399999618530273
+      ],
+      "triangles": 2484,
+      "sha256": "cf25c198a2aa4c7632a1610bd9a474068770117591a355c7026e00c2e96e8ab4"
+    },
+    {
+      "id": "library_building",
+      "key": "building/24",
+      "label": "円柱の並ぶ図書館",
+      "pack": "world-set-4",
+      "size": [
+        16.600000381469727,
+        16.5,
+        14.399999618530273
+      ],
+      "triangles": 3236,
+      "sha256": "45e179ae905dedf88dfad41dbe3f93b81c8eafe904232c66fe15bb3523e9efcb"
+    },
+    {
+      "id": "art_museum",
+      "key": "building/25",
+      "label": "現代的な美術館",
+      "pack": "world-set-4",
+      "size": [
+        22,
+        12,
+        14.600000381469727
+      ],
+      "triangles": 516,
+      "sha256": "4ca4467d1f2c3e274f957efe053a7f949ab663798eb4d8d6d3513178fe03d9a4"
+    },
+    {
+      "id": "victorian_mansion",
+      "key": "building/26",
+      "label": "塔のある洋館",
+      "pack": "world-set-4",
+      "size": [
+        11.950000762939453,
+        12.100000381469727,
+        12.5
+      ],
+      "triangles": 1732,
+      "sha256": "9e72d58c2f41f5deaef2cd663ca6e4162e27191a4880b761c179926aff388882"
+    },
+    {
+      "id": "apartment_block",
+      "key": "building/27",
+      "label": "五階建ての集合住宅",
+      "pack": "world-set-4",
+      "size": [
+        18.399999618530273,
+        19.700000762939453,
+        10.200000762939453
+      ],
+      "triangles": 2588,
+      "sha256": "d22da99eed3e6ac221e374b50b489ae9f9b717023fa734cf02bfe757038a7963"
+    },
+    {
+      "id": "timber_tavern",
+      "key": "building/28",
+      "label": "木骨組みの酒場",
+      "pack": "world-set-4",
+      "size": [
+        10.800000190734863,
+        10.25,
+        10.949999809265137
+      ],
+      "triangles": 1060,
+      "sha256": "244545362b2d31227e807677e5cf667832088653264c75123bf67a206ad328d4"
+    },
+    {
+      "id": "brick_warehouse",
+      "key": "building/29",
+      "label": "赤煉瓦の倉庫",
+      "pack": "world-set-4",
+      "size": [
+        10.399999618530273,
+        10.350000381469727,
+        21.899999618530273
+      ],
+      "triangles": 4340,
+      "sha256": "a159341f160762b4e3031280e7842a85488c6b645a602dfe6b7a2ccdc909eed5"
+    },
+    {
+      "id": "concrete_warehouse",
+      "key": "building/30",
+      "label": "コンクリートの物流倉庫",
+      "pack": "world-set-4",
+      "size": [
+        24.700000762939453,
+        9.5,
+        14.5
+      ],
+      "triangles": 952,
+      "sha256": "3fea6905ba312e63925fed31a256d8d8d53a93c85eaed5137f1ceefedd3206fa"
+    },
+    {
+      "id": "hospital_building",
+      "key": "building/31",
+      "label": "四階建ての総合病院",
+      "pack": "world-set-4",
+      "size": [
+        22.700000762939453,
+        16.899999618530273,
+        15.699999809265137
+      ],
+      "triangles": 1448,
+      "sha256": "468a6fa7673426b5e58c74b8ef8500891c9ee481374fe4fec35f47abd589455a"
+    },
+    {
+      "id": "nagaya_row",
+      "key": "building/32",
+      "label": "和風の商店長屋",
+      "pack": "world-set-4",
+      "size": [
+        19.899999618530273,
+        10.045000076293945,
+        9.481210708618164
+      ],
+      "triangles": 1524,
+      "sha256": "c0f0cf04804d304386b63f2120f4b5ba6fb50a23cb41abac7e754ec1461cf1bc"
+    },
+    {
+      "id": "cherry_sapling",
+      "key": "tree/30",
+      "label": "花をつけた桜の若木",
+      "pack": "world-set-4",
+      "size": [
+        3.1630444526672363,
+        4.845087051391602,
+        2.7836456298828125
+      ],
+      "triangles": 2042,
+      "sha256": "e71e82faf64b00a87904877a95b3545a2656833b745104f7e18f38379e47531a"
+    },
+    {
+      "id": "japanese_maple",
+      "key": "tree/31",
+      "label": "紅葉したモミジ",
+      "pack": "world-set-4",
+      "size": [
+        5.650782108306885,
+        3.911766290664673,
+        5.508486747741699
+      ],
+      "triangles": 2102,
+      "sha256": "3409cfdbb9921bc3bf6131de8a6ac91439c424860c009dcfa28386b2a373cf21"
+    },
+    {
+      "id": "lombardy_poplar",
+      "key": "tree/32",
+      "label": "細く高いポプラ",
+      "pack": "world-set-4",
+      "size": [
+        2.3816800117492676,
+        11.949999809265137,
+        2.4274144172668457
+      ],
+      "triangles": 874,
+      "sha256": "3ec54c13df7b0295c734fa8e1cd195506a1585c70fbb4834a1749be9360f347c"
+    },
+    {
+      "id": "japanese_cedar",
+      "key": "tree/33",
+      "label": "真っすぐな杉の木",
+      "pack": "world-set-4",
+      "size": [
+        4.300000190734863,
+        13.3100004196167,
+        4.300000190734863
+      ],
+      "triangles": 632,
+      "sha256": "ca7c3deb55b2a70d707d178bd6027b5acaa0fb7f6754a7fc3e289eabeeb03bad"
+    },
+    {
+      "id": "hollow_dead_oak",
+      "key": "tree/34",
+      "label": "洞のある太い枯れ木",
+      "pack": "world-set-4",
+      "size": [
+        5.176802635192871,
+        7.044404029846191,
+        4.05941915512085
+      ],
+      "triangles": 1272,
+      "sha256": "8ada6969d7ddd24d07e9f20866a7f0ec0b9588b6d24d55125d2cba84a24abf18"
+    },
+    {
+      "id": "snowy_fir",
+      "key": "tree/35",
+      "label": "雪の積もったモミ",
+      "pack": "world-set-4",
+      "size": [
+        4.824999809265137,
+        9.210000038146973,
+        4.650000095367432
+      ],
+      "triangles": 1392,
+      "sha256": "0402a9ddf1c5ce38ea83ea586f89f18b9edd3a09026642bdd885376db10ae9c5"
+    },
+    {
+      "id": "coconut_palm",
+      "key": "tree/36",
+      "label": "実のなる背の高いココヤシ",
+      "pack": "world-set-4",
+      "size": [
+        8.855440139770508,
+        9.760034561157227,
+        8.42470932006836
+      ],
+      "triangles": 2688,
+      "sha256": "36be1abc55c44cb8cbbde029eb716561ad2f4e9a7f532700935a08ecf2352fb4"
+    },
+    {
+      "id": "windmill_palm",
+      "key": "tree/37",
+      "label": "扇状の葉の棕櫚",
+      "pack": "world-set-4",
+      "size": [
+        4.640512466430664,
+        6.632162570953369,
+        4.5745954513549805
+      ],
+      "triangles": 1372,
+      "sha256": "bcac1d06279b167611e484914a454e72447f6c7120d07d91b293920626dab4aa"
+    },
+    {
+      "id": "rice_plants",
+      "key": "plant/31",
+      "label": "稲の株が並ぶ田んぼの一角",
+      "pack": "world-set-4",
+      "size": [
+        2.6628761291503906,
+        1.1751422882080078,
+        2.761080265045166
+      ],
+      "triangles": 1224,
+      "sha256": "9e90a75b0b78b614008bad5ca4e9ef85a0ab2b99ba0f56900104134356ef6386"
+    },
+    {
+      "id": "wheat_sheaf",
+      "key": "plant/32",
+      "label": "立てた麦の束",
+      "pack": "world-set-4",
+      "size": [
+        1.9498558044433594,
+        1.4015703201293945,
+        2
+      ],
+      "triangles": 1340,
+      "sha256": "cf6a1d6821200838dfec6faed1618e4e0e1bfed9f7c8d053b7a2a465c2a8432b"
+    },
+    {
+      "id": "cosmos_patch",
+      "key": "plant/33",
+      "label": "コスモスの群れ",
+      "pack": "world-set-4",
+      "size": [
+        1.3600564002990723,
+        1.2141273021697998,
+        1.8383533954620361
+      ],
+      "triangles": 2220,
+      "sha256": "884750c462481c3cfbb0aa9a220a411d943ef4b0e23e3215108526192f1e86bc"
+    },
+    {
+      "id": "sunflower_cluster",
+      "key": "plant/34",
+      "label": "背の高いひまわり",
+      "pack": "world-set-4",
+      "size": [
+        1.9179048538208008,
+        2.690037727355957,
+        1.851778507232666
+      ],
+      "triangles": 1184,
+      "sha256": "335e1d53871f45bb88d8ec7f84d677c958944d40aafc7e91006759b8bae15585"
+    },
+    {
+      "id": "wisteria_pergola",
+      "key": "plant/35",
+      "label": "紫の花房が垂れる藤棚",
+      "pack": "world-set-4",
+      "size": [
+        5.788636684417725,
+        3.5113766193389893,
+        3.8571434020996094
+      ],
+      "triangles": 3112,
+      "sha256": "ff4c7f948d665f62cd503b8f82c16411b1c590b7a084ae832309509d448224c6"
+    },
+    {
+      "id": "lotus_patch",
+      "key": "plant/36",
+      "label": "蓮の咲く池の一角",
+      "pack": "world-set-4",
+      "size": [
+        3.56335711479187,
+        1.5816158056259155,
+        3.6776559352874756
+      ],
+      "triangles": 1942,
+      "sha256": "18529adf804cd9c85ba7d78a34aea76716451cd6d15cb8e640d88b4d245c89fd"
+    },
+    {
+      "id": "reed_clump",
+      "key": "plant/37",
+      "label": "水辺の葦の群生",
+      "pack": "world-set-4",
+      "size": [
+        1.840000033378601,
+        2.8539631366729736,
+        1.9615180492401123
+      ],
+      "triangles": 984,
+      "sha256": "c988c97add57cd096f9616206ae0b17dde5a74f6c402a330551a56c6e59e5742"
+    },
+    {
+      "id": "tree_fern",
+      "key": "plant/38",
+      "label": "放射状に葉を広げる木性シダ",
+      "pack": "world-set-4",
+      "size": [
+        5.6694793701171875,
+        2.748228073120117,
+        5.699477195739746
+      ],
+      "triangles": 2268,
+      "sha256": "2065c18133add55f76bf0e78cebdb0673765de1309e5275e044a33f60c13ffcc"
+    },
+    {
+      "id": "cliff_face_panel",
+      "key": "cliff/2",
+      "label": "地層の見える崖面",
+      "pack": "world-set-4",
+      "size": [
+        13.630000114440918,
+        7.577000141143799,
+        5.671513557434082
+      ],
+      "triangles": 2216,
+      "sha256": "8ecb220a7b5c2041882d124dd034bf32d21413e0787ab74d8ab260f75070f044"
+    },
+    {
+      "id": "craggy_rock_mountain",
+      "key": "cliff/3",
+      "label": "尖った岩山",
+      "pack": "world-set-4",
+      "size": [
+        12.892450332641602,
+        12.483719825744629,
+        11.431190490722656
+      ],
+      "triangles": 2540,
+      "sha256": "0e2ea7b3d08cea353fd45aee20a1885e071cdb070e52dea864bd178ca1fbe06c"
+    },
+    {
+      "id": "natural_rock_arch",
+      "key": "cliff/4",
+      "label": "岩のアーチ",
+      "pack": "world-set-4",
+      "size": [
+        12.502325057983398,
+        9.464212417602539,
+        5.291234970092773
+      ],
+      "triangles": 2440,
+      "sha256": "6c912a29ab4fb72d32376049f466965af2f121bdecb2cd8aba4c8af6c689895f"
+    },
+    {
+      "id": "megalith_boulder",
+      "key": "rock/15",
+      "label": "角ばった巨石",
+      "pack": "world-set-4",
+      "size": [
+        10.834297180175781,
+        5.322188854217529,
+        8.446171760559082
+      ],
+      "triangles": 842,
+      "sha256": "1f14765fe5dd9dbd7c8112ecc719722784d8f3a815c765eac20e7bce029a02f6"
+    },
+    {
+      "id": "rock_ledge",
+      "key": "rock/16",
+      "label": "張り出した岩棚",
+      "pack": "world-set-4",
+      "size": [
+        10.506174087524414,
+        7.568484306335449,
+        8.301557540893555
+      ],
+      "triangles": 1174,
+      "sha256": "012925baaacbb23704e52838d2a674938bc61227cdaf277b32bb9bcee2506cd5"
+    },
+    {
+      "id": "quartz_cluster",
+      "key": "rock/17",
+      "label": "石英の結晶群",
+      "pack": "world-set-4",
+      "size": [
+        3.3992583751678467,
+        3.1433329582214355,
+        2.4606363773345947
+      ],
+      "triangles": 1216,
+      "sha256": "efab9508118f0a8027194e472ab6fa0d1f24d998f26448c8ed78724671f5d4aa"
+    },
+    {
+      "id": "gravestone_row",
+      "key": "rock/18",
+      "label": "墓石の列",
+      "pack": "world-set-4",
+      "size": [
+        6.800000190734863,
+        1.600000023841858,
+        2.334956645965576
+      ],
+      "triangles": 1074,
+      "sha256": "9f6a176ca0a4d0d98493d42f6d90a0d88f21d50d448951327bda2d41f2e5bb4f"
+    },
+    {
+      "id": "rowboat",
+      "key": "vehicle/16",
+      "label": "木の小舟",
+      "pack": "world-set-4",
+      "size": [
+        1.375547170639038,
+        0.9049999713897705,
+        4.305161952972412
+      ],
+      "triangles": 704,
+      "sha256": "d97618d48f44904962a9a8c768aee3837d7af36468fe65482e809621dc8c11a9"
+    },
+    {
+      "id": "cargo_ship",
+      "key": "vehicle/17",
+      "label": "甲板にコンテナを積んだ貨物船",
+      "pack": "world-set-4",
+      "size": [
+        3.799999952316284,
+        9,
+        21
+      ],
+      "triangles": 884,
+      "sha256": "f669cdbb00e1a1497c3ce5dcba3fcc6c5701a884ffdfadfdecde70e1bdd279e8"
+    },
+    {
+      "id": "tram",
+      "key": "vehicle/18",
+      "label": "緑と白の路面電車",
+      "pack": "world-set-4",
+      "size": [
+        2.559999942779541,
+        4.829999923706055,
+        13.020000457763672
+      ],
+      "triangles": 1348,
+      "sha256": "a2b9443a5b595168600b49e0d370e45059a35356047899d8128b6483aaedb775"
+    },
+    {
+      "id": "double_decker_bus",
+      "key": "vehicle/19",
+      "label": "赤い二階建てバス",
+      "pack": "world-set-4",
+      "size": [
+        3.0399999618530273,
+        4.570000171661377,
+        9.859999656677246
+      ],
+      "triangles": 1192,
+      "sha256": "9063f5f7e56e91d65728ca680bb53644837d0c490129cf059176689ebfafa306"
+    },
+    {
+      "id": "farm_tractor",
+      "key": "vehicle/20",
+      "label": "緑のトラクター",
+      "pack": "world-set-4",
+      "size": [
+        2.940000057220459,
+        3.9428834915161133,
+        4.774999618530273
+      ],
+      "triangles": 1264,
+      "sha256": "8d3849f9c47f0b1ff53561fa9d2c3f80817690b6e414cec41eac128279a2e958"
+    },
+    {
+      "id": "rescue_helicopter",
+      "key": "vehicle/21",
+      "label": "赤白の救助ヘリコプター",
+      "pack": "world-set-4",
+      "size": [
+        8.374666213989258,
+        4.009999752044678,
+        10.287308692932129
+      ],
+      "triangles": 2636,
+      "sha256": "4e7a0690fdeee820f33083b2c7d85afc1ecadbd714e5504d54ec9bb9ff23f33a"
+    },
+    {
+      "id": "sandbag_emplacement",
+      "key": "cover/14",
+      "label": "半円形の土のう陣地",
+      "pack": "world-set-4",
+      "size": [
+        4.715760231018066,
+        0.9449999928474426,
+        4.400588512420654
+      ],
+      "triangles": 1148,
+      "sha256": "353eaae4bab6486ae6b505cc695ee2293cf73824e9670ce02caf1ba4f17f9c83"
+    },
+    {
+      "id": "stacked_containers",
+      "key": "cover/15",
+      "label": "積み重ねた輸送コンテナ",
+      "pack": "world-set-4",
+      "size": [
+        6.125,
+        5.210000038146973,
+        6.425000190734863
+      ],
+      "triangles": 1620,
+      "sha256": "5d05ad5bc6c1b9ad97a45192d31b4ac353961b7ddd6ecb2b5579cbe14e114c9a"
+    },
+    {
+      "id": "fence_corner",
+      "key": "barrier/7",
+      "label": "木の柵の角",
+      "pack": "world-set-4",
+      "size": [
+        3.5199999809265137,
+        1.440000057220459,
+        3.5199999809265137
+      ],
+      "triangles": 300,
+      "sha256": "c5f19cc49e265dd9207f580b4da8bd26ed38675779cc10437d6847d1296788b8"
+    },
+    {
+      "id": "farm_gate",
+      "key": "barrier/8",
+      "label": "木の両開き門",
+      "pack": "world-set-4",
+      "size": [
+        5.300000190734863,
+        2.0999999046325684,
+        0.5
+      ],
+      "triangles": 400,
+      "sha256": "c169d54be7c0dbfcdafb70cbeb6003bf07cc06a3c4e93cf5bfdf87d07e4cc67b"
+    },
+    {
+      "id": "scaffold_tower",
+      "key": "tower/6",
+      "label": "鋼管の足場の櫓",
+      "pack": "world-set-4",
+      "size": [
+        2.880000114440918,
+        8.300000190734863,
+        2.9749999046325684
+      ],
+      "triangles": 1156,
+      "sha256": "2aa862d9300a375886d4b93618090704cbce2fd38fc02fa8060630c9cfec9ec0"
+    },
+    {
+      "id": "castle_gate",
+      "key": "landmark/9",
+      "label": "二つの丸塔に挟まれた城門",
+      "pack": "world-set-4",
+      "size": [
+        19.100000381469727,
+        15.100000381469727,
+        6.150000095367432
+      ],
+      "triangles": 2012,
+      "sha256": "32eb555d91d969757132fca8a6c8c10ed7e0a8eb7105993df868c36dceeb24e7"
+    },
+    {
+      "id": "striped_lighthouse",
+      "key": "landmark/10",
+      "label": "赤白縞の灯台と番人の家",
+      "pack": "world-set-4",
+      "size": [
+        14.474761962890625,
+        20.27199935913086,
+        8.823305130004883
+      ],
+      "triangles": 2162,
+      "sha256": "ad1c04b6511fd1a8e1911b2a5ac6f2e938e4e47213b832b42af70e8f05b78ebc"
+    },
+    {
+      "id": "post_windmill",
+      "key": "landmark/11",
+      "label": "木造の支柱式風車",
+      "pack": "world-set-4",
+      "size": [
+        8.56849193572998,
+        10.89031982421875,
+        10.247501373291016
+      ],
+      "triangles": 1068,
+      "sha256": "74a6ea6d6b4f49dcf704052fc2c63039a103cfbe23923858f37242e1ca694c23"
+    },
+    {
+      "id": "temple_sanmon",
+      "key": "landmark/12",
+      "label": "朱塗りの二重の山門",
+      "pack": "world-set-4",
+      "size": [
+        14.899999618530273,
+        13.75,
+        10.149999618530273
+      ],
+      "triangles": 2328,
+      "sha256": "5e732e437adcde47d1538a7233a3f242bdd1d7bf0babdd57066a304474da2253"
+    },
+    {
+      "id": "radio_tower",
+      "key": "landmark/13",
+      "label": "赤白に塗り分けた電波塔",
+      "pack": "world-set-4",
+      "size": [
+        9.600000381469727,
+        41.970314025878906,
+        9.600000381469727
+      ],
+      "triangles": 1616,
+      "sha256": "f60014954c01ace53902290b05f29068dc154f6ec9b747f38a66d772d9ba5d6a"
+    },
+    {
+      "id": "ferris_wheel",
+      "key": "landmark/14",
+      "label": "十二の箱を吊るした観覧車",
+      "pack": "world-set-4",
+      "size": [
+        17.450000762939453,
+        18.440656661987305,
+        8.5
+      ],
+      "triangles": 2508,
+      "sha256": "8b69e8b253117aa059173b528c3f83cc682622e7b03893984772aaf7760af2bd"
+    },
+    {
+      "id": "sawtooth_factory",
+      "key": "building/33",
+      "label": "ノコギリ屋根の煉瓦工場",
+      "pack": "world-set-5",
+      "size": [
+        22.639999389648438,
+        17.625,
+        19.5
+      ],
+      "triangles": 1028,
+      "sha256": "ddb50f19c6283b81ea39c1d48dd98738b9cedf87f2485223939af8b1b42bacdc"
+    },
+    {
+      "id": "coal_power_plant",
+      "key": "building/34",
+      "label": "冷却塔と煙突のある火力発電所",
+      "pack": "world-set-5",
+      "size": [
+        23.200000762939453,
+        25.200000762939453,
+        24.360000610351562
+      ],
+      "triangles": 2180,
+      "sha256": "9f0a6a0a7c1612cc333085c81645cd3500cf7d60e1fe846c812c528c4a1e315d"
+    },
+    {
+      "id": "city_hotel",
+      "key": "building/35",
+      "label": "七階建ての都市ホテル",
+      "pack": "world-set-5",
+      "size": [
+        18.399999618530273,
+        26.899999618530273,
+        15.90999984741211
+      ],
+      "triangles": 1488,
+      "sha256": "95d843bb090461ea2225d619742ba6e8dc94a0228f6706ef65aca74684306309"
+    },
+    {
+      "id": "grand_theatre",
+      "key": "building/36",
+      "label": "円柱と大屋根の劇場",
+      "pack": "world-set-5",
+      "size": [
+        17.799999237060547,
+        21.049999237060547,
+        24.420000076293945
+      ],
+      "triangles": 1308,
+      "sha256": "af7224a914d5fd54ae08f8a6d6f693ed5aa45f782879e9e2c6198635e3339777"
+    },
+    {
+      "id": "fire_station",
+      "key": "building/37",
+      "label": "赤煉瓦の消防署",
+      "pack": "world-set-5",
+      "size": [
+        19.599998474121094,
+        15.199999809265137,
+        11.399999618530273
+      ],
+      "triangles": 1152,
+      "sha256": "a3e2fc6fcf55679ea8bb4f879e5b387b9d48cbbd7a7c1ea076f8e7478294b331"
+    },
+    {
+      "id": "police_station",
+      "key": "building/38",
+      "label": "青い灯の警察署",
+      "pack": "world-set-5",
+      "size": [
+        15.5,
+        12.5,
+        11.799999237060547
+      ],
+      "triangles": 1704,
+      "sha256": "9623c49642711e10186585244ff68d831b3bf8772584fb146e89e9c799ebb669"
+    },
+    {
+      "id": "post_office",
+      "key": "building/39",
+      "label": "赤い屋根の郵便局",
+      "pack": "world-set-5",
+      "size": [
+        10.139999389648438,
+        8.770000457763672,
+        8.450000762939453
+      ],
+      "triangles": 1168,
+      "sha256": "c3ee7a672023f3ce7fca87fb3d2ca37f6c2b9726007dea63cf6bed40b532b74b"
+    },
+    {
+      "id": "elevated_station",
+      "key": "building/40",
+      "label": "高架線路の上の駅",
+      "pack": "world-set-5",
+      "size": [
+        23.799999237060547,
+        11.377809524536133,
+        7.750958442687988
+      ],
+      "triangles": 1324,
+      "sha256": "004f87ae5b166c30597f379d55a6c846eb652e6503df32fe422f288c24ac143d"
+    },
+    {
+      "id": "wooden_chapel",
+      "key": "building/41",
+      "label": "白い板張りの木造礼拝堂",
+      "pack": "world-set-5",
+      "size": [
+        6.400000095367432,
+        12.449999809265137,
+        11.299999237060547
+      ],
+      "triangles": 836,
+      "sha256": "af8c311bcbc2cd0e55b2aab108e685bf97dd23de30aa2237d9186faa5832ddd1"
+    },
+    {
+      "id": "temple_hondo",
+      "key": "building/42",
+      "label": "朱の柱の寺院の本堂",
+      "pack": "world-set-5",
+      "size": [
+        16.600000381469727,
+        10.449999809265137,
+        14.350000381469727
+      ],
+      "triangles": 1232,
+      "sha256": "52cc4b88d1347fe03c25dcd2a9d691fe168824670bc9b7b815064da3c4836ba6"
+    },
+    {
+      "id": "dome_habitat",
+      "key": "building/43",
+      "label": "ドーム型の居住モジュール",
+      "pack": "world-set-5",
+      "size": [
+        17.529998779296875,
+        7.349999904632568,
+        19.412853240966797
+      ],
+      "triangles": 2544,
+      "sha256": "2b6381f1cf80bdd3986a6a85684cc18517735095f1eaecc679ad87bbcaa3d6c5"
+    },
+    {
+      "id": "fantasy_tower_house",
+      "key": "building/44",
+      "label": "傾いた魔法使いの塔の家",
+      "pack": "world-set-5",
+      "size": [
+        8.3865966796875,
+        18.671998977661133,
+        7.222234725952148
+      ],
+      "triangles": 1212,
+      "sha256": "0dfabc89784661b8ea6af2669e3c8dd1ce11431fc5ffa9a995809323039b5485"
+    },
+    {
+      "id": "market_hall",
+      "key": "building/45",
+      "label": "屋台の並ぶ木組みの市場",
+      "pack": "world-set-5",
+      "size": [
+        22.5,
+        9,
+        13
+      ],
+      "triangles": 2732,
+      "sha256": "5f09f0e47b67f04898edaded5e42f5be782d2e2584e2c09ebe6c82f6c3f558dd"
+    },
+    {
+      "id": "ume_blossom",
+      "key": "tree/38",
+      "label": "白い花が咲く梅の木",
+      "pack": "world-set-5",
+      "size": [
+        3.781712770462036,
+        4.220645904541016,
+        2.64805269241333
+      ],
+      "triangles": 1968,
+      "sha256": "a71d18b8925679b59aa497ad37ed9d1b3446bfef9a5bdc6257e22c4e1e3eafd7"
+    },
+    {
+      "id": "red_pine",
+      "key": "tree/39",
+      "label": "赤い幹の赤松",
+      "pack": "world-set-5",
+      "size": [
+        7.125493049621582,
+        8.473640441894531,
+        5.119588851928711
+      ],
+      "triangles": 1156,
+      "sha256": "25dbdb38e88adb08d67aec83efddfc07e7cd8cc626b61819fabb11392068c99e"
+    },
+    {
+      "id": "young_ginkgo",
+      "key": "tree/40",
+      "label": "支柱のあるイチョウの若木",
+      "pack": "world-set-5",
+      "size": [
+        2.4264988899230957,
+        5.682164669036865,
+        2.546464443206787
+      ],
+      "triangles": 1932,
+      "sha256": "9cdc064733dc39a6b0c876da0d461af863195da2b9285e5b9c15d2383ce8e7af"
+    },
+    {
+      "id": "giant_cedar",
+      "key": "tree/41",
+      "label": "注連縄を巻いた巨大な杉",
+      "pack": "world-set-5",
+      "size": [
+        7.720000267028809,
+        13.919964790344238,
+        6.800000190734863
+      ],
+      "triangles": 1428,
+      "sha256": "4b620f0d3be5a6f670641b496620b74579de28389f3b470c705183f40fb5fc08"
+    },
+    {
+      "id": "persimmon_tree",
+      "key": "tree/42",
+      "label": "実のなる柿の木",
+      "pack": "world-set-5",
+      "size": [
+        5.179999828338623,
+        4.631213665008545,
+        5.179999828338623
+      ],
+      "triangles": 3076,
+      "sha256": "1f8642b4733aebc680fc845fb04b8f5bb272df0c60208e8a104e59dfacf1a086"
+    },
+    {
+      "id": "banana_plant",
+      "key": "tree/43",
+      "label": "大きな葉と房のバナナの木",
+      "pack": "world-set-5",
+      "size": [
+        6.099468231201172,
+        4.889197826385498,
+        5.191911697387695
+      ],
+      "triangles": 2170,
+      "sha256": "39099a670505f8f8402cd1310693e1a05452d681e0dc1183f874eea47d22dcb5"
+    },
+    {
+      "id": "sago_cycad",
+      "key": "tree/44",
+      "label": "硬い羽状の葉のソテツ",
+      "pack": "world-set-5",
+      "size": [
+        3.7339365482330322,
+        3.583806276321411,
+        3.763678550720215
+      ],
+      "triangles": 2040,
+      "sha256": "f531c46f812040bd0bff0c3c4e94685e2f916472222874a7d645daeec775e2cc"
+    },
+    {
+      "id": "saguaro_grove",
+      "key": "tree/45",
+      "label": "腕を伸ばした大型のサボテン",
+      "pack": "world-set-5",
+      "size": [
+        6.436701774597168,
+        7.3979997634887695,
+        6.400000095367432
+      ],
+      "triangles": 1752,
+      "sha256": "345bad7af35a08370e017d3fbf5a2bef1c1f3f8c3eedce865f68cca0805bba4e"
+    },
+    {
+      "id": "frozen_dead_tree",
+      "key": "tree/46",
+      "label": "霜に覆われた枯れ木",
+      "pack": "world-set-5",
+      "size": [
+        4.199945449829102,
+        6.193802833557129,
+        3.7849998474121094
+      ],
+      "triangles": 916,
+      "sha256": "2b65c06d6c144918b417a76362e7c9bd367537a5bd428f92f14605ffbecfe4e8"
+    },
+    {
+      "id": "weeping_cherry",
+      "key": "tree/47",
+      "label": "枝垂れる桜",
+      "pack": "world-set-5",
+      "size": [
+        5.536035537719727,
+        5.494349479675293,
+        5.590049743652344
+      ],
+      "triangles": 2958,
+      "sha256": "3f26e783fbadcabda6bd567c9eeb982d11e9f1aee987ed2486dc298aa1222df6"
+    },
+    {
+      "id": "rapeseed_field",
+      "key": "plant/39",
+      "label": "菜の花の咲く畑の一角",
+      "pack": "world-set-5",
+      "size": [
+        2.2423341274261475,
+        1.3655873537063599,
+        2.299999952316284
+      ],
+      "triangles": 2008,
+      "sha256": "d85bbf18d5a875dd296e3f40ed4256b94b97df3b7514e3486187edd9d18cef94"
+    },
+    {
+      "id": "red_spider_lily",
+      "key": "plant/40",
+      "label": "赤い彼岸花の群れ",
+      "pack": "world-set-5",
+      "size": [
+        2.0473484992980957,
+        0.998106837272644,
+        2.0999999046325684
+      ],
+      "triangles": 2276,
+      "sha256": "f4395041f8c08ce1e4b639804c2b70463a4c0b53e36384f90629eb243a21411e"
+    },
+    {
+      "id": "tulip_field",
+      "key": "plant/41",
+      "label": "色とりどりのチューリップ畑",
+      "pack": "world-set-5",
+      "size": [
+        2.4000000953674316,
+        0.949999988079071,
+        2.4000000953674316
+      ],
+      "triangles": 1812,
+      "sha256": "ce89cc6ffdbe0ccd85352cc0c63fc0e2866213230345616c4e55df051eddcdd1"
+    },
+    {
+      "id": "lavender_patch",
+      "key": "plant/42",
+      "label": "紫の穂が並ぶラベンダー畑",
+      "pack": "world-set-5",
+      "size": [
+        2.25,
+        1.1185815334320068,
+        2.284956932067871
+      ],
+      "triangles": 2082,
+      "sha256": "db40cd0a0ded0103c880d264b9e61defd98c91b0a54db60434b4423fa61769c4"
+    },
+    {
+      "id": "corn_stalks",
+      "key": "plant/43",
+      "label": "実を付けたトウモロコシの株",
+      "pack": "world-set-5",
+      "size": [
+        3.4081485271453857,
+        2.751502752304077,
+        3.8789896965026855
+      ],
+      "triangles": 2600,
+      "sha256": "d78cc4b743bb1e1246fc7b20713daada0201bb8c82359b73df6241ebdb36cbbd"
+    },
+    {
+      "id": "daikon_field",
+      "key": "plant/44",
+      "label": "大根の葉が並ぶ畝",
+      "pack": "world-set-5",
+      "size": [
+        3.0781219005584717,
+        0.7250000238418579,
+        2.748547077178955
+      ],
+      "triangles": 3824,
+      "sha256": "bc0e5a7076634d077bf31a4a569291c0542e5dddcea4fc35acb4c5ebb71a6eb7"
+    },
+    {
+      "id": "moss_carpet",
+      "key": "plant/45",
+      "label": "苔むした地面の一角",
+      "pack": "world-set-5",
+      "size": [
+        3.7886269092559814,
+        0.4604794383049011,
+        3.4531378746032715
+      ],
+      "triangles": 1930,
+      "sha256": "139cb428d523b6103eeaa196d8f0e89528cc35cad35031fa678d9de184f5d075"
+    },
+    {
+      "id": "ivy_wall",
+      "key": "plant/46",
+      "label": "蔦の絡まる石の壁",
+      "pack": "world-set-5",
+      "size": [
+        3.2369847297668457,
+        2.555654525756836,
+        0.7895404100418091
+      ],
+      "triangles": 2190,
+      "sha256": "d35625cd4a494753dc6dd1d1381efeffb6dfcc888df37206310a4ab985c31135"
+    },
+    {
+      "id": "giant_fern_clump",
+      "key": "plant/47",
+      "label": "巨大なシダの群れ",
+      "pack": "world-set-5",
+      "size": [
+        4.95059871673584,
+        1.0570605993270874,
+        5.208123683929443
+      ],
+      "triangles": 3120,
+      "sha256": "5fcd6f26b507aad213a2c9d4f00acfcfbf5b0ee20167fa09513b4dc9ff39fdf9"
+    },
+    {
+      "id": "cave_mouth_cliff",
+      "key": "cliff/5",
+      "label": "洞窟の入口がある崖",
+      "pack": "world-set-5",
+      "size": [
+        13.60928726196289,
+        9.751119613647461,
+        7.600000381469727
+      ],
+      "triangles": 2084,
+      "sha256": "4f2564c7dc28003215ed635f1f9135c8538f0005bc7037feaf170baf77cf38b0"
+    },
+    {
+      "id": "chalk_sea_cliff",
+      "key": "cliff/6",
+      "label": "白い海の断崖",
+      "pack": "world-set-5",
+      "size": [
+        13.725835800170898,
+        10.178672790527344,
+        5.729793548583984
+      ],
+      "triangles": 1212,
+      "sha256": "b3b582ef23fe3a751c85dccb93352500740e9d12bb11ed9a9e2ca8614dabfab5"
+    },
+    {
+      "id": "basalt_column_cliff",
+      "key": "cliff/7",
+      "label": "柱状節理の崖",
+      "pack": "world-set-5",
+      "size": [
+        12.199999809265137,
+        10.720000267028809,
+        6.183418273925781
+      ],
+      "triangles": 1334,
+      "sha256": "106f4cebf464f58f7773e0295a4fa391b4cef887c38b450efbb2ce3bc94eb268"
+    },
+    {
+      "id": "volcano_slope",
+      "key": "cliff/8",
+      "label": "溶岩の流れる火山の斜面",
+      "pack": "world-set-5",
+      "size": [
+        13.600000381469727,
+        11.449999809265137,
+        8.305543899536133
+      ],
+      "triangles": 1208,
+      "sha256": "a4c79a7007bfa39a23cc99d4321bf32c48b44be3b073cc9735e42a3ed3182fc8"
+    },
+    {
+      "id": "jointed_slab_rock",
+      "key": "rock/19",
+      "label": "板状に割れた岩の積み",
+      "pack": "world-set-5",
+      "size": [
+        4.375400543212891,
+        4.37154483795166,
+        1.960378646850586
+      ],
+      "triangles": 382,
+      "sha256": "26207f7d36b384f2713388a616724f0f62bad407d5801cf9d6c50c422396ec8f"
+    },
+    {
+      "id": "stalactite_column",
+      "key": "rock/20",
+      "label": "石灰岩の鍾乳石の柱",
+      "pack": "world-set-5",
+      "size": [
+        5.629086971282959,
+        6.2193756103515625,
+        4.689070701599121
+      ],
+      "triangles": 648,
+      "sha256": "e74670439713e25e944e07548d4c99eab06cacb3c7ca91a367b0838c788f3198"
+    },
+    {
+      "id": "stone_cairn",
+      "key": "rock/21",
+      "label": "積み上げた石塚",
+      "pack": "world-set-5",
+      "size": [
+        4.084343910217285,
+        3.1850829124450684,
+        4.0364789962768555
+      ],
+      "triangles": 2012,
+      "sha256": "1e3be6321ad2d24d7d726c7c2d0b10e9accce8d1e9d3623e664b4c9387db7a36"
+    },
+    {
+      "id": "garden_stone_trio",
+      "key": "rock/22",
+      "label": "三つ組みの庭石と白砂",
+      "pack": "world-set-5",
+      "size": [
+        3.5999999046325684,
+        3.15878963470459,
+        3.5999999046325684
+      ],
+      "triangles": 1412,
+      "sha256": "ac20dfe719259b796974a027d63edb98a6989414c139595d3ac0d86076006246"
+    },
+    {
+      "id": "glacial_erratic",
+      "key": "rock/23",
+      "label": "氷の台に載る氷河の岩",
+      "pack": "world-set-5",
+      "size": [
+        4.652430057525635,
+        4.445000171661377,
+        4.548491477966309
+      ],
+      "triangles": 736,
+      "sha256": "62593eddab6d0a79fbf5a7b835316271123b3432d921120c7101997e55d5dc4e"
+    },
+    {
+      "id": "hydraulic_excavator",
+      "key": "vehicle/22",
+      "label": "黄色い油圧ショベル",
+      "pack": "world-set-5",
+      "size": [
+        3.4000000953674316,
+        5.287464141845703,
+        10.960000038146973
+      ],
+      "triangles": 1268,
+      "sha256": "45264a1d6c321ffad5df7d41f5fda6b837d7b0e7cbe33e160eff69b6e9d3d07d"
+    },
+    {
+      "id": "dump_truck",
+      "key": "vehicle/23",
+      "label": "橙色の荷台のダンプカー",
+      "pack": "world-set-5",
+      "size": [
+        3.200000047683716,
+        4.900000095367432,
+        9.100000381469727
+      ],
+      "triangles": 952,
+      "sha256": "e093ebd79a177b3620ba97fbf92c9b36762bad767ff98156a0d690ef2645c729"
+    },
+    {
+      "id": "fire_engine",
+      "key": "vehicle/24",
+      "label": "梯子を載せた赤い消防車",
+      "pack": "world-set-5",
+      "size": [
+        2.7799999713897705,
+        4.130000114440918,
+        9.510000228881836
+      ],
+      "triangles": 1564,
+      "sha256": "af0a53f4a71c766c4ac43816311e8b218846e39404aab06a7dbb6da90b8aee04"
+    },
+    {
+      "id": "taxi_cab",
+      "key": "vehicle/25",
+      "label": "屋根の行灯付きの黄色いタクシー",
+      "pack": "world-set-5",
+      "size": [
+        1.9300000667572021,
+        1.909999966621399,
+        4.820000171661377
+      ],
+      "triangles": 924,
+      "sha256": "a066dc73807bfe0761b395b8a0a4b64d930f25dd364157c8ccfc4b31e7bf066a"
+    },
+    {
+      "id": "hot_air_balloon",
+      "key": "vehicle/26",
+      "label": "縞模様の熱気球",
+      "pack": "world-set-5",
+      "size": [
+        8.199999809265137,
+        13,
+        8.199999809265137
+      ],
+      "triangles": 1968,
+      "sha256": "d4714c2b20aba6dfbeaf7005826aac5b67ae69bef6271b32715eaf0a612e9aaf"
+    },
+    {
+      "id": "steam_locomotive",
+      "key": "vehicle/27",
+      "label": "石炭の炭水車を連ねた蒸気機関車",
+      "pack": "world-set-5",
+      "size": [
+        3.1600000858306885,
+        4.920000076293945,
+        16.950000762939453
+      ],
+      "triangles": 3076,
+      "sha256": "ab547d4da1bb3489ac8a3a9f7042999392b475feb011e95b059d00c845366b6b"
+    },
+    {
+      "id": "mini_submarine",
+      "key": "vehicle/28",
+      "label": "黄色い小型潜水艇",
+      "pack": "world-set-5",
+      "size": [
+        3.880000114440918,
+        4.049999713897705,
+        8.670000076293945
+      ],
+      "triangles": 2276,
+      "sha256": "366a3828aff5c68926b8b75729c69dcef97e7ee5b37ebb61388d65f2e78f3b02"
+    },
+    {
+      "id": "sailing_yacht",
+      "key": "vehicle/29",
+      "label": "白い帆走ヨット",
+      "pack": "world-set-5",
+      "size": [
+        2.799999952316284,
+        13.75,
+        8.600000381469727
+      ],
+      "triangles": 488,
+      "sha256": "9e89d615d45e7fcce1d74cb6a7eb6fec7a25615abb300b647dc6f3d2a67bf456"
+    },
+    {
+      "id": "horse_wagon",
+      "key": "vehicle/30",
+      "label": "幌付きの荷馬車と馬",
+      "pack": "world-set-5",
+      "size": [
+        2.4000000953674316,
+        3.3499999046325684,
+        9.430000305175781
+      ],
+      "triangles": 2036,
+      "sha256": "2dfbd187280151ebcd12c2f65ea63ab43855dc57bb2b1fb1a8ad8ae3af6c0999"
+    },
+    {
+      "id": "wrecked_car",
+      "key": "cover/16",
+      "label": "焼け焦げた廃車の遮蔽",
+      "pack": "world-set-5",
+      "size": [
+        3.5,
+        1.7365278005599976,
+        4.800000190734863
+      ],
+      "triangles": 340,
+      "sha256": "62ad6e4b2595c78cbf28c6e85f5410556b85383cef6e3638059bf336969a9afb"
+    },
+    {
+      "id": "crate_stack",
+      "key": "cover/17",
+      "label": "積み上げた木箱の山",
+      "pack": "world-set-5",
+      "size": [
+        3.7433114051818848,
+        2.3880717754364014,
+        2.477306365966797
+      ],
+      "triangles": 528,
+      "sha256": "397441cc5fb2cdd500028104ce2b0a11de4a9a1074b46c26672676d5a7c77c35"
+    },
+    {
+      "id": "earth_rampart",
+      "key": "cover/18",
+      "label": "丸太で土留めした土塁",
+      "pack": "world-set-5",
+      "size": [
+        4.938988208770752,
+        2.0009634494781494,
+        2.4000000953674316
+      ],
+      "triangles": 656,
+      "sha256": "505f08b6ed79387e6973dd7be09d2f6c46ad5a68589f82577c7e08691107fe9c"
+    },
+    {
+      "id": "stone_defense_wall",
+      "key": "barrier/9",
+      "label": "石積みの防壁",
+      "pack": "world-set-5",
+      "size": [
+        4.010000228881836,
+        2.799999952316284,
+        1.0758845806121826
+      ],
+      "triangles": 480,
+      "sha256": "f099c3cdbfccd11c8808e23bb7b9fae7295482d5e7e7993be2846e26df640163"
+    },
+    {
+      "id": "stone_defense_wall_corner",
+      "key": "barrier/10",
+      "label": "石積みの防壁の角",
+      "pack": "world-set-5",
+      "size": [
+        2.9000000953674316,
+        2.799999952316284,
+        2.9000000953674316
+      ],
+      "triangles": 468,
+      "sha256": "6788b1dc11916fde23513c6247772f0c78f2611c7924d293e35ca7ae3255cdfd"
+    },
+    {
+      "id": "razor_wire_fence",
+      "key": "barrier/11",
+      "label": "鉄条網の柵",
+      "pack": "world-set-5",
+      "size": [
+        4.5,
+        1.5,
+        0.6766260862350464
+      ],
+      "triangles": 2652,
+      "sha256": "bdef548def415254139dce9db785b25e00ffd5a64548194d8e4cd0779191352d"
+    },
+    {
+      "id": "ruined_lighthouse",
+      "key": "landmark/15",
+      "label": "崩れかけた灯台の廃墟",
+      "pack": "world-set-5",
+      "size": [
+        13.283882141113281,
+        13.609999656677246,
+        10.899375915527344
+      ],
+      "triangles": 1622,
+      "sha256": "97312510b5be56834a6c2a2e47eece590c1d1e12b6ccc7ccd87f5be9a97fd2f3"
+    },
+    {
+      "id": "stone_bell_tower",
+      "key": "landmark/16",
+      "label": "銅葺きの石造りの鐘楼",
+      "pack": "world-set-5",
+      "size": [
+        5.400000095367432,
+        21.799999237060547,
+        7.350000381469727
+      ],
+      "triangles": 1388,
+      "sha256": "ddd3d8f85e37678b8e645f685735c1edf84d72fdbd0976f80cd4b29e28d99a02"
+    },
+    {
+      "id": "bulb_water_tower",
+      "key": "landmark/17",
+      "label": "球形の水槽を載せた給水塔",
+      "pack": "world-set-5",
+      "size": [
+        8.479999542236328,
+        26.479999542236328,
+        8.43354606628418
+      ],
+      "triangles": 3192,
+      "sha256": "3b2f11d3d9a4dfb5970f6c50f7818ae3ea2020518520055e520fad28f0b0d529"
+    },
+    {
+      "id": "gothic_spire",
+      "key": "landmark/18",
+      "label": "四つの小塔を持つゴシックの尖塔",
+      "pack": "world-set-5",
+      "size": [
+        6.794870376586914,
+        22.100000381469727,
+        7.849999904632568
+      ],
+      "triangles": 1700,
+      "sha256": "b4e51b280ab9ea2bf7d120f3a8c0e329ee7d841c4b06ac14101fad5dbbcbc8aa"
+    },
+    {
+      "id": "great_torii",
+      "key": "landmark/19",
+      "label": "朱塗りの大鳥居",
+      "pack": "world-set-5",
+      "size": [
+        13.800000190734863,
+        11.65999984741211,
+        1.899999976158142
+      ],
+      "triangles": 492,
+      "sha256": "cf8272be1e044cac37367e14c824a6ff28adda02a548a039b1a23d174817d2d9"
+    },
+    {
+      "id": "observation_tower",
+      "key": "landmark/20",
+      "label": "球形展望台の付いた展望塔",
+      "pack": "world-set-5",
+      "size": [
+        12.399999618530273,
+        37.900001525878906,
+        12.799999237060547
+      ],
+      "triangles": 2640,
+      "sha256": "0099ea3be7ebf96169b96b2de0339ddcf1524f1e72693d53e824f7985a68a29a"
+    },
+    {
+      "id": "desert_pyramid",
+      "key": "landmark/21",
+      "label": "砂漠の階段状ピラミッド",
+      "pack": "world-set-5",
+      "size": [
+        25.110000610351562,
+        14.319999694824219,
+        21.165172576904297
+      ],
+      "triangles": 788,
+      "sha256": "9725f54e18db2e10dbb295b902e2d72332855f3312710afd2d493509a8b05951"
+    },
+    {
+      "id": "colossal_seated_king",
+      "key": "landmark/22",
+      "label": "古代の王の巨大な座像",
+      "pack": "world-set-5",
+      "size": [
+        9.600000381469727,
+        13.855000495910645,
+        13
+      ],
+      "triangles": 1038,
+      "sha256": "299db07f88cc9ef712e006cfc8da5113c2846f252633378bb5475fe6865732e3"
+    },
+    {
+      "id": "kitchen_island",
+      "key": "prop/105",
+      "label": "木天板のアイランドキッチン",
+      "pack": "world-set-6",
+      "size": [
+        1.899999976158142,
+        1.149999976158142,
+        1.2300000190734863
+      ],
+      "triangles": 552,
+      "sha256": "1804d185ae5916ec023fe86af99382d1595eb3959a84b83a4840b0e1c71025f0"
+    },
+    {
+      "id": "dish_drying_rack",
+      "key": "prop/106",
+      "label": "皿の水切りかご",
+      "pack": "world-set-6",
+      "size": [
+        0.5120000243186951,
+        0.32100000977516174,
+        0.3720000088214874
+      ],
+      "triangles": 664,
+      "sha256": "34d3650ec1741a4e9e9427386a8bbbefc38585d971cbbdca4b76e00b9b19ebdf"
+    },
+    {
+      "id": "stock_pot_set",
+      "key": "prop/107",
+      "label": "寸胴鍋とおたま",
+      "pack": "world-set-6",
+      "size": [
+        0.8500000238418579,
+        0.5783689618110657,
+        0.5300000309944153
+      ],
+      "triangles": 528,
+      "sha256": "464d837fac8bae60efed57dd57fc1ff7cb7808f04296939ea308d20c4d5daad9"
+    },
+    {
+      "id": "glass_door_hutch",
+      "key": "prop/108",
+      "label": "ガラス戸の食器棚",
+      "pack": "world-set-6",
+      "size": [
+        1.2599999904632568,
+        1.9600000381469727,
+        0.5850000381469727
+      ],
+      "triangles": 804,
+      "sha256": "70ac93afd8ca64c88ff58dbb8cfcac3847d5ac4dce9e3de695368be25b68443a"
+    },
+    {
+      "id": "hanging_pan_rail",
+      "key": "prop/109",
+      "label": "鍋を吊るした壁掛けレール",
+      "pack": "world-set-6",
+      "size": [
+        1.2400000095367432,
+        1.7999999523162842,
+        0.19999998807907104
+      ],
+      "triangles": 484,
+      "sha256": "383ff488612629e665630489c9326a734743fff8e99b2147f60dbbff24ee7b5f"
+    },
+    {
+      "id": "grocery_shelf",
+      "key": "prop/110",
+      "label": "商品を並べた陳列棚",
+      "pack": "world-set-6",
+      "size": [
+        1.2000000476837158,
+        2.0083281993865967,
+        0.5099999904632568
+      ],
+      "triangles": 1404,
+      "sha256": "754f56fec4478efb6ec0fdf1c25053f02e73e96a15c669f8f4e9deb292344e0c"
+    },
+    {
+      "id": "cash_register_counter",
+      "key": "prop/111",
+      "label": "レジ台",
+      "pack": "world-set-6",
+      "size": [
+        1.2599999904632568,
+        1.3603919744491577,
+        0.9300000667572021
+      ],
+      "triangles": 324,
+      "sha256": "2b314a06fec5c47656f14b4daf9ad3bb75149bc93c0b28638cff47fa0cf13b5d"
+    },
+    {
+      "id": "produce_display",
+      "key": "prop/112",
+      "label": "青果の陳列台",
+      "pack": "world-set-6",
+      "size": [
+        1.399999976158142,
+        1.1399999856948853,
+        0.9774717092514038
+      ],
+      "triangles": 2076,
+      "sha256": "2cc2c0a2db791111245934fe658af004eaaed08d1e5d3bc7a4dc546f5fe77be1"
+    },
+    {
+      "id": "shopping_cart",
+      "key": "prop/113",
+      "label": "買い物カート",
+      "pack": "world-set-6",
+      "size": [
+        0.5720000267028809,
+        1.0120633840560913,
+        0.8509999513626099
+      ],
+      "triangles": 760,
+      "sha256": "b32107f7f30897b54e7024ce1d6730e665dbe38767e2b190445605c1336bdfd4"
+    },
+    {
+      "id": "garment_rack",
+      "key": "prop/114",
+      "label": "衣料のハンガーラック",
+      "pack": "world-set-6",
+      "size": [
+        1.2519614696502686,
+        1.5600000619888306,
+        0.5799999833106995
+      ],
+      "triangles": 588,
+      "sha256": "619688d3a9e9740023241eeaa704713c455ae5e0a47b63aa5c90b6019b452173"
+    },
+    {
+      "id": "vise_workbench",
+      "key": "prop/115",
+      "label": "万力付きの作業台",
+      "pack": "world-set-6",
+      "size": [
+        1.600000023841858,
+        2,
+        0.8116506338119507
+      ],
+      "triangles": 548,
+      "sha256": "0deacdf3801e87affd9365ce2b8d68b7fbfb6bad29fc1da93e6d2e17873e1db1"
+    },
+    {
+      "id": "blacksmith_forge",
+      "key": "prop/116",
+      "label": "鍛冶の金床と炉",
+      "pack": "world-set-6",
+      "size": [
+        2.404507637023926,
+        2.309999942779541,
+        1.4017893075942993
+      ],
+      "triangles": 596,
+      "sha256": "a9ced2e8263690f101925548235c3479a6781dca292597ef327da21a6707aade"
+    },
+    {
+      "id": "potter_wheel",
+      "key": "prop/117",
+      "label": "ろくろと粘土",
+      "pack": "world-set-6",
+      "size": [
+        0.800000011920929,
+        1.1349999904632568,
+        1.0299999713897705
+      ],
+      "triangles": 828,
+      "sha256": "eb007acc481b34bdb19752c3c1c1c538610680f0d8d5ce1c6ae542dd043432ba"
+    },
+    {
+      "id": "hand_loom",
+      "key": "prop/118",
+      "label": "木製の機織り機",
+      "pack": "world-set-6",
+      "size": [
+        1.399999976158142,
+        1.5,
+        1.6200000047683716
+      ],
+      "triangles": 724,
+      "sha256": "419958839f8005cc5c2300ffffd443f9ca464fc6650d200d6b610303901e334b"
+    },
+    {
+      "id": "hospital_bed",
+      "key": "prop/119",
+      "label": "柵付きの病院ベッド",
+      "pack": "world-set-6",
+      "size": [
+        0.9750000238418579,
+        0.9965739250183105,
+        2.065000057220459
+      ],
+      "triangles": 568,
+      "sha256": "68e7d45d265d991507d1610790912fcf6c131ba4687efab27deaeecae7e0e9f7"
+    },
+    {
+      "id": "iv_drip_stand",
+      "key": "prop/120",
+      "label": "点滴スタンド",
+      "pack": "world-set-6",
+      "size": [
+        0.6297603845596313,
+        1.8550000190734863,
+        0.678676187992096
+      ],
+      "triangles": 460,
+      "sha256": "626e8bda22f44abf74340cd549f5c83e2565b0046cc178ec9dccd62cdb8d91e4"
+    },
+    {
+      "id": "medical_scanner",
+      "key": "prop/121",
+      "label": "輪状の診断スキャナー",
+      "pack": "world-set-6",
+      "size": [
+        2.440000057220459,
+        2.2799999713897705,
+        2.200000047683716
+      ],
+      "triangles": 1568,
+      "sha256": "2fd4c79a671664353578c4b889bd95ee5796ea34edddecedf6ef3f5e536efed7"
+    },
+    {
+      "id": "medicine_trolley",
+      "key": "prop/122",
+      "label": "薬品ワゴン",
+      "pack": "world-set-6",
+      "size": [
+        0.7050000429153442,
+        1.1100000143051147,
+        0.5299999713897705
+      ],
+      "triangles": 660,
+      "sha256": "8c84c99eca08d532e5a024fcd3c9bdbfc18c24f43c04d9b64e147c38cca350c3"
+    },
+    {
+      "id": "school_desk_chair",
+      "key": "prop/123",
+      "label": "学校の机と椅子",
+      "pack": "world-set-6",
+      "size": [
+        0.6499999761581421,
+        0.8806151151657104,
+        1.0076942443847656
+      ],
+      "triangles": 384,
+      "sha256": "3be72598400df77da94eb21dbadd6a2902095defb1b29c86be4180ee9d4c7379"
+    },
+    {
+      "id": "classroom_blackboard",
+      "key": "prop/124",
+      "label": "緑の黒板",
+      "pack": "world-set-6",
+      "size": [
+        3,
+        2.059999942779541,
+        0.5299999713897705
+      ],
+      "triangles": 580,
+      "sha256": "7e683cd5740d88f109ca1e13d5c67d73ba904ca7ccf4c102f07675a488c07eab"
+    },
+    {
+      "id": "desk_globe",
+      "key": "prop/125",
+      "label": "台付きの地球儀",
+      "pack": "world-set-6",
+      "size": [
+        0.6039838790893555,
+        0.8899999856948853,
+        0.527065634727478
+      ],
+      "triangles": 1480,
+      "sha256": "3680d9de034f24664822091ca35ccb756b6c152a0c447b55bfaf268943e2f55f"
+    },
+    {
+      "id": "wheelbarrow",
+      "key": "prop/126",
+      "label": "木と鉄の一輪車",
+      "pack": "world-set-6",
+      "size": [
+        0.7099999785423279,
+        0.6499999761581421,
+        2.0399999618530273
+      ],
+      "triangles": 304,
+      "sha256": "24ba2d6664d862439a94f1c68b9e1b3a5c6a30d1b10ed7e8092e10e49639da48"
+    },
+    {
+      "id": "round_hay_bales",
+      "key": "prop/127",
+      "label": "円筒形の干し草の俵",
+      "pack": "world-set-6",
+      "size": [
+        2.4639999866485596,
+        2.24399995803833,
+        1.2000000476837158
+      ],
+      "triangles": 1704,
+      "sha256": "ff165da50637bba165c47080d2f81b408fac7d750fadbabead4283bdfe9bf285"
+    },
+    {
+      "id": "hand_water_pump",
+      "key": "prop/128",
+      "label": "手押しポンプと桶",
+      "pack": "world-set-6",
+      "size": [
+        1.190000057220459,
+        1.4235293865203857,
+        0.5
+      ],
+      "triangles": 484,
+      "sha256": "26f032bfd1d5394031620ffd352daee351c8d9a45de12f654c80fa471e48da16"
+    },
+    {
+      "id": "scarecrow",
+      "key": "prop/129",
+      "label": "麦わら帽子のかかし",
+      "pack": "world-set-6",
+      "size": [
+        1.6783716678619385,
+        1.9700000286102295,
+        0.6499999761581421
+      ],
+      "triangles": 880,
+      "sha256": "3244d702454af9a14e76e43708e10a68bb4f888d9e184d7119c072dae722cacc"
+    },
+    {
+      "id": "red_toolbox",
+      "key": "prop/130",
+      "label": "赤い工具箱",
+      "pack": "world-set-6",
+      "size": [
+        0.7200000286102295,
+        0.5226483941078186,
+        0.48862338066101074
+      ],
+      "triangles": 368,
+      "sha256": "1389d43137d6091f8164cd7ff0f35d4bb503bd74b9c1f399a5f0b10124e9fd3a"
+    },
+    {
+      "id": "step_ladder",
+      "key": "prop/131",
+      "label": "脚立",
+      "pack": "world-set-6",
+      "size": [
+        0.6200000047683716,
+        1.4605295658111572,
+        0.8100000023841858
+      ],
+      "triangles": 216,
+      "sha256": "5fc2709299c69f637add6f01fa694062a1b9ec8a93c40dc4d2916e3a77aae955"
+    },
+    {
+      "id": "sawhorse_planks",
+      "key": "prop/132",
+      "label": "木挽き台と板",
+      "pack": "world-set-6",
+      "size": [
+        1.5,
+        0.9565079212188721,
+        0.8185712099075317
+      ],
+      "triangles": 292,
+      "sha256": "49c66d5922d22a7b73c5e4e3aff7108fa6950e570382be05dc7c19343b3914bd"
+    },
+    {
+      "id": "drum_kit",
+      "key": "prop/133",
+      "label": "ドラムセット",
+      "pack": "world-set-6",
+      "size": [
+        1.7814126014709473,
+        1.3868513107299805,
+        1.5871661901474
+      ],
+      "triangles": 1348,
+      "sha256": "9768db23d53aeeb670b24c2618b2c2db34f7c7d6baef1716fd65a1e5ac760305"
+    },
+    {
+      "id": "concert_harp",
+      "key": "prop/134",
+      "label": "木のハープ",
+      "pack": "world-set-6",
+      "size": [
+        0.8131587505340576,
+        1.7200000286102295,
+        0.4371190071105957
+      ],
+      "triangles": 1142,
+      "sha256": "e61060f8c78bc69e077a2832106b327b3baaeb6308cfb6404d813a0125ebcd76"
+    },
+    {
+      "id": "taiko_drum",
+      "key": "prop/135",
+      "label": "和太鼓と台",
+      "pack": "world-set-6",
+      "size": [
+        1.3250000476837158,
+        1.317320466041565,
+        1.096152424812317
+      ],
+      "triangles": 1800,
+      "sha256": "161af3f203ab80cd6b0282080a84d0b95841d3ee6469d627fe6adff17a1c4754"
+    },
+    {
+      "id": "rocking_horse",
+      "key": "prop/136",
+      "label": "木製の揺り木馬",
+      "pack": "world-set-6",
+      "size": [
+        0.42987266182899475,
+        1.3100000619888306,
+        1.4091386795043945
+      ],
+      "triangles": 1160,
+      "sha256": "26c761986f64a1700e5f6d41b2a720e3a56abd3fa58969c7cdb6aef65cd32a87"
+    },
+    {
+      "id": "toy_block_pile",
+      "key": "prop/137",
+      "label": "積み木の山",
+      "pack": "world-set-6",
+      "size": [
+        0.7382055521011353,
+        0.4699999988079071,
+        0.6416488885879517
+      ],
+      "triangles": 388,
+      "sha256": "a219908c0d67500a61362b72bf31871d52da4e56d762a2a8212aaf49caa6462e"
+    },
+    {
+      "id": "toy_train_set",
+      "key": "prop/138",
+      "label": "木の汽車のおもちゃ",
+      "pack": "world-set-6",
+      "size": [
+        0.9800000190734863,
+        0.22499999403953552,
+        0.9800000190734863
+      ],
+      "triangles": 960,
+      "sha256": "8adb72156f7c3c5eca44e361c36beb0b99d696a82df8addcc34e66093e07921a"
+    },
+    {
+      "id": "portable_shrine",
+      "key": "prop/139",
+      "label": "金の屋根の神輿",
+      "pack": "world-set-6",
+      "size": [
+        1.3799999952316284,
+        2.200000047683716,
+        2.4000000953674316
+      ],
+      "triangles": 1242,
+      "sha256": "d1ca1d2c96435bdb70c09ba9ab93404d228c68f24b5ae89053b2f25866130294"
+    },
+    {
+      "id": "lantern_string",
+      "key": "prop/140",
+      "label": "提灯の列",
+      "pack": "world-set-6",
+      "size": [
+        4.456507205963135,
+        2.690000057220459,
+        0.47999998927116394
+      ],
+      "triangles": 2316,
+      "sha256": "0eb09b16f69282c17a0ffb044904725abf04fde2a10a796b04f797d1db110fa9"
+    },
+    {
+      "id": "festival_food_stall",
+      "key": "prop/141",
+      "label": "祭りの屋台",
+      "pack": "world-set-6",
+      "size": [
+        2.200000047683716,
+        2.449958324432373,
+        1.29927659034729
+      ],
+      "triangles": 708,
+      "sha256": "e909877e2ef909c63dd276c04ba3cbb24e563e57b506c9398f70e5cdc087bd26"
+    },
+    {
+      "id": "goldfish_scoop_pool",
+      "key": "prop/142",
+      "label": "金魚すくいの水槽",
+      "pack": "world-set-6",
+      "size": [
+        1.340000033378601,
+        0.875,
+        1.1200000047683716
+      ],
+      "triangles": 1286,
+      "sha256": "8668f3d925b3ebe85286c1ee98c78767fef720b9bf42b09e0c3aed1bb20d5ba3"
+    },
+    {
+      "id": "crystal_pedestal",
+      "key": "prop/143",
+      "label": "魔法の水晶と台座",
+      "pack": "world-set-6",
+      "size": [
+        0.8657973408699036,
+        1.7712479829788208,
+        0.90440434217453
+      ],
+      "triangles": 828,
+      "sha256": "4e4385cbe29b7d1905700c239676c22d263a587a7db2d0d629b9257f477c79aa"
+    },
+    {
+      "id": "treasure_chest",
+      "key": "prop/144",
+      "label": "金具の宝箱",
+      "pack": "world-set-6",
+      "size": [
+        0.9399999976158142,
+        0.6287999749183655,
+        0.8199999928474426
+      ],
+      "triangles": 968,
+      "sha256": "339c671247e7237e3b57ac8226a8fe2036c6d61df207b9982f7a19b8cea5e6fe"
+    },
+    {
+      "id": "witch_cauldron",
+      "key": "prop/145",
+      "label": "魔女の大釜",
+      "pack": "world-set-6",
+      "size": [
+        1.2400000095367432,
+        1.7100000381469727,
+        1.100000023841858
+      ],
+      "triangles": 1724,
+      "sha256": "288344f25f753ba5813315e0af0ade1a0ad97fed8a12363cb5f0ae84fb434ba1"
+    },
+    {
+      "id": "rune_circle_slab",
+      "key": "prop/146",
+      "label": "ルーン文字の円形石板",
+      "pack": "world-set-6",
+      "size": [
+        2.5999999046325684,
+        0.1679999977350235,
+        2.5999999046325684
+      ],
+      "triangles": 1240,
+      "sha256": "e045e3de87bfb9c03d29401bbefcd7961bafa9c9e1227a999c942d78da945faa"
+    },
+    {
+      "id": "hover_cargo_pod",
+      "key": "prop/147",
+      "label": "浮遊貨物ポッド",
+      "pack": "world-set-6",
+      "size": [
+        1.5,
+        1.5,
+        1.9227850437164307
+      ],
+      "triangles": 1932,
+      "sha256": "22f5fbe1a9deca75ef0763b5de324242b009449ed53c976a85780e262f07075b"
+    },
+    {
+      "id": "service_robot",
+      "key": "prop/148",
+      "label": "家事用ロボット",
+      "pack": "world-set-6",
+      "size": [
+        0.8199999928474426,
+        1.4965739250183105,
+        0.6000000238418579
+      ],
+      "triangles": 1466,
+      "sha256": "2454fd69a7eed3422612c01c310b56e9a015c641b2203c213b2e44334609d9c8"
+    },
+    {
+      "id": "teleporter_pad",
+      "key": "prop/149",
+      "label": "転送装置",
+      "pack": "world-set-6",
+      "size": [
+        3.0999999046325684,
+        3,
+        2.700000047683716
+      ],
+      "triangles": 1248,
+      "sha256": "9a5f11cdd042696f0bd4ed3095d4b6da5930ddbb7f54605fafe5346eb2fcb3e3"
+    },
+    {
+      "id": "energy_core_reactor",
+      "key": "prop/150",
+      "label": "光る核のエネルギー炉心",
+      "pack": "world-set-6",
+      "size": [
+        1.899999976158142,
+        2.799999952316284,
+        1.7999999523162842
+      ],
+      "triangles": 2172,
+      "sha256": "92b151c444513894ed9342adec62d32ea0b20b4e708322b0e32b41e2447c2c89"
+    },
+    {
+      "id": "playground_slide",
+      "key": "prop/151",
+      "label": "子供用の滑り台",
+      "pack": "world-set-6",
+      "size": [
+        1.2000000476837158,
+        2.1189441680908203,
+        3.7678885459899902
+      ],
+      "triangles": 524,
+      "sha256": "98ab46714bc086776fd1e93c16b8e72108f7ebcdfee8069b2c8ce27d25f8471c"
+    },
+    {
+      "id": "swing_set",
+      "key": "prop/152",
+      "label": "二連のブランコ",
+      "pack": "world-set-6",
+      "size": [
+        3.421186685562134,
+        2.365539312362671,
+        1.5879158973693848
+      ],
+      "triangles": 636,
+      "sha256": "a887af8ec919db3261e34876894e2f9a784560aff5a3010cc3b42e48d3cd057b"
+    },
+    {
+      "id": "backrest_park_bench",
+      "key": "prop/153",
+      "label": "背もたれ付きの公園ベンチ",
+      "pack": "world-set-6",
+      "size": [
+        1.7999999523162842,
+        0.9568776488304138,
+        0.7174555063247681
+      ],
+      "triangles": 416,
+      "sha256": "83264a9bf70658ecaf066df64aaff68fa2ee1a77c98e5645b3317ea03c8df058"
+    },
+    {
+      "id": "bus_stop_shelter",
+      "key": "prop/154",
+      "label": "バス停の待合屋根",
+      "pack": "world-set-6",
+      "size": [
+        3.7300000190734863,
+        3.130000114440918,
+        1.402878999710083
+      ],
+      "triangles": 408,
+      "sha256": "2c70fb34a29f24c60f92ded424b1351d63bb1d42994bee8cb436378a61ef63ab"
+    },
+    {
+      "id": "bicycle_rack",
+      "key": "prop/155",
+      "label": "駐輪ラック",
+      "pack": "world-set-6",
+      "size": [
+        2.200000047683716,
+        0.8550000190734863,
+        0.46000000834465027
+      ],
+      "triangles": 984,
+      "sha256": "d4966c20e58d1001d1a36c323fcda6d973d40cbaa1524c03f6080ee51e3b1e8d"
+    },
+    {
+      "id": "street_hydrant",
+      "key": "prop/156",
+      "label": "赤い消火栓",
+      "pack": "world-set-6",
+      "size": [
+        0.5761803388595581,
+        0.7250000238418579,
+        0.45499998331069946
+      ],
+      "triangles": 772,
+      "sha256": "e5240f99b422fa21ee3378e4202dc5f33efb290cb873a86901017d093707f893"
+    },
+    {
+      "id": "traffic_signal",
+      "key": "prop/157",
+      "label": "腕を伸ばした信号機",
+      "pack": "world-set-6",
+      "size": [
+        0.4000000059604645,
+        4.480000019073486,
+        1.6299999952316284
+      ],
+      "triangles": 532,
+      "sha256": "f2e1ab4c8e6eabdbeb3b684f3069f4bcfaaf40e8e952599facc91823f9c2acab"
+    },
+    {
+      "id": "bonsai_on_stand",
+      "key": "prop/158",
+      "label": "盆栽と飾り台",
+      "pack": "world-set-6",
+      "size": [
+        0.656000018119812,
+        0.8550000190734863,
+        0.4000000059604645
+      ],
+      "triangles": 860,
+      "sha256": "1fd1f8521789cb275236e610d4439eb9d3be89f71573767e99b63391ef95e2ed"
+    },
+    {
+      "id": "tall_foliage_plant",
+      "key": "prop/159",
+      "label": "背の高いゴムの木",
+      "pack": "world-set-6",
+      "size": [
+        1.1091935634613037,
+        2.1522860527038574,
+        1.1607420444488525
+      ],
+      "triangles": 1220,
+      "sha256": "e505d9838e5dfabbc45633b56511d512338ab52cb0f3a849fcfedfdd6d195ce8"
+    },
+    {
+      "id": "a_frame_signboard",
+      "key": "paper/4",
+      "label": "木の置き看板",
+      "pack": "world-set-6",
+      "size": [
+        0.699999988079071,
+        1.0199999809265137,
+        0.8199999928474426
+      ],
+      "triangles": 280,
+      "sha256": "6f046a32e89f99bdd82fc67b0eb560b836d78dee2453eab40e496601223d770f"
+    },
+    {
+      "id": "direction_signpost",
+      "key": "paper/5",
+      "label": "方向を示す矢印の道標",
+      "pack": "world-set-6",
+      "size": [
+        0.9401357173919678,
+        2.5299999713897705,
+        0.792227029800415
+      ],
+      "triangles": 236,
+      "sha256": "7686f864a6a2b87f83c87030b802decf58a25b3bfec8104fc3fc4adbbe7936c7"
+    },
+    {
+      "id": "notice_board",
+      "key": "paper/6",
+      "label": "屋根付きの掲示板",
+      "pack": "world-set-6",
+      "size": [
+        1.7000000476837158,
+        2.1500000953674316,
+        0.44999998807907104
+      ],
+      "triangles": 680,
+      "sha256": "d025f97a6081239f205115e7f28eb96333254755220cf3521c1409507978a9e3"
+    },
+    {
+      "id": "nobori_flags",
+      "key": "paper/7",
+      "label": "のぼり旗の二本組",
+      "pack": "world-set-6",
+      "size": [
+        1.3249623775482178,
+        3.515000104904175,
+        0.4399999976158142
+      ],
+      "triangles": 640,
+      "sha256": "bb4b57a1cfb1744e808e1a9acc90683351420f156ba49e75a8645173ae7556bf"
+    },
+    {
+      "id": "banner_between_poles",
+      "key": "paper/8",
+      "label": "二本の柱の間の横断幕",
+      "pack": "world-set-6",
+      "size": [
+        4.694549560546875,
+        3.879999876022339,
+        1.840000033378601
+      ],
+      "triangles": 540,
+      "sha256": "e97d271a8afcf4737545660daf4a039fc5376f5c01fc3b86f44ec5bbc71ce402"
+    },
+    {
+      "id": "bracket_shop_sign",
+      "key": "paper/9",
+      "label": "腕木から吊る店の看板",
+      "pack": "world-set-6",
+      "size": [
+        1.2382535934448242,
+        2.309999942779541,
+        0.47999998927116394
+      ],
+      "triangles": 636,
+      "sha256": "fd40f08c020be45554b00caae61bdc7e246e0d9a93999d0c8248b36b0a105dde"
+    },
+    {
+      "id": "tourist_map_board",
+      "key": "paper/10",
+      "label": "観光案内図の看板",
+      "pack": "world-set-6",
+      "size": [
+        2.200000047683716,
+        2.25,
+        0.550000011920929
+      ],
+      "triangles": 440,
+      "sha256": "1c1686121ba65e212c0f5009055c4c0c28fa24796087b93c8c9b7c9e0eb7213a"
+    },
+    {
+      "id": "stone_gun_tower",
+      "key": "tower/7",
+      "label": "石造りの砲台塔",
+      "pack": "world-set-7",
+      "size": [
+        7.099999904632568,
+        10.399999618530273,
+        8.149999618530273
+      ],
+      "triangles": 1596,
+      "sha256": "d25f6932fc1d943c5ee8c0a20d40ed53925c2c27000a28b2fb11a67974b20bdd"
+    },
+    {
+      "id": "sumi_yagura",
+      "key": "tower/8",
+      "label": "白壁の隅櫓",
+      "pack": "world-set-7",
+      "size": [
+        8.199999809265137,
+        10.600000381469727,
+        8.199999809265137
+      ],
+      "triangles": 1020,
+      "sha256": "79a6f64fdcf063f86e7b9699b4df8b3322dc690a0eade0623940bdc4abe3e9a7"
+    },
+    {
+      "id": "fire_lookout_tower",
+      "key": "tower/9",
+      "label": "半鐘のある火の見櫓",
+      "pack": "world-set-7",
+      "size": [
+        3.2395360469818115,
+        13.308046340942383,
+        3.2395360469818115
+      ],
+      "triangles": 1512,
+      "sha256": "75701ee9373a2a62e7ec770e9ac0764abb0e1d1f16271d9f51b6e238840fd2d4"
+    },
+    {
+      "id": "beacon_tower",
+      "key": "tower/10",
+      "label": "狼煙を焚く石の塔",
+      "pack": "world-set-7",
+      "size": [
+        4.649999618530273,
+        10.25,
+        5.149999618530273
+      ],
+      "triangles": 1160,
+      "sha256": "3058341420efb752bd8a76657c3e1c437a7f048fbfa9cdbda1764b25683bb3be"
+    },
+    {
+      "id": "wooden_tank_tower",
+      "key": "tower/11",
+      "label": "木樽を載せた給水櫓",
+      "pack": "world-set-7",
+      "size": [
+        5.699999809265137,
+        11.486011505126953,
+        5.699999809265137
+      ],
+      "triangles": 1584,
+      "sha256": "fe46987ba229ea2cd68fe3cb60e7f074b91f9b65b9ba610ff1abada14c6e3e1f"
+    },
+    {
+      "id": "white_clock_turret",
+      "key": "tower/12",
+      "label": "漆喰の小さな時計塔",
+      "pack": "world-set-7",
+      "size": [
+        4.599999904632568,
+        15.225000381469727,
+        4.599999904632568
+      ],
+      "triangles": 3064,
+      "sha256": "20094ebbc6d4976bbde11cd7c48d9612e0d9a121bcb33f5897ef99a598c49cfa"
+    },
+    {
+      "id": "dogwood",
+      "key": "tree/48",
+      "label": "白とピンクの花のハナミズキ",
+      "pack": "world-set-7",
+      "size": [
+        3.2732491493225098,
+        5.211288928985596,
+        3.2355432510375977
+      ],
+      "triangles": 3584,
+      "sha256": "618b67b4d9a821962b98f49a7c89366b250dcf563ee180bbdd692b2e97eea534"
+    },
+    {
+      "id": "baobab",
+      "key": "tree/49",
+      "label": "瓶の形の太い幹のバオバブ",
+      "pack": "world-set-7",
+      "size": [
+        6.551366806030273,
+        9.72700023651123,
+        5.872764587402344
+      ],
+      "triangles": 1706,
+      "sha256": "4cef32df77f581c2d8537bf474d97375a95b1555e536c68582b6fc9e7e55244b"
+    },
+    {
+      "id": "metasequoia",
+      "key": "tree/50",
+      "label": "円錐形のメタセコイア",
+      "pack": "world-set-7",
+      "size": [
+        5.099999904632568,
+        13.300000190734863,
+        5.099999904632568
+      ],
+      "triangles": 496,
+      "sha256": "ba4ec748aa8cf05d3a27e5ecbb98ba468759cd5e68f21cdfa36c50d039a55a03"
+    },
+    {
+      "id": "eucalyptus",
+      "key": "tree/51",
+      "label": "樹皮が剥がれるユーカリ",
+      "pack": "world-set-7",
+      "size": [
+        3.9241480827331543,
+        8.234127044677734,
+        4.243273735046387
+      ],
+      "triangles": 2328,
+      "sha256": "b5fbf47d32817b0113653bb8577d7398df87681a4e225c0e61bc03a993801b62"
+    },
+    {
+      "id": "hyacinth_bed",
+      "key": "plant/48",
+      "label": "煉瓦で縁取ったヒヤシンスの花壇",
+      "pack": "world-set-7",
+      "size": [
+        2.200000047683716,
+        0.6762093305587769,
+        2.200000047683716
+      ],
+      "triangles": 2428,
+      "sha256": "7763b5d17af0ed94740b0fe7845e278a5c2e868850b63ac289825b1a5f4e3287"
+    },
+    {
+      "id": "pampas_grass",
+      "key": "plant/49",
+      "label": "銀の穂が揺れるススキの株",
+      "pack": "world-set-7",
+      "size": [
+        2.3009214401245117,
+        1.7621687650680542,
+        2.0266923904418945
+      ],
+      "triangles": 2216,
+      "sha256": "59557efd644cd4b3ae49e3b8853227089bb0a774215395b564156e0386260b86"
+    },
+    {
+      "id": "hydrangea_shrub",
+      "key": "plant/50",
+      "label": "青と紫の毬状の花のアジサイ",
+      "pack": "world-set-7",
+      "size": [
+        1.0800000429153442,
+        1.7369999885559082,
+        1.059999942779541
+      ],
+      "triangles": 1328,
+      "sha256": "98ef9c5b8589cead686ad7c56dcd215959844bad62304954eb105b8c8ca5de85"
+    },
+    {
+      "id": "rice_stubble",
+      "key": "plant/51",
+      "label": "稲の刈り株が残る田の一角",
+      "pack": "world-set-7",
+      "size": [
+        2.5999999046325684,
+        0.3838306665420532,
+        2.5999999046325684
+      ],
+      "triangles": 1608,
+      "sha256": "36baa50e722bfba91396b988e78707030fce72c2efb83ee8761bb01d64774ab3"
+    },
+    {
+      "id": "cabbage_patch",
+      "key": "plant/52",
+      "label": "丸いキャベツが並ぶ畑",
+      "pack": "world-set-7",
+      "size": [
+        2.4003262519836426,
+        0.5300000309944153,
+        2.4000000953674316
+      ],
+      "triangles": 2400,
+      "sha256": "df23d49f70c9a887d97568ff081583ef97be9a80ab5ff24437cf5f6b49fa2622"
+    },
+    {
+      "id": "dandelion_patch",
+      "key": "plant/53",
+      "label": "黄花と綿毛のタンポポの群れ",
+      "pack": "world-set-7",
+      "size": [
+        1.5208874940872192,
+        0.6134206652641296,
+        1.5649374723434448
+      ],
+      "triangles": 2168,
+      "sha256": "7f6bf59e0bea48873f7583f606a392dc6d9f017a2cbb5f0b6318f9b3c25c6ec6"
+    },
+    {
+      "id": "iris_marsh",
+      "key": "plant/54",
+      "label": "花菖蒲の咲く水辺",
+      "pack": "world-set-7",
+      "size": [
+        1.9696154594421387,
+        1.1273114681243896,
+        2
+      ],
+      "triangles": 1364,
+      "sha256": "d66e83b44e896f5f43219414c419efe83c87a6e912d8bd724205445d89315a7b"
+    },
+    {
+      "id": "rose_shrub",
+      "key": "plant/55",
+      "label": "赤い花の咲くバラ",
+      "pack": "world-set-7",
+      "size": [
+        0.829330563545227,
+        1.5800000429153442,
+        0.8220856785774231
+      ],
+      "triangles": 2216,
+      "sha256": "708b27fabd8e76f1aa6195cee0593e9f890d631fb70652547877353b7a9217a2"
+    },
+    {
+      "id": "topiary_trio",
+      "key": "plant/56",
+      "label": "刈り込んだ庭木の三つ組み",
+      "pack": "world-set-7",
+      "size": [
+        1.1800000667572021,
+        1.9600000381469727,
+        0.8920304179191589
+      ],
+      "triangles": 1544,
+      "sha256": "a12b72ee106fde2e8d721c84ca33771cfcee00dc9b72a16da674bccdad9f00d9"
+    },
+    {
+      "id": "tea_rows",
+      "key": "plant/57",
+      "label": "丸く刈った茶樹の畝",
+      "pack": "world-set-7",
+      "size": [
+        3,
+        0.8574663996696472,
+        2.4000000953674316
+      ],
+      "triangles": 1116,
+      "sha256": "4488b62ccabc5b7305d53d380630e4b6e61076714a195c6120ec1fc3a00b59a7"
+    },
+    {
+      "id": "pumpkin_patch",
+      "key": "plant/58",
+      "label": "橙のかぼちゃと蔓の畑",
+      "pack": "world-set-7",
+      "size": [
+        2.4000000953674316,
+        0.7103999853134155,
+        2.4421021938323975
+      ],
+      "triangles": 1164,
+      "sha256": "f04c96506460f7448a0a44c1e4b5d78074d503df806fed4d2e3242a5feaa871b"
+    },
+    {
+      "id": "tomato_trellis",
+      "key": "plant/59",
+      "label": "支柱に誘引したトマト",
+      "pack": "world-set-7",
+      "size": [
+        0.8883041143417358,
+        1.7999999523162842,
+        0.9312899112701416
+      ],
+      "triangles": 1936,
+      "sha256": "b2234c540596cc0ca2ab08f0172996b1b0e6ff5d37b2baa860a2ebb0bb3b78b1"
+    },
+    {
+      "id": "strawberry_bed",
+      "key": "plant/60",
+      "label": "黒いマルチの苺の畝",
+      "pack": "world-set-7",
+      "size": [
+        2.4000000953674316,
+        0.33000001311302185,
+        1.529321551322937
+      ],
+      "triangles": 1116,
+      "sha256": "3cdb321195e6528a494ecec0cb3a7d9aea0866348f7b38e27ab6ce48a9ae3178"
+    },
+    {
+      "id": "poppy_field",
+      "key": "plant/61",
+      "label": "赤いポピーの花畑",
+      "pack": "world-set-7",
+      "size": [
+        2.462019443511963,
+        0.8649566173553467,
+        2.5
+      ],
+      "triangles": 2160,
+      "sha256": "c23528af4a4f56c02f7a8b6b855b81a032a3d7e74c661fabb3dd0d45976bef67"
+    },
+    {
+      "id": "sasa_thicket",
+      "key": "plant/62",
+      "label": "笹の茂み",
+      "pack": "world-set-7",
+      "size": [
+        0.8350630402565002,
+        1.970672845840454,
+        0.8142613172531128
+      ],
+      "triangles": 1888,
+      "sha256": "c0217507d9e6281c2d5f30e4c166bfd45866c6747dfd348fa37e0eab17e1ffc0"
+    },
+    {
+      "id": "agave_plant",
+      "key": "plant/63",
+      "label": "青緑の肉厚の葉のアガベ",
+      "pack": "world-set-7",
+      "size": [
+        1.5433634519577026,
+        2.7039999961853027,
+        1.5404672622680664
+      ],
+      "triangles": 2596,
+      "sha256": "8a449c131c8085f3381b75803657b66d811cf6bbe781001e8ce39dc9ad04e8b7"
+    },
+    {
+      "id": "prickly_pear",
+      "key": "plant/64",
+      "label": "団扇状のウチワサボテン",
+      "pack": "world-set-7",
+      "size": [
+        1.1140148639678955,
+        1.8259999752044678,
+        0.800000011920929
+      ],
+      "triangles": 1180,
+      "sha256": "2ef16a935e0ab96b55985e6cb02973b458583d1b78f1ff1f8842e51524c8b1c3"
+    },
+    {
+      "id": "water_lily_pond",
+      "key": "plant/65",
+      "label": "睡蓮の浮かぶ池の一角",
+      "pack": "world-set-7",
+      "size": [
+        3.150435447692871,
+        0.36463305354118347,
+        3.1319797039031982
+      ],
+      "triangles": 2784,
+      "sha256": "10206948a4ad284b57bde1356dfcbdac55498097c1c869d0eb3c72c74d51876d"
+    },
+    {
+      "id": "fairy_ring",
+      "key": "plant/66",
+      "label": "毒キノコが輪になった妖精の輪",
+      "pack": "world-set-7",
+      "size": [
+        2.402930974960327,
+        0.6139174699783325,
+        2.440000057220459
+      ],
+      "triangles": 2088,
+      "sha256": "024db30b8991b80de42b47e3a7b004e4a7e5c7dfa20918a0c101f18a99c56c81"
+    },
+    {
+      "id": "hasagake_rack",
+      "key": "plant/67",
+      "label": "稲束を掛けた稲架",
+      "pack": "world-set-7",
+      "size": [
+        3.299999952316284,
+        2.164632797241211,
+        1
+      ],
+      "triangles": 1776,
+      "sha256": "a9fa72c686c16c96ae652ed5a1dc2731d4c7ad874e2328083dd63e831e4287d7"
+    },
+    {
+      "id": "mosque",
+      "key": "building/46",
+      "label": "大ドームと二本の塔のモスク",
+      "pack": "world-set-7",
+      "size": [
+        19.899999618530273,
+        26.049999237060547,
+        18.649999618530273
+      ],
+      "triangles": 7192,
+      "sha256": "36077bdb912132bde273878f09b9a80fec5316e28eb0a1dfdcb180e4dc3a0847"
+    },
+    {
+      "id": "department_store",
+      "key": "building/47",
+      "label": "角に塔のある駅前の百貨店",
+      "pack": "world-set-7",
+      "size": [
+        22.5,
+        23.5,
+        19.200000762939453
+      ],
+      "triangles": 4332,
+      "sha256": "8eb34b3dc3ef56f837cd0ae212232c7700325e2a5f32458231003101550b227f"
+    },
+    {
+      "id": "chemical_plant",
+      "key": "building/48",
+      "label": "蒸留塔と球形タンクの化学プラント",
+      "pack": "world-set-7",
+      "size": [
+        24,
+        28,
+        22
+      ],
+      "triangles": 6184,
+      "sha256": "451fb686713a82ac8a1151ea1973c4b46ae5b75b298f2566789b14b5883b7cd7"
+    },
+    {
+      "id": "barn",
+      "key": "building/49",
+      "label": "赤い板壁の納屋",
+      "pack": "world-set-7",
+      "size": [
+        13.960000991821289,
+        11,
+        13.869999885559082
+      ],
+      "triangles": 1736,
+      "sha256": "4f98c6baa747cb4beef021c901fcf504e12c58369d1cb48b510bfb51efc4d0d9"
+    },
+    {
+      "id": "sento",
+      "key": "building/50",
+      "label": "煙突のある銭湯",
+      "pack": "world-set-7",
+      "size": [
+        15.800000190734863,
+        17.875,
+        13.100000381469727
+      ],
+      "triangles": 1180,
+      "sha256": "aaabb159d2cdae3ae961ab5ac410a898212a466a2524cd49338efcdb18487723"
+    },
+    {
+      "id": "aquarium",
+      "key": "building/51",
+      "label": "波形屋根の水族館",
+      "pack": "world-set-7",
+      "size": [
+        23.400001525878906,
+        11.500994682312012,
+        18.450000762939453
+      ],
+      "triangles": 2524,
+      "sha256": "40a4e4465a6444a1cf2dc3c15365b1027677c30d103627416ef28fe5b7ba8586"
+    },
+    {
+      "id": "bakery",
+      "key": "building/52",
+      "label": "煉瓦の小さなパン屋",
+      "pack": "world-set-7",
+      "size": [
+        4.900000095367432,
+        6.909999847412109,
+        6.523786544799805
+      ],
+      "triangles": 1384,
+      "sha256": "89c7c57aec98b965695dbdae6812f2a2fbdac3ccca44b1c7f99b496ae4d2c64d"
+    },
+    {
+      "id": "dango_tea_house",
+      "key": "building/53",
+      "label": "縁台と野点傘の茶屋",
+      "pack": "world-set-7",
+      "size": [
+        4.900000095367432,
+        4.699999809265137,
+        5.550000190734863
+      ],
+      "triangles": 1416,
+      "sha256": "de7449ffd8abcd5519611e120b5f9c06db70c8921be753dde19752699fa8e218"
+    },
+    {
+      "id": "observatory",
+      "key": "building/54",
+      "label": "銀のドームの天文台",
+      "pack": "world-set-7",
+      "size": [
+        11,
+        9.804951667785645,
+        8.399999618530273
+      ],
+      "triangles": 2068,
+      "sha256": "7e168b660129cb9a5332372a61f3459ad7a3520ec22d62aa5d4d1db99f0252e4"
+    },
+    {
+      "id": "greenhouse",
+      "key": "building/55",
+      "label": "ガラス張りの温室",
+      "pack": "world-set-7",
+      "size": [
+        18.399999618530273,
+        8.979999542236328,
+        8.850000381469727
+      ],
+      "triangles": 5472,
+      "sha256": "07ddf3dd248029a7c9e57841eb8d126e84c03885310c18e6db4218a6f6f26f9f"
+    },
+    {
+      "id": "mushroom_house",
+      "key": "building/56",
+      "label": "巨大な傘の屋根のキノコの家",
+      "pack": "world-set-7",
+      "size": [
+        7.599999904632568,
+        9.199999809265137,
+        7.7747392654418945
+      ],
+      "triangles": 3888,
+      "sha256": "69d9e7667fc0eac682ae0b875698c6c043935bf1c2aa11835509b224f1486c91"
+    },
+    {
+      "id": "yurt",
+      "key": "building/57",
+      "label": "白いフェルトのゲル",
+      "pack": "world-set-7",
+      "size": [
+        7.099999904632568,
+        4.650000095367432,
+        7.399999618530273
+      ],
+      "triangles": 1544,
+      "sha256": "9befafd2318b3543b658ddbc043ad6783de6f58715144c09a7b9bdf9974a3b65"
+    },
+    {
+      "id": "wood_palisade",
+      "key": "barrier/12",
+      "label": "先を尖らせた丸太の防壁",
+      "pack": "world-set-7",
+      "size": [
+        3.9800000190734863,
+        3.200000047683716,
+        0.550000011920929
+      ],
+      "triangles": 720,
+      "sha256": "8d7d16335199a4534ff38e544da7754d49c01d957041b05a46c2a6f9b0e670b7"
+    },
+    {
+      "id": "bamboo_fence",
+      "key": "barrier/13",
+      "label": "四つ目垣の竹垣",
+      "pack": "world-set-7",
+      "size": [
+        3.1072421073913574,
+        1.649999976158142,
+        0.14955328404903412
+      ],
+      "triangles": 816,
+      "sha256": "b14139b876bfcfec69d1b4efe0d3beaaf872d645573316b0053f20080c65b19c"
+    },
+    {
+      "id": "iron_railing",
+      "key": "barrier/14",
+      "label": "槍先の鉄の格子柵",
+      "pack": "world-set-7",
+      "size": [
+        3.0399999618530273,
+        1.6100000143051147,
+        0.2199999988079071
+      ],
+      "triangles": 1140,
+      "sha256": "16aebeaa475d4f5dd51b1f182a28ba2f85937b770e2125080a1e2eea084c2234"
+    },
+    {
+      "id": "guardrail",
+      "key": "barrier/15",
+      "label": "波形鋼板のガードレール",
+      "pack": "world-set-7",
+      "size": [
+        4,
+        0.800000011920929,
+        0.2750000059604645
+      ],
+      "triangles": 372,
+      "sha256": "25cdeebf03335f77a22fed296033ed1dc644aa1a0532ed56fcbdb39274e33d74"
+    },
+    {
+      "id": "stone_chain_posts",
+      "key": "barrier/16",
+      "label": "石柱を鎖で結んだ柵",
+      "pack": "world-set-7",
+      "size": [
+        3.0199999809265137,
+        0.8999999761581421,
+        0.34804224967956543
+      ],
+      "triangles": 620,
+      "sha256": "ed7ec07fde57600b7748d6dd635def5e95c1781d02726da6358ada332305a132"
+    },
+    {
+      "id": "trench_section",
+      "key": "cover/19",
+      "label": "土嚢で補強した塹壕の一区画",
+      "pack": "world-set-7",
+      "size": [
+        4.003117561340332,
+        1.3899999856948853,
+        2.0199999809265137
+      ],
+      "triangles": 1224,
+      "sha256": "9cf78a37d45ab9e215b2fd26fc41337e703d4f30ed63c62e43bd1ebdca32d005"
+    },
+    {
+      "id": "czech_hedgehog",
+      "key": "cover/20",
+      "label": "対戦車障害物の二基",
+      "pack": "world-set-7",
+      "size": [
+        4.601633071899414,
+        1.8055999279022217,
+        2.484800100326538
+      ],
+      "triangles": 312,
+      "sha256": "7996d64448b25cb5b5219c006f4f0bfaf88fe014ef234bca80169227d54615bc"
+    },
+    {
+      "id": "gabion_wall",
+      "key": "cover/21",
+      "label": "石を詰めた蛇籠の壁",
+      "pack": "world-set-7",
+      "size": [
+        3.0399999618530273,
+        1.5399999618530273,
+        1.022476315498352
+      ],
+      "triangles": 2232,
+      "sha256": "619d1bf50b089b8016b29c3d030994e129411e25afe1113fe0e7f888680678ae"
+    },
+    {
+      "id": "oil_drum_wall",
+      "key": "cover/22",
+      "label": "二段積みのドラム缶の壁",
+      "pack": "world-set-7",
+      "size": [
+        3.7044553756713867,
+        1.1339999437332153,
+        0.75
+      ],
+      "triangles": 1848,
+      "sha256": "ec39f5fe1f795ef2db0a92e0db6bd649f2665c12ee70bc0a562e379e3a20bac8"
+    },
+    {
+      "id": "table_barricade",
+      "key": "cover/23",
+      "label": "机を倒したバリケード",
+      "pack": "world-set-7",
+      "size": [
+        3.7814369201660156,
+        1.2159305810928345,
+        1.5267786979675293
+      ],
+      "triangles": 336,
+      "sha256": "54c76aa9354bed466a548d9e998b6fc822464505295e993611907768648d4b5a"
+    },
+    {
+      "id": "waterfall_cliff",
+      "key": "cliff/9",
+      "label": "滝のある崖",
+      "pack": "world-set-7",
+      "size": [
+        13.338747024536133,
+        10,
+        6.510942459106445
+      ],
+      "triangles": 2142,
+      "sha256": "8d67ced5f0580a2e539da8e3516b7302323b9145fe9ccd3b7740eedc85b31f01"
+    },
+    {
+      "id": "sea_cave_cliff",
+      "key": "cliff/10",
+      "label": "波に削られた海蝕洞の崖",
+      "pack": "world-set-7",
+      "size": [
+        13.23015022277832,
+        9.216039657592773,
+        7.42591667175293
+      ],
+      "triangles": 2856,
+      "sha256": "0a559ad738d1972b601e3d01ab7a5ba77c5aa5ce376c03f18007d87412684c74"
+    },
+    {
+      "id": "terraced_cliff",
+      "key": "cliff/11",
+      "label": "段々の岩棚の段丘の崖",
+      "pack": "world-set-7",
+      "size": [
+        13.5,
+        8.800000190734863,
+        8.872669219970703
+      ],
+      "triangles": 1716,
+      "sha256": "a061adb06ee6cdf7fc279eae85f8dd097b224cbb5f1824afe384dfa97c220597"
+    },
+    {
+      "id": "red_mesa",
+      "key": "cliff/12",
+      "label": "赤褐色の縞のあるメサ",
+      "pack": "world-set-7",
+      "size": [
+        13.59999942779541,
+        11.600000381469727,
+        9.377111434936523
+      ],
+      "triangles": 2244,
+      "sha256": "64560615aa119118086687bc11f3c4fd497140a23731cfb6d05361fd097bcf6b"
+    },
+    {
+      "id": "split_boulder",
+      "key": "rock/24",
+      "label": "縦に割れた大岩",
+      "pack": "world-set-7",
+      "size": [
+        3.8503055572509766,
+        2.905888557434082,
+        3.9530105590820312
+      ],
+      "triangles": 732,
+      "sha256": "d35dc5758f94c4e69cf793d7533862f298c4e118db746bd2f22d4ce29d13268d"
+    },
+    {
+      "id": "petroglyph_rock",
+      "key": "rock/25",
+      "label": "線刻のあるペトログリフの岩",
+      "pack": "world-set-7",
+      "size": [
+        2.469635009765625,
+        2.5082552433013916,
+        1.729886770248413
+      ],
+      "triangles": 1040,
+      "sha256": "7fe4448c41d38048889516af053324246cab928734dacc99e3d441419aa616cc"
+    },
+    {
+      "id": "hot_spring_rocks",
+      "key": "rock/26",
+      "label": "湯けむりの上がる岩場の湯だまり",
+      "pack": "world-set-7",
+      "size": [
+        5.353434085845947,
+        2.8299999237060547,
+        4.688967227935791
+      ],
+      "triangles": 1852,
+      "sha256": "c50dde890f4f50aefce89c9ca1afa5fdf8dc39226df10503f4b397ee3f40c3b4"
+    },
+    {
+      "id": "mushroom_rock",
+      "key": "rock/27",
+      "label": "風に削られた砂岩のキノコ岩",
+      "pack": "world-set-7",
+      "size": [
+        4.558431148529053,
+        4.199999809265137,
+        4.453078269958496
+      ],
+      "triangles": 2444,
+      "sha256": "a21eb5de5ac323a242537c3bb450b420c34e033337e08428bb5533a62c4f48cd"
+    },
+    {
+      "id": "kamado_stove",
+      "key": "prop/160",
+      "label": "羽釜を載せたかまど",
+      "pack": "world-set-7",
+      "size": [
+        1.5199999809265137,
+        1.5,
+        1.1949999332427979
+      ],
+      "triangles": 780,
+      "sha256": "9a9ad3fb98ab570743035b59c70c2f255806eebb9504533bf7ff9b33507524e3"
+    },
+    {
+      "id": "sewing_machine",
+      "key": "prop/161",
+      "label": "足踏み式のミシン台",
+      "pack": "world-set-7",
+      "size": [
+        0.9200000166893005,
+        1.0750000476837158,
+        0.5
+      ],
+      "triangles": 552,
+      "sha256": "a69b95b75318455e40d2f859827cd235f82d6dffe1d15076c19907b31fd6ef2b"
+    },
+    {
+      "id": "metal_lathe",
+      "key": "prop/162",
+      "label": "床置きの旋盤",
+      "pack": "world-set-7",
+      "size": [
+        2.0299999713897705,
+        1.2999999523162842,
+        0.5649999976158142
+      ],
+      "triangles": 520,
+      "sha256": "2e7ba56c7c935b0ae842a1df75974bbb828d67c86d253dea3d937239825fbe2d"
+    },
+    {
+      "id": "wheelchair",
+      "key": "prop/163",
+      "label": "車椅子",
+      "pack": "world-set-7",
+      "size": [
+        0.7160000205039978,
+        0.9700000286102295,
+        0.9900000095367432
+      ],
+      "triangles": 928,
+      "sha256": "53624aecb3171f8af676e3ce6aeaad45a9d557c628db9678a9e468c9de6f00bb"
+    },
+    {
+      "id": "stretcher",
+      "key": "prop/164",
+      "label": "車輪付きの担架",
+      "pack": "world-set-7",
+      "size": [
+        0.6499999761581421,
+        1.0460845232009888,
+        1.899999976158142
+      ],
+      "triangles": 520,
+      "sha256": "bfe4c960f450c04a10dea68b7751b937c1b6cac1019b7f131a983d39f385d6da"
+    },
+    {
+      "id": "microscope",
+      "key": "prop/165",
+      "label": "顕微鏡と標本箱",
+      "pack": "world-set-7",
+      "size": [
+        0.5,
+        0.46569210290908813,
+        0.3499999940395355
+      ],
+      "triangles": 632,
+      "sha256": "bcbc1226f76b001e715bbb2e5c702324fc2ad15c442826a1990a4d397a84754c"
+    },
+    {
+      "id": "stone_mill",
+      "key": "prop/166",
+      "label": "石臼",
+      "pack": "world-set-7",
+      "size": [
+        0.800000011920929,
+        0.7549999952316284,
+        1.0099999904632568
+      ],
+      "triangles": 708,
+      "sha256": "1d15d2c2e48e2e827f79a7454b3d675fbf181172d82c0a3754ab83b246925d85"
+    },
+    {
+      "id": "beehive_boxes",
+      "key": "prop/167",
+      "label": "台に載った養蜂の巣箱",
+      "pack": "world-set-7",
+      "size": [
+        1.5800000429153442,
+        1.1150000095367432,
+        0.5199999809265137
+      ],
+      "triangles": 392,
+      "sha256": "12552770ba61e09899cf789e71bbe13c824b72c04de5dcc22667a2518624355c"
+    },
+    {
+      "id": "koto",
+      "key": "prop/168",
+      "label": "十三弦の琴",
+      "pack": "world-set-7",
+      "size": [
+        0.41999998688697815,
+        0.3474999964237213,
+        1.850000023841858
+      ],
+      "triangles": 432,
+      "sha256": "a6c4f804c40568355aba8a92420cc614a4f395f0862a807ed2572989bef8c284"
+    },
+    {
+      "id": "pipe_organ",
+      "key": "prop/169",
+      "label": "金のパイプ列のパイプオルガン",
+      "pack": "world-set-7",
+      "size": [
+        3.0999999046325684,
+        3.5,
+        2.049999952316284
+      ],
+      "triangles": 1620,
+      "sha256": "ac1e6065796c6f72b99739755d025b3d68bffb68e0f6f1e4e16933216e863949"
+    },
+    {
+      "id": "bon_odori_yagura",
+      "key": "prop/170",
+      "label": "紅白幕と提灯の盆踊りの櫓",
+      "pack": "world-set-7",
+      "size": [
+        3.4000000953674316,
+        3.3299999237060547,
+        4.559999942779541
+      ],
+      "triangles": 2344,
+      "sha256": "f1956746824559df38ff12444fd859adcea1b58b6c96f74f9d0a6e8762244f62"
+    },
+    {
+      "id": "alchemy_table",
+      "key": "prop/171",
+      "label": "蒸留器とフラスコの錬金の机",
+      "pack": "world-set-7",
+      "size": [
+        1.7000000476837158,
+        1.399999976158142,
+        0.9299999475479126
+      ],
+      "triangles": 1372,
+      "sha256": "c18280bb64355ef20f74cba8e269102ab1210111271b75728be2155c0940c87a"
+    },
+    {
+      "id": "dragon_statue",
+      "key": "prop/172",
+      "label": "台座に座る竜の石像",
+      "pack": "world-set-7",
+      "size": [
+        1.5,
+        2.3065474033355713,
+        1.9280422925949097
+      ],
+      "triangles": 1596,
+      "sha256": "2f171792f23fa947bc6915fbe57bbf7bf1deec25de47c5cd974789a2235c3cda"
+    },
+    {
+      "id": "space_suit_stand",
+      "key": "prop/173",
+      "label": "スタンドに立つ白い宇宙服",
+      "pack": "world-set-7",
+      "size": [
+        0.9426584839820862,
+        1.909999966621399,
+        0.8399999737739563
+      ],
+      "triangles": 1432,
+      "sha256": "4601478a8d886b3c0fdb80b7385c724d89c7b384f9bd5e1882e15ec4de8a50ed"
+    },
+    {
+      "id": "cryo_pod",
+      "key": "prop/174",
+      "label": "ガラス蓋の冷凍睡眠ポッド",
+      "pack": "world-set-7",
+      "size": [
+        0.9200000166893005,
+        0.9549999833106995,
+        2.640000104904175
+      ],
+      "triangles": 740,
+      "sha256": "ac05d5b7a6fc2261cd7ac2c281c1ddaa3f5e5b8d62f7b9296fa622eef03f3919"
+    },
+    {
+      "id": "phone_booth",
+      "key": "prop/175",
+      "label": "赤い縁の電話ボックス",
+      "pack": "world-set-7",
+      "size": [
+        0.949999988079071,
+        2.4100000858306885,
+        0.9600000381469727
+      ],
+      "triangles": 852,
+      "sha256": "b4caac36260d8e86b995d4bf114382bd9741ee30262d6d38fb2db2bd442d5dc5"
+    },
+    {
+      "id": "ticket_gate",
+      "key": "prop/176",
+      "label": "二連の自動改札",
+      "pack": "world-set-7",
+      "size": [
+        1.590000033378601,
+        1.058152437210083,
+        1.4199999570846558
+      ],
+      "triangles": 336,
+      "sha256": "80aba93880e4937e732dd99240247830334c3a341a0a005c7b7bf92604187976"
+    },
+    {
+      "id": "andon",
+      "key": "prop/177",
+      "label": "和紙の角形の行灯",
+      "pack": "world-set-7",
+      "size": [
+        0.3799999952316284,
+        0.766545832157135,
+        0.3799999952316284
+      ],
+      "triangles": 352,
+      "sha256": "dca167143afd14780649b6650f22acb3f9d4fa06c0c5e62877500b96ffd4ef7a"
+    },
+    {
+      "id": "chandelier",
+      "key": "prop/178",
+      "label": "真鍮のシャンデリア",
+      "pack": "world-set-7",
+      "size": [
+        0.9369527101516724,
+        0.9300000667572021,
+        1.0699994564056396
+      ],
+      "triangles": 1204,
+      "sha256": "0b491b17a711754bcaaa73cbffe7c2bef16301762fb6dcb24f171b52e18da1a1"
+    },
+    {
+      "id": "gas_lamp",
+      "key": "prop/179",
+      "label": "ガラスの角灯のガス灯",
+      "pack": "world-set-7",
+      "size": [
+        0.5600000023841858,
+        3.625,
+        0.4399999976158142
+      ],
+      "triangles": 576,
+      "sha256": "cf82c3ceba9b2c29c3cf2185a1bad25b1dc77b15c9a0b0aa557e9e0b2dc5f782"
+    },
+    {
+      "id": "violin_stand",
+      "key": "prop/180",
+      "label": "譜面台に立てかけたヴァイオリン",
+      "pack": "world-set-8",
+      "size": [
+        0.7955597639083862,
+        1.3527032136917114,
+        0.5434896945953369
+      ],
+      "triangles": 832,
+      "sha256": "872873119c665871c339e39f88af33fa4d917bfc26db0472081c85db11bdc13f"
+    },
+    {
+      "id": "marimba",
+      "key": "prop/181",
+      "label": "共鳴管のある木琴",
+      "pack": "world-set-8",
+      "size": [
+        1.840000033378601,
+        1.0169999599456787,
+        0.6700000166893005
+      ],
+      "triangles": 1308,
+      "sha256": "56b6fba1b9c0de42007e7389ca94c2dcf8a2fc0237d6a32ada10ae3a0bc8224a"
+    },
+    {
+      "id": "shamisen_stand",
+      "key": "prop/182",
+      "label": "台に立てた三味線",
+      "pack": "world-set-8",
+      "size": [
+        0.4000000059604645,
+        1.2599999904632568,
+        0.30000001192092896
+      ],
+      "triangles": 264,
+      "sha256": "f8915e9830f08c523295f785a22810e7afc10b0d4f569c91b1eb4c415a3448ff"
+    },
+    {
+      "id": "acoustic_guitar",
+      "key": "prop/183",
+      "label": "スタンドに立てたギター",
+      "pack": "world-set-8",
+      "size": [
+        0.4000000059604645,
+        1.1569985151290894,
+        0.34024229645729065
+      ],
+      "triangles": 1492,
+      "sha256": "ec0e8bce72e32f40c9f842ffbd297a977ae5dfdf221f89544585cd5f530678de"
+    },
+    {
+      "id": "stone_pizza_oven",
+      "key": "prop/184",
+      "label": "煉瓦のドームの石窯",
+      "pack": "world-set-8",
+      "size": [
+        2.0063600540161133,
+        2.2340424060821533,
+        1.8199999332427979
+      ],
+      "triangles": 1032,
+      "sha256": "b1f417a406c5910ab5bdbca0440e754e05c9eb7a1ef523e8add31277497bf50b"
+    },
+    {
+      "id": "commercial_range",
+      "key": "prop/185",
+      "label": "フード付きの業務用コンロ",
+      "pack": "world-set-8",
+      "size": [
+        1.7000000476837158,
+        2.2249999046325684,
+        1.0700000524520874
+      ],
+      "triangles": 996,
+      "sha256": "0b437dea7011eda100aacdb765b6eb9dda2c0710c02220e497d3588bff85afb1"
+    },
+    {
+      "id": "steel_prep_table",
+      "key": "prop/186",
+      "label": "ステンレスの厨房の作業台",
+      "pack": "world-set-8",
+      "size": [
+        1.5,
+        1.190000057220459,
+        0.699999988079071
+      ],
+      "triangles": 612,
+      "sha256": "2732c01b1f2f320edfa77cb5b17909b1112f58f2ac720706131aee4e59625e67"
+    },
+    {
+      "id": "wok_stove",
+      "key": "prop/187",
+      "label": "中華鍋を載せたコンロ",
+      "pack": "world-set-8",
+      "size": [
+        1.6512808799743652,
+        1.2799999713897705,
+        0.7300000190734863
+      ],
+      "triangles": 1024,
+      "sha256": "b72b3f656ec6e29b831b3abc4a5598f0043d4918746e9033ae9956b3d6e957db"
+    },
+    {
+      "id": "spinning_wheel",
+      "key": "prop/188",
+      "label": "足踏みの糸車",
+      "pack": "world-set-8",
+      "size": [
+        0.9739999771118164,
+        1.1796443462371826,
+        0.6228170394897461
+      ],
+      "triangles": 980,
+      "sha256": "26994be8fb302b86163504ea74ec29762fe9147380ce4dac31b65908d22f36da"
+    },
+    {
+      "id": "printing_press",
+      "key": "prop/189",
+      "label": "鉄の活版印刷機",
+      "pack": "world-set-8",
+      "size": [
+        1.4762392044067383,
+        1.6799999475479126,
+        0.7200000286102295
+      ],
+      "triangles": 588,
+      "sha256": "88b1e8358429ae849322a938d903d0b26cc01cc8a20e0b85bab854bc2cb5cb09"
+    },
+    {
+      "id": "glass_furnace",
+      "key": "prop/190",
+      "label": "吹きガラスの炉",
+      "pack": "world-set-8",
+      "size": [
+        2.200000047683716,
+        1.9249999523162842,
+        1.1200000047683716
+      ],
+      "triangles": 776,
+      "sha256": "a8e6cd44538c46d40cf917f67b34c18fed262c5121d75b79b1b44d5cb5a613f6"
+    },
+    {
+      "id": "cobbler_bench",
+      "key": "prop/191",
+      "label": "靴職人の作業台",
+      "pack": "world-set-8",
+      "size": [
+        1.615737795829773,
+        1.2000000476837158,
+        0.7699999809265137
+      ],
+      "triangles": 850,
+      "sha256": "029cced1a0ede7f4c7f7616fb0f77f5c96d133dc291e3b9c6328a060e755bc48"
+    },
+    {
+      "id": "dental_chair",
+      "key": "prop/192",
+      "label": "灯りの付いた歯科診察椅子",
+      "pack": "world-set-8",
+      "size": [
+        1.2699999809265137,
+        1.7601757049560547,
+        1.8075218200683594
+      ],
+      "triangles": 712,
+      "sha256": "ff5db306374346c29b9d527d2f923f395f5e8faeb2575d97b35903a9499f0774"
+    },
+    {
+      "id": "exam_table",
+      "key": "prop/193",
+      "label": "診察台と丸椅子",
+      "pack": "world-set-8",
+      "size": [
+        0.9700000286102295,
+        0.9963191151618958,
+        2.7350001335144043
+      ],
+      "triangles": 508,
+      "sha256": "dbfae22288bbde1fd84743b5884cb56bccb8e4784bbe8cd6c727272bddeed1f2"
+    },
+    {
+      "id": "medicine_cabinet",
+      "key": "prop/194",
+      "label": "ガラス戸の薬品棚",
+      "pack": "world-set-8",
+      "size": [
+        0.9000000357627869,
+        1.9700000286102295,
+        0.4449999928474426
+      ],
+      "triangles": 1392,
+      "sha256": "4b691c3861ac09c5196c9127b6b43acff6342ba954d775669da6a02eec64e666"
+    },
+    {
+      "id": "skeleton_model",
+      "key": "prop/195",
+      "label": "キャスター付きの骨格標本",
+      "pack": "world-set-8",
+      "size": [
+        0.5285711288452148,
+        1.850000023841858,
+        0.5926037430763245
+      ],
+      "triangles": 2232,
+      "sha256": "45a9d529865d9feacd8becf1c8e4ab1031cdbd105e195d242778fe66a7f9d384"
+    },
+    {
+      "id": "vaulting_box",
+      "key": "prop/196",
+      "label": "五段の跳び箱",
+      "pack": "world-set-8",
+      "size": [
+        1.2200000286102295,
+        0.9699999690055847,
+        0.6200000047683716
+      ],
+      "triangles": 468,
+      "sha256": "53bb7ec24a8daad63f7769d4e8fbe534733112d021bd721cd0b1b87fc151383b"
+    },
+    {
+      "id": "shoe_lockers",
+      "key": "prop/197",
+      "label": "すのこ戸の下駄箱",
+      "pack": "world-set-8",
+      "size": [
+        1.840000033378601,
+        1.2100000381469727,
+        0.44749999046325684
+      ],
+      "triangles": 1044,
+      "sha256": "bdce866978dc7f229232465cebfac0858cf0d94141bec84286ccf25f74fe491d"
+    },
+    {
+      "id": "barber_chair",
+      "key": "prop/198",
+      "label": "赤い革の理容椅子",
+      "pack": "world-set-8",
+      "size": [
+        0.699999988079071,
+        1.507335901260376,
+        1.098213791847229
+      ],
+      "triangles": 408,
+      "sha256": "3110ad2d32034a817c5ec244cc47f9e0033474b88b911272fe615f6e73a8a2ef"
+    },
+    {
+      "id": "capsule_toy_machines",
+      "key": "prop/199",
+      "label": "並んだガチャガチャ",
+      "pack": "world-set-8",
+      "size": [
+        0.9399999976158142,
+        1.2400000095367432,
+        0.4699999988079071
+      ],
+      "triangles": 1996,
+      "sha256": "114af7beeca8148825def23165ef719a979fa0f8678a2f7a2dd439645682329a"
+    },
+    {
+      "id": "flower_stand",
+      "key": "prop/200",
+      "label": "花桶を並べた花屋の台",
+      "pack": "world-set-8",
+      "size": [
+        1.399999976158142,
+        1.6708624362945557,
+        0.8349999785423279
+      ],
+      "triangles": 2612,
+      "sha256": "82e68c290319da04803446e00815179c73058371f9c7a6a4ca00da780301674f"
+    },
+    {
+      "id": "water_wheel",
+      "key": "prop/201",
+      "label": "木の上掛け水車",
+      "pack": "world-set-8",
+      "size": [
+        3.450000047683716,
+        2.880000114440918,
+        1.3964102268218994
+      ],
+      "triangles": 1516,
+      "sha256": "91b6ffcc6185790455e622ce94eded6072724b92d96aefa23ce536b85e03b0b6"
+    },
+    {
+      "id": "plow",
+      "key": "prop/202",
+      "label": "木の柄と鉄の刃の犂",
+      "pack": "world-set-8",
+      "size": [
+        0.42769116163253784,
+        1.0412391424179077,
+        1.965000033378601
+      ],
+      "triangles": 376,
+      "sha256": "a2a9e4de3a79a6e1f1e01072cbc272fcdae736cea28e4f504872581f4779f9a0"
+    },
+    {
+      "id": "milk_churns",
+      "key": "prop/203",
+      "label": "台に載せたミルク缶",
+      "pack": "world-set-8",
+      "size": [
+        1.2999999523162842,
+        1.0449999570846558,
+        0.800000011920929
+      ],
+      "triangles": 1368,
+      "sha256": "72a167b253072b96f51c242d60a5d893ebfd1b074a135f37475f6b3cbb09b99c"
+    },
+    {
+      "id": "drill_press",
+      "key": "prop/204",
+      "label": "床置きのボール盤",
+      "pack": "world-set-8",
+      "size": [
+        0.5,
+        1.7599999904632568,
+        0.4748952388763428
+      ],
+      "triangles": 700,
+      "sha256": "88dd6d63e9cc2059f4b7bf71680ec8507abe2eb2bdb004b18036fb8db3658e4c"
+    },
+    {
+      "id": "welding_cart",
+      "key": "prop/205",
+      "label": "ボンベを載せた溶接機の台車",
+      "pack": "world-set-8",
+      "size": [
+        0.8199999928474426,
+        1.350000023841858,
+        0.9399999976158142
+      ],
+      "triangles": 1084,
+      "sha256": "2902fcaec7631dae9d4ae5ce2914ad0d7edf2105047fe43cbf0ea516d47702e3"
+    },
+    {
+      "id": "ramen_yatai",
+      "key": "prop/206",
+      "label": "赤提灯のラーメン屋台",
+      "pack": "world-set-8",
+      "size": [
+        2.700000047683716,
+        2.630000114440918,
+        2.1500000953674316
+      ],
+      "triangles": 1848,
+      "sha256": "9f71257ed8a8bba970de4bea4d6cf9f95907ca993ad2225ec0c4f1a72e1240b5"
+    },
+    {
+      "id": "kadomatsu",
+      "key": "prop/207",
+      "label": "一対の門松",
+      "pack": "world-set-8",
+      "size": [
+        1.9589853286743164,
+        1.584356665611267,
+        0.5260000228881836
+      ],
+      "triangles": 2088,
+      "sha256": "f1f1aa65ec66af8d5a2a9d24eba8e625005cd63bd8c0c9aa1ec2186318c7e634"
+    },
+    {
+      "id": "wind_chime_stand",
+      "key": "prop/208",
+      "label": "ガラスの風鈴の吊り台",
+      "pack": "world-set-8",
+      "size": [
+        1.5,
+        2.0399999618530273,
+        0.30000001192092896
+      ],
+      "triangles": 2124,
+      "sha256": "2f9ea2175f409491fddb0dbcc89edc053726b2780f0df535bc44053321c78220"
+    },
+    {
+      "id": "staff_stand",
+      "key": "prop/209",
+      "label": "魔法の杖を立てる杖立て",
+      "pack": "world-set-8",
+      "size": [
+        0.7599999904632568,
+        1.910137414932251,
+        0.7599999904632568
+      ],
+      "triangles": 1510,
+      "sha256": "65ac0089d478cd88f323c5eb133b7e199ecb0368306dc6a78beb37b82b7b689d"
+    },
+    {
+      "id": "armor_stand",
+      "key": "prop/210",
+      "label": "台に立つ騎士の甲冑",
+      "pack": "world-set-8",
+      "size": [
+        0.9199999570846558,
+        1.899999976158142,
+        0.4000000059604645
+      ],
+      "triangles": 1372,
+      "sha256": "ff0a0785ebfa938b2275811a97aa7d1ba858a41f082d566f117f00d7e5008a30"
+    },
+    {
+      "id": "sword_in_stone",
+      "key": "prop/211",
+      "label": "石に刺さった剣",
+      "pack": "world-set-8",
+      "size": [
+        1.4413502216339111,
+        1.440000057220459,
+        1.0764503479003906
+      ],
+      "triangles": 980,
+      "sha256": "1963342895c0ef081c3420c3390caa051acaf99fc5d82845bf4dea39c7dcb26e"
+    },
+    {
+      "id": "pilot_seat",
+      "key": "prop/212",
+      "label": "計器盤のある操縦席",
+      "pack": "world-set-8",
+      "size": [
+        1.2000000476837158,
+        1.590000033378601,
+        1.4719667434692383
+      ],
+      "triangles": 664,
+      "sha256": "27ba1d5526ca605067a0cd26081b76db7dbe7ebe29742b789ec7a235c1d53324"
+    },
+    {
+      "id": "holo_map_table",
+      "key": "prop/213",
+      "label": "立体地形の光るホログラム地図卓",
+      "pack": "world-set-8",
+      "size": [
+        2,
+        1.399999976158142,
+        2
+      ],
+      "triangles": 2168,
+      "sha256": "59a263120e031296d36e363c3e59eb8825987b48f50c95084eb1d313e2d34960"
+    },
+    {
+      "id": "robot_charging_pod",
+      "key": "prop/214",
+      "label": "ロボットの充電ポッド",
+      "pack": "world-set-8",
+      "size": [
+        0.8999999761581421,
+        2,
+        0.9672760367393494
+      ],
+      "triangles": 752,
+      "sha256": "de6a8135eee09cf656d07edbfbe0f05d1da35b4636a9f0121e7ff8c3af7f4f1a"
+    },
+    {
+      "id": "drinking_fountain",
+      "key": "prop/215",
+      "label": "石の水飲み場",
+      "pack": "world-set-8",
+      "size": [
+        0.5400000214576721,
+        1.0883592367172241,
+        0.5900000333786011
+      ],
+      "triangles": 540,
+      "sha256": "8a791ffb714c83c27fa8799bc0842c573da2c8b99c68ca981a0891163763cc83"
+    },
+    {
+      "id": "seesaw",
+      "key": "prop/216",
+      "label": "公園のシーソー",
+      "pack": "world-set-8",
+      "size": [
+        0.4000000059604645,
+        1.1261096000671387,
+        3.130000114440918
+      ],
+      "triangles": 548,
+      "sha256": "cff8c96309b984e4f6041a80f389aa6e392429757318453758106b4fb1b5431e"
+    },
+    {
+      "id": "ev_charger",
+      "key": "prop/217",
+      "label": "電気自動車の充電スタンド",
+      "pack": "world-set-8",
+      "size": [
+        0.5640000104904175,
+        1.6200000047683716,
+        0.6599999666213989
+      ],
+      "triangles": 580,
+      "sha256": "8ae722ab83b9eab82c92321aff015d929dfbd0d4a5498885e92a2e0452604668"
+    },
+    {
+      "id": "stage_spotlight_stand",
+      "key": "prop/218",
+      "label": "舞台照明のスタンド",
+      "pack": "world-set-8",
+      "size": [
+        0.9098661541938782,
+        2.047323703765869,
+        0.8791133165359497
+      ],
+      "triangles": 916,
+      "sha256": "8fff9af5849d69059482232ec1bc917ffdc1cf03f45cfc97d6aeb483386e8c7f"
+    },
+    {
+      "id": "wall_candle_sconce",
+      "key": "prop/219",
+      "label": "壁掛けの燭台",
+      "pack": "world-set-8",
+      "size": [
+        0.18000000715255737,
+        0.3999999761581421,
+        0.32499998807907104
+      ],
+      "triangles": 530,
+      "sha256": "2f56b9827d0d6d32c1b5aee31b669aecef8f6ad5ba30331f4b523d898ef40b1c"
+    },
+    {
+      "id": "garden_path_lamp",
+      "key": "prop/220",
+      "label": "庭の小径の灯",
+      "pack": "world-set-8",
+      "size": [
+        0.2800000011920929,
+        1.149999976158142,
+        0.2800000011920929
+      ],
+      "triangles": 312,
+      "sha256": "97c18ec31b2fbae8509cf56563574a6234e4da59623e636f519f3967c32e7ae2"
+    },
+    {
+      "id": "town_hall",
+      "key": "building/58",
+      "label": "時計塔のある公会堂",
+      "pack": "world-set-8",
+      "size": [
+        18.600000381469727,
+        18.450000762939453,
+        13.5
+      ],
+      "triangles": 5876,
+      "sha256": "b759985f56f686b986d460f2aea08a6c3b34a998a5213cc63919e589ff381c0d"
+    },
+    {
+      "id": "horse_stable",
+      "key": "building/59",
+      "label": "馬房が並ぶ牧場の厩舎",
+      "pack": "world-set-8",
+      "size": [
+        20.799999237060547,
+        8.960000038146973,
+        10.100000381469727
+      ],
+      "triangles": 2776,
+      "sha256": "843a1e54587ee53aae2cb90a86d18f7a718520ff598807dba6b359f50c9b9eab"
+    },
+    {
+      "id": "small_cinema",
+      "key": "building/60",
+      "label": "庇と縦看板の小さな映画館",
+      "pack": "world-set-8",
+      "size": [
+        12.549999237060547,
+        12.199999809265137,
+        17.099998474121094
+      ],
+      "triangles": 1200,
+      "sha256": "cc6b9a31f7404825c9d27d6f3c592e13c507a78e1d422b20906bdf1c0466ddb1"
+    },
+    {
+      "id": "negi_rows",
+      "key": "plant/68",
+      "label": "土寄せしたネギ畑の畝",
+      "pack": "world-set-8",
+      "size": [
+        2.5999999046325684,
+        1.1159080266952515,
+        2.2750000953674316
+      ],
+      "triangles": 1500,
+      "sha256": "50263084438754b70335f6981afd51ccbbb65a996908aad6725832b14d78ae63"
+    },
+    {
+      "id": "herb_garden",
+      "key": "plant/69",
+      "label": "木枠で区切ったハーブ園",
+      "pack": "world-set-8",
+      "size": [
+        2.4000000953674316,
+        0.8799999952316284,
+        2.4000000953674316
+      ],
+      "triangles": 2062,
+      "sha256": "6d8999ab656bfca4fb187dfe4324161f998e303b6683b05bfa6481252e7fb977"
+    },
+    {
+      "id": "grape_arbor",
+      "key": "plant/70",
+      "label": "房の下がるブドウ棚",
+      "pack": "world-set-8",
+      "size": [
+        3.4255690574645996,
+        2.4629158973693848,
+        2.4319920539855957
+      ],
+      "triangles": 3880,
+      "sha256": "d6033d8ef0720c3c8f32a0a98151b8ea35be02fe39f11e691a6c2407efeafa82"
+    },
+    {
+      "id": "geode_rock",
+      "key": "rock/28",
+      "label": "割られた晶洞の岩",
+      "pack": "world-set-8",
+      "size": [
+        1.7250092029571533,
+        1.2400000095367432,
+        1.657459020614624
+      ],
+      "triangles": 2292,
+      "sha256": "0324153daf2aa08c90bcf289002e91fdc210b148b8593870a8dae2681972f0a9"
+    },
+    {
+      "id": "menhir_stones",
+      "key": "rock/29",
+      "label": "立石の三つ組み",
+      "pack": "world-set-8",
+      "size": [
+        3.169621467590332,
+        2.8190503120422363,
+        1.6956967115402222
+      ],
+      "triangles": 1244,
+      "sha256": "793af48dc58fdccd260b42324461fcd76bb4b02d4b3d730f0dde462c918812fc"
+    },
+    {
+      "id": "tide_pool_rocks",
+      "key": "rock/30",
+      "label": "海水の溜まる潮だまりの岩礁",
+      "pack": "world-set-8",
+      "size": [
+        4.885531425476074,
+        1.0182619094848633,
+        3.6859970092773438
+      ],
+      "triangles": 2654,
+      "sha256": "85b106bac1575dd2313d921f56fb414c23b494bc440a0f46ed27cded4906d720"
+    },
+    {
+      "id": "pallet_stack_wall",
+      "key": "cover/24",
+      "label": "立てて並べた木のパレットの壁",
+      "pack": "world-set-8",
+      "size": [
+        3.6055917739868164,
+        1.3550952672958374,
+        0.7890860438346863
+      ],
+      "triangles": 936,
+      "sha256": "5d8f39c60eea9190bb54fc68e6ae566b8dda5e97e2af936ede341e839924eaec"
+    },
+    {
+      "id": "corrugated_sheet_wall",
+      "key": "cover/25",
+      "label": "波板を張ったトタンの囲い",
+      "pack": "world-set-8",
+      "size": [
+        3.799999952316284,
+        1.9069187641143799,
+        0.5420235395431519
+      ],
+      "triangles": 1536,
+      "sha256": "7c7de25dd820ca5ff6c1640f5003d26c2148da9549475069d6f869cdcc4418bb"
+    },
+    {
+      "id": "bike_repair_stand",
+      "key": "prop/221",
+      "label": "自転車を載せた修理スタンド",
+      "pack": "world-set-9",
+      "size": [
+        0.8301680088043213,
+        1.309999942779541,
+        2
+      ],
+      "triangles": 1132,
+      "sha256": "71cb195d4367aee7ade36e9ce487490a1812ccbcc21825821f935ae0c66dba9f"
+    },
+    {
+      "id": "tool_pegboard",
+      "key": "prop/222",
+      "label": "工具を掛けたペグボード",
+      "pack": "world-set-9",
+      "size": [
+        1.6299999952316284,
+        1.75,
+        0.5
+      ],
+      "triangles": 696,
+      "sha256": "caf27499c565fb72bb621e6197d8f04018d0c92f7f38b6f599bad1cb78bd5a68"
+    },
+    {
+      "id": "parts_bin_shelf",
+      "key": "prop/223",
+      "label": "部品ビンの棚",
+      "pack": "world-set-9",
+      "size": [
+        1.2100000381469727,
+        1.9600000381469727,
+        0.41999998688697815
+      ],
+      "triangles": 708,
+      "sha256": "5fb224ff314f7b833c9a21e4ec6e06a0f0de70da423140aa824f98964c62c8de"
+    },
+    {
+      "id": "floor_pump",
+      "key": "prop/224",
+      "label": "タイヤの空気入れ",
+      "pack": "world-set-9",
+      "size": [
+        0.42000001668930054,
+        1.0824999809265137,
+        0.32999998331069946
+      ],
+      "triangles": 328,
+      "sha256": "69acaa63cca139b24c0628d6a4e015fdd71a5e716223d10081dcda769ca4af62"
+    },
+    {
+      "id": "tire_rack",
+      "key": "prop/225",
+      "label": "タイヤを掛けた木のラック",
+      "pack": "world-set-9",
+      "size": [
+        2.190000057220459,
+        1.8200000524520874,
+        0.6700000166893005
+      ],
+      "triangles": 4252,
+      "sha256": "ec0e268b1dbc05c41c639fe41472eae1097c5345e304caa99cfd34a6b6205c59"
+    },
+    {
+      "id": "iced_fish_counter",
+      "key": "prop/226",
+      "label": "氷を敷いた魚の陳列台",
+      "pack": "world-set-9",
+      "size": [
+        2.5,
+        2.383798599243164,
+        1.3479609489440918
+      ],
+      "triangles": 1842,
+      "sha256": "0374f8554e1d49720476e25a428d3f085bfe7902151125afeb591aea572491cc"
+    },
+    {
+      "id": "hanging_scale",
+      "key": "prop/227",
+      "label": "皿の付いた吊り秤",
+      "pack": "world-set-9",
+      "size": [
+        0.7799999713897705,
+        1.409999966621399,
+        0.9399999976158142
+      ],
+      "triangles": 608,
+      "sha256": "994a83d6c1d747cb1757a3ebe383a8006f50492e7a2064f3a6dee5cbd2ed6ad7"
+    },
+    {
+      "id": "foam_ice_boxes",
+      "key": "prop/228",
+      "label": "積み重ねた発泡の氷箱",
+      "pack": "world-set-9",
+      "size": [
+        2.6659388542175293,
+        1.2740000486373901,
+        0.6933544874191284
+      ],
+      "triangles": 608,
+      "sha256": "1e72cdde80d0086a6013e51d9bbbd65a6ca096bfeaa07cb198a530c534cc1ff9"
+    },
+    {
+      "id": "auction_block",
+      "key": "prop/229",
+      "label": "段のある競り台",
+      "pack": "world-set-9",
+      "size": [
+        1.5,
+        1.7050000429153442,
+        1.2000000476837158
+      ],
+      "triangles": 224,
+      "sha256": "3acd32eda1acbeb8bfcc1573c9f109a5f74bab090c1bb4a0daef645bb8348d7c"
+    },
+    {
+      "id": "bread_display_shelf",
+      "key": "prop/230",
+      "label": "パンを並べた木の陳列棚",
+      "pack": "world-set-9",
+      "size": [
+        1.6373863220214844,
+        1.75,
+        0.5
+      ],
+      "triangles": 2920,
+      "sha256": "e26ef6e09422f1c38455b60d7407d506335ef187b392696b0a42ae933f602f10"
+    },
+    {
+      "id": "bread_basket_table",
+      "key": "prop/231",
+      "label": "籠にパンを盛った木の台",
+      "pack": "world-set-9",
+      "size": [
+        1.7000000476837158,
+        1.0720000267028809,
+        0.8999999761581421
+      ],
+      "triangles": 1292,
+      "sha256": "b63b5f3c90075a25fa25f9ffc1538fea67cb3f14a188085b9aad372690f3e43c"
+    },
+    {
+      "id": "glass_bread_case",
+      "key": "prop/232",
+      "label": "パンとケーキのガラスの売り台",
+      "pack": "world-set-9",
+      "size": [
+        2.0999999046325684,
+        1.5700000524520874,
+        0.7799999713897705
+      ],
+      "triangles": 1464,
+      "sha256": "1e2c84215a6bcb6fcd7c52b4cfde9f1962b9964b02facc13103c67b49029f881"
+    },
+    {
+      "id": "garden_gazebo",
+      "key": "prop/233",
+      "label": "四本柱の木の東屋",
+      "pack": "world-set-9",
+      "size": [
+        5,
+        4.400000095367432,
+        5
+      ],
+      "triangles": 452,
+      "sha256": "6e28f2f043ce7955083eeaa8965ff9320579d856ffcf218d26e4d36d8d749ae3"
+    },
+    {
+      "id": "pottery_kiln",
+      "key": "prop/234",
+      "label": "煙突のある煉瓦の陶芸窯",
+      "pack": "world-set-9",
+      "size": [
+        1.7000000476837158,
+        2.194999933242798,
+        1.5899999141693115
+      ],
+      "triangles": 388,
+      "sha256": "e27efb82c1dcad9cfa156cd692816189f9d0669dcfd925b7bfe4f9be36dff7f4"
+    },
+    {
+      "id": "greenware_shelf",
+      "key": "prop/235",
+      "label": "素焼きの器を並べた作品棚",
+      "pack": "world-set-9",
+      "size": [
+        1.8200000524520874,
+        1.8600000143051147,
+        0.5
+      ],
+      "triangles": 2208,
+      "sha256": "16ec20c60b6e54a64af15497fafbf6636184b7d0015cded5c46966685f53b761"
+    },
+    {
+      "id": "parking_bays",
+      "key": "prop/236",
+      "label": "白線の駐車区画",
+      "pack": "world-set-9",
+      "size": [
+        5,
+        1.2000000476837158,
+        5.199999809265137
+      ],
+      "triangles": 324,
+      "sha256": "a0614eb0bae940b916cfe6d3b882af52ec82fc4b8cbd6cb45b9c3d0b8db3cae0"
+    },
+    {
+      "id": "gate_post",
+      "key": "prop/237",
+      "label": "石の台に立つ木の門柱",
+      "pack": "world-set-9",
+      "size": [
+        0.8400000333786011,
+        2.619999885559082,
+        0.800000011920929
+      ],
+      "triangles": 312,
+      "sha256": "f47619ddbb40f1d2e2b7fc3e1e7d4b58e12dfe8136a52ea61739e5cf1bde9c84"
+    },
+    {
+      "id": "bus_stop_sign",
+      "key": "prop/238",
+      "label": "赤い丸のバス停の標識",
+      "pack": "world-set-9",
+      "size": [
+        0.6000000238418579,
+        3.299999952316284,
+        0.5199999809265137
+      ],
+      "triangles": 316,
+      "sha256": "72dc40838ba4a23bc1d3bab387b25ffb260bb06b5902f44927db82a6ba40071b"
+    },
+    {
+      "id": "direction_sign",
+      "key": "prop/239",
+      "label": "色板を並べた行き先案内標識",
+      "pack": "world-set-9",
+      "size": [
+        2.8399999141693115,
+        2.5999999046325684,
+        0.5
+      ],
+      "triangles": 276,
+      "sha256": "46f68e366ca8fbd4169fb5b394a89dd51aca54c35a76a5a1da7d79a859157678"
+    },
+    {
+      "id": "bookshop_bookcase",
+      "key": "prop/240",
+      "label": "背表紙を並べた本棚",
+      "pack": "world-set-10",
+      "size": [
+        1.2400000095367432,
+        2.390381097793579,
+        0.3700000047683716
+      ],
+      "triangles": 1728,
+      "sha256": "a06271ab73bc8b63db5f4530cb168c9c33443638d426a0e5caa3b31407f8679f"
+    },
+    {
+      "id": "bookshop_display_table",
+      "key": "prop/241",
+      "label": "古書を積んだ平台",
+      "pack": "world-set-10",
+      "size": [
+        1.5,
+        1.1200000047683716,
+        0.800000011920929
+      ],
+      "triangles": 408,
+      "sha256": "3376a6654827b4e0ce0092f9089ad3269e5b1ad88a3ea11d3abf07296de8c2e0"
+    },
+    {
+      "id": "bookshop_counter",
+      "key": "prop/242",
+      "label": "帳場の本屋カウンター",
+      "pack": "world-set-10",
+      "size": [
+        1.6799999475479126,
+        1.440000057220459,
+        0.800000011920929
+      ],
+      "triangles": 576,
+      "sha256": "1a09e1325d93bb17a3008b09f5ee39d1990a452b0c52ffae5a381a72d23608b3"
+    }
+  ]
+}

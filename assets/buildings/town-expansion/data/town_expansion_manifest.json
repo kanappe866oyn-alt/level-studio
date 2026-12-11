@@ -1,0 +1,1350 @@
+{
+  "generator": "build_town_expansion.py",
+  "buildings": [
+    {
+      "id": "shop_house_two_story",
+      "label_ja": "店舗付き住宅",
+      "file": "glb/shop_house_two_story.glb",
+      "notes": "side-gable (ridge along X): street frontage is the long eave side",
+      "coordinate_system": {
+        "handedness": "right",
+        "up": "+Y",
+        "front": "+Z",
+        "units": "meters",
+        "origin": "XZ centre of the overall bounding box; Y=0 is the ground (lowest point)"
+      },
+      "size": [
+        9.55,
+        9.4,
+        11.51
+      ],
+      "bounds": {
+        "min": [
+          -4.775,
+          0.0,
+          -5.755
+        ],
+        "max": [
+          4.775,
+          9.4,
+          5.755
+        ]
+      },
+      "measured_from_glb": {
+        "size": [
+          9.55,
+          9.4,
+          11.51
+        ],
+        "min": [
+          -4.775,
+          0.0,
+          -5.755
+        ],
+        "max": [
+          4.775,
+          9.4,
+          5.755
+        ]
+      },
+      "size_if_app_applies_1_6x": [
+        15.28,
+        15.04,
+        18.416
+      ],
+      "ground_footprint": {
+        "x": [
+          -4.225,
+          4.375
+        ],
+        "z": [
+          -4.655,
+          4.545
+        ],
+        "note": "plinth/base slab, collision starting point"
+      },
+      "entrance": {
+        "id": "primary",
+        "door_center": [
+          2.975,
+          1.4,
+          4.445
+        ],
+        "door_width": 1.3,
+        "door_height": 2.3,
+        "floor_y": 0.25,
+        "door_plane_z": 4.445,
+        "faces": "+Z",
+        "approach_direction": "+Z",
+        "steps": [
+          {
+            "top_y": 0.125,
+            "x_range": [
+              2.075,
+              3.875
+            ],
+            "z_range": [
+              4.545,
+              5.195
+            ]
+          }
+        ],
+        "overhang_bottom_y": 2.55,
+        "approach_volume_clear": true,
+        "approach_intruding_parts": []
+      },
+      "secondary_entrance": null,
+      "entrance_mesh_bounds_measured": {
+        "min": [
+          2.225,
+          0.25,
+          4.445
+        ],
+        "max": [
+          3.725,
+          2.65,
+          4.585
+        ]
+      },
+      "building_entries_compatible": {
+        "path": "/building/shop_house_two_story.glb",
+        "size": [
+          9.55,
+          9.4,
+          11.51
+        ],
+        "doorX": 2.975,
+        "doorZ": 4.445,
+        "doorWidth": 1.3,
+        "collisionFront": 4.545,
+        "overhangBottom": 2.55,
+        "ramp": {
+          "x": 2.975,
+          "width": 1.9,
+          "near": 5.195,
+          "far": 4.445,
+          "height": 0.25,
+          "note": "stepped, see entrance.steps; ramp is the equivalent envelope"
+        }
+      },
+      "materials": [
+        {
+          "name": "awning_cream",
+          "role": "awning stripe / sign",
+          "base_color_srgb": "#e3d9bc",
+          "base_color_linear": [
+            0.7682,
+            0.6939,
+            0.5029
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "awning_red",
+          "role": "awning stripe",
+          "base_color_srgb": "#a14a3d",
+          "base_color_linear": [
+            0.3564,
+            0.0685,
+            0.0467
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "base_stone",
+          "role": "base",
+          "base_color_srgb": "#9b9588",
+          "base_color_linear": [
+            0.3278,
+            0.3005,
+            0.2462
+          ],
+          "roughness": 0.95,
+          "metallic": 0.0
+        },
+        {
+          "name": "door_paint",
+          "role": "door/shutter paint",
+          "base_color_srgb": "#486e70",
+          "base_color_linear": [
+            0.0648,
+            0.1559,
+            0.162
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "frame_wood",
+          "role": "frame/wood",
+          "base_color_srgb": "#6a4a33",
+          "base_color_linear": [
+            0.1441,
+            0.0685,
+            0.0331
+          ],
+          "roughness": 0.85,
+          "metallic": 0.0
+        },
+        {
+          "name": "roof_tile",
+          "role": "roof",
+          "base_color_srgb": "#94604a",
+          "base_color_linear": [
+            0.2961,
+            0.117,
+            0.0685
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "wall_plaster",
+          "role": "wall",
+          "base_color_srgb": "#d9cbb0",
+          "base_color_linear": [
+            0.6939,
+            0.5972,
+            0.4342
+          ],
+          "roughness": 0.95,
+          "metallic": 0.0
+        },
+        {
+          "name": "window_glass",
+          "role": "window",
+          "base_color_srgb": "#4f6670",
+          "base_color_linear": [
+            0.0782,
+            0.1329,
+            0.162
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        }
+      ],
+      "material_roles": {
+        "base": "base_stone",
+        "roof": "roof_tile",
+        "wall": "wall_plaster"
+      },
+      "stats": {
+        "triangles": 3208,
+        "vertices": 6408,
+        "meshes": 16,
+        "primitives": 30,
+        "materials": 8,
+        "textures": 0,
+        "file_bytes": 193252
+      },
+      "parts": {
+        "Plinth": {
+          "min": [
+            -4.225,
+            0.0,
+            -4.655
+          ],
+          "max": [
+            4.375,
+            0.25,
+            4.545
+          ]
+        },
+        "Walls": {
+          "min": [
+            -4.125,
+            0.25,
+            -4.555
+          ],
+          "max": [
+            4.275,
+            6.4,
+            4.445
+          ]
+        },
+        "Quoins": {
+          "min": [
+            -4.175,
+            0.25,
+            -4.605
+          ],
+          "max": [
+            4.325,
+            6.4,
+            4.495
+          ]
+        },
+        "Trim": {
+          "min": [
+            -4.185,
+            3.25,
+            -4.615
+          ],
+          "max": [
+            4.335,
+            3.4,
+            4.505
+          ]
+        },
+        "Roof": {
+          "min": [
+            -4.625,
+            6.159,
+            -5.105
+          ],
+          "max": [
+            4.775,
+            9.01,
+            4.995
+          ]
+        },
+        "Gable walls": {
+          "min": [
+            -4.125,
+            6.4,
+            -4.555
+          ],
+          "max": [
+            4.275,
+            8.7,
+            4.445
+          ]
+        },
+        "Shop front": {
+          "min": [
+            -3.625,
+            0.25,
+            4.445
+          ],
+          "max": [
+            1.675,
+            2.85,
+            4.645
+          ]
+        },
+        "Entrance": {
+          "min": [
+            2.225,
+            0.25,
+            4.445
+          ],
+          "max": [
+            3.725,
+            2.65,
+            4.585
+          ]
+        },
+        "Sign": {
+          "min": [
+            -3.725,
+            3.4,
+            4.505
+          ],
+          "max": [
+            1.175,
+            3.85,
+            4.625
+          ]
+        },
+        "Awning": {
+          "min": [
+            -3.825,
+            2.55,
+            4.445
+          ],
+          "max": [
+            3.975,
+            3.17,
+            5.755
+          ]
+        },
+        "Entry steps": {
+          "min": [
+            2.075,
+            0.0,
+            4.545
+          ],
+          "max": [
+            3.875,
+            0.125,
+            5.195
+          ]
+        },
+        "Windows": {
+          "min": [
+            -4.305,
+            1.12,
+            -4.735
+          ],
+          "max": [
+            4.455,
+            7.68,
+            4.625
+          ]
+        },
+        "Balcony": {
+          "min": [
+            -1.365,
+            3.75,
+            4.445
+          ],
+          "max": [
+            1.515,
+            6.3,
+            5.395
+          ]
+        },
+        "Chimney": {
+          "min": [
+            -4.775,
+            0.0,
+            -0.605
+          ],
+          "max": [
+            -4.025,
+            9.4,
+            0.495
+          ]
+        },
+        "Back door": {
+          "min": [
+            -3.175,
+            0.0,
+            -5.755
+          ],
+          "max": [
+            -1.475,
+            3.13,
+            -4.555
+          ]
+        },
+        "Shop props": {
+          "min": [
+            -3.745,
+            0.0,
+            4.875
+          ],
+          "max": [
+            -2.175,
+            1.0,
+            5.515
+          ]
+        }
+      }
+    },
+    {
+      "id": "machiya_townhouse",
+      "label_ja": "町家",
+      "file": "glb/machiya_townhouse.glb",
+      "notes": "tsuma-iri (gable to the street), narrow frontage with hisashi and bay window",
+      "coordinate_system": {
+        "handedness": "right",
+        "up": "+Y",
+        "front": "+Z",
+        "units": "meters",
+        "origin": "XZ centre of the overall bounding box; Y=0 is the ground (lowest point)"
+      },
+      "size": [
+        7.55,
+        8.085,
+        11.75
+      ],
+      "bounds": {
+        "min": [
+          -3.775,
+          0.0,
+          -5.875
+        ],
+        "max": [
+          3.775,
+          8.085,
+          5.875
+        ]
+      },
+      "measured_from_glb": {
+        "size": [
+          7.55,
+          8.085,
+          11.75
+        ],
+        "min": [
+          -3.775,
+          0.0,
+          -5.875
+        ],
+        "max": [
+          3.775,
+          8.085,
+          5.875
+        ]
+      },
+      "size_if_app_applies_1_6x": [
+        12.08,
+        12.936,
+        18.8
+      ],
+      "ground_footprint": {
+        "x": [
+          -3.275,
+          3.525
+        ],
+        "z": [
+          -5.175,
+          5.025
+        ],
+        "note": "plinth/base slab, collision starting point"
+      },
+      "entrance": {
+        "id": "primary",
+        "door_center": [
+          -1.775,
+          1.425,
+          4.925
+        ],
+        "door_width": 1.2,
+        "door_height": 2.25,
+        "floor_y": 0.3,
+        "door_plane_z": 4.925,
+        "faces": "+Z",
+        "approach_direction": "+Z",
+        "steps": [
+          {
+            "top_y": 0.15,
+            "x_range": [
+              -2.575,
+              -0.975
+            ],
+            "z_range": [
+              5.025,
+              5.475
+            ]
+          }
+        ],
+        "overhang_bottom_y": 3.26,
+        "approach_volume_clear": true,
+        "approach_intruding_parts": []
+      },
+      "secondary_entrance": null,
+      "entrance_mesh_bounds_measured": {
+        "min": [
+          -2.475,
+          0.3,
+          4.925
+        ],
+        "max": [
+          -1.075,
+          2.65,
+          5.065
+        ]
+      },
+      "building_entries_compatible": {
+        "path": "/building/machiya_townhouse.glb",
+        "size": [
+          7.55,
+          8.085,
+          11.75
+        ],
+        "doorX": -1.775,
+        "doorZ": 4.925,
+        "doorWidth": 1.2,
+        "collisionFront": 5.025,
+        "overhangBottom": 3.26,
+        "ramp": {
+          "x": -1.775,
+          "width": 1.8,
+          "near": 5.475,
+          "far": 4.925,
+          "height": 0.3,
+          "note": "stepped, see entrance.steps; ramp is the equivalent envelope"
+        }
+      },
+      "materials": [
+        {
+          "name": "base_stone",
+          "role": "base",
+          "base_color_srgb": "#8f8a80",
+          "base_color_linear": [
+            0.2747,
+            0.2542,
+            0.2159
+          ],
+          "roughness": 0.95,
+          "metallic": 0.0
+        },
+        {
+          "name": "door_paint",
+          "role": "door leaf",
+          "base_color_srgb": "#5b4634",
+          "base_color_linear": [
+            0.1046,
+            0.0612,
+            0.0343
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "frame_wood",
+          "role": "frame/wood",
+          "base_color_srgb": "#4b3526",
+          "base_color_linear": [
+            0.0704,
+            0.0356,
+            0.0194
+          ],
+          "roughness": 0.85,
+          "metallic": 0.0
+        },
+        {
+          "name": "noren_cloth",
+          "role": "noren curtain",
+          "base_color_srgb": "#8f4a3e",
+          "base_color_linear": [
+            0.2747,
+            0.0685,
+            0.0482
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "roof_tile",
+          "role": "roof",
+          "base_color_srgb": "#5a5f66",
+          "base_color_linear": [
+            0.1022,
+            0.1144,
+            0.1329
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "wall_plaster",
+          "role": "wall",
+          "base_color_srgb": "#cfc7b6",
+          "base_color_linear": [
+            0.624,
+            0.5711,
+            0.4678
+          ],
+          "roughness": 0.95,
+          "metallic": 0.0
+        },
+        {
+          "name": "window_glass",
+          "role": "window",
+          "base_color_srgb": "#4f6670",
+          "base_color_linear": [
+            0.0782,
+            0.1329,
+            0.162
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        }
+      ],
+      "material_roles": {
+        "base": "base_stone",
+        "roof": "roof_tile",
+        "wall": "wall_plaster"
+      },
+      "stats": {
+        "triangles": 3268,
+        "vertices": 6540,
+        "meshes": 17,
+        "primitives": 31,
+        "materials": 7,
+        "textures": 0,
+        "file_bytes": 197524
+      },
+      "parts": {
+        "Plinth": {
+          "min": [
+            -3.275,
+            0.0,
+            -5.175
+          ],
+          "max": [
+            1.925,
+            0.3,
+            5.025
+          ]
+        },
+        "Walls": {
+          "min": [
+            -3.175,
+            0.3,
+            -5.075
+          ],
+          "max": [
+            1.825,
+            5.9,
+            4.925
+          ]
+        },
+        "Wainscot": {
+          "min": [
+            -3.225,
+            0.3,
+            -5.125
+          ],
+          "max": [
+            1.875,
+            1.25,
+            4.925
+          ]
+        },
+        "Trim": {
+          "min": [
+            -3.235,
+            3.1,
+            -5.135
+          ],
+          "max": [
+            1.885,
+            3.4,
+            4.985
+          ]
+        },
+        "Roof": {
+          "min": [
+            -3.775,
+            5.49,
+            -5.675
+          ],
+          "max": [
+            2.425,
+            8.085,
+            5.525
+          ]
+        },
+        "Gable walls": {
+          "min": [
+            -3.175,
+            5.9,
+            -5.075
+          ],
+          "max": [
+            1.825,
+            7.775,
+            4.925
+          ]
+        },
+        "Entrance": {
+          "min": [
+            -2.475,
+            0.3,
+            4.925
+          ],
+          "max": [
+            -1.075,
+            2.65,
+            5.065
+          ]
+        },
+        "Lattice": {
+          "min": [
+            -0.525,
+            0.88,
+            4.925
+          ],
+          "max": [
+            1.675,
+            2.72,
+            5.045
+          ]
+        },
+        "Noren": {
+          "min": [
+            -2.355,
+            1.7,
+            5.075
+          ],
+          "max": [
+            -1.195,
+            2.45,
+            5.095
+          ]
+        },
+        "Entry steps": {
+          "min": [
+            -2.575,
+            0.0,
+            5.025
+          ],
+          "max": [
+            -0.975,
+            0.15,
+            5.475
+          ]
+        },
+        "Hisashi": {
+          "min": [
+            -3.575,
+            2.9,
+            4.925
+          ],
+          "max": [
+            2.225,
+            3.72,
+            5.825
+          ]
+        },
+        "Bay window": {
+          "min": [
+            -2.125,
+            3.82,
+            4.925
+          ],
+          "max": [
+            0.775,
+            5.9,
+            5.875
+          ]
+        },
+        "Windows": {
+          "min": [
+            -3.355,
+            1.27,
+            -5.255
+          ],
+          "max": [
+            2.005,
+            6.955,
+            5.105
+          ]
+        },
+        "Annex": {
+          "min": [
+            1.825,
+            0.0,
+            -4.725
+          ],
+          "max": [
+            3.775,
+            3.34,
+            -0.425
+          ]
+        },
+        "Balcony": {
+          "min": [
+            -2.875,
+            0.0,
+            -5.875
+          ],
+          "max": [
+            1.525,
+            4.5,
+            -5.075
+          ]
+        },
+        "Balcony door": {
+          "min": [
+            -1.655,
+            3.52,
+            -5.175
+          ],
+          "max": [
+            0.305,
+            5.58,
+            -5.075
+          ]
+        },
+        "Back door": {
+          "min": [
+            -2.275,
+            0.0,
+            -5.575
+          ],
+          "max": [
+            0.925,
+            2.6,
+            -5.075
+          ]
+        }
+      }
+    },
+    {
+      "id": "small_warehouse_dock",
+      "label_ja": "小さな倉庫",
+      "file": "glb/small_warehouse_dock.glb",
+      "notes": "main hall gable faces the street; pedestrian door sits on the lower annex, goods go through the raised dock door",
+      "coordinate_system": {
+        "handedness": "right",
+        "up": "+Y",
+        "front": "+Z",
+        "units": "meters",
+        "origin": "XZ centre of the overall bounding box; Y=0 is the ground (lowest point)"
+      },
+      "size": [
+        9.9,
+        7.14,
+        10.95
+      ],
+      "bounds": {
+        "min": [
+          -4.95,
+          0.0,
+          -5.475
+        ],
+        "max": [
+          4.95,
+          7.14,
+          5.475
+        ]
+      },
+      "measured_from_glb": {
+        "size": [
+          9.9,
+          7.14,
+          10.95
+        ],
+        "min": [
+          -4.95,
+          0.0,
+          -5.475
+        ],
+        "max": [
+          4.95,
+          7.14,
+          5.475
+        ]
+      },
+      "size_if_app_applies_1_6x": [
+        15.84,
+        11.424,
+        17.52
+      ],
+      "ground_footprint": {
+        "x": [
+          -4.7,
+          4.5
+        ],
+        "z": [
+          -4.975,
+          3.125
+        ],
+        "note": "plinth/base slab, collision starting point"
+      },
+      "entrance": {
+        "id": "primary",
+        "door_center": [
+          -3.75,
+          1.3,
+          1.275
+        ],
+        "door_width": 1.0,
+        "door_height": 2.2,
+        "floor_y": 0.2,
+        "door_plane_z": 1.275,
+        "faces": "+Z",
+        "approach_direction": "+Z",
+        "steps": [
+          {
+            "top_y": 0.1,
+            "x_range": [
+              -4.25,
+              -3.25
+            ],
+            "z_range": [
+              1.325,
+              1.775
+            ]
+          }
+        ],
+        "overhang_bottom_y": 2.62,
+        "approach_volume_clear": true,
+        "approach_intruding_parts": []
+      },
+      "secondary_entrance": {
+        "id": "loading_dock",
+        "door_center": [
+          2.15,
+          2.6,
+          3.075
+        ],
+        "door_width": 3.6,
+        "door_height": 3.0,
+        "floor_y": 1.1,
+        "door_plane_z": 3.075,
+        "dock_platform": {
+          "x_range": [
+            0.05,
+            4.35
+          ],
+          "z_range": [
+            3.075,
+            4.975
+          ],
+          "top_y": 1.1
+        },
+        "stairs": {
+          "x_range": [
+            -0.85,
+            0.05
+          ],
+          "z_range": [
+            3.575,
+            4.775
+          ],
+          "riser": 0.275,
+          "count": 4
+        }
+      },
+      "entrance_mesh_bounds_measured": {
+        "min": [
+          -4.35,
+          0.2,
+          1.275
+        ],
+        "max": [
+          -3.15,
+          2.5,
+          1.415
+        ]
+      },
+      "building_entries_compatible": {
+        "path": "/building/small_warehouse_dock.glb",
+        "size": [
+          9.9,
+          7.14,
+          10.95
+        ],
+        "doorX": -3.75,
+        "doorZ": 1.275,
+        "doorWidth": 1.0,
+        "collisionFront": 1.375,
+        "overhangBottom": 2.62,
+        "ramp": {
+          "x": -3.75,
+          "width": 1.6,
+          "near": 1.775,
+          "far": 1.275,
+          "height": 0.2,
+          "note": "stepped, see entrance.steps; ramp is the equivalent envelope"
+        }
+      },
+      "materials": [
+        {
+          "name": "base_stone",
+          "role": "base",
+          "base_color_srgb": "#8f8a7d",
+          "base_color_linear": [
+            0.2747,
+            0.2542,
+            0.2051
+          ],
+          "roughness": 0.95,
+          "metallic": 0.0
+        },
+        {
+          "name": "door_paint",
+          "role": "door/sliding door paint",
+          "base_color_srgb": "#486e70",
+          "base_color_linear": [
+            0.0648,
+            0.1559,
+            0.162
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "frame_wood",
+          "role": "frame/wood",
+          "base_color_srgb": "#5e4630",
+          "base_color_linear": [
+            0.1119,
+            0.0612,
+            0.0296
+          ],
+          "roughness": 0.85,
+          "metallic": 0.0
+        },
+        {
+          "name": "roof_tile",
+          "role": "roof",
+          "base_color_srgb": "#7a5c4a",
+          "base_color_linear": [
+            0.1946,
+            0.107,
+            0.0685
+          ],
+          "roughness": 0.9,
+          "metallic": 0.0
+        },
+        {
+          "name": "wall_plaster",
+          "role": "wall",
+          "base_color_srgb": "#bfb59f",
+          "base_color_linear": [
+            0.521,
+            0.4621,
+            0.3467
+          ],
+          "roughness": 0.95,
+          "metallic": 0.0
+        },
+        {
+          "name": "window_glass",
+          "role": "window",
+          "base_color_srgb": "#4f6670",
+          "base_color_linear": [
+            0.0782,
+            0.1329,
+            0.162
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        }
+      ],
+      "material_roles": {
+        "base": "base_stone",
+        "roof": "roof_tile",
+        "wall": "wall_plaster"
+      },
+      "stats": {
+        "triangles": 2376,
+        "vertices": 4728,
+        "meshes": 19,
+        "primitives": 35,
+        "materials": 6,
+        "textures": 0,
+        "file_bytes": 151044
+      },
+      "parts": {
+        "Plinth": {
+          "min": [
+            -2.6,
+            0.0,
+            -4.975
+          ],
+          "max": [
+            4.5,
+            0.2,
+            3.125
+          ]
+        },
+        "Walls": {
+          "min": [
+            -2.55,
+            0.2,
+            -4.925
+          ],
+          "max": [
+            4.45,
+            4.8,
+            3.075
+          ]
+        },
+        "Stone course": {
+          "min": [
+            -2.61,
+            0.2,
+            -4.985
+          ],
+          "max": [
+            4.51,
+            1.1,
+            3.135
+          ]
+        },
+        "Timber frame": {
+          "min": [
+            -2.65,
+            0.2,
+            -5.025
+          ],
+          "max": [
+            4.55,
+            4.8,
+            3.175
+          ]
+        },
+        "Roof": {
+          "min": [
+            -3.05,
+            4.55,
+            -5.475
+          ],
+          "max": [
+            4.95,
+            7.14,
+            3.625
+          ]
+        },
+        "Gable walls": {
+          "min": [
+            -2.55,
+            4.8,
+            -4.925
+          ],
+          "max": [
+            4.45,
+            6.83,
+            3.075
+          ]
+        },
+        "Dock": {
+          "min": [
+            -0.0,
+            0.0,
+            3.075
+          ],
+          "max": [
+            4.4,
+            1.1,
+            5.025
+          ]
+        },
+        "Dock stairs": {
+          "min": [
+            -0.85,
+            0.0,
+            3.575
+          ],
+          "max": [
+            0.05,
+            0.825,
+            4.775
+          ]
+        },
+        "Dock door": {
+          "min": [
+            0.1,
+            1.1,
+            3.075
+          ],
+          "max": [
+            4.2,
+            4.55,
+            3.325
+          ]
+        },
+        "Dock canopy": {
+          "min": [
+            -0.25,
+            1.1,
+            3.075
+          ],
+          "max": [
+            4.65,
+            4.64,
+            5.475
+          ]
+        },
+        "Loft door": {
+          "min": [
+            0.35,
+            5.05,
+            3.075
+          ],
+          "max": [
+            1.55,
+            6.3,
+            3.215
+          ]
+        },
+        "Hoist": {
+          "min": [
+            0.85,
+            4.8,
+            2.975
+          ],
+          "max": [
+            1.05,
+            6.4,
+            4.525
+          ]
+        },
+        "Windows": {
+          "min": [
+            -2.19,
+            1.57,
+            -5.105
+          ],
+          "max": [
+            4.63,
+            6.205,
+            3.255
+          ]
+        },
+        "Dock props": {
+          "min": [
+            0.27,
+            1.1,
+            3.975
+          ],
+          "max": [
+            4.25,
+            2.2,
+            4.875
+          ]
+        },
+        "Annex": {
+          "min": [
+            -4.95,
+            0.0,
+            -4.775
+          ],
+          "max": [
+            -2.55,
+            4.04,
+            1.575
+          ]
+        },
+        "Entrance": {
+          "min": [
+            -4.35,
+            0.2,
+            1.275
+          ],
+          "max": [
+            -3.15,
+            2.5,
+            1.415
+          ]
+        },
+        "Entrance hood": {
+          "min": [
+            -4.3,
+            2.2,
+            1.275
+          ],
+          "max": [
+            -3.2,
+            2.74,
+            1.925
+          ]
+        },
+        "Entry steps": {
+          "min": [
+            -4.25,
+            0.0,
+            1.325
+          ],
+          "max": [
+            -3.25,
+            0.1,
+            1.775
+          ]
+        },
+        "Back door": {
+          "min": [
+            0.35,
+            0.0,
+            -5.425
+          ],
+          "max": [
+            1.55,
+            2.5,
+            -4.925
+          ]
+        }
+      }
+    }
+  ]
+}

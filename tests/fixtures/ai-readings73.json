@@ -1,0 +1,2000 @@
+[
+ {
+  "id": "F01",
+  "text": "駅前商店街と港と城と神社と学校がある大きな町をまるごと歩きたい",
+  "blueprint": {
+   "mode": "free",
+   "theme": "japanese_town",
+   "mood": "day",
+   "water": true,
+   "layout": "town",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "駅前商店街と港と城と神社の町",
+   "concept": "駅前商店街、港、城、神社、学校がある大きな町をまるごと歩き回るオープンワールドの自由散策ステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "shop",
+     "quote": "駅前商店街",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "harbor",
+     "quote": "港",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "keep",
+     "quote": "城",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "shrine",
+     "quote": "神社",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "school",
+     "quote": "学校",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "size",
+     "value": "large",
+     "quote": "大きな町",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "size": "large"
+   },
+   "contents": {
+    "centerpiece": "keep",
+    "scenery": [
+     {
+      "item": "market",
+      "count": 4
+     },
+     {
+      "item": "lamp",
+      "count": 8
+     },
+     {
+      "item": "torii",
+      "count": 2
+     },
+     {
+      "item": "sakura",
+      "count": 6
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "auto",
+    "count": 5,
+    "areas": [
+     {
+      "role": "駅前商店街",
+      "size": "medium",
+      "height": "level",
+      "at": "center"
+     },
+     {
+      "role": "港",
+      "size": "large",
+      "height": "low",
+      "at": "bottom"
+     },
+     {
+      "role": "城",
+      "size": "large",
+      "height": "high",
+      "at": "top"
+     },
+     {
+      "role": "神社",
+      "size": "small",
+      "height": "high",
+      "at": "back"
+     },
+     {
+      "role": "学校",
+      "size": "medium",
+      "height": "level",
+      "at": "left"
+     }
+    ]
+   },
+   "town": {
+    "whole": true,
+    "scale": "city",
+    "island": false,
+    "areas": [
+     {
+      "name": "駅前商店街",
+      "kind": "shops",
+      "size": "medium",
+      "height": "level"
+     },
+     {
+      "name": "港",
+      "kind": "harbor",
+      "size": "large",
+      "height": "low"
+     },
+     {
+      "name": "城",
+      "kind": "castle",
+      "size": "large",
+      "height": "high"
+     },
+     {
+      "name": "神社",
+      "kind": "shrine",
+      "size": "small",
+      "height": "high"
+     },
+     {
+      "name": "学校",
+      "kind": "school",
+      "size": "medium",
+      "height": "level"
+     }
+    ],
+    "links": [
+     {
+      "from": "駅前商店街",
+      "to": "港",
+      "by": "road"
+     },
+     {
+      "from": "駅前商店街",
+      "to": "学校",
+      "by": "road"
+     },
+     {
+      "from": "駅前商店街",
+      "to": "城",
+      "by": "slope"
+     },
+     {
+      "from": "城",
+      "to": "神社",
+      "by": "stairs"
+     }
+    ]
+   },
+   "vertical": [
+    "cliff_path"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F02",
+  "text": "港と砂浜と灯台の岬と裏山がある小さな島をまるごと",
+  "blueprint": {
+   "mode": "free",
+   "theme": "medieval_castle",
+   "mood": "day",
+   "water": true,
+   "layout": "harbor",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "港と灯台の岬と裏山のある島",
+   "concept": "港、砂浜、灯台の岬、裏山のすべてが揃った小さな島をまるごと歩いて回れる自由探索ステージ。",
+   "palette": {},
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "harbor",
+     "quote": "港",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "sand",
+     "quote": "砂浜",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "lighthouse",
+     "quote": "灯台",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "none",
+     "quote": "岬",
+     "match": "none",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "hill",
+     "quote": "裏山",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "size",
+     "value": "small",
+     "quote": "小さな島",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "size": "small"
+   },
+   "contents": {
+    "centerpiece": "lighthouse",
+    "scenery": [
+     {
+      "item": "rock",
+      "count": 4
+     },
+     {
+      "item": "tree",
+      "count": 6
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "islands",
+    "count": 4,
+    "areas": [
+     {
+      "role": "港",
+      "size": "medium",
+      "height": "low",
+      "at": "front"
+     },
+     {
+      "role": "砂浜",
+      "size": "small",
+      "height": "low",
+      "at": "left"
+     },
+     {
+      "role": "灯台の岬",
+      "size": "small",
+      "height": "high",
+      "at": "right"
+     },
+     {
+      "role": "裏山",
+      "size": "medium",
+      "height": "high",
+      "at": "back"
+     }
+    ]
+   },
+   "town": {
+    "whole": true,
+    "scale": "village",
+    "island": true,
+    "areas": [
+     {
+      "name": "港",
+      "kind": "harbor",
+      "size": "medium",
+      "height": "low"
+     },
+     {
+      "name": "砂浜",
+      "kind": "beach",
+      "size": "small",
+      "height": "low"
+     },
+     {
+      "name": "灯台の岬",
+      "kind": "cape",
+      "size": "small",
+      "height": "high"
+     },
+     {
+      "name": "裏山",
+      "kind": "hill",
+      "size": "medium",
+      "height": "high"
+     }
+    ],
+    "links": [
+     {
+      "from": "港",
+      "to": "砂浜",
+      "by": "road"
+     },
+     {
+      "from": "港",
+      "to": "灯台の岬",
+      "by": "road"
+     },
+     {
+      "from": "港",
+      "to": "裏山",
+      "by": "slope"
+     }
+    ]
+   },
+   "vertical": [
+    "cliff_path"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F03",
+  "text": "小さな病院の中を、診察室と病室をめぐって探検する",
+  "blueprint": {
+   "mode": "free",
+   "theme": "school",
+   "mood": "day",
+   "water": false,
+   "layout": "mansion",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "小さな病院の探検",
+   "concept": "小さな病院の中を、診察室と病室をめぐって探検するステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "indoor",
+     "quote": "小さな病院の中",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "room",
+     "quote": "診察室",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "ward",
+     "quote": "病室",
+     "match": "same",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "size": "small"
+   },
+   "contents": {
+    "rooms": [
+     {
+      "kind": "room",
+      "count": 2,
+      "name": "診察室"
+     },
+     {
+      "kind": "ward",
+      "count": 3,
+      "name": "病室"
+     }
+    ],
+    "hall": "waiting_room",
+    "building": "hospital",
+    "floors": 1
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F04",
+  "text": "お屋敷の中を探検して、鍵を探して扉を開ける",
+  "blueprint": {
+   "mode": "free",
+   "theme": "haunted",
+   "mood": "day",
+   "water": true,
+   "layout": "mansion",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "お屋敷の鍵探し",
+   "concept": "お屋敷の中を探検し、隠された鍵を探し出して扉を開ける探索型の設計です。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "manor",
+     "quote": "お屋敷の中",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "none",
+     "quote": "鍵",
+     "match": "none",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "gate",
+     "quote": "扉",
+     "match": "similar",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "manor",
+    "scenery": [
+     {
+      "item": "house",
+      "count": 1
+     }
+    ],
+    "rooms": [
+     {
+      "kind": "room",
+      "count": 1,
+      "name": "玄関"
+     },
+     {
+      "kind": "study",
+      "count": 1,
+      "name": "書斎"
+     },
+     {
+      "kind": "bedroom",
+      "count": 1,
+      "name": "寝室"
+     }
+    ],
+    "hall": "hall",
+    "floorplan": {
+     "rooms": [
+      {
+       "name": "玄関",
+       "kind": "room",
+       "size": "medium",
+       "dead": false
+      },
+      {
+       "name": "廊下",
+       "kind": "corridor",
+       "size": "medium",
+       "dead": false
+      },
+      {
+       "name": "書斎",
+       "kind": "study",
+       "size": "small",
+       "dead": true
+      },
+      {
+       "name": "寝室",
+       "kind": "bedroom",
+       "size": "medium",
+       "dead": true
+      }
+     ],
+     "links": [
+      {
+       "from": "玄関",
+       "to": "廊下"
+      },
+      {
+       "from": "廊下",
+       "to": "書斎"
+      },
+      {
+       "from": "廊下",
+       "to": "寝室"
+      }
+     ],
+     "symmetric": false
+    },
+    "building": "house",
+    "floors": 1
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "flow": [
+    "key"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F05",
+  "text": "3階建ての学校の中を探検する、地下1階もある",
+  "blueprint": {
+   "mode": "free",
+   "theme": "school",
+   "mood": "day",
+   "water": false,
+   "layout": "mansion",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "地下と3階建ての学校",
+   "concept": "地下1階から地上3階までの学校の中を探検するステージです。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "school",
+     "quote": "3階建ての学校",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "none",
+     "quote": "地下1階",
+     "match": "none",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "school",
+    "rooms": [
+     {
+      "kind": "classroom",
+      "count": 3,
+      "name": "教室"
+     },
+     {
+      "kind": "storeroom",
+      "count": 1,
+      "name": "地下室"
+     }
+    ],
+    "hall": "hall",
+    "building": "school",
+    "floors": 3
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "vertical": [
+    "basement",
+    "tower"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F06",
+  "text": "地下2階まであるお城の中を探検して、鍵を取って扉を開ける",
+  "blueprint": {
+   "mode": "free",
+   "theme": "medieval_castle",
+   "mood": "day",
+   "water": false,
+   "layout": "mansion",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "お城の地下探索",
+   "concept": "地下2階まであるお城の中を探検し、鍵を見つけて扉を開けて進む。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "keep",
+     "quote": "お城",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "dungeon",
+     "quote": "地下2階",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "star",
+     "quote": "鍵",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "鍵を取って扉を開ける",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "keep",
+    "rooms": [
+     {
+      "kind": "room",
+      "count": 1,
+      "name": "エントランス"
+     },
+     {
+      "kind": "cell",
+      "count": 1,
+      "name": "地下牢"
+     },
+     {
+      "kind": "storeroom",
+      "count": 1,
+      "name": "地下倉庫"
+     }
+    ],
+    "hall": "throne_room",
+    "building": "castle",
+    "floors": 3
+   },
+   "skeleton": {
+    "shape": "fall",
+    "count": 3,
+    "areas": [
+     {
+      "role": "城内",
+      "size": "medium",
+      "height": "high",
+      "at": "center"
+     },
+     {
+      "role": "地下",
+      "size": "medium",
+      "height": "low",
+      "at": "bottom"
+     }
+    ]
+   },
+   "flow": [
+    "key"
+   ],
+   "vertical": [
+    "basement2"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F07",
+  "text": "大きな学校と校庭、校舎の教室にも入れる",
+  "blueprint": {
+   "mode": "free",
+   "theme": "school",
+   "mood": "day",
+   "water": true,
+   "layout": "campus",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "大きな学校と校庭",
+   "concept": "大きな学校の校舎と校庭を自由に歩き回り、教室の中にも入って探検できるステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "school",
+     "quote": "大きな学校",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "plaza",
+     "quote": "校庭",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "classroom",
+     "quote": "校舎の教室",
+     "match": "same",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "size": "large"
+   },
+   "contents": {
+    "centerpiece": "school",
+    "scenery": [
+     {
+      "item": "tree",
+      "count": 8
+     },
+     {
+      "item": "bench",
+      "count": 4
+     },
+     {
+      "item": "lamp",
+      "count": 4
+     },
+     {
+      "item": "flag",
+      "count": 1
+     },
+     {
+      "item": "fountain",
+      "count": 1
+     }
+    ],
+    "rooms": [
+     {
+      "kind": "classroom",
+      "count": 4,
+      "name": "1年1組"
+     },
+     {
+      "kind": "classroom",
+      "count": 4,
+      "name": "1年2組"
+     },
+     {
+      "kind": "library",
+      "count": 1,
+      "name": "図書室"
+     },
+     {
+      "kind": "office",
+      "count": 1,
+      "name": "職員室"
+     }
+    ],
+    "hall": "hall",
+    "building": "school",
+    "floors": 3
+   },
+   "skeleton": {
+    "shape": "center",
+    "count": 2,
+    "areas": [
+     {
+      "role": "校庭",
+      "size": "large",
+      "height": "level",
+      "at": "front"
+     },
+     {
+      "role": "校舎",
+      "size": "large",
+      "height": "high",
+      "at": "back"
+     }
+    ]
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F08",
+  "text": "塔の中を上って屋上へ出る",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "medieval_castle",
+   "mood": "day",
+   "water": false,
+   "layout": "tower",
+   "modules": [
+    "steps",
+    "climb"
+   ],
+   "escape": false,
+   "onTopic": true,
+   "title": "塔を上る",
+   "concept": "塔の中を登りつめて屋上へ出るアスレチックステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "tower",
+     "quote": "塔",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "rooftop",
+     "quote": "屋上",
+     "match": "same",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "keep",
+    "building": "castle"
+   },
+   "skeleton": {
+    "shape": "rise",
+    "count": 2,
+    "areas": [
+     {
+      "role": "塔の内部",
+      "size": "medium",
+      "height": "low",
+      "at": "center"
+     },
+     {
+      "role": "屋上",
+      "size": "small",
+      "height": "high",
+      "at": "top"
+     }
+    ]
+   },
+   "flow": [
+    "topdown"
+   ],
+   "vertical": [
+    "tower",
+    "roof"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F09",
+  "text": "地下室のあるお屋敷の中を探検する",
+  "blueprint": {
+   "mode": "free",
+   "theme": "haunted",
+   "mood": "night",
+   "water": false,
+   "layout": "mansion",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "地下室のあるお屋敷探検",
+   "concept": "地下室のある洋館の中を探索し、さまざまな部屋や地下の秘密を暴く探検マップ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "none",
+     "quote": "地下室",
+     "match": "none",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "manor",
+     "quote": "お屋敷",
+     "match": "same",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "manor",
+    "rooms": [
+     {
+      "kind": "room",
+      "count": 1,
+      "name": "玄関ホール"
+     },
+     {
+      "kind": "study",
+      "count": 1,
+      "name": "書斎"
+     },
+     {
+      "kind": "storeroom",
+      "count": 1,
+      "name": "地下室"
+     }
+    ],
+    "hall": "hall",
+    "floorplan": {
+     "rooms": [
+      {
+       "name": "玄関ホール",
+       "kind": "hall",
+       "size": "large",
+       "dead": false
+      },
+      {
+       "name": "書斎",
+       "kind": "study",
+       "size": "medium",
+       "dead": true
+      },
+      {
+       "name": "地下室",
+       "kind": "storeroom",
+       "size": "medium",
+       "dead": true
+      }
+     ],
+     "links": [
+      {
+       "from": "玄関ホール",
+       "to": "書斎"
+      },
+      {
+       "from": "玄関ホール",
+       "to": "地下室"
+      }
+     ],
+     "symmetric": false
+    },
+    "building": "house",
+    "floors": 2
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "vertical": [
+    "basement"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F10",
+  "text": "洞窟の奥へ降りて探検し、奥まで行くとスタートへの近道が開く",
+  "blueprint": {
+   "mode": "free",
+   "theme": "jungle_ruins",
+   "mood": "day",
+   "water": true,
+   "layout": "cave",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "洞窟の探検と近道",
+   "concept": "洞窟の奥へ降りて探検し、奥まで到達するとスタートへの近道が開く仕組みのステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "cave",
+     "quote": "洞窟",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "奥まで行くとスタートへの近道が開く",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "scenery": [
+     {
+      "item": "cave",
+      "count": 1
+     },
+     {
+      "item": "rock",
+      "count": 4
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "line",
+    "count": 2,
+    "areas": [
+     {
+      "role": "スタート",
+      "size": "small",
+      "height": "level",
+      "at": "front"
+     },
+     {
+      "role": "洞窟の奥",
+      "size": "large",
+      "height": "low",
+      "at": "back"
+     }
+    ]
+   },
+   "flow": [
+    "shortcut"
+   ],
+   "vertical": [
+    "cave"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F11",
+  "text": "崖の上の長い道を歩いて、谷底と崖の上を行き来する",
+  "blueprint": {
+   "mode": "free",
+   "theme": "medieval_castle",
+   "mood": "day",
+   "water": false,
+   "layout": "valley",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "崖の上の長い道",
+   "concept": "崖の上の長い道を歩きながら、谷底と崖の上を行き来する散策ステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "cliff",
+     "quote": "崖の上",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "valley",
+     "quote": "谷底",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "size",
+     "value": "long",
+     "quote": "長い",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "length": "long"
+   },
+   "contents": {
+    "scenery": [
+     {
+      "item": "rock",
+      "count": 4
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "rise",
+    "count": 2,
+    "areas": [
+     {
+      "role": "谷底",
+      "size": "medium",
+      "height": "low",
+      "at": "bottom"
+     },
+     {
+      "role": "崖の上",
+      "size": "large",
+      "height": "high",
+      "at": "top"
+     }
+    ]
+   },
+   "vertical": [
+    "cliff_path",
+    "valley"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "F12",
+  "text": "小島をめぐり、奥のスイッチを押すと橋が出てスタートへ戻れる",
+  "blueprint": {
+   "mode": "free",
+   "theme": "jungle_ruins",
+   "mood": "day",
+   "water": false,
+   "layout": "islands",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "小島と戻り橋の遺跡",
+   "concept": "小島をめぐり、奥のスイッチを押すと橋が出てスタートへ戻れる",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "island",
+     "quote": "小島",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "gate",
+     "quote": "スイッチ",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "橋が出てスタートへ戻れる",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": null,
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "flow": [
+    "bridge"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "P01",
+  "text": "学校の中で撃ち合い、スイッチで扉が開く",
+  "blueprint": {
+   "mode": "fps",
+   "theme": "school",
+   "mood": "day",
+   "water": true,
+   "layout": "indoor",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "学校の撃ち合い戦",
+   "concept": "学校の中でチームに分かれて銃撃戦を行い、スイッチで扉を開けて進行ルートを切り替える対戦ステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "school",
+     "quote": "学校の中で",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "other",
+     "value": "shootout",
+     "quote": "撃ち合い",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "スイッチで扉が開く",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "school",
+    "scenery": [
+     {
+      "item": "crate",
+      "count": 4
+     },
+     {
+      "item": "bookshelf",
+      "count": 6
+     }
+    ],
+    "rooms": [
+     {
+      "kind": "classroom",
+      "count": 4,
+      "name": "教室"
+     },
+     {
+      "kind": "storeroom",
+      "count": 2,
+      "name": "倉庫"
+     },
+     {
+      "kind": "locker_room",
+      "count": 2,
+      "name": "更衣室"
+     }
+    ],
+    "hall": "hall",
+    "floorplan": {
+     "rooms": [
+      {
+       "name": "西エントランス",
+       "kind": "room",
+       "size": "medium",
+       "dead": false
+      },
+      {
+       "name": "東エントランス",
+       "kind": "room",
+       "size": "medium",
+       "dead": false
+      },
+      {
+       "name": "1年1組",
+       "kind": "classroom",
+       "size": "large",
+       "dead": false
+      },
+      {
+       "name": "1年2組",
+       "kind": "classroom",
+       "size": "large",
+       "dead": false
+      },
+      {
+       "name": "中央廊下",
+       "kind": "corridor",
+       "size": "large",
+       "dead": false
+      },
+      {
+       "name": "職員室",
+       "kind": "office",
+       "size": "medium",
+       "dead": true
+      },
+      {
+       "name": "図書室",
+       "kind": "library",
+       "size": "large",
+       "dead": false
+      }
+     ],
+     "links": [
+      {
+       "from": "西エントランス",
+       "to": "中央廊下"
+      },
+      {
+       "from": "東エントランス",
+       "to": "中央廊下"
+      },
+      {
+       "from": "中央廊下",
+       "to": "1年1組"
+      },
+      {
+       "from": "中央廊下",
+       "to": "1年2組"
+      },
+      {
+       "from": "中央廊下",
+       "to": "職員室"
+      },
+      {
+       "from": "中央廊下",
+       "to": "図書室"
+      }
+     ],
+     "symmetric": true
+    },
+    "building": "school",
+    "floors": 2
+   },
+   "skeleton": {
+    "shape": "cross",
+    "areas": [
+     {
+      "role": "校舎内",
+      "size": "large",
+      "height": "level",
+      "at": "center"
+     }
+    ]
+   },
+   "town": {
+    "whole": false,
+    "scale": "village",
+    "island": false,
+    "areas": [],
+    "links": []
+   },
+   "flow": [
+    "gate"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "P02",
+  "text": "港の倉庫街で、赤と青の拠点を3本のルートで結ぶチーム戦",
+  "blueprint": {
+   "mode": "fps",
+   "theme": "desert_bazaar",
+   "mood": "day",
+   "water": true,
+   "layout": "docks",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "港の倉庫街の攻防",
+   "concept": "港の倉庫街を舞台に、赤チームと青チームが3本のルートを使って激しく戦うチーム戦のステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "harbor",
+     "quote": "港の倉庫街",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "チーム戦",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "scenery": [
+     {
+      "item": "container",
+      "count": 8
+     },
+     {
+      "item": "crate",
+      "count": 8
+     },
+     {
+      "item": "barrel",
+      "count": 0
+     }
+    ],
+    "building": "warehouse",
+    "floors": 1
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "P03",
+  "text": "攻める側が爆弾を仕掛けに行き、守る側が二か所の目標を守る市街戦",
+  "blueprint": {
+   "mode": "fps",
+   "theme": "neo_city",
+   "mood": "day",
+   "water": false,
+   "layout": "bomb2",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "市街戦の爆破ミッション",
+   "concept": "攻める側が爆弾を仕掛けに行き、守る側が二か所の目標を守る市街戦の対戦ステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "street",
+     "quote": "市街戦",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "bomb_site",
+     "quote": "二か所の目標",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "defend",
+     "quote": "攻める側が爆弾を仕掛けに行き、守る側が二か所の目標を守る",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "scenery": [
+     {
+      "item": "house",
+      "count": 4
+     },
+     {
+      "item": "crate",
+      "count": 6
+     },
+     {
+      "item": "container",
+      "count": 2
+     },
+     {
+      "item": "car",
+      "count": 2
+     },
+     {
+      "item": "lamp",
+      "count": 4
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "split",
+    "count": 3,
+    "areas": [
+     {
+      "role": "攻撃側陣地",
+      "size": "medium",
+      "height": "level",
+      "at": "left"
+     },
+     {
+      "role": "市街地",
+      "size": "large",
+      "height": "level",
+      "at": "center"
+     },
+     {
+      "role": "防衛側陣地",
+      "size": "medium",
+      "height": "level",
+      "at": "right"
+     }
+    ]
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "P04",
+  "text": "守るべき目標地点が三つある、攻撃と防衛に分かれる雪山の基地",
+  "blueprint": {
+   "mode": "fps",
+   "theme": "snow_fortress",
+   "mood": "day",
+   "water": true,
+   "layout": "bomb3",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "雪山の基地の攻防",
+   "concept": "攻撃側と防衛側に分かれ、雪山の基地にある三つの目標地点を守るまたは攻め落とす対戦ステージ。",
+   "requirements": [
+    {
+     "kind": "object",
+     "value": "bomb_site",
+     "quote": "目標地点が三つ",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "defend",
+     "quote": "攻撃と防衛に分かれる",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "snow_mountain",
+     "quote": "雪山の基地",
+     "match": "same",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "scenery": [
+     {
+      "item": "pine",
+      "count": 8
+     },
+     {
+      "item": "rock",
+      "count": 4
+     },
+     {
+      "item": "container",
+      "count": 4
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": [
+     {
+      "role": "防衛基地",
+      "size": "large",
+      "height": "high",
+      "at": "back"
+     },
+     {
+      "role": "攻撃拠点",
+      "size": "large",
+      "height": "low",
+      "at": "front"
+     }
+    ]
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "P05",
+  "text": "真ん中の高台を取り合って、長く占領したチームが勝つ和風の撃ち合い",
+  "blueprint": {
+   "mode": "fps",
+   "theme": "japanese_town",
+   "mood": "day",
+   "water": true,
+   "layout": "control",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "桜の城下町の高台争奪戦",
+   "concept": "真ん中の高台を取り合って、長く占領したチームが勝利する和風の撃ち合いステージ。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "hill",
+     "quote": "真ん中の高台",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "other",
+     "value": "control",
+     "quote": "長く占領したチームが勝つ",
+     "source": "ai"
+    },
+    {
+     "kind": "mood",
+     "value": "other",
+     "quote": "和風",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "pagoda",
+    "scenery": [
+     {
+      "item": "sakura",
+      "count": 8
+     },
+     {
+      "item": "stone_lantern",
+      "count": 4
+     },
+     {
+      "item": "torii",
+      "count": 2
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "center",
+    "count": 1,
+    "areas": [
+     {
+      "role": "高台",
+      "size": "medium",
+      "height": "high",
+      "at": "center"
+     }
+    ]
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "P06",
+  "text": "大きな谷の両側の尾根から、長い距離を狙撃する対戦マップ",
+  "blueprint": {
+   "mode": "fps",
+   "theme": "canyon_dam",
+   "mood": "day",
+   "water": true,
+   "layout": "sniper",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "谷の尾根の狙撃戦",
+   "concept": "大きな谷を挟んだ両側の尾根から、遠距離の狙撃で撃ち合う対戦マップ",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "valley",
+     "quote": "大きな谷",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "ridge",
+     "quote": "尾根",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "狙撃する",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "size": "large"
+   },
+   "contents": {
+    "scenery": [
+     {
+      "item": "rock",
+      "count": 8
+     },
+     {
+      "item": "tree",
+      "count": 6
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "split",
+    "areas": [
+     {
+      "role": "左の尾根",
+      "size": "large",
+      "height": "high",
+      "at": "left"
+     },
+     {
+      "role": "谷底",
+      "size": "large",
+      "height": "low",
+      "at": "center"
+     },
+     {
+      "role": "右の尾根",
+      "size": "large",
+      "height": "high",
+      "at": "right"
+     }
+    ]
+   },
+   "vertical": [
+    "valley"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "A01",
+  "text": "揺れる大きな鉄の玉をかわしながら進む、お菓子の国のジャンプコース",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "candy_land",
+   "mood": "day",
+   "water": true,
+   "layout": "side",
+   "modules": [
+    "hammers"
+   ],
+   "escape": false,
+   "onTopic": true,
+   "title": "お菓子の国のジャンプコース",
+   "concept": "揺れる大きな鉄の玉をかわしながら進む、お菓子の国のジャンプコース。",
+   "requirements": [
+    {
+     "kind": "object",
+     "value": "hammer",
+     "quote": "大きな鉄の玉",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "candy_house",
+     "quote": "お菓子の国",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "ジャンプコース",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "cake"
+   },
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "A02",
+  "text": "ぐるぐる回る棒を跳び越えたり、押し出してくる壁を避けたりする長い障害物レース",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "toy_factory",
+   "mood": "day",
+   "water": false,
+   "layout": "serpentine",
+   "modules": [
+    "sweeper",
+    "pistons"
+   ],
+   "escape": false,
+   "onTopic": true,
+   "title": "ぐるぐる回る障害物レース",
+   "concept": "ぐるぐる回る棒を跳び越えたり、押し出してくる壁を避けたりする長い障害物レースのコース設計。",
+   "requirements": [
+    {
+     "kind": "play",
+     "value": "sweeper",
+     "quote": "ぐるぐる回る棒を跳び越えたり",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "押し出してくる壁を避けたり",
+     "source": "ai"
+    },
+    {
+     "kind": "size",
+     "value": "long",
+     "quote": "長い",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "length": "long"
+   },
+   "contents": null,
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "A03",
+  "text": "足元から溶岩がどんどん上がってくる火山を、急いで頂上まで駆け上がるステージ",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "volcano_forge",
+   "mood": "sunset",
+   "water": false,
+   "layout": "tower",
+   "modules": [
+    "steps",
+    "climb"
+   ],
+   "escape": true,
+   "onTopic": true,
+   "title": "溶岩から逃げる火山",
+   "concept": "足元からどんどん溶岩が上がってくる火山を、急いで頂上まで駆け上がるアスレチックステージ。",
+   "requirements": [
+    {
+     "kind": "play",
+     "value": "escape",
+     "quote": "足元から溶岩がどんどん上がってくる",
+     "source": "ai"
+    },
+    {
+     "kind": "object",
+     "value": "volcano",
+     "quote": "火山",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "place",
+     "value": "rock_mountain",
+     "quote": "頂上",
+     "match": "similar",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "急いで頂上まで駆け上がる",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "difficulty": "hard",
+    "minutes": 3,
+    "players": 1
+   },
+   "contents": {
+    "centerpiece": "forge",
+    "scenery": [
+     {
+      "item": "rock",
+      "count": 5
+     }
+    ]
+   },
+   "skeleton": {
+    "shape": "rise",
+    "count": 2,
+    "areas": [
+     {
+      "role": "溶岩の底",
+      "size": "medium",
+      "height": "low",
+      "at": "bottom"
+     },
+     {
+      "role": "火山の頂上",
+      "size": "small",
+      "height": "high",
+      "at": "top"
+     }
+    ]
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "A04",
+  "text": "大きな塔に巻きつくように登るアスレチックで、頂上から下りて戻る",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "medieval_castle",
+   "mood": "day",
+   "water": false,
+   "layout": "tower",
+   "modules": [
+    "climb"
+   ],
+   "escape": true,
+   "onTopic": true,
+   "title": "塔を巡るアスレチック",
+   "concept": "大きな塔に巻きつくように登るアスレチックで、頂上から下りて戻るコース。",
+   "palette": {},
+   "requirements": [
+    {
+     "kind": "object",
+     "value": "tower",
+     "quote": "大きな塔",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "escape",
+     "quote": "下りて戻る",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": {
+    "centerpiece": "keep"
+   },
+   "skeleton": {
+    "shape": "rise",
+    "areas": [
+     {
+      "role": "塔の周り",
+      "size": "large",
+      "height": "high",
+      "at": "center"
+     }
+    ]
+   },
+   "flow": [
+    "topdown"
+   ],
+   "vertical": [
+    "tower"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "A05",
+  "text": "空に浮かぶ小さな島を次々に跳び移り、落ちたらやり直すアスレチック",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "toy_factory",
+   "mood": "day",
+   "water": false,
+   "layout": "sky",
+   "modules": [],
+   "escape": true,
+   "onTopic": true,
+   "title": "空飛ぶ島の空中アスレチック",
+   "concept": "空に浮かぶ小さな島を次々に跳び移り、落ちたらやり直すアスレチックコース。",
+   "requirements": [
+    {
+     "kind": "place",
+     "value": "island",
+     "quote": "空に浮かぶ小さな島",
+     "match": "same",
+     "source": "ai"
+    },
+    {
+     "kind": "difficulty",
+     "value": "restart",
+     "quote": "落ちたらやり直す",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "跳び移り",
+     "source": "ai"
+    }
+   ],
+   "tuning": {
+    "difficulty": "restart"
+   },
+   "contents": null,
+   "skeleton": {
+    "shape": "islands",
+    "areas": [
+     {
+      "role": "島",
+      "size": "small",
+      "height": "level",
+      "at": "any"
+     }
+    ]
+   },
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "id": "A06",
+  "text": "らせんのアスレチックで、奥まで行くとスタートへの近道が開き、スイッチで橋を出す",
+  "blueprint": {
+   "mode": "athletic",
+   "theme": "canyon_dam",
+   "mood": "day",
+   "water": true,
+   "layout": "spiral",
+   "modules": [],
+   "escape": false,
+   "onTopic": true,
+   "title": "らせんのアスレチック",
+   "concept": "らせん状のアスレチックを進み、最奥に到達するとスタートへのショートカットが開く。またスイッチ操作で新たな橋が出現する構造。",
+   "requirements": [
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "奥まで行くとスタートへの近道が開き",
+     "source": "ai"
+    },
+    {
+     "kind": "play",
+     "value": "none",
+     "quote": "スイッチで橋を出す",
+     "source": "ai"
+    }
+   ],
+   "tuning": {},
+   "contents": null,
+   "skeleton": {
+    "shape": "auto",
+    "areas": []
+   },
+   "flow": [
+    "shortcut",
+    "bridge"
+   ],
+   "readBy": "gemini-3.5-flash-lite"
+  }
+ }
+]

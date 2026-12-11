@@ -1,0 +1,171 @@
+{
+  "models": [
+    {
+      "id": "iron_street_lamp",
+      "label": "鋳鉄の二灯式街灯",
+      "description": "石の台座、鋳鉄の支柱、真鍮の飾り輪、腕の両端に灯具を持つ高さ約3.5mの街灯。灯具は発光材質で、光源そのものは持たない。",
+      "aliases": [
+        "street lamp",
+        "lamp post",
+        "iron lamp",
+        "lantern post",
+        "街灯",
+        "街路灯",
+        "外灯"
+      ],
+      "tags": [
+        "街灯",
+        "街路",
+        "広場",
+        "公園",
+        "夜",
+        "照明",
+        "商店街",
+        "通り"
+      ],
+      "role": "prop",
+      "category": "lighting",
+      "family": "street_lamp",
+      "path": "iron_street_lamp.glb",
+      "size": [
+        1.2534812688827515,
+        3.5320000050961973,
+        0.5600000023841858
+      ],
+      "bounds": {
+        "min": [
+          -0.6267406344413757,
+          0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.6267406344413757,
+          3.5320000050961973,
+          0.2800000011920929
+        ]
+      },
+      "triangles": 960,
+      "materials": 4,
+      "sha256": "5b40fd51374d9d58b986b562cf23189ca305727b7b9d965a985181e1ac9a6c7f",
+      "scale": 1,
+      "frontYaw": 0,
+      "source": "Claude Codeセッションでの独自形状制作",
+      "license": {
+        "type": "project-original",
+        "externalAssets": false
+      }
+    },
+    {
+      "id": "market_barrel_crate_stack",
+      "label": "市場の樽と木箱と荷",
+      "description": "鉄のたがが付いた木樽2個、りんごを盛った木箱、積んだ木箱、麻袋を並べた市場の荷。屋台の脇や倉庫前に置ける。",
+      "aliases": [
+        "barrels and crates",
+        "market goods",
+        "apple crate",
+        "barrel",
+        "樽",
+        "木箱",
+        "荷物",
+        "積み荷",
+        "りんご箱"
+      ],
+      "tags": [
+        "樽",
+        "木箱",
+        "市場",
+        "屋台",
+        "倉庫",
+        "荷物",
+        "商店",
+        "港",
+        "村"
+      ],
+      "role": "prop",
+      "category": "market",
+      "family": "goods",
+      "path": "market_barrel_crate_stack.glb",
+      "size": [
+        2.1699999928474427,
+        1.035000004172325,
+        1.2899999856948852
+      ],
+      "bounds": {
+        "min": [
+          -1.0849999964237214,
+          0,
+          -0.6449999928474426
+        ],
+        "max": [
+          1.0849999964237214,
+          1.035000004172325,
+          0.6449999928474426
+        ]
+      },
+      "triangles": 4560,
+      "materials": 6,
+      "sha256": "1c760afcc97ab5b1fdb51756514dac3ae8a25e77fda7abdbc16fd46681597516",
+      "scale": 1,
+      "frontYaw": 0,
+      "source": "Claude Codeセッションでの独自形状制作",
+      "license": {
+        "type": "project-original",
+        "externalAssets": false
+      }
+    },
+    {
+      "id": "stone_wishing_well",
+      "label": "屋根付きの石井戸",
+      "description": "実際にくぼんだ石積みの井筒、底の水面、2本の木柱と切妻屋根、巻き上げ棒、縄と桶を持つ井戸。直径約1.6m、高さ約2.8m。",
+      "aliases": [
+        "well",
+        "stone well",
+        "wishing well",
+        "井戸",
+        "石井戸",
+        "水汲み場"
+      ],
+      "tags": [
+        "井戸",
+        "村",
+        "広場",
+        "中庭",
+        "庭園",
+        "公園",
+        "水",
+        "農村"
+      ],
+      "role": "prop",
+      "category": "architecture",
+      "family": "well",
+      "path": "stone_wishing_well.glb",
+      "size": [
+        2.049999952316284,
+        2.7599999991059305,
+        1.8938518134777707
+      ],
+      "bounds": {
+        "min": [
+          -1.024999976158142,
+          0,
+          -0.9469259067388853
+        ],
+        "max": [
+          1.024999976158142,
+          2.7599999991059305,
+          0.9469259067388853
+        ]
+      },
+      "triangles": 1236,
+      "materials": 6,
+      "sha256": "b40d492bdfcdfc3213912042c3654307fc71d071eced9ad1705aceb8cd7d0ca2",
+      "scale": 1,
+      "frontYaw": 0,
+      "source": "Claude Codeセッションでの独自形状制作",
+      "license": {
+        "type": "project-original",
+        "externalAssets": false
+      }
+    }
+  ]
+}

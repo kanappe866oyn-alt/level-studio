@@ -1,0 +1,12 @@
+[
+  { "id": "hill_town", "theme": "丘の街", "buildings": true,
+    "request": "幅64m、奥行64m。南の低地から北の高さ4mの広場へ緩い坂道が続く小さな街。建物を3棟、道の両脇の平場に置く。建物の内部は不要。地面そのものに起伏をつける。" },
+  { "id": "ridge_park", "theme": "自然公園", "buildings": false,
+    "request": "幅64m、奥行64mの自然公園。西側に南北へ延び、北端で東へ曲がる尾根。中央には南北に続く浅い谷。谷沿いを歩ける緩やかな道が通り、北の小さな平場につながる。山は丸い丘の点在ではなく連続した形。建物は不要。" },
+  { "id": "mountain_pass", "theme": "山道", "buildings": false,
+    "request": "幅64m、奥行64m。北側に高い連続した山並みがあり、南から山へ登る曲がりくねった道が続く。道は山の手前の高さ5mの小さな峠の平場で終わる。建物は不要。" },
+  { "id": "image_valley", "theme": "参考画像の自然地形", "buildings": false, "image": "docs/nature-backdrop-overview-preview.jpg",
+    "request": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。起伏のある地形に、歩ける道を一本通す。建物は不要。" },
+  { "id": "exact_counts", "theme": "木と岩の公園", "buildings": false,
+    "request": "幅50m、奥行50mの起伏のある公園。木をちょうど5本、岩をちょうど3個置く。他に木や岩は置かない。建物は不要。" }
+]

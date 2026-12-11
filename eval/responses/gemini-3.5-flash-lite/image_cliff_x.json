@@ -1,0 +1,286 @@
+{
+  "brief": {
+    "imageObservations": [
+      "草地に置かれた石の階段が崖の上へ続いている",
+      "階段の両脇に柱状の構造物が配置されている",
+      "背景に高い崖や岩、木々が見える"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの地形を作る"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの地形を作る"
+      },
+      {
+        "kind": "count",
+        "role": "climb",
+        "targetRole": "climb",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "崖の上に登れる道を一本通す"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の崖の雰囲気を参考に、崖の上に登る道と広場を含む自然な景色を作る",
+        "source": "request",
+        "evidence": "添付画像の崖の雰囲気を参考に、幅64m、奥行64mの地形を作る。崖の上に登れる道を一本通す。建物は不要。"
+      },
+      {
+        "description": "テーマ「崖のある景色」に即したダイナミックな高低差と通路の配置",
+        "source": "theme",
+        "evidence": "崖のある景色"
+      }
+    ],
+    "spatialStrategy": "幅64m奥行64mの地面をベースにし、北側に高さ6mの崖(landformとridges/pads)を配置する。南側の低地から北側の崖上に至る一本の直線階段(climb)と接続する道(paths)を通し、階段下や崖上にランドマークや植物を配置して参考画像の雰囲気を再現する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64の中央から北(-Z)にかけて高さ6mの崖と平場を配置。南側(z=20)から中央(z=0)へ向かう道と、そこから崖上(z=-10)の平場へ通じる階段を設置。階段の両脇に装飾用の柱を配置し、画像のような景観を構築する。",
+      "overall_intent": "崖のある景色の雰囲気を再現し、プレイヤーが自然に高所へ登れる動線を提供する。",
+      "key_decisions": [
+        {
+          "object_id": "cliff_platform",
+          "reason": "崖の上の平場を形成し、上層の探索や景観の拠点とするため"
+        },
+        {
+          "object_id": "main_stair",
+          "reason": "低地から崖の上へ登るための必須の通路を作るため"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作のため余計な対戦要素や障害物は省き、景観と歩行の快適さを重視した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b5323",
+        "material": 0
+      },
+      {
+        "id": "cliff_platform",
+        "name": "崖の上の平場",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          6,
+          -16
+        ],
+        "size": [
+          40,
+          0.5,
+          24
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#6e6e6e",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "main_stair",
+        "name": "崖への登り階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          3,
+          -4
+        ],
+        "size": [
+          4,
+          6,
+          8
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "pillar_left",
+        "name": "左の装飾柱",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          -3,
+          1,
+          2
+        ],
+        "size": [
+          1,
+          2,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8c7853",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "pillar_right",
+        "name": "右の装飾柱",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          3,
+          1,
+          2
+        ],
+        "size": [
+          1,
+          2,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8c7853",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "spawn_point",
+        "name": "スタート地点",
+        "type": "box",
+        "role": "spawn",
+        "pos": [
+          0,
+          0.1,
+          16
+        ],
+        "size": [
+          2,
+          0.2,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a6b2c",
+      "hills": [
+        {
+          "x": -20,
+          "z": -20,
+          "radius": 15,
+          "rise": 6
+        },
+        {
+          "x": 20,
+          "z": -20,
+          "radius": 15,
+          "rise": 6
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -32,
+              "z": -16,
+              "rise": 6
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "rise": 6
+            },
+            {
+              "x": 32,
+              "z": -16,
+              "rise": 6
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -16,
+          "width": 36,
+          "depth": 20,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 16,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -4,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

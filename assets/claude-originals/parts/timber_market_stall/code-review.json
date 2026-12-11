@@ -1,0 +1,16 @@
+{
+  "approved": true,
+  "reviewedBy": "Codex",
+  "sha256": "88b2ed9b11976b7bc5a11f05cd2f518ba6e4eced7eca4d33818dd1c6820b3e2d",
+  "originalSha256": "ef6d716a885904126919c88fa82b53967602a0ae5056037eb717a6da2dbeed69",
+  "changes": [
+    "GLTFExporterが待つFileReader.onloadendを呼ぶ。実測値を丸めず保存する。",
+    "平面のZ=0を読んで傾かなかった日よけを実際の傾斜へ修正。側梁と背面の梁を支持部へ接続。商品箱の底を天板へ合わせる。",
+    "表示で欠けた日よけを厚さ3.5cmの閉じた薄い立体へ修正。上面は従来と同じ。",
+    "日よけが手前（客側）へ上がる向きで、斜めの視点では板が真横に近く見えたため、手前が低く奥が高い向きへ反転。前後の柱の高さと前後の梁の高さも入れ替え、左側梁の不要な長さ補正を除去。全体寸法は同じ。旧コードは pre-flip-roof.mjs に保持。"
+  ],
+  "scope": "imports are three/GLTFExporter/fs-promises/crypto; only the fixed local GLB and manifest are written; no network/process/env/secret/eval use",
+  "executionPending": false,
+  "executionCompleted": true,
+  "previousModelSha256": "ff7ad4d21b8ce854e7d02d64c637a2e83dc8ccff518640e2a98b0be0ef398719"
+}

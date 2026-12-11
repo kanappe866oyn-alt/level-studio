@@ -1,0 +1,233 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "歩ける道を一本通す。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "起伏のある地形に歩ける道を一本通した自然公園を作成する",
+        "source": "request",
+        "evidence": "幅64m、奥行64mの自然公園。起伏のある地形に歩ける道を一本通す。建物は不要。"
+      }
+    ],
+    "spatialStrategy": "64mx64mの公園全体に地形起伏を持たせ、中央付近を蛇行しながら通り抜ける散策道を1本配置する。自然公園のテーマに沿って無駄な建物や戦闘設備は配置せず、木や植物を適度に配置して景観を整える。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。起伏のある地形(terrainDesign.enabled=true)を設定し、baseHeight=0、hillsとridgesで緩やかな丘陵地帯を作る。pathsを用いて公園の南側から北側へ通り抜ける蛇行した道を1本通す。周辺や道の脇に少数の木や岩を配置し自然公園の景観を演出する。建物は一切配置しない。",
+      "overall_intent": "起伏のある自然豊かな公園空間を作り、歩行者が散策できる1本の道を通す。",
+      "key_decisions": [
+        {
+          "object_id": "path_main",
+          "reason": "ユーザーの要求する「歩ける道を一本通す」を満たすため、起伏の地形に沿ったパスを配置する。"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作のため対戦・アスレチック要素を排除し、景観と自然な散策路の構成に集中した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4a5d4e"
+      },
+      {
+        "id": "tree_1",
+        "name": "tree_1",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -15,
+          1,
+          -10
+        ],
+        "size": [
+          3,
+          6,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_2",
+        "name": "tree_2",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          16,
+          1.5,
+          12
+        ],
+        "size": [
+          3.5,
+          7,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_1",
+        "name": "rock_1",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -12,
+          0.5,
+          15
+        ],
+        "size": [
+          3,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#3b5332",
+      "hills": [
+        {
+          "x": -18,
+          "z": -15,
+          "radius": 15,
+          "rise": 3
+        },
+        {
+          "x": 20,
+          "z": 15,
+          "radius": 18,
+          "rise": 4
+        },
+        {
+          "x": 15,
+          "z": -18,
+          "radius": 12,
+          "rise": -2
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 10,
+          "points": [
+            {
+              "x": -20,
+              "z": 20,
+              "rise": 2
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": 1
+            },
+            {
+              "x": 20,
+              "z": -20,
+              "rise": 3
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -25,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": -10,
+              "z": 10,
+              "height": 1
+            },
+            {
+              "x": 5,
+              "z": -5,
+              "height": 1.5
+            },
+            {
+              "x": 22,
+              "z": -25,
+              "height": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

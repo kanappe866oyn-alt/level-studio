@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-26T23:24:16.583Z",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "total": 1,
+    "generated": 0,
+    "passed": 0,
+    "firstTry": 0,
+    "complete": 0,
+    "fidelity": [
+      [
+        "ok",
+        0
+      ],
+      [
+        "unverified",
+        0
+      ],
+      [
+        "missing",
+        0
+      ]
+    ],
+    "apiCalls": 0,
+    "failures": [
+      [
+        "needs_review_call",
+        1
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "text_image_c",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "同じ種類の問題が修正されなかったため、これ以上AIへ修正を依頼せずに停止しました。",
+      "detail": "同じ種類の問題が修正されなかったため、これ以上AIへ修正を依頼せずに停止しました。\n設計目標の確認失敗: NEEDS_REVIEW_CALL",
+      "modelVersions": [],
+      "seconds": 1
+    }
+  ]
+}

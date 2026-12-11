@@ -1,0 +1,35 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "building_1",
+          "building_2",
+          "ground"
+        ],
+        "detail": "複数の丘、2棟の建物、および自然な素材と経路が、のどかな丘の村の雰囲気を醸し出しています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元に複数の丘が定義されており、最終配置で「__generated_terrain」として表現されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "building_1",
+          "building_2"
+        ],
+        "detail": "最終配置に「building_1」と「building_2」の2つの建物が明確に配置されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

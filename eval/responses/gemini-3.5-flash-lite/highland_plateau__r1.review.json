@@ -1,0 +1,42 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "北側に高さ6mの台地が構築され、南の低地から坂道が接続していることを地形の構築元データと最終配置から確認しました。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "bldg_1",
+          "bldg_2"
+        ],
+        "detail": "台地の上に建物が2棟配置されており、内部は不要という条件を満たしています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "dress_tree_0",
+          "dress_plant_27",
+          "dress_rock_107"
+        ],
+        "detail": "多数の木々や下草、岩などの装飾オブジェクトが配置され、高原の村のテーマに沿った景観が構築されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "最終配置および地形データにおいて、北側に高さ6mの広い台地が正しく配置されていることを確認しました。"
+      }
+    ],
+    "omissions": []
+  }
+]

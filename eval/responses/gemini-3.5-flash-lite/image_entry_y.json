@@ -1,0 +1,338 @@
+{
+  "brief": {
+    "imageObservations": [
+      "中央を流れる川と、それを跨ぐ木の橋がある",
+      "手前に土の道が伸びている",
+      "左側に石垣のような崖の高台がある",
+      "奥にいくつかの木が点在している"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m、奥行48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m、奥行48m"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "川に木の橋をかけ"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅48m、奥行48mの川沿いの景色を作る",
+        "source": "request",
+        "evidence": "幅48m、奥行48mの川沿いの景色を作る。"
+      },
+      {
+        "description": "川に木の橋をかける",
+        "source": "request",
+        "evidence": "川に木の橋をかけ"
+      },
+      {
+        "description": "片側は石垣のような高台にする",
+        "source": "request",
+        "evidence": "片側は石垣のような高台にする。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "48x48mの地面の中心を南北に川が流れるようにriversを配置し、その川の中央付近に東西をつなぐ木の橋(bridge)を架ける。西側には石垣のような高台(pads/terracesまたはcliff)を配置し、手前から橋を通って反対側へ至る自然な動線を確保する。建物は配置せず、木や岩を自然に散りばめて景観を整える。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        48
+      ],
+      "spatial_plan": "地面48x48mを基準とする。riversで北西から南東へ蛇行する川を配置。西側(-X側)に高さ4mの石垣風高台(pads)を配置。川の中央付近(z=0)に東西をつなぐ木の橋(bridge)を架ける。手前南側から橋へ至るpathsを設置し、周辺にtreeやrockを配置して川沿いの景色を構成する。",
+      "overall_intent": "川沿いの自然豊かな景観を作り、石垣の高台と木の橋によるアクセントを持たせる。",
+      "key_decisions": [
+        {
+          "object_id": "river_main",
+          "reason": "川沿いの景色を作るため中央に川を配置"
+        },
+        {
+          "object_id": "bridge_1",
+          "reason": "川の両岸を接続する木の橋"
+        },
+        {
+          "object_id": "high_platform",
+          "reason": "片側の石垣のような高台を表現"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作のため対戦・アスレチック要素は除外し景観に特化"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          48,
+          1,
+          48
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4a7c59",
+        "material": 0
+      },
+      {
+        "id": "bridge_1",
+        "name": "木の橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          0.2,
+          0
+        ],
+        "size": [
+          4,
+          0.4,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8B5A2B"
+      },
+      {
+        "id": "cliff_wall",
+        "name": "石垣の高台",
+        "type": "box",
+        "role": "cliff",
+        "pos": [
+          -14,
+          2,
+          0
+        ],
+        "size": [
+          16,
+          4,
+          30
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#808080",
+        "color2": "#696969",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_1",
+        "name": "松の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -16,
+          5,
+          -8
+        ],
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#1b4d3e",
+        "supportId": "cliff_wall"
+      },
+      {
+        "id": "tree_2",
+        "name": "広葉樹",
+        "type": "sphere",
+        "role": "tree",
+        "pos": [
+          14,
+          2,
+          10
+        ],
+        "size": [
+          4,
+          4,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#2e8b57",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_1",
+        "name": "岸辺の岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          -6,
+          0.8,
+          -5
+        ],
+        "size": [
+          3,
+          1.6,
+          3
+        ],
+        "rot": [
+          0,
+          0.5,
+          0
+        ],
+        "color": "#708090",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_2",
+        "name": "岸辺の岩2",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          -5,
+          1,
+          3
+        ],
+        "size": [
+          4,
+          2,
+          3.5
+        ],
+        "rot": [
+          0,
+          -0.3,
+          0
+        ],
+        "color": "#708090",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#557a46",
+      "hills": [
+        {
+          "x": 16,
+          "z": -12,
+          "radius": 14,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -14,
+          "z": 0,
+          "width": 16,
+          "depth": 30,
+          "height": 4
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 22,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 3,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -3,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -22,
+              "height": 0
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 8,
+          "points": [
+            {
+              "x": 6,
+              "z": -24
+            },
+            {
+              "x": 3,
+              "z": -10
+            },
+            {
+              "x": -2,
+              "z": 0
+            },
+            {
+              "x": 2,
+              "z": 12
+            },
+            {
+              "x": 5,
+              "z": 24
+            }
+          ]
+        }
+      ],
+      "terraces": [],
+      "formations": []
+    }
+  }
+}

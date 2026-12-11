@@ -1,0 +1,312 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "建物を2棟"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "のどかな丘の村の雰囲気を作り出す",
+        "source": "request",
+        "evidence": "のどかな丘の村"
+      },
+      {
+        "description": "丘のある地形を表現する",
+        "source": "request",
+        "evidence": "のどかな丘の村"
+      },
+      {
+        "description": "2棟の建物を配置する",
+        "source": "request",
+        "evidence": "建物を2棟"
+      }
+    ],
+    "spatialStrategy": "全体として「のどかな丘の村」というテーマに基づき、自然で有機的な空間配置を目指します。広大な地面に複数の緩やかな丘を配置し、その中に2棟の建物を配置します。建物は平坦な敷地（パッド）の上に建てられ、互いに、そしてスポーン地点やゴール地点と、緩やかな坂道（パス）で接続されます。プレイヤーは丘を越え、村の中を散策するような体験ができるように、動線を考慮します。地面のサイズは、丘、建物、パスをゆったりと配置できる十分な広さを確保します。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        60,
+        60
+      ],
+      "spatial_plan": "地面は60x60mとします。中央付近に緩やかな丘を複数配置し、高低差のある地形を形成します。建物1は西側(-X)の丘の中腹に、建物2は東側(+X)の丘の中腹にそれぞれ平場を設けて配置します。スポーン地点は南側(+Z)の低い位置に、ゴール地点は北側(-Z)の丘の上の見晴らしの良い場所に配置します。スポーンから建物1へ、建物1から建物2へ、そして建物2からゴールへと繋がるパスを地形に沿って配置し、村の中を巡るような動線を作ります。",
+      "overall_intent": "ユーザーの「のどかな丘の村」という要求に応え、緩やかな起伏のある自然な地形の中に2棟の建物を配置し、探索と散策を楽しめる平和な村の景観を創出します。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "「丘の村」のテーマを実現するため、terrainDesignで起伏のある地形を作成します。"
+        },
+        {
+          "object_id": "ground",
+          "reason": "村全体の広がりを表現するため、60x60mの広大な地面を設定します。"
+        },
+        {
+          "object_id": "building_1",
+          "reason": "ユーザーの要求「建物を2棟」を満たすため、1棟目の建物を配置します。variant1は比較的大きく、村の主要な建物として機能します。"
+        },
+        {
+          "object_id": "building_2",
+          "reason": "ユーザーの要求「建物を2棟」を満たすため、2棟目の建物を配置します。variant2はvariant1より小さく、村の多様性を表現します。"
+        },
+        {
+          "object_id": "spawn_point",
+          "reason": "プレイヤーの開始地点として、村の入り口となるような低い位置に配置します。"
+        },
+        {
+          "object_id": "goal_point",
+          "reason": "探索の目標として、村全体を見渡せる丘の上の高所に配置し、到達感を演出します。"
+        }
+      ],
+      "tradeoffs": [
+        "「のどかな」雰囲気を重視するため、複雑なアスレチック要素や危険なトラップは配置せず、探索と景観を楽しむことに焦点を当てています。",
+        "建物の内部構造は提供されないため、外観と配置による村の雰囲気作りを優先しています。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          60,
+          1,
+          60
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#6B8E23"
+      },
+      {
+        "id": "building_1",
+        "name": "village_house_1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -15,
+          3.9,
+          -10
+        ],
+        "size": [
+          10.8,
+          7.8,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "building_2",
+        "name": "village_house_2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          15,
+          2.85,
+          10
+        ],
+        "size": [
+          7.7,
+          5.7,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      },
+      {
+        "id": "spawn_point",
+        "name": "spawn_point",
+        "type": "sphere",
+        "role": "spawn",
+        "pos": [
+          0,
+          0.9,
+          25
+        ],
+        "size": [
+          1,
+          1.8,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "goal_point",
+        "name": "goal_point",
+        "type": "sphere",
+        "role": "goal",
+        "pos": [
+          0,
+          6.9,
+          -25
+        ],
+        "size": [
+          1,
+          1.8,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#8B9C6E",
+      "hills": [
+        {
+          "x": -10,
+          "z": -10,
+          "radius": 25,
+          "rise": 8
+        },
+        {
+          "x": 10,
+          "z": 10,
+          "radius": 20,
+          "rise": 6
+        },
+        {
+          "x": 0,
+          "z": -20,
+          "radius": 15,
+          "rise": 7
+        },
+        {
+          "x": 0,
+          "z": 20,
+          "radius": 15,
+          "rise": 2
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -15,
+          "z": -10,
+          "width": 12,
+          "depth": 16,
+          "height": 3
+        },
+        {
+          "x": 15,
+          "z": 10,
+          "width": 9,
+          "depth": 12,
+          "height": 2.5
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 25,
+              "height": 0
+            },
+            {
+              "x": -5,
+              "z": 15,
+              "height": 1
+            },
+            {
+              "x": -10,
+              "z": 0,
+              "height": 2
+            },
+            {
+              "x": -15,
+              "z": -10,
+              "height": 3
+            }
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -15,
+              "z": -10,
+              "height": 3
+            },
+            {
+              "x": -5,
+              "z": -5,
+              "height": 2.5
+            },
+            {
+              "x": 5,
+              "z": 5,
+              "height": 2.5
+            },
+            {
+              "x": 15,
+              "z": 10,
+              "height": 2.5
+            }
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 15,
+              "z": 10,
+              "height": 2.5
+            },
+            {
+              "x": 10,
+              "z": 0,
+              "height": 3.5
+            },
+            {
+              "x": 5,
+              "z": -15,
+              "height": 5
+            },
+            {
+              "x": 0,
+              "z": -25,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

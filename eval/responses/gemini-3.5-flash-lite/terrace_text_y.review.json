@@ -1,0 +1,40 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元に3段のテラス(terraces)が定義されており、__generated_terrainにもそれが反映されているため合格。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "river_1_1",
+          "crossing_bridge"
+        ],
+        "detail": "手前に小川が流れ、そこに橋が架けられているため合格。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "river_1_1"
+        ],
+        "detail": "小川が正しく配置されているため合格。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "crossing_bridge"
+        ],
+        "detail": "小川の上に橋が架けられているため合格。"
+      }
+    ],
+    "omissions": []
+  }
+]

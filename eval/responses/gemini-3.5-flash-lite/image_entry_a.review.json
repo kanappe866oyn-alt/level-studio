@@ -1,0 +1,58 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_from_request",
+          "__generated_terrain"
+        ],
+        "detail": "幅48m、奥行48mのグランドと川沿いの風景が正しく構築されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "bridge_main"
+        ],
+        "detail": "川の流れをまたぐ木製の橋が適切に配置されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "formation_1_2",
+          "formation_1_3"
+        ],
+        "detail": "片側に石垣のような高台や岩の地形が適切に設置されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建物は一切配置されていません。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [
+          "river_1_1",
+          "river_1_2",
+          "river_1_3"
+        ],
+        "detail": "ステージ内を蛇行する川が地形に反映されています。"
+      },
+      {
+        "index": 5,
+        "passed": true,
+        "objectIds": [
+          "bridge_main"
+        ],
+        "detail": "川の中央付近に両岸を結ぶ木製の橋が反映されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

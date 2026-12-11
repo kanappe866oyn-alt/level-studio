@@ -1,0 +1,39 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元にて西側に南北へ伸び、北端で東へ曲がる連続した尾根（ridges）が正しく定義・配置されており、__generated_terrainに反映されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元にて中央に南北へ続く浅い谷（hillsおよびridgesの構成）が適切に表現されており、__generated_terrainに反映されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元にて谷沿いに緩やかな道（paths）が通り、北側の小さな平場（pads）につながる構造が定義されており、__generated_terrainに反映されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "丸い丘の点在ではなく、__generated_terrainと尾根の連続したデータにより山が連続した形で構築されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

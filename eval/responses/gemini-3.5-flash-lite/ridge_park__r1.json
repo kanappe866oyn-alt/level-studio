@@ -1,0 +1,157 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "西側に南北へ延び、北端で東へ曲がる尾根を配置する",
+        "source": "request",
+        "evidence": "西側に南北へ延び、北端で東へ曲がる尾根。"
+      },
+      {
+        "description": "中央には南北に続く浅い谷を配置する",
+        "source": "request",
+        "evidence": "中央には南北に続く浅い谷。"
+      },
+      {
+        "description": "谷沿いを歩ける緩やかな道が通り、北の小さな平場につながる",
+        "source": "request",
+        "evidence": "谷沿いを歩ける緩やかな道が通り、北の小さな平場につながる。"
+      },
+      {
+        "description": "山は丸い丘の点在ではなく連続した形にする",
+        "source": "request",
+        "evidence": "山は丸い丘の点在ではなく連続した形。"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mの自然公園の地面をベースにし、terrainDesignを活用して西側の南北に延びて北端で東へ曲がる尾根と、中央の南北に続く浅い谷を表現する。谷沿いに緩やかな道を配置し、北側の小さな平場へと接続する。建物は配置せず、自然景観を主役とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64mを基準とする。西側に南北へ延び、北端で東へ曲がる連続した尾根をridgesで表現する。中央に南北へ走る浅い谷をhillsおよびridgesの負のriseで表現する。谷沿いに緩やかな道をpathsで北の小さな平場へとつなげる。建物は一切配置しない。",
+      "overall_intent": "指示された自然公園の地形特徴（西側の曲がる尾根、中央の浅い谷、谷沿いの道、北の平場）を正確に地形デザインで再現する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "尾根、谷、平場、道を一体的に構築するためterrainDesign機能を使用する"
+        }
+      ],
+      "tradeoffs": [
+        "オブジェクトを個別に置くのではなくterrainDesignで地形を表現することで、連続した自然な山容と道を実現した"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7936",
+      "hills": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 32,
+          "rise": -2
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -20,
+              "z": 24,
+              "rise": 6
+            },
+            {
+              "x": -20,
+              "z": 0,
+              "rise": 7
+            },
+            {
+              "x": -20,
+              "z": -20,
+              "rise": 7
+            },
+            {
+              "x": -10,
+              "z": -24,
+              "rise": 6
+            },
+            {
+              "x": 0,
+              "z": -24,
+              "rise": 5
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -24,
+          "width": 12,
+          "depth": 12,
+          "height": 2
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 10,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -10,
+              "height": 1
+            },
+            {
+              "x": 0,
+              "z": -20,
+              "height": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

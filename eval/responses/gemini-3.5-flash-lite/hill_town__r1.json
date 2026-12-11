@@ -1,0 +1,271 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "elevation",
+        "role": "platform",
+        "targetRole": "platform",
+        "comparison": "exact",
+        "value": "4",
+        "evidence": "北の高さ4mの広場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "建物を3棟"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "南の低地から北の高さ4mの広場へ緩い坂道が続く小さな街を構築する",
+        "source": "request",
+        "evidence": "南の低地から北の高さ4mの広場へ緩い坂道が続く小さな街。"
+      },
+      {
+        "description": "建物を道の両脇の平場に置く（内部は不要）",
+        "source": "request",
+        "evidence": "建物を3棟、道の両脇の平場に置く。建物の内部は不要。"
+      },
+      {
+        "description": "地面そのものに起伏をつける",
+        "source": "request",
+        "evidence": "地面そのものに起伏をつける。"
+      },
+      {
+        "description": "テーマ「丘の街」に沿った景観を形成する",
+        "source": "theme",
+        "evidence": "丘の街"
+      }
+    ],
+    "spatialStrategy": "64x64mの地面をベースにし、南側を低地、北側に高さ4mの広場を配置する。南の低地から北の広場へ向かって幅の広い坂道(path)を通し、その道の両脇に平場(pads)を設けて3棟の建物を配置する。地形全体に起伏を与えて「丘の街」の雰囲気を作る。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64m。北側(-Z付近)に高さ4mの北広場を配置し、南側(+Z付近)を低地とする。南から北へ向けて幅6mの緩やかな坂道(path)を蛇行または直線状に通す。道の両脇に適切な余白を空けて3棟の建物の敷地(pads)を配置し、建物モデルを設置する。",
+      "overall_intent": "南の低地から北の高さ4mの広場へと続く坂道と、その両脇に立ち並ぶ3棟の建物によって「丘の街」を表現する。",
+      "key_decisions": [
+        {
+          "object_id": "bldg_1",
+          "reason": "北の広場手前の西側に配置し、街並みを形成する"
+        },
+        {
+          "object_id": "bldg_2",
+          "reason": "北の広場手前の東側に配置し、景観のバランスをとる"
+        },
+        {
+          "object_id": "bldg_3",
+          "reason": "南側の低地エリアの脇に配置し、入口からの街並みを演出する"
+        }
+      ],
+      "tradeoffs": [
+        "建物の実寸が大きいため、道の幅や平場の余白を計算して通路を塞がないように配置した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4a7c59",
+        "material": 0
+      },
+      {
+        "id": "bldg_1",
+        "name": "Building 1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -14,
+          2,
+          -6
+        ],
+        "size": [
+          10.8,
+          8,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "bldg_2",
+        "name": "Building 2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          14,
+          2,
+          -6
+        ],
+        "size": [
+          10.8,
+          8,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "bldg_3",
+        "name": "Building 3",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -14,
+          1,
+          14
+        ],
+        "size": [
+          7.7,
+          7,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#558b43",
+      "hills": [
+        {
+          "x": -22,
+          "z": 10,
+          "radius": 16,
+          "rise": 3
+        },
+        {
+          "x": 22,
+          "z": 10,
+          "radius": 16,
+          "rise": 3
+        },
+        {
+          "x": -20,
+          "z": -16,
+          "radius": 14,
+          "rise": 4
+        },
+        {
+          "x": 20,
+          "z": -16,
+          "radius": 14,
+          "rise": 4
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -14,
+          "z": -6,
+          "width": 14,
+          "depth": 18,
+          "height": 2
+        },
+        {
+          "x": 14,
+          "z": -6,
+          "width": 14,
+          "depth": 18,
+          "height": 2
+        },
+        {
+          "x": -14,
+          "z": 14,
+          "width": 11,
+          "depth": 14,
+          "height": 1
+        },
+        {
+          "x": 0,
+          "z": -24,
+          "width": 36,
+          "depth": 16,
+          "height": 4
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 12,
+              "height": 1
+            },
+            {
+              "x": 0,
+              "z": -2,
+              "height": 2
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "height": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

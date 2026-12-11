@@ -1,0 +1,13 @@
+{
+  "approved": true,
+  "reviewedBy": "Codex",
+  "sha256": "a91858faaa9144abd3a271f999bf6b263f437ceb3692647c742cd138ca2a6fa5",
+  "originalSha256": "95faf0ee7515433d6c2d063b6faf2884e3d743915b92d17c09cbf7368fdca808",
+  "changes": [
+    "GLTFExporterが待つFileReader.onloadendを呼ぶ。実測値を丸めず保存する。",
+    "屋根下の梁の高さを実際の曲面に合わせ、曲がった端部リブと柱上の支えを接続。"
+  ],
+  "scope": "imports are three/GLTFExporter/fs-promises/crypto; only the fixed local GLB and manifest are written; no network/process/env/secret/eval use",
+  "executionPending": false,
+  "executionCompleted": true
+}

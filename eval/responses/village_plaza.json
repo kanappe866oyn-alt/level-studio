@@ -1,0 +1,257 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "奥行56m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "建物を3棟置く"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "中央に平らな石畳の広場"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に平らな石畳の広場を配置する",
+        "source": "request",
+        "evidence": "中央に平らな石畳の広場があり"
+      },
+      {
+        "description": "広場の周りを囲むように建物を3棟配置する",
+        "source": "request",
+        "evidence": "その周りを囲むように建物を3棟置く"
+      },
+      {
+        "description": "地面は平らであること",
+        "source": "request",
+        "evidence": "地面は平らでよい"
+      },
+      {
+        "description": "建物の内部は不要",
+        "source": "request",
+        "evidence": "建物の内部は不要"
+      },
+      {
+        "description": "広場の村のテーマに沿った景観",
+        "source": "theme",
+        "evidence": "広場の村"
+      }
+    ],
+    "spatialStrategy": "56x56mの平坦な地面の中央に広場を配置し、その広場を囲むように3棟の建物を配置する。建物と広場の間には通行可能なスペースを確保する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        56,
+        56
+      ],
+      "spatial_plan": "地面サイズは幅56m、奥行56mとする。中央に配置する広場は幅20m、奥行20mの正方形とする。建物は3棟で、それぞれ広場から約15m離れた位置に配置し、広場を囲むように配置する。具体的には、広場中心(0,0)から見て、建物1を(-15,0,0)、建物2を(0,0,15)、建物3を(15,0,0)付近に配置する。各建物の敷地は建物のサイズより1.2m以上大きくする。",
+      "overall_intent": "ユーザーの指示通り、平坦な地面の中央に石畳の広場を設け、その周囲に3棟の建物を配置することで「広場の村」のテーマを表現する。通行のしやすさを確保し、景観を重視する。",
+      "key_decisions": [
+        {
+          "object_id": "ground1",
+          "reason": "ユーザーの指定に基づき、ステージ全体の基盤となる地面を設置。"
+        },
+        {
+          "object_id": "plaza_pad",
+          "reason": "ユーザーの「中央に平らな石畳の広場」の要求を満たすため、terrainDesignのpadとして配置。石畳の雰囲気を出すためmaterialをpavingに設定。"
+        },
+        {
+          "object_id": "building1",
+          "reason": "ユーザーの「建物を3棟置く」要求を満たすため、広場を囲むように配置。通行スペースを確保しつつ、村の景観を構成する。"
+        },
+        {
+          "object_id": "building2",
+          "reason": "ユーザーの「建物を3棟置く」要求を満たすため、広場を囲むように配置。通行スペースを確保しつつ、村の景観を構成する。"
+        },
+        {
+          "object_id": "building3",
+          "reason": "ユーザーの「建物を3棟置く」要求を満たすため、広場を囲むように配置。通行スペースを確保しつつ、村の景観を構成する。"
+        }
+      ],
+      "tradeoffs": [
+        "建物の内部は不要という指示があったため、内部構造やアクセス経路は設計せず、外観のみを重視した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground1",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          56,
+          0.1,
+          56
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      },
+      {
+        "id": "building1",
+        "name": "building_variant1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -15,
+          5.4,
+          0
+        ],
+        "size": [
+          10.8,
+          10.8,
+          14.6
+        ],
+        "rot": [
+          0,
+          1.5708,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "building2",
+        "name": "building_variant2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          0,
+          3.85,
+          15
+        ],
+        "size": [
+          7.7,
+          7.7,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      },
+      {
+        "id": "building3",
+        "name": "building_variant3",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          15,
+          6.45,
+          0
+        ],
+        "size": [
+          12.9,
+          12.9,
+          12.9
+        ],
+        "rot": [
+          0,
+          1.5708,
+          0
+        ],
+        "variant": 3
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#7C9F5A",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 20,
+          "depth": 20,
+          "height": 0
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -25,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": -10,
+              "z": 0,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 25,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 10,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 25,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": 10,
+              "z": 0,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

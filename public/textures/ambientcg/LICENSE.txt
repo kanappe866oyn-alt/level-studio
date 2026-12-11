@@ -1,0 +1,10 @@
+Textures in this folder are from ambientCG (https://ambientcg.com), released under CC0 1.0 Universal
+(public domain). No attribution is required. Files: Grass004, Ground054, Rock030, Rock022, Bricks113A, Concrete034
+(Color and NormalGL maps only, reduced from 1K to 512 px), downloaded 2026-11-28 (docs chapter 54).
+PavingStones128 and Tiles143 were used in chapter 54 and removed in chapter 55 (joints too faint, flat normal map).
+RoofingTiles014A (clay roof tiles) and Planks023A (weathered planks) were added 2026-11-29 (docs chapter 56), from
+https://ambientcg.com/get?file=RoofingTiles014A_1K-JPG.zip and https://ambientcg.com/get?file=Planks023A_1K-JPG.zip,
+Color and NormalGL reduced to 512 px the same way.
+Ground093C (wind-rippled sand), Snow006 (snow) and Ground039 (packed earth with small stones) were added 2026-11-30
+(docs chapter 57), from https://ambientcg.com/get?file=Ground093C_1K-JPG.zip, https://ambientcg.com/get?file=Snow006_1K-JPG.zip
+and https://ambientcg.com/get?file=Ground039_1K-JPG.zip, Color and NormalGL reduced to 512 px the same way (CC0 1.0).

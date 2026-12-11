@@ -1,0 +1,131 @@
+{
+  "models": [
+    {
+      "id": "timber_market_stall",
+      "label": "木材市場の屋台",
+      "description": "木の柱・梁・布の日よけ・カウンター・背面棚・商品箱を持つ市場の屋台。幅約3m、奥行2.2m、高さ2.8m。",
+      "aliases": [
+        "market stall",
+        "timber stall",
+        "屋台",
+        "wooden booth"
+      ],
+      "role": "prop",
+      "category": "market",
+      "family": "stall",
+      "path": "timber_market_stall.glb",
+      "size": [
+        3,
+        2.8375000298023223,
+        2.2849999993294476
+      ],
+      "bounds": {
+        "min": [
+          -1.5,
+          0,
+          -1.1424999996647238
+        ],
+        "max": [
+          1.5,
+          2.8375000298023223,
+          1.1424999996647238
+        ]
+      },
+      "triangles": 420,
+      "materials": 4,
+      "sha256": "6891986441c4a2618033efc230fab917ad6a52dc18503817c5df4e54a6dbfbc2",
+      "scale": 1,
+      "frontYaw": 0,
+      "source": "Claude Codeによる独自形状制作",
+      "license": {
+        "type": "project-original",
+        "externalAssets": false
+      }
+    },
+    {
+      "id": "stone_courtyard_fountain",
+      "label": "石造り中庭噴水",
+      "description": "中央が実際にくぼんだ水盤、低い縁、中央の彫刻的な台柱と皿、足元の段差を備える石の噴水。直径約3m、高さ約2.2m。",
+      "aliases": [
+        "stone fountain",
+        "courtyard fountain",
+        "噴水",
+        "stone_courtyard_fountain"
+      ],
+      "role": "prop",
+      "category": "architecture",
+      "family": "fountain",
+      "path": "stone_courtyard_fountain.glb",
+      "size": [
+        3.5,
+        2.0900000071525575,
+        3.5
+      ],
+      "bounds": {
+        "min": [
+          -1.75,
+          0,
+          -1.75
+        ],
+        "max": [
+          1.75,
+          2.0900000071525575,
+          1.75
+        ]
+      },
+      "triangles": 1656,
+      "materials": 4,
+      "sha256": "8c39bbab7859982fa7226299ca4430bc26743de821e5652e68f8074001590427",
+      "scale": 1,
+      "frontYaw": 0,
+      "source": "Claude Codeによる独自形状制作",
+      "license": {
+        "type": "project-original",
+        "externalAssets": false
+      }
+    },
+    {
+      "id": "curved_public_shelter",
+      "label": "曲がった屋根の公共シェルター",
+      "description": "現代的なサイン曲面屋根、4本テーパー支持柱、矩形フレーム横梁、中央縦梁、背面部分スクリーンを持つ公共庇",
+      "aliases": [
+        "curved shelter",
+        "public canopy",
+        "bus shelter",
+        "庇",
+        "シェルター"
+      ],
+      "role": "prop",
+      "category": "architecture",
+      "family": "shelter",
+      "path": "curved_public_shelter.glb",
+      "size": [
+        4,
+        2.8303109373897315,
+        2.323854685403223
+      ],
+      "bounds": {
+        "min": [
+          -2,
+          0,
+          -1.1619273427016115
+        ],
+        "max": [
+          2,
+          2.8303109373897315,
+          1.1619273427016115
+        ]
+      },
+      "triangles": 2048,
+      "materials": 3,
+      "sha256": "e698b18931982ea95758bf6361c5644ee1f946066a07d8158dc10928cf6643ee",
+      "scale": 1,
+      "frontYaw": 0,
+      "source": "Claude Codeによる独自形状制作",
+      "license": {
+        "type": "project-original",
+        "externalAssets": false
+      }
+    }
+  ]
+}

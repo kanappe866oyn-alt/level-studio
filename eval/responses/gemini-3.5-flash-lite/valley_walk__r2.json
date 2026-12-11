@@ -1,0 +1,157 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然地形。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然地形。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に東西へ延びる谷があり、谷底を歩ける道が通る自然地形の散歩道を作る。",
+        "source": "request",
+        "evidence": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。谷の北側と南側にはそれぞれ連続した尾根が並ぶ。建物は不要。"
+      },
+      {
+        "description": "谷の北側と南側にはそれぞれ連続した尾根が並ぶ風景を構築する。",
+        "source": "request",
+        "evidence": "谷の北側と南側にはそれぞれ連続した尾根が並ぶ。"
+      }
+    ],
+    "spatialStrategy": "幅64m奥行64mの自然地形グラウンドを基本とし、中央（南北方向の中央付近、z=0付近）に東西方向（x=-32からx=32）へ貫く谷を配置する。谷底には歩行用の道（path）を通し、その北側と南側にそれぞれ複数の点からなる尾根（ridges）を配置して連続した山並みを表現する。建物や人工物は一切置かず、景観を重視した自然の散歩道とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。中央の東西方向の谷を表現するため、ridges機能を用いて北側に東から西へ延びる尾根、南側にも同様に尾根を配置し、その中間に谷（負の起伏）とpathsによる谷底の散歩道を配置する。建物は配置しない。",
+      "overall_intent": "自然の谷と尾根、そして谷底の散歩道を美しく配置し、自由に歩き回れる景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "東西の谷と南北の連続する尾根を表現するためにterrainDesignを活用する。"
+        }
+      ],
+      "tradeoffs": [
+        "建物を含めない純粋な自然地形の散歩道として、視覚的な美しさと歩行の快適さを両立させた。"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c3d",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -30,
+              "z": -18,
+              "rise": 7
+            },
+            {
+              "x": 0,
+              "z": -15,
+              "rise": 8
+            },
+            {
+              "x": 30,
+              "z": -18,
+              "rise": 7
+            }
+          ]
+        },
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -30,
+              "z": 18,
+              "rise": 7
+            },
+            {
+              "x": 0,
+              "z": 15,
+              "rise": 8
+            },
+            {
+              "x": 30,
+              "z": 18,
+              "rise": 7
+            }
+          ]
+        },
+        {
+          "radius": 8,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "rise": -4
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "rise": -4
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "height": -4
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": -5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "height": -4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

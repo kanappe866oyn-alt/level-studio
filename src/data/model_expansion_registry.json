@@ -1,0 +1,162 @@
+{
+  "suburban/building-type-a": {
+    "role": "building",
+    "variant": 7,
+    "sha256": "6ee5dd7bf44ac0be1d128c63adede6d294114db315297a48b5abe19c96410296"
+  },
+  "suburban/building-type-e": {
+    "role": "building",
+    "variant": 8,
+    "sha256": "5cb23b0cf086d5a83f40c1af504465dcd16d33a1575a99cd5a3829c57013442d"
+  },
+  "suburban/building-type-k": {
+    "role": "building",
+    "variant": 9,
+    "sha256": "5eaab9881e243964d5412e471bba4cb5a33c64a654c253554ddc47249f25083d"
+  },
+  "suburban/building-type-q": {
+    "role": "building",
+    "variant": 10,
+    "sha256": "174ff5e1fb3d9a993475896e249625523ba6d96b2e7e0c9bbd91a55f94ab36a3"
+  },
+  "nature/tree_oak": {
+    "role": "tree",
+    "variant": 13,
+    "sha256": "d7fd8773674928c50c11b66d12c636d49bdcc15a8b1c7fbb98e6f63a3439a3f3"
+  },
+  "nature/tree_pineTallA_detailed": {
+    "role": "tree",
+    "variant": 14,
+    "sha256": "9ba6337460e718b8baf165b23c02f39455e3d5757b1911505410c46bc88a86b5"
+  },
+  "nature/tree_palmDetailedTall": {
+    "role": "tree",
+    "variant": 15,
+    "sha256": "2cbea0f9621cde884c63a7b4ad787bda1d051fa27ef3c66b9f2b65328dc53683"
+  },
+  "nature/plant_bushDetailed": {
+    "role": "plant",
+    "variant": 7,
+    "sha256": "2e0487020d68ccf664435db9d829c78ae00e6d2785ee3ec10b9f89cc70a10406"
+  },
+  "nature/flower_redC": {
+    "role": "plant",
+    "variant": 8,
+    "sha256": "5a5c9c8572e8f56287ee1f5f836f98ac08e275f31325b4bc91d2832bc142ceb7"
+  },
+  "nature/crops_wheatStageB": {
+    "role": "plant",
+    "variant": 9,
+    "sha256": "589db4d6fe0bd7616c1f1c2f10a335704b2dad5d24638dc08a5b2e5334c68852"
+  },
+  "nature/grass_large": {
+    "role": "plant",
+    "variant": 10,
+    "sha256": "af49a595624abca7249824eeefb944d4baf974abeeb5b16110d175da3563d6cd"
+  },
+  "nature/cactus_tall": {
+    "role": "plant",
+    "variant": 11,
+    "sha256": "d43a1aca5952e1f8a104d64a0edfec09c39f15102ca6bdc531460dd5a2c53d25"
+  },
+  "nature/rock_tallA": {
+    "role": "rock",
+    "variant": 5,
+    "sha256": "88250f236a3b75f8b55c1d8afb6af020f8a91b1e81f9fb51f7ef513420d45a2d"
+  },
+  "nature/rock_largeD": {
+    "role": "rock",
+    "variant": 6,
+    "sha256": "e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd"
+  },
+  "nature/tent_detailedOpen": {
+    "role": "prop",
+    "variant": 51,
+    "sha256": "d54d9665d07e0ff9680e56731c9f5338fc25d93788504d63b8375f54e6444193"
+  },
+  "nature/campfire_stones": {
+    "role": "prop",
+    "variant": 52,
+    "sha256": "54869db23243a3f4905bc00bd4cd93b1037b28556ab3ef93e7a893a093791e35"
+  },
+  "nature/log_stack": {
+    "role": "prop",
+    "variant": 53,
+    "sha256": "90eaae4a01ba1f25c2f0c6d83087e4a7a8fac684f2452615245333968d118d68"
+  },
+  "nature/sign": {
+    "role": "prop",
+    "variant": 54,
+    "sha256": "c658c21672ecd63c5d3e53f06f875d68e6509edb1ab7e3b75374df7c61e7dd0c"
+  },
+  "nature/statue_columnDamaged": {
+    "role": "prop",
+    "variant": 55,
+    "sha256": "ce8f21c31ec16ad67759dd171860bd85fd57fc3857963610c4ed8a39c8d91b95"
+  },
+  "nature/statue_ring": {
+    "role": "prop",
+    "variant": 56,
+    "sha256": "5c62e4165f7a76436faa0b20e98b47d0a9e5021dcbf2a0eef0cdf0912180f02c"
+  },
+  "nature/canoe": {
+    "role": "prop",
+    "variant": 57,
+    "sha256": "ad9c7a315f55accbce8d1ee3dc853f919f01f97ab4e3096bb235d1815aed6941"
+  },
+  "suburban/fence": {
+    "role": "prop",
+    "variant": 58,
+    "sha256": "00ece6e4523b11817ac5311ddb07a56db570d58c82326f8a303059ad55b98a39"
+  },
+  "suburban/fence-low": {
+    "role": "prop",
+    "variant": 59,
+    "sha256": "d213e64ad324d7fcbbfdab8bc6ab6bb60eb81eea0bfe15917eec0c8334a7ba65"
+  },
+  "suburban/planter": {
+    "role": "prop",
+    "variant": 60,
+    "sha256": "074b3b85f01495a869bfdbe0d747ca1fbefbaad9f2fbfef67cb9e2ffe2189163"
+  },
+  "space/satelliteDish_detailed": {
+    "role": "prop",
+    "variant": 61,
+    "sha256": "143dd36b2c427e3201110967a18fd836bc7aa8002dbf3e44efa42c75fbb44ae5"
+  },
+  "space/machine_generator": {
+    "role": "prop",
+    "variant": 62,
+    "sha256": "98e8ac6aceada3b2483ed1eceb59bff7190ee774edac799350ccc11ad140f7f3"
+  },
+  "space/machine_wireless": {
+    "role": "prop",
+    "variant": 63,
+    "sha256": "9d49e70d51515bc38628fb0d6e43f4eda7f9cd5326882fd02e8815e61f2259d7"
+  },
+  "space/desk_computer": {
+    "role": "prop",
+    "variant": 64,
+    "sha256": "a2a6c536db930352553d56833870956ec2790e8c6a71d4a2f93358cce36d12e3"
+  },
+  "space/barrels_rail": {
+    "role": "prop",
+    "variant": 65,
+    "sha256": "7483f36869ee61c67653a16f6d584d9d5340afc123d1539728062088407aa3ec"
+  },
+  "space/rover": {
+    "role": "vehicle",
+    "variant": 3,
+    "sha256": "9784549775017e540ab84e6fc0eb8a1902dbeff9ba4285cecb97c086d2937fa5"
+  },
+  "space/rock_crystals": {
+    "role": "rock",
+    "variant": 7,
+    "sha256": "fbe5ce9cf6a036594b0eb4fc475633753bcd05780bf60bd82aa9c63fcbfd4e76"
+  },
+  "space/hangar_smallA": {
+    "role": "building",
+    "variant": 11,
+    "sha256": "66cc1f91e0db1dd2c7ec79fa8cf3f3adf703291679c33c293ebd19da45bd53f7"
+  }
+}

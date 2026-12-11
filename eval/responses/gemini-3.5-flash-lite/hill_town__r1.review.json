@@ -1,0 +1,46 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "南の低地から北の高さ4mの広場へと続く坂道と小さな街の構造が地形およびパスデータとして適切に構築されている。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "bldg_1",
+          "bldg_2",
+          "bldg_3"
+        ],
+        "detail": "指定された3棟の建物が道の両脇の平場（台地）の上に内部構造なしで適切に配置されている。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元データに基づき、複数の丘や高低差が地面そのものに付与されている。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "bldg_1",
+          "bldg_2",
+          "bldg_3",
+          "dress_tree_0",
+          "dress_rock_107"
+        ],
+        "detail": "起伏に富んだ地形や植栽・岩の装飾により、「丘の街」のテーマに沿った景観が十分に形成されている。"
+      }
+    ],
+    "omissions": []
+  }
+]

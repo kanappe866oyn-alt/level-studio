@@ -1,0 +1,180 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "西側に南北へ延び、北端で東へ曲がる尾根を配置する。",
+        "source": "request",
+        "evidence": "西側に南北へ延び、北端で東へ曲がる尾根。"
+      },
+      {
+        "description": "中央には南北に続く浅い谷を配置する。",
+        "source": "request",
+        "evidence": "中央には南北に続く浅い谷。"
+      },
+      {
+        "description": "谷沿いを歩ける緩やかな道が通り、北の小さな平場につながる。",
+        "source": "request",
+        "evidence": "谷沿いを歩ける緩やかな道が通り、北の小さな平場につながる。"
+      },
+      {
+        "description": "山は丸い丘の点在ではなく連続した形にする。",
+        "source": "request",
+        "evidence": "山は丸い丘の点在ではなく連続した形。"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mの自然公園において、西側に南北から北端で東へ曲がる連続した尾根（ridges）を配置し、中央に南北方向の浅い谷（hills/ridgesで表現）を形成する。谷沿いに緩やかな道（paths）を通し、北側の小さな平場（pads）へ接続する。建物は配置せず、自然景観を主役とする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64mを基準とする。西側(-X付近)に南北へ延び、北端(-Z側)で東(+X側)へ曲がる尾根をridgesで連続的に作成する。中央部には南北に通る浅い谷を配置する。谷に沿って南から北へ向かう緩やかな小道（paths）を通し、北側の小さな平場（pads）へと繋げる。建物は一切置かず、自然公園の地形と道のみで構成する。",
+      "overall_intent": "起伏に富んだ自然公園の地形（西側の曲がり尾根、中央の谷、北の平場、谷沿いの道）を忠実に再現し、美しい景観と歩行可能な動線を作る。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "西側の曲がり尾根と中央の谷を表現するためにridgesとhillsを設定する。"
+        }
+      ],
+      "tradeoffs": [
+        "丸い丘の点在ではなく連続した尾根とするため、複数のポイントを持つリッジ構造を採用。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "公園の地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b5323"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b6f35",
+      "hills": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 15,
+          "rise": -2
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -20,
+              "z": 24,
+              "rise": 6
+            },
+            {
+              "x": -20,
+              "z": 0,
+              "rise": 6
+            },
+            {
+              "x": -20,
+              "z": -20,
+              "rise": 6
+            },
+            {
+              "x": -10,
+              "z": -24,
+              "rise": 5
+            },
+            {
+              "x": 0,
+              "z": -24,
+              "rise": 4
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -22,
+          "width": 10,
+          "depth": 10,
+          "height": 2
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": 2,
+              "z": 10,
+              "height": 0.5
+            },
+            {
+              "x": 0,
+              "z": -5,
+              "height": 1
+            },
+            {
+              "x": 0,
+              "z": -18,
+              "height": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "奥行48m"
+      },
+      {
+        "kind": "leftOf",
+        "role": "terrain",
+        "targetRole": "water",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "左(西)側に2段の段丘の高台を作り、階段で登れるようにする。右(東)側に川を南北に流し"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "橋をかける。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "左(西)側に2段の段丘の高台を作り、階段で登れるようにする",
+        "source": "request",
+        "evidence": "左(西)側に2段の段丘の高台を作り、階段で登れるようにする。"
+      },
+      {
+        "description": "右(東)側に川を南北に流し、橋をかける",
+        "source": "request",
+        "evidence": "右(東)側に川を南北に流し、橋をかける。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅48m、奥行48mの地面を設定。西側に2段の段丘をterracesで構築し、最上段へのアクセスのために階段(climb)を配置する。東側には南北に流れる川をriversで配置し、川を渡るための橋(bridge)を架ける。建物は配置せず、自然の景観と動線を構築する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        48
+      ],
+      "spatial_plan": "地面サイズは48x48m。西側(-X領域)に2段の段丘をterraces（中心x=-14, z=0, width=16, depth=32, levels=2, rise=2）で構築。段丘の上層へ登るために、東側の縁に沿って階段(climb, id=stair_1)を配置。東側(+X領域)には南北に流れる川をrivers（幅8m）で配置し、川の中央（x=12, z=0）に橋(bridge)を架けて東西を行き来できるようにする。建物は要件通り配置しない。",
+      "overall_intent": "西側の段丘と東側の川という明確な左右の対比を作り、自然な散策ルートと橋による接続を設計する。",
+      "key_decisions": [
+        {
+          "object_id": "terraces_1",
+          "reason": "左側に2段の段丘の高台を正確に再現するため"
+        },
+        {
+          "object_id": "stair_1",
+          "reason": "段丘の高台へ歩いて登れるようにするため"
+        },
+        {
+          "object_id": "river_1",
+          "reason": "右側に南北に通る川を配置するため"
+        },
+        {
+          "object_id": "bridge_1",
+          "reason": "川を渡るための橋を架けるため"
+        }
+      ],
+      "tradeoffs": [
+        "建物を一切置かないことで、オープンスペースと自然地形の美しさを強調した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "stair_landing_top",
+        "name": "段丘上部プラットフォーム",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          -14,
+          2.05,
+          0
+        ],
+        "size": [
+          10,
+          0.1,
+          10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4a7c59",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stair_1",
+        "name": "段丘への階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          -9,
+          1,
+          0
+        ],
+        "size": [
+          4,
+          2,
+          5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "bridge_1",
+        "name": "川に架かる橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          12,
+          0.6,
+          0
+        ],
+        "size": [
+          4,
+          0.4,
+          12
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8b5a2b"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c59",
+      "hills": [],
+      "ridges": [],
+      "pads": [],
+      "paths": [
+        {
+          "width": 3,
+          "points": [
+            {
+              "x": -20,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": -10,
+              "z": 0,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "width": 3,
+          "points": [
+            {
+              "x": 4,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": 20,
+              "z": 0,
+              "height": 0
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 8,
+          "points": [
+            {
+              "x": 12,
+              "z": -24
+            },
+            {
+              "x": 12,
+              "z": 24
+            }
+          ]
+        }
+      ],
+      "terraces": [
+        {
+          "x": -14,
+          "z": 0,
+          "width": 16,
+          "depth": 32,
+          "direction": "east",
+          "levels": 2,
+          "rise": 2,
+          "height": 0
+        }
+      ],
+      "formations": []
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "nature": {
+    "source": "https://kenney.nl/assets/nature-kit",
+    "retrieved": "2026-10-30T08:31:56.543Z",
+    "bytes": 10537521,
+    "sha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+    "license": "CC0-1.0",
+    "officialPageIdentifiedCC0": true
+  },
+  "suburban": {
+    "source": "https://kenney.nl/assets/city-kit-suburban",
+    "retrieved": "2026-10-30T08:31:58.412Z",
+    "bytes": 3038740,
+    "sha256": "5869c35cf30b1c87bdb2d197b6d325eebadd2ef08ea27f04797e8e08d77a9a39",
+    "license": "CC0-1.0",
+    "officialPageIdentifiedCC0": true
+  },
+  "space": {
+    "source": "https://kenney.nl/assets/space-kit",
+    "retrieved": "2026-10-30T08:43:18.980Z",
+    "bytes": 6677531,
+    "sha256": "d5d7cdf2635ed5a43a9187deaf409b6f47484e402321128341d3c3698e9ef4d9",
+    "license": "CC0-1.0",
+    "officialPageIdentifiedCC0": true
+  }
+}

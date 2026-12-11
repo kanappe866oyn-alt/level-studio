@@ -1,0 +1,142 @@
+{
+  "date": "2026-10-25T04:48:23.373Z",
+  "model": "gemini-2.5-flash",
+  "summary": {
+    "total": 10,
+    "generated": 0,
+    "passed": 0,
+    "firstTry": 0,
+    "apiCalls": 0,
+    "failures": [
+      [
+        "needs_review_call",
+        9
+      ],
+      [
+        "needs_repair_call",
+        1
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "hill_town",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.2
+    },
+    {
+      "id": "ridge_park",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.1
+    },
+    {
+      "id": "forest_clearing",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.4
+    },
+    {
+      "id": "terraced_village",
+      "source": "replay",
+      "calls": 0,
+      "status": "failed",
+      "category": "needs_repair_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0
+    },
+    {
+      "id": "canyon_road",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.1
+    },
+    {
+      "id": "mountain_pass",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.1
+    },
+    {
+      "id": "flat_plaza",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0
+    },
+    {
+      "id": "three_hills",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.1
+    },
+    {
+      "id": "hill_fort",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0.2
+    },
+    {
+      "id": "exact_counts",
+      "source": "replay",
+      "calls": 0,
+      "reviewMissing": true,
+      "status": "failed",
+      "category": "needs_review_call",
+      "reason": "NEEDS_REPAIR",
+      "detail": "NEEDS_REPAIR",
+      "modelVersions": [],
+      "seconds": 0
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "50",
+        "evidence": "幅50m、奥行50mの起伏のある公園。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "50",
+        "evidence": "幅50m、奥行50mの起伏のある公園。"
+      },
+      {
+        "kind": "count",
+        "role": "tree",
+        "targetRole": "tree",
+        "comparison": "exact",
+        "value": "5",
+        "evidence": "木をちょうど5本、岩をちょうど3個置く。"
+      },
+      {
+        "kind": "count",
+        "role": "rock",
+        "targetRole": "rock",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "木をちょうど5本、岩をちょうど3個置く。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅50m、奥行50mの起伏のある公園を構築する",
+        "source": "request",
+        "evidence": "幅50m、奥行50mの起伏のある公園。"
+      },
+      {
+        "description": "木をちょうど5本、岩をちょうど3個置く。他に木や岩は置かない。",
+        "source": "request",
+        "evidence": "木をちょうど5本、岩をちょうど3個置く。他に木や岩は置かない。"
+      },
+      {
+        "description": "建物は不要。",
+        "source": "request",
+        "evidence": "建物は不要。"
+      },
+      {
+        "description": "木と岩の公園というテーマにふさわしい景観にする",
+        "source": "theme",
+        "evidence": "木と岩の公園"
+      }
+    ],
+    "spatialStrategy": "50mx50mの敷地中央に緩やかな起伏（hills）と paths を配置し、自然な公園の景観を演出する。指定された5本の木と3個の岩を動線を遮らないように散りばめて配置し、建物は一切置かずに自然美を優先する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        50,
+        50
+      ],
+      "spatial_plan": "地面サイズ50x50を基準とする。起伏のある公園としてterrainDesignのhillsを活用し、中心付近に自然な高低差をつける。木5本と岩3個をそれぞれ異なる座標にバランスよく配置し、中央の広場や小道へのアクセスを妨げないようにする。",
+      "overall_intent": "起伏のある自然豊かな公園の中に、指定された本数の木と岩だけを配置し、建物なしの開放的な空間を作る。",
+      "key_decisions": [
+        {
+          "object_id": "tree_1",
+          "reason": "公園の北西エリアの自然なアクセントとして配置"
+        },
+        {
+          "object_id": "tree_2",
+          "reason": "公園の北東エリアに配置"
+        },
+        {
+          "object_id": "tree_3",
+          "reason": "中央の丘の近くに配置"
+        },
+        {
+          "object_id": "tree_4",
+          "reason": "南西エリアに配置"
+        },
+        {
+          "object_id": "tree_5",
+          "reason": "南東エリアに配置"
+        },
+        {
+          "object_id": "rock_1",
+          "reason": "北側の起伏に寄り添うように配置"
+        },
+        {
+          "object_id": "rock_2",
+          "reason": "中央の開けた場所に配置"
+        },
+        {
+          "object_id": "rock_3",
+          "reason": "南側のエリアに配置"
+        }
+      ],
+      "tradeoffs": [
+        "起伏を持たせつつ歩行しやすいよう緩やかな丘にし、木や岩の配置が動線を塞がないようにした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          50,
+          1,
+          50
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57"
+      },
+      {
+        "id": "tree_1",
+        "name": "木1",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -12,
+          1.5,
+          -12
+        ],
+        "size": [
+          3,
+          8,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_2",
+        "name": "木2",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          14,
+          2,
+          -10
+        ],
+        "size": [
+          3.5,
+          9,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_3",
+        "name": "木3",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          0,
+          0.5,
+          5
+        ],
+        "size": [
+          2.5,
+          7,
+          2.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_4",
+        "name": "木4",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -15,
+          1,
+          12
+        ],
+        "size": [
+          3,
+          8,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_5",
+        "name": "木5",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          12,
+          1,
+          15
+        ],
+        "size": [
+          3,
+          8,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_1",
+        "name": "岩1",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -8,
+          0.8,
+          -4
+        ],
+        "size": [
+          3,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_2",
+        "name": "岩2",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          6,
+          1.2,
+          -3
+        ],
+        "size": [
+          4,
+          2.5,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_3",
+        "name": "岩3",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          3,
+          0.5,
+          12
+        ],
+        "size": [
+          3.5,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4c9a52",
+      "hills": [
+        {
+          "x": -5,
+          "z": -8,
+          "radius": 15,
+          "rise": 3
+        },
+        {
+          "x": 8,
+          "z": 10,
+          "radius": 12,
+          "rise": 2.5
+        }
+      ],
+      "ridges": [],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": -22,
+              "height": 0
+            },
+            {
+              "x": -2,
+              "z": -5,
+              "height": 1
+            },
+            {
+              "x": 2,
+              "z": 5,
+              "height": 1
+            },
+            {
+              "x": 0,
+              "z": 22,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

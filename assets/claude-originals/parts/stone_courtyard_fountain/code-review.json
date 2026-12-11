@@ -1,0 +1,13 @@
+{
+  "approved": true,
+  "reviewedBy": "Codex",
+  "sha256": "67829b0a6a1559b6a636333196fd360667f9fee1c7265d9c2bdbfc2d5ef4ace5",
+  "originalSha256": "51896be0937ec0340a56f03053ce7ed4e3d42ca7ab66e5b8ffb07ed987eb1c6a",
+  "changes": [
+    "GLTFExporterが待つFileReader.onloadendを呼ぶ。実測値を丸めず保存する。",
+    "水盤外壁の円柱の上蓋を除き、本当のくぼみを開ける。内壁を底へ接続。上皿を中空断面にし、浮いていた頂部球を支える。"
+  ],
+  "scope": "imports are three/GLTFExporter/fs-promises/crypto; only the fixed local GLB and manifest are written; no network/process/env/secret/eval use",
+  "executionPending": false,
+  "executionCompleted": true
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代表4作品の確認 | LEVEL STUDIO</title>
+<style>
+body{margin:0;background:#111924;color:#edf1f5;font:16px/1.7 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{font-size:26px;margin:0}p{max-width:900px;color:#cbd5df}nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,a{font:inherit}button{padding:10px 16px;border:1px solid #6c8099;border-radius:8px;background:#1e2c3d;color:#edf1f5;cursor:pointer}button[aria-pressed=true]{background:#365b85;border-color:#9ac8ff}button:focus-visible,a:focus-visible{outline:3px solid #ffe195;outline-offset:3px}figure{margin:18px 0}img{display:block;width:100%;height:auto;border-radius:8px}figcaption{margin-top:8px;color:#cbd5df}a{color:#a8d2ff}.note{padding:16px;background:#1e2c3d;border-radius:8px}small{color:#b9c6d5}
+</style>
+<main>
+<h1>代表4作品の確認</h1>
+<p>この比較は0.1.22時点の画像です。0.1.23の<a href="wall-finish.md">壁面・手すりの仕上げと想定モード</a>も確認できます。</p>
+<p>2026年10月20日。実際の生成結果を、全体・入口・広場・高台・迂回路で見比べられます。今回直したのは確認視点の選択です。地形や建物の形状は変更していません。</p>
+<nav aria-label="作品を選ぶ" id="families"></nav>
+<nav aria-label="確認する場所" id="views"></nav>
+<figure><img id="scene" alt=""><figcaption id="caption"></figcaption></figure>
+<p class="note" id="finding"></p>
+<p><a id="project" download>この作品を保存する（編集用JSON）</a> · <a href="final-review.md">確認記録</a></p>
+<small>機械による経路・入口・視線の確認と、画面での比較を実施。全経路の手動プレイ、対戦の公平さ、美術品質の完成を保証するものではありません。元の保存作品は変更していません。</small>
+</main>
+<script>
+const families=[
+ {id:'market',title:'市場と路地',seed:0,note:'低地の路地と中段の広場は確認できます。長い道と同じ手すりの繰り返し、外周の大きな余白が目立ちます。'},
+ {id:'terraces',title:'段丘の集落',seed:1,note:'坂・階段と段階的な高さの変化が分かります。広場を囲む壁面の単調さと、到着点の印象の弱さが仕上げ対象です。'},
+ {id:'bridge',title:'高架と回遊路',seed:2,note:'入口から高架の上下を見比べられます。上層の道の長い無地の壁面と、裏道の壁の繰り返しが仕上げ対象です。'},
+ {id:'cloister',title:'中庭と上層回廊',seed:8,note:'上下の重なりを説明する実演用の代表候補です。高い建物の背面、側廊の長い無地の壁面、手すりの繰り返しは未完成の課題として残ります。'}
+];
+const views=[['overview','全体'],['entry','入口'],['court','広場'],['high','高台'],['lane','迂回路']];
+let family=families[3],view=views[0];
+function render(){
+ document.querySelector('#scene').src=`final-review-${family.id}-${view[0]}.png`;
+ document.querySelector('#scene').alt=`${family.title}の${view[1]}からの実画面`;
+ document.querySelector('#caption').textContent=`${family.title} · 生成番号 ${family.seed} · ${view[1]}`;
+ document.querySelector('#finding').textContent=family.note;
+ document.querySelector('#project').href=`../output/final-review-${family.id}.json`;
+ document.querySelectorAll('#families button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===family.id)));
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===view[0])));
+}
+for(const f of families){const b=document.createElement('button');b.textContent=f.title;b.dataset.id=f.id;b.onclick=()=>{family=f;render()};document.querySelector('#families').append(b)}
+for(const v of views){const b=document.createElement('button');b.textContent=v[1];b.dataset.id=v[0];b.onclick=()=>{view=v;render()};document.querySelector('#views').append(b)}
+render();
+</script>
+</html>

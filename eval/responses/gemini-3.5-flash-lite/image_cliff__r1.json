@@ -1,0 +1,284 @@
+{
+  "brief": {
+    "imageObservations": [
+      "草地にそびえる崖と中央に配置された石造りの階段",
+      "手前には木や岩、植物、装飾用の柱が配置されている",
+      "背景に遠くの山や木々が見える自然の風景"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの地形を作る"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの地形を作る"
+      },
+      {
+        "kind": "count",
+        "role": "climb",
+        "targetRole": "climb",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "崖の上に登れる道を一本通す"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の崖の雰囲気を参考にした自然な崖のある景色を作成する",
+        "source": "request",
+        "evidence": "添付画像の崖の雰囲気を参考に、幅64m、奥行64mの地形を作る。"
+      },
+      {
+        "description": "崖の上に登れる道を一本通す",
+        "source": "request",
+        "evidence": "崖の上に登れる道を一本通す。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅64x奥行64の地面をベースにし、中央から奥にかけて高低差のある崖と高台を形成する。手前の低地から崖の上の高台へと通じる道（階段）を1本配置し、自然な景観を構築する。建物は配置せず、岩や植物などの自然要素で雰囲気を引き立てる。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64を基準とし、北側(Z=-16付近)に高さ6mの崖(pad)を配置する。南側の低地から北側の崖の上へ向かう中央の登り道(path/climb)を設置する。周辺には画像のように岩や木、植物を配置して自然な崖の景色を演出する。",
+      "overall_intent": "画像に示された崖と中央の階段・登り道の構図を再現し、自然に囲まれた景観を楽しめるステージにする。",
+      "key_decisions": [
+        {
+          "object_id": "ground",
+          "reason": "指定された64x64mの広大な基準地面を構築するため"
+        },
+        {
+          "object_id": "cliff_pad",
+          "reason": "崖の上の高台エリアを表現するため"
+        },
+        {
+          "object_id": "main_stair",
+          "reason": "低地から高台へ登る動線を確保するため"
+        }
+      ],
+      "tradeoffs": [
+        "建物を含めない指定のため、地形と自然のプロップのみで景観の密度を保つようにした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4a7c59"
+      },
+      {
+        "id": "cliff_top",
+        "name": "崖の上の平場",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          3,
+          -16
+        ],
+        "size": [
+          64,
+          6,
+          32
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8b8b8b",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "main_stair",
+        "name": "崖を登る階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          3,
+          0
+        ],
+        "size": [
+          6,
+          6,
+          8
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#a0a0a0",
+        "variant": 1
+      },
+      {
+        "id": "rock_left",
+        "name": "左側の装飾岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          -12,
+          0.75,
+          -10
+        ],
+        "size": [
+          3,
+          1.5,
+          3
+        ],
+        "rot": [
+          0,
+          0.4,
+          0
+        ],
+        "color": "#707070",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_right",
+        "name": "右側の装飾岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          14,
+          1,
+          -12
+        ],
+        "size": [
+          4,
+          2,
+          3.5
+        ],
+        "rot": [
+          0,
+          -0.5,
+          0
+        ],
+        "color": "#656565",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_left",
+        "name": "左側の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -18,
+          3,
+          -15
+        ],
+        "size": [
+          2,
+          6,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#2d4c1e",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_right",
+        "name": "右側の木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          16,
+          3,
+          -18
+        ],
+        "size": [
+          1.8,
+          5,
+          1.8
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#2d4c1e",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#558844",
+      "hills": [
+        {
+          "x": 0,
+          "z": -24,
+          "radius": 24,
+          "rise": 6
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -16,
+          "width": 64,
+          "depth": 32,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 8,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -8,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

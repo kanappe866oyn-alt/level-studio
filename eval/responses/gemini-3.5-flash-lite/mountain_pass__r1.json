@@ -1,0 +1,161 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "5",
+        "evidence": "山の手前の高さ5mの小さな峠の平場"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高い連続した山並みがあり、南から山へ登る曲がりくねった道が続く",
+        "source": "request",
+        "evidence": "北側に高い連続した山並みがあり、南から山へ登る曲がりくねった道が続く。"
+      },
+      {
+        "description": "道は山の手前の高さ5mの小さな峠の平場で終わる",
+        "source": "request",
+        "evidence": "道は山の手前の高さ5mの小さな峠の平場で終わる。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      },
+      {
+        "description": "テーマ：山道",
+        "source": "theme",
+        "evidence": "山道"
+      }
+    ],
+    "spatialStrategy": "北側(-Z方向)に連続する高い山並みをridgesでダイナミックに表現し、南側(+Z方向)の入口からその山の手前にある高さ5mの平場(pad)へと至る、曲がりくねった坂道(paths)を配置する。余計な建物や戦闘設備は配置せず、自然の景観と散策のための山道を美しく構築する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とし、北側(-Z)に連続する山並みをridgesで高さ9mの連峰として配置。南側(+Z)から中央の高さ5mの平場(pad: x=0, z=-10, width=12, depth=12, height=5)へ向けて、つづら折り状のpaths(幅4m)を接続する。建物は配置せず、自然の山岳景観と山道のみで構成する。",
+      "overall_intent": "北側の高い山並みと、南から登る曲がりくねった道の先にある峠の平場を、自然な地形と paths で表現する。",
+      "key_decisions": [
+        {
+          "object_id": "mountain_ridge",
+          "reason": "北側の連続した高い山並みを表現するため"
+        },
+        {
+          "object_id": "summit_pad",
+          "reason": "高さ5mの小さな峠の平場を構築するため"
+        },
+        {
+          "object_id": "winding_path",
+          "reason": "南から峠へ登る曲がりくねった道を作るため"
+        }
+      ],
+      "tradeoffs": [
+        "戦闘要素や建物を排除し、景観と散策用パスに特化した構成とした。"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b6f3c",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 14,
+          "points": [
+            {
+              "x": -28,
+              "z": -28,
+              "rise": 10
+            },
+            {
+              "x": -10,
+              "z": -30,
+              "rise": 12
+            },
+            {
+              "x": 10,
+              "z": -30,
+              "rise": 12
+            },
+            {
+              "x": 28,
+              "z": -28,
+              "rise": 10
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -12,
+          "width": 12,
+          "depth": 12,
+          "height": 5
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": 14,
+              "z": 16,
+              "height": 1.5
+            },
+            {
+              "x": -10,
+              "z": 2,
+              "height": 3
+            },
+            {
+              "x": 0,
+              "z": -10,
+              "height": 5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "40",
+        "evidence": "奥行40m"
+      },
+      {
+        "kind": "height",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "4",
+        "evidence": "高さ4mの丘"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "歩ける坂道でつなぐ"
+      },
+      {
+        "kind": "count",
+        "role": "platform",
+        "targetRole": "platform",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "丘には平らな広場を作る"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "西の低地と東の高さ4mの丘を、歩ける坂道でつなぐ。",
+        "source": "request",
+        "evidence": "西の低地と東の高さ4mの丘を、歩ける坂道でつなぐ。"
+      },
+      {
+        "description": "丘に平らな広場を作る。",
+        "source": "request",
+        "evidence": "丘には平らな広場を作る。"
+      },
+      {
+        "description": "地面自体に起伏がある緑の公園。",
+        "source": "request",
+        "evidence": "地面自体に起伏がある緑の公園。"
+      },
+      {
+        "description": "自然公園のテーマに沿った景観。",
+        "source": "theme",
+        "evidence": "自然公園"
+      },
+      {
+        "description": "建物は配置しない。",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "ステージは幅48m、奥行40mの長方形の地面を基盤とする。この空間を東西に分け、西側を低地、東側を高さ4mの丘として配置する。丘の頂上には平らな広場を設ける。低地と丘は、緩やかな坂道で接続し、プレイヤーが歩いて移動できるようにする。全体として、起伏のある自然公園の景観を創出する。主要な要素は地面の起伏とそれに伴う経路であり、装飾として木や岩を配置し、自然感を強調する。建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        40
+      ],
+      "spatial_plan": "地面サイズは幅48m、奥行40mとする。baseHeightを0mに設定。西側を低地、東側を丘とするため、地面の中心(0,0)を基準に、東側に丘を配置し、西側は低地として維持する。丘の高さは4mとする。丘の頂上には平らな広場(pad)を配置する。低地と丘の広場を繋ぐ坂道(path)を設計する。坂道の幅は4mとし、勾配が1/3以下になるように調整する。自然公園の雰囲気を出すため、地面の材質はgrassとする。装飾として、ランダムに木や岩を配置する。",
+      "overall_intent": "ユーザーの要求に基づき、幅48m、奥行40mの自然公園を設計する。西側の低地と東側の高さ4mの丘を、歩行可能な坂道で繋ぎ、丘の上には平らな広場を設ける。建物は配置せず、地面の起伏と自然要素で景観を構成する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "ユーザーの「地面自体に起伏がある緑の公園」という要求を満たすため、terrainDesignを有効にし、丘と低地を表現する。"
+        },
+        {
+          "object_id": "hill_east",
+          "reason": "「東の高さ4mの丘」という要求を満たすため、東側にriseが4mのhillを配置する。"
+        },
+        {
+          "object_id": "plaza_on_hill",
+          "reason": "「丘には平らな広場を作る」という要求を満たすため、丘の頂上に平らなpadを配置する。"
+        },
+        {
+          "object_id": "path_to_hill",
+          "reason": "「西の低地と東の高さ4mの丘を、歩ける坂道でつなぐ」という要求を満たすため、低地と丘の広場を繋ぐpathを設計する。"
+        },
+        {
+          "object_id": "tree_01",
+          "reason": "「自然公園」のテーマに沿って、景観を豊かにするため木を配置する。"
+        },
+        {
+          "object_id": "rock_01",
+          "reason": "「自然公園」のテーマに沿って、景観を豊かにするため岩を配置する。"
+        }
+      ],
+      "tradeoffs": [
+        "丘の形状はterrainDesignのhills機能で表現するため、完全に均一な斜面ではなく、自然な起伏を持つ形状となる。",
+        "坂道の勾配を緩やかに保つため、坂道の長さが長くなる可能性がある。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "Ground Base",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          48,
+          0.1,
+          40
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "7CFC00"
+      },
+      {
+        "id": "spawn_point",
+        "name": "Spawn Point",
+        "type": "sphere",
+        "role": "spawn",
+        "pos": [
+          -18,
+          0.9,
+          0
+        ],
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "goal_point",
+        "name": "Goal Point",
+        "type": "sphere",
+        "role": "goal",
+        "pos": [
+          18,
+          4.9,
+          0
+        ],
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_01",
+        "name": "Tree 1",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -10,
+          2.5,
+          -15
+        ],
+        "size": [
+          3,
+          5,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      },
+      {
+        "id": "tree_02",
+        "name": "Tree 2",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          5,
+          5.5,
+          10
+        ],
+        "size": [
+          3,
+          5,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 2
+      },
+      {
+        "id": "rock_01",
+        "name": "Rock 1",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -15,
+          0.75,
+          10
+        ],
+        "size": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 0
+      },
+      {
+        "id": "rock_02",
+        "name": "Rock 2",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          10,
+          4.75,
+          -5
+        ],
+        "size": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "hills": [
+        {
+          "x": 10,
+          "z": 0,
+          "radius": 20,
+          "rise": 4
+        }
+      ],
+      "pads": [
+        {
+          "x": 15,
+          "z": 0,
+          "width": 15,
+          "depth": 15,
+          "height": 4
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -18,
+              "z": 0,
+              "height": 0
+            },
+            {
+              "x": -5,
+              "z": -5,
+              "height": 1
+            },
+            {
+              "x": 5,
+              "z": 5,
+              "height": 2.5
+            },
+            {
+              "x": 15,
+              "z": 0,
+              "height": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

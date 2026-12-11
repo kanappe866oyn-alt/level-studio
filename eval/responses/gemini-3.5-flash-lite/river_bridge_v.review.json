@@ -1,0 +1,47 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground",
+          "__generated_terrain"
+        ],
+        "detail": "幅64m、奥行64mの谷として地面および地形が正しく構築されている。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "river_main"
+        ],
+        "detail": "中央に南北方向の川が正しく配置されている。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "stone_bridge"
+        ],
+        "detail": "中央の川を跨ぐように石の橋が1本架けられている。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "path_west",
+          "path_east"
+        ],
+        "detail": "両岸に丘と小道が構築され、橋へつながる動線が確保されている。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建物は一切配置されていない。"
+      }
+    ],
+    "omissions": []
+  }
+]

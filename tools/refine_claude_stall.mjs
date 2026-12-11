@@ -1,0 +1,16 @@
+import { readFile, writeFile, copyFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+const directory = 'output/claude-model-expansion/parts/timber_market_stall';
+let code = await readFile(`${directory}/claude-generated.mjs`, 'utf8');
+assert.ok(code.includes('new THREE.PlaneGeometry(3.0, 2.25, 6, 4)'));
+await copyFile(`${directory}/claude-generated.mjs`, `${directory}/pre-volume-roof.mjs`);
+code = code.replace('new THREE.PlaneGeometry(3.0, 2.25, 6, 4)', 'new THREE.BoxGeometry(3.0, .035, 2.25)');
+code = code.replace('awningGeo.rotateX(-Math.PI / 2);', '// Closed thin canopy keeps its upper surface at the original measured plane.');
+code = code.replace('pos.setY(i, localZ * .3);', 'pos.setY(i, pos.getY(i) - .0175 + localZ * .3);');
+const review = JSON.parse(await readFile(`${directory}/code-review.json`, 'utf8'));
+review.previousModelSha256 = createHash('sha256').update(await readFile(`${directory}/timber_market_stall.glb`)).digest('hex');
+review.sha256 = createHash('sha256').update(code).digest('hex');
+review.changes.push('表示で欠けた日よけを厚さ3.5cmの閉じた薄い立体へ修正。上面は従来と同じ。');
+await writeFile(`${directory}/claude-generated.mjs`, code);
+await writeFile(`${directory}/code-review.json`, JSON.stringify(review, null, 2));

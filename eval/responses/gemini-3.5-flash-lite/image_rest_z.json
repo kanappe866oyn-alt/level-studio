@@ -1,0 +1,335 @@
+{
+  "brief": {
+    "imageObservations": [
+      "中央手前に平場があり、奥へ続く階段が配置されている。",
+      "階段の両脇に塔状のオブジェクトが存在する。",
+      "背景の左右および奥側に高い岩壁や岩の塔が複数そびえている。",
+      "中央の奥には段丘や高台が広がっている。",
+      "左手前にはキノコ型の木が配置されている。"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "奥行48m"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "橋は不要。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像を参考にした岩壁と階段の広場・休憩地点を作る",
+        "source": "request",
+        "evidence": "添付画像を参考に、幅48m、奥行48mの休憩地点を作る。"
+      },
+      {
+        "description": "岩壁と階段が調和したテーマ性の高い自然な広場を構成する",
+        "source": "theme",
+        "evidence": "岩壁と階段の広場"
+      }
+    ],
+    "spatialStrategy": "幅48m、奥行48mの地面をベースにし、中央に階段と高台（広場）を配置。周囲にはテーマに沿った岩壁や岩の塔を配置して休憩地点としての落ち着いた空間を演出する。橋や建物は配置せず、歩行でスムーズにアクセスできる動線を確保する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        48
+      ],
+      "spatial_plan": "地面サイズは48x48。中央に高さ3mの広場用パッドを配置し、手前から登る階段(climb)を設置する。周囲の背景や景観として、奥と左右に岩の群れ(formations)および崖(cliff)を配置。手前側には木や植物などの自然物を適切に配置し休憩地点の雰囲気を高める。橋と建物はルールに基づき一切配置しない。",
+      "overall_intent": "岩壁と階段のある落ち着いた休憩地点としての広場空間を、起伏とオブジェクト配置によって構築する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_base",
+          "reason": "全体の土台として48x48の地面を設置"
+        },
+        {
+          "object_id": "main_terrace",
+          "reason": "奥側に高台の休憩広場を形成するための中央パッド"
+        },
+        {
+          "object_id": "access_stairs",
+          "reason": "手前の低所から奥の高台へアクセスするための直線階段"
+        }
+      ],
+      "tradeoffs": [
+        "橋や建物を置かない指定を厳守し、代わりに岩壁と高低差のある自然地形主体の景観とした。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          48,
+          1,
+          48
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4d7c0f",
+        "material": 0
+      },
+      {
+        "id": "back_cliff_left",
+        "name": "左側の岩壁",
+        "type": "box",
+        "role": "cliff",
+        "pos": [
+          -20,
+          4,
+          -15
+        ],
+        "size": [
+          8,
+          8,
+          16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#57534e",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "back_cliff_right",
+        "name": "右側の岩壁",
+        "type": "box",
+        "role": "cliff",
+        "pos": [
+          20,
+          4,
+          -15
+        ],
+        "size": [
+          8,
+          8,
+          16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#57534e",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "upper_platform",
+        "name": "高台広場床",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          3,
+          -6
+        ],
+        "size": [
+          20,
+          0.5,
+          16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#78716c",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "access_stairs",
+        "name": "中央階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          1.5,
+          1
+        ],
+        "size": [
+          4,
+          3,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#a8a29e",
+        "variant": 1
+      },
+      {
+        "id": "pillar_left",
+        "name": "左の装飾塔",
+        "type": "cylinder",
+        "role": "tower",
+        "pos": [
+          -4,
+          1.5,
+          4
+        ],
+        "size": [
+          1.5,
+          3,
+          1.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#44403c",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "pillar_right",
+        "name": "右の装飾塔",
+        "type": "cylinder",
+        "role": "tower",
+        "pos": [
+          4,
+          1.5,
+          4
+        ],
+        "size": [
+          1.5,
+          3,
+          1.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#44403c",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rest_bench_prop",
+        "name": "休憩用ベンチ",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          0,
+          3.4,
+          -6
+        ],
+        "size": [
+          3,
+          0.4,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#78350f",
+        "supportId": "upper_platform"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#3f6212",
+      "hills": [
+        {
+          "x": -18,
+          "z": 16,
+          "radius": 12,
+          "rise": 3
+        },
+        {
+          "x": 18,
+          "z": 16,
+          "radius": 12,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -6,
+          "width": 22,
+          "depth": 18,
+          "height": 3
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 20,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 4,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -6,
+              "height": 3
+            }
+          ]
+        }
+      ],
+      "rivers": [],
+      "terraces": [],
+      "formations": [
+        {
+          "x": 0,
+          "z": -20,
+          "count": 4,
+          "height": 10,
+          "spread": 20
+        }
+      ]
+    }
+  }
+}

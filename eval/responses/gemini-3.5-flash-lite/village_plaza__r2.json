@@ -1,0 +1,204 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "奥行56m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "建物を3棟置く"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に平らな石畳の広場を作る",
+        "source": "request",
+        "evidence": "中央に平らな石畳の広場があり"
+      },
+      {
+        "description": "広場の周りを囲むように建物を3棟配置する",
+        "source": "request",
+        "evidence": "その周りを囲むように建物を3棟置く"
+      },
+      {
+        "description": "地面は平らでよく、建物の内部は不要",
+        "source": "request",
+        "evidence": "地面は平らでよい。建物の内部は不要。"
+      }
+    ],
+    "spatialStrategy": "56x56mの平らな地面の中央に石畳の広場（platform）を配置し、その周囲を囲むように3棟の建物を配置する。自由制作として村の景観を意識し、建物と広場の間に十分な通路とゆとりを持たせる。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        56,
+        56
+      ],
+      "spatial_plan": "地面サイズ56x56m。中央(0,0)に広場を表現するplatformを配置。その周囲に3棟の建物を三角形に配置し、中央広場を囲むようにする。地面は平らな指定のためterrainDesignのenabledはfalse。",
+      "overall_intent": "平らな地形の上に中央石畳広場とそれを囲む3棟の建物を配置し、広場の村の情景をシンプルに構築する。",
+      "key_decisions": [
+        {
+          "object_id": "central_plaza",
+          "reason": "中央に平らな石畳の広場を配置するという指示を満たすため"
+        },
+        {
+          "object_id": "building_1",
+          "reason": "広場を囲む1棟目の建物"
+        },
+        {
+          "object_id": "building_2",
+          "reason": "広場を囲む2棟目の建物"
+        },
+        {
+          "object_id": "building_3",
+          "reason": "広場を囲む3棟目の建物"
+        }
+      ],
+      "tradeoffs": [
+        "建物の内部は不要という指定に従い、内装は省略して外観のみ配置する。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          56,
+          1,
+          56
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8c8c8c"
+      },
+      {
+        "id": "central_plaza",
+        "name": "Stone Plaza",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          0.05,
+          0
+        ],
+        "size": [
+          20,
+          0.1,
+          20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#b5b5b5",
+        "supportId": "ground_base"
+      },
+      {
+        "id": "building_1",
+        "name": "Village Building 1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          0,
+          2.5,
+          -15
+        ],
+        "size": [
+          10.8,
+          5,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "building_2",
+        "name": "Village Building 2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          14,
+          2.5,
+          10
+        ],
+        "size": [
+          7.7,
+          5,
+          10.6
+        ],
+        "rot": [
+          0,
+          -1.047,
+          0
+        ],
+        "variant": 2
+      },
+      {
+        "id": "building_3",
+        "name": "Village Building 3",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -14,
+          2.5,
+          10
+        ],
+        "size": [
+          12.9,
+          5,
+          12.9
+        ],
+        "rot": [
+          0,
+          1.047,
+          0
+        ],
+        "variant": 3
+      }
+    ],
+    "terrainDesign": {
+      "enabled": false,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#6b8e23",
+      "hills": [],
+      "ridges": [],
+      "pads": [],
+      "paths": []
+    }
+  }
+}

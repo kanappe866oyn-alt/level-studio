@@ -1,0 +1,1174 @@
+{
+  "prop/4": {
+    "frontYaw": 0,
+    "evidence": "実GLBの背もたれ上部が中心より-Z側。座る向きは+Z。"
+  },
+  "prop/5": {
+    "frontYaw": 0,
+    "evidence": "実GLBの背もたれ上部が中心より-Z側。座る向きは+Z。"
+  },
+  "prop/6": {
+    "frontYaw": 0,
+    "evidence": "実GLBの背面上部が中心より-Z側。座る向きは+Z。"
+  },
+  "prop/7": {
+    "frontYaw": 0,
+    "evidence": "実GLBの背もたれ上部が中心より-Z側。座る向きは+Z。"
+  },
+  "prop/26": {
+    "frontYaw": 0,
+    "evidence": "実GLBのdoorFreezer/doorFridgeが本体中心より+Z側。扉側が正面。"
+  },
+  "prop/29": {
+    "frontYaw": 0,
+    "evidence": "実GLBのmugが本体中心より+Z側。カップを置く側が正面。"
+  },
+  "prop/75": {
+    "frontYaw": 0,
+    "evidence": "torii_gateを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/76": {
+    "frontYaw": 0,
+    "evidence": "shrine_haidenを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/77": {
+    "frontYaw": 0,
+    "evidence": "shrine_hondenを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/79": {
+    "frontYaw": 0,
+    "evidence": "komainu_guardianを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "pair": true
+  },
+  "prop/80": {
+    "frontYaw": 0,
+    "evidence": "temizuya_pavilionを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/81": {
+    "frontYaw": 0,
+    "evidence": "offering_boxを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/82": {
+    "frontYaw": 0,
+    "evidence": "votive_plaque_rackを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/83": {
+    "frontYaw": 0,
+    "evidence": "shrine_amulet_officeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/84": {
+    "frontYaw": 0,
+    "evidence": "lab_benchを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/87": {
+    "frontYaw": 0,
+    "evidence": "server_rackを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/88": {
+    "frontYaw": 0,
+    "evidence": "cafe_counterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/89": {
+    "frontYaw": 0,
+    "evidence": "display_caseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/91": {
+    "frontYaw": 0,
+    "evidence": "easel_paintingを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/92": {
+    "frontYaw": 0,
+    "evidence": "wooden_cartを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/4": {
+    "frontYaw": 0,
+    "evidence": "town_sedanを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/5": {
+    "frontYaw": 0,
+    "evidence": "town_delivery_vanを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/6": {
+    "frontYaw": 0,
+    "evidence": "fishing_boatを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/97": {
+    "frontYaw": 0,
+    "evidence": "vending_machineを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/98": {
+    "frontYaw": 0,
+    "evidence": "post_boxを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "prop/102": {
+    "frontYaw": 0,
+    "evidence": "stone_fireplaceを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/99": {
+    "frontYaw": 0,
+    "evidence": "city_bicycleを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/100": {
+    "frontYaw": 0,
+    "evidence": "camp_chairを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/103": {
+    "frontYaw": 0,
+    "evidence": "upright_pianoを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/12": {
+    "frontYaw": 0,
+    "evidence": "machiya_townhouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "vehicle/7": {
+    "frontYaw": 0,
+    "evidence": "city_busを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/3": {
+    "frontYaw": 0,
+    "evidence": "stone_windmillを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/13": {
+    "frontYaw": 0,
+    "evidence": "kura_storehouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/14": {
+    "frontYaw": 0,
+    "evidence": "brick_shopfrontを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/15": {
+    "frontYaw": 0,
+    "evidence": "stone_churchを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/16": {
+    "frontYaw": 0,
+    "evidence": "wooden_schoolhouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/17": {
+    "frontYaw": 0,
+    "evidence": "small_clinicを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/18": {
+    "frontYaw": 0,
+    "evidence": "log_cabinを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/19": {
+    "frontYaw": 0,
+    "evidence": "thatched_farmhouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/20": {
+    "frontYaw": 0,
+    "evidence": "three_story_innを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "vehicle/8": {
+    "frontYaw": 0,
+    "evidence": "box_truckを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/9": {
+    "frontYaw": 0,
+    "evidence": "patrol_carを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/10": {
+    "frontYaw": 0,
+    "evidence": "ambulance_vanを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/11": {
+    "frontYaw": 0,
+    "evidence": "street_motorcycleを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/12": {
+    "frontYaw": 0,
+    "evidence": "commuter_train_carを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/13": {
+    "frontYaw": 0,
+    "evidence": "sailing_shipを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/14": {
+    "frontYaw": 0,
+    "evidence": "light_aircraftを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/15": {
+    "frontYaw": 0,
+    "evidence": "battle_tankを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/6": {
+    "frontYaw": 0,
+    "evidence": "checkpoint_gateを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/5": {
+    "frontYaw": 0,
+    "evidence": "wooden_watchtowerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/6": {
+    "frontYaw": 0,
+    "evidence": "memorial_obeliskを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/8": {
+    "frontYaw": 0,
+    "evidence": "five_story_pagodaを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/21": {
+    "frontYaw": 0,
+    "evidence": "castle_keepを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/22": {
+    "frontYaw": 0,
+    "evidence": "glass_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/23": {
+    "frontYaw": 0,
+    "evidence": "station_buildingを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/24": {
+    "frontYaw": 0,
+    "evidence": "library_buildingを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/25": {
+    "frontYaw": 0,
+    "evidence": "art_museumを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/26": {
+    "frontYaw": 0,
+    "evidence": "victorian_mansionを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/27": {
+    "frontYaw": 0,
+    "evidence": "apartment_blockを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/28": {
+    "frontYaw": 0,
+    "evidence": "timber_tavernを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/29": {
+    "frontYaw": 0,
+    "evidence": "brick_warehouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/30": {
+    "frontYaw": 0,
+    "evidence": "concrete_warehouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/31": {
+    "frontYaw": 0,
+    "evidence": "hospital_buildingを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/32": {
+    "frontYaw": 0,
+    "evidence": "nagaya_rowを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "plant/34": {
+    "frontYaw": 0,
+    "evidence": "sunflower_clusterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/2": {
+    "frontYaw": 0,
+    "evidence": "cliff_face_panelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/4": {
+    "frontYaw": 0,
+    "evidence": "natural_rock_archを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "rock/16": {
+    "frontYaw": 0,
+    "evidence": "rock_ledgeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "rock/18": {
+    "frontYaw": 0,
+    "evidence": "gravestone_rowを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/18": {
+    "frontYaw": 0,
+    "evidence": "tramを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/19": {
+    "frontYaw": 0,
+    "evidence": "double_decker_busを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/20": {
+    "frontYaw": 0,
+    "evidence": "farm_tractorを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/21": {
+    "frontYaw": 0,
+    "evidence": "rescue_helicopterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/14": {
+    "frontYaw": 0,
+    "evidence": "sandbag_emplacementを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/15": {
+    "frontYaw": 0,
+    "evidence": "stacked_containersを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/8": {
+    "frontYaw": 0,
+    "evidence": "farm_gateを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/6": {
+    "frontYaw": 0,
+    "evidence": "scaffold_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/9": {
+    "frontYaw": 0,
+    "evidence": "castle_gateを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/10": {
+    "frontYaw": 0,
+    "evidence": "striped_lighthouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/11": {
+    "frontYaw": 0,
+    "evidence": "post_windmillを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/12": {
+    "frontYaw": 0,
+    "evidence": "temple_sanmonを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/14": {
+    "frontYaw": 0,
+    "evidence": "ferris_wheelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/33": {
+    "frontYaw": 0,
+    "evidence": "sawtooth_factoryを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/34": {
+    "frontYaw": 0,
+    "evidence": "coal_power_plantを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/35": {
+    "frontYaw": 0,
+    "evidence": "city_hotelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/36": {
+    "frontYaw": 0,
+    "evidence": "grand_theatreを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/37": {
+    "frontYaw": 0,
+    "evidence": "fire_stationを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/38": {
+    "frontYaw": 0,
+    "evidence": "police_stationを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/39": {
+    "frontYaw": 0,
+    "evidence": "post_officeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/40": {
+    "frontYaw": 0,
+    "evidence": "elevated_stationを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/41": {
+    "frontYaw": 0,
+    "evidence": "wooden_chapelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/42": {
+    "frontYaw": 0,
+    "evidence": "temple_hondoを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/43": {
+    "frontYaw": 0,
+    "evidence": "dome_habitatを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/44": {
+    "frontYaw": 0,
+    "evidence": "fantasy_tower_houseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "building/45": {
+    "frontYaw": 0,
+    "evidence": "market_hallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。",
+    "approach": true
+  },
+  "cliff/5": {
+    "frontYaw": 0,
+    "evidence": "cave_mouth_cliffを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/6": {
+    "frontYaw": 0,
+    "evidence": "chalk_sea_cliffを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/7": {
+    "frontYaw": 0,
+    "evidence": "basalt_column_cliffを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/8": {
+    "frontYaw": 0,
+    "evidence": "volcano_slopeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/22": {
+    "frontYaw": 0,
+    "evidence": "hydraulic_excavatorを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/23": {
+    "frontYaw": 0,
+    "evidence": "dump_truckを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/24": {
+    "frontYaw": 0,
+    "evidence": "fire_engineを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/25": {
+    "frontYaw": 0,
+    "evidence": "taxi_cabを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/26": {
+    "frontYaw": 0,
+    "evidence": "hot_air_balloonを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/27": {
+    "frontYaw": 0,
+    "evidence": "steam_locomotiveを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/28": {
+    "frontYaw": 0,
+    "evidence": "mini_submarineを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/29": {
+    "frontYaw": 0,
+    "evidence": "sailing_yachtを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "vehicle/30": {
+    "frontYaw": 0,
+    "evidence": "horse_wagonを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/16": {
+    "frontYaw": 0,
+    "evidence": "wrecked_carを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/17": {
+    "frontYaw": 0,
+    "evidence": "crate_stackを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/18": {
+    "frontYaw": 0,
+    "evidence": "earth_rampartを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/9": {
+    "frontYaw": 0,
+    "evidence": "stone_defense_wallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/10": {
+    "frontYaw": 0,
+    "evidence": "stone_defense_wall_cornerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/11": {
+    "frontYaw": 0,
+    "evidence": "razor_wire_fenceを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/15": {
+    "frontYaw": 0,
+    "evidence": "ruined_lighthouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/16": {
+    "frontYaw": 0,
+    "evidence": "stone_bell_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/17": {
+    "frontYaw": 0,
+    "evidence": "bulb_water_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/18": {
+    "frontYaw": 0,
+    "evidence": "gothic_spireを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/19": {
+    "frontYaw": 0,
+    "evidence": "great_toriiを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/20": {
+    "frontYaw": 0,
+    "evidence": "observation_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/21": {
+    "frontYaw": 0,
+    "evidence": "desert_pyramidを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "landmark/22": {
+    "frontYaw": 0,
+    "evidence": "colossal_seated_kingを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/105": {
+    "frontYaw": 0,
+    "evidence": "kitchen_islandを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/108": {
+    "frontYaw": 0,
+    "evidence": "glass_door_hutchを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/109": {
+    "frontYaw": 0,
+    "evidence": "hanging_pan_railを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/110": {
+    "frontYaw": 0,
+    "evidence": "grocery_shelfを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/111": {
+    "frontYaw": 0,
+    "evidence": "cash_register_counterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/112": {
+    "frontYaw": 0,
+    "evidence": "produce_displayを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/113": {
+    "frontYaw": 0,
+    "evidence": "shopping_cartを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/114": {
+    "frontYaw": 0,
+    "evidence": "garment_rackを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/115": {
+    "frontYaw": 0,
+    "evidence": "vise_workbenchを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/116": {
+    "frontYaw": 0,
+    "evidence": "blacksmith_forgeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/117": {
+    "frontYaw": 0,
+    "evidence": "potter_wheelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/118": {
+    "frontYaw": 0,
+    "evidence": "hand_loomを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/119": {
+    "frontYaw": 0,
+    "evidence": "hospital_bedを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/121": {
+    "frontYaw": 0,
+    "evidence": "medical_scannerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/122": {
+    "frontYaw": 0,
+    "evidence": "medicine_trolleyを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/123": {
+    "frontYaw": 0,
+    "evidence": "school_desk_chairを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/124": {
+    "frontYaw": 0,
+    "evidence": "classroom_blackboardを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/126": {
+    "frontYaw": 0,
+    "evidence": "wheelbarrowを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/129": {
+    "frontYaw": 0,
+    "evidence": "scarecrowを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/130": {
+    "frontYaw": 0,
+    "evidence": "red_toolboxを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/131": {
+    "frontYaw": 0,
+    "evidence": "step_ladderを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/132": {
+    "frontYaw": 0,
+    "evidence": "sawhorse_planksを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/133": {
+    "frontYaw": 0,
+    "evidence": "drum_kitを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/134": {
+    "frontYaw": 0,
+    "evidence": "concert_harpを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/135": {
+    "frontYaw": 0,
+    "evidence": "taiko_drumを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/136": {
+    "frontYaw": 0,
+    "evidence": "rocking_horseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/139": {
+    "frontYaw": 0,
+    "evidence": "portable_shrineを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/140": {
+    "frontYaw": 0,
+    "evidence": "lantern_stringを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/141": {
+    "frontYaw": 0,
+    "evidence": "festival_food_stallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/142": {
+    "frontYaw": 0,
+    "evidence": "goldfish_scoop_poolを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/144": {
+    "frontYaw": 0,
+    "evidence": "treasure_chestを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/147": {
+    "frontYaw": 0,
+    "evidence": "hover_cargo_podを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/148": {
+    "frontYaw": 0,
+    "evidence": "service_robotを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/149": {
+    "frontYaw": 0,
+    "evidence": "teleporter_padを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/151": {
+    "frontYaw": 0,
+    "evidence": "playground_slideを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/152": {
+    "frontYaw": 0,
+    "evidence": "swing_setを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/153": {
+    "frontYaw": 0,
+    "evidence": "backrest_park_benchを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/154": {
+    "frontYaw": 0,
+    "evidence": "bus_stop_shelterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/156": {
+    "frontYaw": 0,
+    "evidence": "street_hydrantを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/157": {
+    "frontYaw": 0,
+    "evidence": "traffic_signalを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/158": {
+    "frontYaw": 0,
+    "evidence": "bonsai_on_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/4": {
+    "frontYaw": 0,
+    "evidence": "a_frame_signboardを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/5": {
+    "frontYaw": 0,
+    "evidence": "direction_signpostを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/6": {
+    "frontYaw": 0,
+    "evidence": "notice_boardを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/7": {
+    "frontYaw": 0,
+    "evidence": "nobori_flagsを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/8": {
+    "frontYaw": 0,
+    "evidence": "banner_between_polesを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/9": {
+    "frontYaw": 0,
+    "evidence": "bracket_shop_signを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "paper/10": {
+    "frontYaw": 0,
+    "evidence": "tourist_map_boardを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/7": {
+    "frontYaw": 0,
+    "evidence": "stone_gun_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/8": {
+    "frontYaw": 0,
+    "evidence": "sumi_yaguraを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/9": {
+    "frontYaw": 0,
+    "evidence": "fire_lookout_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/10": {
+    "frontYaw": 0,
+    "evidence": "beacon_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/11": {
+    "frontYaw": 0,
+    "evidence": "wooden_tank_towerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "tower/12": {
+    "frontYaw": 0,
+    "evidence": "white_clock_turretを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/46": {
+    "frontYaw": 0,
+    "evidence": "mosqueを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/47": {
+    "frontYaw": 0,
+    "evidence": "department_storeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/48": {
+    "frontYaw": 0,
+    "evidence": "chemical_plantを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/49": {
+    "frontYaw": 0,
+    "evidence": "barnを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/50": {
+    "frontYaw": 0,
+    "evidence": "sentoを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/51": {
+    "frontYaw": 0,
+    "evidence": "aquariumを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/52": {
+    "frontYaw": 0,
+    "evidence": "bakeryを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/53": {
+    "frontYaw": 0,
+    "evidence": "dango_tea_houseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/54": {
+    "frontYaw": 0,
+    "evidence": "observatoryを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/55": {
+    "frontYaw": 0,
+    "evidence": "greenhouseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/56": {
+    "frontYaw": 0,
+    "evidence": "mushroom_houseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/57": {
+    "frontYaw": 0,
+    "evidence": "yurtを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/12": {
+    "frontYaw": 0,
+    "evidence": "wood_palisadeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/13": {
+    "frontYaw": 0,
+    "evidence": "bamboo_fenceを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "barrier/15": {
+    "frontYaw": 0,
+    "evidence": "guardrailを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/21": {
+    "frontYaw": 0,
+    "evidence": "gabion_wallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/23": {
+    "frontYaw": 0,
+    "evidence": "table_barricadeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/9": {
+    "frontYaw": 0,
+    "evidence": "waterfall_cliffを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/10": {
+    "frontYaw": 0,
+    "evidence": "sea_cave_cliffを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/11": {
+    "frontYaw": 0,
+    "evidence": "terraced_cliffを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cliff/12": {
+    "frontYaw": 0,
+    "evidence": "red_mesaを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "rock/25": {
+    "frontYaw": 0,
+    "evidence": "petroglyph_rockを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/160": {
+    "frontYaw": 0,
+    "evidence": "kamado_stoveを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/161": {
+    "frontYaw": 0,
+    "evidence": "sewing_machineを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/162": {
+    "frontYaw": 0,
+    "evidence": "metal_latheを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/163": {
+    "frontYaw": 0,
+    "evidence": "wheelchairを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/164": {
+    "frontYaw": 0,
+    "evidence": "stretcherを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/165": {
+    "frontYaw": 0,
+    "evidence": "microscopeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/166": {
+    "frontYaw": 0,
+    "evidence": "stone_millを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/167": {
+    "frontYaw": 0,
+    "evidence": "beehive_boxesを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/168": {
+    "frontYaw": 0,
+    "evidence": "kotoを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/169": {
+    "frontYaw": 0,
+    "evidence": "pipe_organを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/170": {
+    "frontYaw": 0,
+    "evidence": "bon_odori_yaguraを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/171": {
+    "frontYaw": 0,
+    "evidence": "alchemy_tableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/172": {
+    "frontYaw": 0,
+    "evidence": "dragon_statueを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/173": {
+    "frontYaw": 0,
+    "evidence": "space_suit_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/174": {
+    "frontYaw": 0,
+    "evidence": "cryo_podを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/175": {
+    "frontYaw": 0,
+    "evidence": "phone_boothを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/176": {
+    "frontYaw": 0,
+    "evidence": "ticket_gateを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/180": {
+    "frontYaw": 0,
+    "evidence": "violin_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/181": {
+    "frontYaw": 0,
+    "evidence": "marimbaを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/182": {
+    "frontYaw": 0,
+    "evidence": "shamisen_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/183": {
+    "frontYaw": 0,
+    "evidence": "acoustic_guitarを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/184": {
+    "frontYaw": 0,
+    "evidence": "stone_pizza_ovenを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/185": {
+    "frontYaw": 0,
+    "evidence": "commercial_rangeを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/186": {
+    "frontYaw": 0,
+    "evidence": "steel_prep_tableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/187": {
+    "frontYaw": 0,
+    "evidence": "wok_stoveを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/188": {
+    "frontYaw": 0,
+    "evidence": "spinning_wheelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/189": {
+    "frontYaw": 0,
+    "evidence": "printing_pressを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/190": {
+    "frontYaw": 0,
+    "evidence": "glass_furnaceを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/191": {
+    "frontYaw": 0,
+    "evidence": "cobbler_benchを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/192": {
+    "frontYaw": 0,
+    "evidence": "dental_chairを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/193": {
+    "frontYaw": 0,
+    "evidence": "exam_tableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/194": {
+    "frontYaw": 0,
+    "evidence": "medicine_cabinetを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/195": {
+    "frontYaw": 0,
+    "evidence": "skeleton_modelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/196": {
+    "frontYaw": 0,
+    "evidence": "vaulting_boxを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/197": {
+    "frontYaw": 0,
+    "evidence": "shoe_lockersを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/198": {
+    "frontYaw": 0,
+    "evidence": "barber_chairを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/199": {
+    "frontYaw": 0,
+    "evidence": "capsule_toy_machinesを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/200": {
+    "frontYaw": 0,
+    "evidence": "flower_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/201": {
+    "frontYaw": 0,
+    "evidence": "water_wheelを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/202": {
+    "frontYaw": 0,
+    "evidence": "plowを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/203": {
+    "frontYaw": 0,
+    "evidence": "milk_churnsを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/204": {
+    "frontYaw": 0,
+    "evidence": "drill_pressを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/205": {
+    "frontYaw": 0,
+    "evidence": "welding_cartを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/206": {
+    "frontYaw": 0,
+    "evidence": "ramen_yataiを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/207": {
+    "frontYaw": 0,
+    "evidence": "kadomatsuを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/208": {
+    "frontYaw": 0,
+    "evidence": "wind_chime_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/209": {
+    "frontYaw": 0,
+    "evidence": "staff_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/210": {
+    "frontYaw": 0,
+    "evidence": "armor_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/211": {
+    "frontYaw": 0,
+    "evidence": "sword_in_stoneを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/212": {
+    "frontYaw": 0,
+    "evidence": "pilot_seatを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/213": {
+    "frontYaw": 0,
+    "evidence": "holo_map_tableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/214": {
+    "frontYaw": 0,
+    "evidence": "robot_charging_podを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/215": {
+    "frontYaw": 0,
+    "evidence": "drinking_fountainを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/216": {
+    "frontYaw": 0,
+    "evidence": "seesawを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/217": {
+    "frontYaw": 0,
+    "evidence": "ev_chargerを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/218": {
+    "frontYaw": 0,
+    "evidence": "stage_spotlight_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/219": {
+    "frontYaw": 0,
+    "evidence": "wall_candle_sconceを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/58": {
+    "frontYaw": 0,
+    "evidence": "town_hallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/59": {
+    "frontYaw": 0,
+    "evidence": "horse_stableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "building/60": {
+    "frontYaw": 0,
+    "evidence": "small_cinemaを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "rock/28": {
+    "frontYaw": 0,
+    "evidence": "geode_rockを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "rock/29": {
+    "frontYaw": 0,
+    "evidence": "menhir_stonesを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/24": {
+    "frontYaw": 0,
+    "evidence": "pallet_stack_wallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "cover/25": {
+    "frontYaw": 0,
+    "evidence": "corrugated_sheet_wallを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/221": {
+    "frontYaw": 0,
+    "evidence": "bike_repair_standを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/222": {
+    "frontYaw": 0,
+    "evidence": "tool_pegboardを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/223": {
+    "frontYaw": 0,
+    "evidence": "parts_bin_shelfを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/224": {
+    "frontYaw": 0,
+    "evidence": "floor_pumpを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/225": {
+    "frontYaw": 0,
+    "evidence": "tire_rackを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/226": {
+    "frontYaw": 0,
+    "evidence": "iced_fish_counterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/227": {
+    "frontYaw": 0,
+    "evidence": "hanging_scaleを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/228": {
+    "frontYaw": 0,
+    "evidence": "foam_ice_boxesを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/229": {
+    "frontYaw": 0,
+    "evidence": "auction_blockを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/230": {
+    "frontYaw": 0,
+    "evidence": "bread_display_shelfを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/231": {
+    "frontYaw": 0,
+    "evidence": "bread_basket_tableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/232": {
+    "frontYaw": 0,
+    "evidence": "glass_bread_caseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/233": {
+    "frontYaw": 0,
+    "evidence": "garden_gazeboを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/234": {
+    "frontYaw": 0,
+    "evidence": "pottery_kilnを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/235": {
+    "frontYaw": 0,
+    "evidence": "greenware_shelfを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/236": {
+    "frontYaw": 0,
+    "evidence": "parking_baysを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/237": {
+    "frontYaw": 0,
+    "evidence": "gate_postを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/240": {
+    "frontYaw": 0,
+    "evidence": "bookshop_bookcaseを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/241": {
+    "frontYaw": 0,
+    "evidence": "bookshop_display_tableを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  },
+  "prop/242": {
+    "frontYaw": 0,
+    "evidence": "bookshop_counterを作る形状コードで正面（または客側・前方）をローカル+Zに置いた。"
+  }
+}

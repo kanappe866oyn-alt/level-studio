@@ -1,0 +1,262 @@
+{
+  "brief": {
+    "imageObservations": [
+      "中央を北東から南西へ流れる川が配置されている",
+      "川に架かる2つの橋が中央付近に確認できる",
+      "手前と奥の高台を結ぶ複数の階段が配置されている",
+      "北東の奥側に高い崖や岩の塔が複数そびえている",
+      "中央から奥にかけて段丘や複数の高台が広がっている",
+      "高台の上や低地に道が整備されている",
+      "手前側と奥側にそれぞれ平場や休憩スペースがある"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "起伏のある自然な地形を構築し、参考画像の雰囲気を再現する",
+        "source": "request",
+        "evidence": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。起伏のある地形に、歩ける道を一本通す。"
+      },
+      {
+        "description": "公園内を散策できる一本の歩行用道路を配置する",
+        "source": "request",
+        "evidence": "起伏のある地形に、歩ける道を一本通す。"
+      },
+      {
+        "description": "参考画像に見られる川や高台、岩の塔などの要素を自然地形へ反映する",
+        "source": "image",
+        "evidence": "参考画像の自然地形"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mの地面をベースにし、参考画像に基づき中央に川を配置。起伏のある丘陵地帯と高台を作り、それらを結ぶ歩道と橋を一本の動線として通す。奥側には岩の塔や崖の地形を配置して景観を豊かにし、建物を含めない自然公園の景色を構築する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64を基準とし、中央を南西から北東へ抜ける川をriversで設定。川をまたぐ形で中央に橋オブジェクトを配置。南側から北側へ向けて起伏のある丘陵と一本の道(paths)を通し、公園全体を回遊できるようにする。北東部にはformationsで岩の塔群を配置して自然の景観を演出する。",
+      "overall_intent": "参考画像の自然公園の雰囲気を再現し、起伏と川、岩の塔、そして一本の歩行用道路からなる景観重視のステージを構築する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_main",
+          "reason": "64x64mの自然公園の基礎となる地面"
+        },
+        {
+          "object_id": "river_main",
+          "reason": "参考画像にある中央の川を再現"
+        },
+        {
+          "object_id": "bridge_main",
+          "reason": "川を渡るための歩行用橋"
+        }
+      ],
+      "tradeoffs": [
+        "建物は不要という指示に従い、人工物は橋と道のみに抑えている"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_main",
+        "name": "メイン地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57"
+      },
+      {
+        "id": "bridge_main",
+        "name": "川の橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          1.5,
+          0
+        ],
+        "size": [
+          4,
+          0.4,
+          10
+        ],
+        "rot": [
+          0,
+          0.785,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c59",
+      "hills": [
+        {
+          "x": -18,
+          "z": -18,
+          "radius": 16,
+          "rise": 5
+        },
+        {
+          "x": 18,
+          "z": 18,
+          "radius": 18,
+          "rise": 6
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -20,
+              "z": -25,
+              "rise": 4
+            },
+            {
+              "x": -5,
+              "z": -15,
+              "rise": 6
+            },
+            {
+              "x": 10,
+              "z": -20,
+              "rise": 7
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": -16,
+          "z": -16,
+          "width": 12,
+          "depth": 12,
+          "height": 5
+        },
+        {
+          "x": 16,
+          "z": 16,
+          "width": 14,
+          "depth": 14,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 3,
+          "points": [
+            {
+              "x": -20,
+              "z": 24,
+              "height": 0
+            },
+            {
+              "x": -16,
+              "z": -16,
+              "height": 5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 1.5
+            },
+            {
+              "x": 16,
+              "z": 16,
+              "height": 6
+            },
+            {
+              "x": 22,
+              "z": -24,
+              "height": 0
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 8,
+          "points": [
+            {
+              "x": -30,
+              "z": 30
+            },
+            {
+              "x": 0,
+              "z": 0
+            },
+            {
+              "x": 30,
+              "z": -30
+            }
+          ]
+        }
+      ],
+      "terraces": [
+        {
+          "x": 18,
+          "z": -15,
+          "width": 14,
+          "depth": 22,
+          "direction": "north",
+          "levels": 3,
+          "rise": 2,
+          "height": 3
+        }
+      ],
+      "formations": [
+        {
+          "x": 22,
+          "z": -22,
+          "count": 4,
+          "height": 14,
+          "spread": 8
+        }
+      ]
+    }
+  }
+}

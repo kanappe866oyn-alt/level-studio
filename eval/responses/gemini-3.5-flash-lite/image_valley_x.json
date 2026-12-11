@@ -1,0 +1,285 @@
+{
+  "brief": {
+    "imageObservations": [
+      "自然の地形や高低差があり、川や木々、道が配置されている公園のようなステージ",
+      "階段や小さな橋、休憩地点らしきエリアが見える"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "参考画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る",
+        "source": "request",
+        "evidence": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。"
+      },
+      {
+        "description": "起伏のある地形に、歩ける道を一本通す",
+        "source": "request",
+        "evidence": "起伏のある地形に、歩ける道を一本通す。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mの自然公園として、全体に起伏のある地形（丘と川）を配置し、中央に歩くための道を一本通す。参考画像を基に、豊かな自然環境を表現する。建物は一切配置せず、木や岩などの自然オブジェクトで景観を整える。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準として設定。中央を斜めに抜ける川を配置し、その両岸に起伏（丘）を形成する。川に沿って、または丘を結ぶように一本の歩行用の道を形成する。建物は配置せず、木や岩、ベンチなどの自然物やプロップで自然公園の雰囲気を高める。",
+      "overall_intent": "参考画像の自然豊かな雰囲気を再現しつつ、指定された「幅64m、奥行64m」「起伏のある地形」「一本の歩ける道」「建物なし」の条件を確実に満たす自然公園を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_base",
+          "reason": "指定された64x64mの敷地を確保するため"
+        },
+        {
+          "object_id": "park_path",
+          "reason": "起伏のある地形の中を歩くための道を一本通すため"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作のため、過剰な対戦・アスレチック要素を排除し、景観と歩行の快適さを優先した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b5323",
+        "material": 0
+      },
+      {
+        "id": "park_path",
+        "name": "公園の道",
+        "type": "box",
+        "role": "path",
+        "pos": [
+          0,
+          0.05,
+          0
+        ],
+        "size": [
+          4,
+          0.1,
+          56
+        ],
+        "rot": [
+          0,
+          0.2,
+          0
+        ],
+        "color": "#c2b280",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "river_bed",
+        "name": "川",
+        "type": "box",
+        "role": "water",
+        "pos": [
+          -10,
+          -0.2,
+          0
+        ],
+        "size": [
+          6,
+          0.2,
+          60
+        ],
+        "rot": [
+          0,
+          -0.3,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "park_tree_1",
+        "name": "木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -18,
+          1.5,
+          -15
+        ],
+        "size": [
+          3,
+          4,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "park_tree_2",
+        "name": "木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          18,
+          1.5,
+          15
+        ],
+        "size": [
+          3.5,
+          4.5,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "park_rock_1",
+        "name": "岩",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          15,
+          0.8,
+          -20
+        ],
+        "size": [
+          3,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4f7942",
+      "hills": [
+        {
+          "x": -20,
+          "z": -15,
+          "radius": 16,
+          "rise": 4
+        },
+        {
+          "x": 20,
+          "z": 15,
+          "radius": 18,
+          "rise": 5
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 8,
+          "points": [
+            {
+              "x": -25,
+              "z": -25,
+              "rise": 3
+            },
+            {
+              "x": -10,
+              "z": 0,
+              "rise": -2
+            },
+            {
+              "x": 25,
+              "z": 25,
+              "rise": 4
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 10,
+          "depth": 10,
+          "height": 1
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -28,
+              "z": -28,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 1
+            },
+            {
+              "x": 28,
+              "z": 28,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

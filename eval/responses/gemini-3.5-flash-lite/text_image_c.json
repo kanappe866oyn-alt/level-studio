@@ -1,0 +1,197 @@
+{
+  "brief": {
+    "imageObservations": [
+      "中央を東西に流れる川が配置されている",
+      "川にかかる橋が中央付近に架かっている",
+      "手前に土の道が通っている",
+      "左側に岩や崖のエリアが見える",
+      "右側や奥に平場と木々が点在している"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m、奥行56mの景色を作る"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m、奥行56mの景色を作る"
+      },
+      {
+        "kind": "count",
+        "role": "water",
+        "targetRole": "water",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "川を東西に流し"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "橋で渡れる道を一本通す"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅56m、奥行56mのステージで川と橋の景色を制作する",
+        "source": "request",
+        "evidence": "添付画像を参考に、幅56m、奥行56mの景色を作る。川を東西に流し、橋で渡れる道を一本通す。建物は不要。"
+      },
+      {
+        "description": "東西に流れる川を一本通し、それを渡る橋と道を作る",
+        "source": "request",
+        "evidence": "川を東西に流し、橋で渡れる道を一本通す。"
+      },
+      {
+        "description": "建物を含めない自然豊かな景色を構成する",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "56x56mの地面の中心付近を東西に流れる川をriversで配置し、川をまたぐようにbridgeを中央に置く。南北を繋ぐ道をpathsで通し、自然な起伏を持たせて景観を美しく仕上げる。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        56,
+        56
+      ],
+      "spatial_plan": "地面サイズ56x56mを基準とする。川は西(-28)から東(+28)へz=0付近を流れるようにriversで設定する。川を南北につなぐ道子をpathsで南北方向に配置し、中央(x=0, z=0)付近にbridgeを配置して川を渡らせる。建物は配置せず、自然の景観を強調する。",
+      "overall_intent": "東西の川とそれを渡る橋、南北に通る道を中心にした自然の風景を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "56x56mのベースグラウンドと川・道の地形を一体的に表現するため"
+        },
+        {
+          "object_id": "bridge_main",
+          "reason": "中央の川を渡るための道をつなぐ橋として配置"
+        }
+      ],
+      "tradeoffs": [
+        "建物なしの純粋な自然景観とするため、プロップや建築物を配置しない"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          56,
+          1,
+          56
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57"
+      },
+      {
+        "id": "bridge_main",
+        "name": "川にかかる橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          0.4,
+          0
+        ],
+        "size": [
+          6,
+          0.6,
+          10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4c9a66",
+      "hills": [
+        {
+          "x": -18,
+          "z": -18,
+          "radius": 12,
+          "rise": 4
+        },
+        {
+          "x": 18,
+          "z": 18,
+          "radius": 12,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": -28,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 8,
+          "points": [
+            {
+              "x": -28,
+              "z": 0
+            },
+            {
+              "x": 28,
+              "z": 0
+            }
+          ]
+        }
+      ],
+      "terraces": [],
+      "formations": []
+    }
+  }
+}

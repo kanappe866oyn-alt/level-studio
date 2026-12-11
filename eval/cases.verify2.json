@@ -1,0 +1,29 @@
+[
+  {
+    "id": "river_bridge_x",
+    "theme": "川と石橋の谷",
+    "buildings": false,
+    "request": "幅64m、奥行64mの谷。中央に川が流れ、石の橋を1本かける。両岸は丘にして、歩ける道を橋までつなぐ。建物は不要。"
+  },
+  {
+    "id": "image_cliff_x",
+    "theme": "崖のある景色",
+    "buildings": false,
+    "image": "docs/nature-cliff-shape-preview.jpg",
+    "request": "添付画像の崖の雰囲気を参考に、幅64m、奥行64mの地形を作る。崖の上に登れる道を一本通す。建物は不要。"
+  },
+  {
+    "id": "image_valley_x",
+    "theme": "参考画像の自然地形",
+    "buildings": false,
+    "image": "docs/nature-backdrop-overview-preview.jpg",
+    "request": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。起伏のある地形に、歩ける道を一本通す。建物は不要。"
+  },
+  {
+    "id": "image_rest_x",
+    "theme": "岩壁と階段の広場",
+    "buildings": false,
+    "image": "docs/nature-backdrop-rest-preview.jpg",
+    "request": "添付画像を参考に、幅48m、奥行48mの休憩地点を作る。橋は不要。建物は不要。"
+  }
+]

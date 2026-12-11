@@ -1,0 +1,193 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "height",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "6",
+        "evidence": "北側に高さ6mの広い台地があり"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "台地の上に建物を2棟置く。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高さ6mの広い台地を配置し、南の低地から緩い坂道で登れるようにする",
+        "source": "request",
+        "evidence": "北側に高さ6mの広い台地があり、南の低地から緩い坂道で登れる。"
+      },
+      {
+        "description": "台地の上に建物を2棟置く。建物の内部は不要。",
+        "source": "request",
+        "evidence": "台地の上に建物を2棟置く。建物の内部は不要。"
+      },
+      {
+        "description": "高原の村をテーマとした景観の構築",
+        "source": "theme",
+        "evidence": "高原の村"
+      }
+    ],
+    "spatialStrategy": "幅64m奥行64mの地面をベースにし、北側に高さ6mの広い台地(pad)を配置。南の低地から台地へ至る緩い坂道(path)を設計する。台地の上に建物を2棟配置し、周囲を高原の村の雰囲気に整える。通行用の空間を確保し、動線をスムーズにする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64mを基準とする。北側(-Z方向)に幅40m、奥行28m、高さ6mの台地をpadsで作成。南の低地(+Z方向)から台地へ接続する幅6mの緩い坂道(paths)を配置。台地の上(-Z側)に建物2棟(building)を配置し、それぞれが十分に収まるスペースを確保する。",
+      "overall_intent": "北側の高台と南の低地を結ぶ坂道と、高台に立つ2棟の建物によって高原の村の景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "北側の高さ6mの台地と南からの坂道を自然に表現するためterrainDesignを使用"
+        },
+        {
+          "object_id": "bldg_1",
+          "reason": "台地上の西側に建物を配置"
+        },
+        {
+          "object_id": "bldg_2",
+          "reason": "台地上の東側に建物を配置"
+        }
+      ],
+      "tradeoffs": [
+        "建物の実寸サイズが台地内に収まるように配置間隔を調整した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4e7a3d",
+        "material": 0
+      },
+      {
+        "id": "bldg_1",
+        "name": "建物1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -10,
+          6,
+          -12
+        ],
+        "size": [
+          10.8,
+          6,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "bldg_2",
+        "name": "建物2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          10,
+          6,
+          -12
+        ],
+        "size": [
+          7.7,
+          5,
+          10.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 2
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#558040",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -14,
+          "width": 48,
+          "depth": 28,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 24,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 4,
+              "height": 3
+            },
+            {
+              "x": 0,
+              "z": -2,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

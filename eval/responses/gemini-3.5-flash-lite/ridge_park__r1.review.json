@@ -1,0 +1,39 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元のridgesデータに基づき、西側に南北へ延び、北端で東へ曲がる尾根が__generated_terrain内に適切に構築されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元の hills および ridges のパラメータ設定により、中央に南北へ続く浅い谷が__generated_terrain内に正しく表現されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元のpathsデータにより谷沿いの緩やかな道が定義されており、北の小さな平場（pads）につながる構成が反映されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "個別の丸い丘の点在ではなく、__generated_terrainの一体型地形データによって連続した山・尾根の形が形成されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

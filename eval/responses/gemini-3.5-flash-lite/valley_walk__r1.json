@@ -1,0 +1,207 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然地形。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然地形。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "中央に東西へ延びる谷があり、谷底を歩ける道が通る自然地形を作る",
+        "source": "request",
+        "evidence": "中央に東西へ延びる谷があり、谷底を歩ける道が通る。"
+      },
+      {
+        "description": "谷の北側と南側にはそれぞれ連続한尾根を並べる",
+        "source": "request",
+        "evidence": "谷の北側と南側にはそれぞれ連続した尾根が並ぶ。"
+      },
+      {
+        "description": "建物は配置しない",
+        "source": "request",
+        "evidence": "建物は不要。"
+      },
+      {
+        "description": "谷の散歩道というテーマにふさわしい落ち着いた自然景観を構成する",
+        "source": "theme",
+        "evidence": "谷の散歩道"
+      }
+    ],
+    "spatialStrategy": "幅64m奥行64mの地面をベースにし、中央に東西方向へ抜ける谷をridgesで表現する。谷の北側と南側にそれぞれ連続した尾根を配置し、高低差と豊かな自然地形を構築する。谷底には東西を結ぶ散歩道（path）を通し、歩行でスムーズに往来できるようにする。建物は配置せず、純粋な自然の谷と尾根の景観を重視する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64に対し、中央(Z=0)に東西方向(-Xから+X)へ延びる谷をridgesで設定する。北側(Z=-16付近)と南側(Z=16付近)にそれぞれ連続した尾根を配置し、標高差約6mの起伏をつける。谷底には幅4mの散歩道(paths)を東西に通し、プレイヤーが歩いて散策できるようにする。",
+      "overall_intent": "建物の一切ない、純粋な自然の谷と尾根の散歩道景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "東西の谷と南北の連続した尾根を持つ自然地形をterrainDesignで正確に表現する。"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作として不要な建造物を排し、地形の美しさと歩行のしやすさに集中した。"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4b7932",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 16,
+          "points": [
+            {
+              "x": -32,
+              "z": -16,
+              "rise": 7
+            },
+            {
+              "x": -16,
+              "z": -16,
+              "rise": 8
+            },
+            {
+              "x": 0,
+              "z": -16,
+              "rise": 7
+            },
+            {
+              "x": 16,
+              "z": -16,
+              "rise": 8
+            },
+            {
+              "x": 32,
+              "z": -16,
+              "rise": 7
+            }
+          ]
+        },
+        {
+          "radius": 16,
+          "points": [
+            {
+              "x": -32,
+              "z": 16,
+              "rise": 7
+            },
+            {
+              "x": -16,
+              "z": 16,
+              "rise": 8
+            },
+            {
+              "x": 0,
+              "z": 16,
+              "rise": 7
+            },
+            {
+              "x": 16,
+              "z": 16,
+              "rise": 8
+            },
+            {
+              "x": 32,
+              "z": 16,
+              "rise": 7
+            }
+          ]
+        },
+        {
+          "radius": 12,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "rise": -4
+            },
+            {
+              "x": -16,
+              "z": 0,
+              "rise": -4.5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -5
+            },
+            {
+              "x": 16,
+              "z": 0,
+              "rise": -4.5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "rise": -4
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -32,
+              "z": 0,
+              "height": -4
+            },
+            {
+              "x": -16,
+              "z": 0,
+              "height": -4.5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": -5
+            },
+            {
+              "x": 16,
+              "z": 0,
+              "height": -4.5
+            },
+            {
+              "x": 32,
+              "z": 0,
+              "height": -4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

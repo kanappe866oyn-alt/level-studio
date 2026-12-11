@@ -1,0 +1,51 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "__generated_terrain"
+        ],
+        "detail": "幅64m、奥行64mの自然公園の地盤と地形が作成されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "起伏のある地形と歩行可能な道（パス）が構築されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "park_tree_1",
+          "park_tree_2",
+          "park_rock_1"
+        ],
+        "detail": "建物は配置されておらず、自然景観を重視した構成になっています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "river_water"
+        ],
+        "detail": "中央を流れる川が適切に配置されています。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "park_rock_1"
+        ],
+        "detail": "起伏のある緑豊かな公園エリアと崖・岩の表現が反映されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

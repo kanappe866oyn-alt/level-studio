@@ -1,0 +1,368 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの谷"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの谷"
+      },
+      {
+        "kind": "count",
+        "role": "water",
+        "targetRole": "water",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "中央に川が流れ"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "exact",
+        "value": "1",
+        "evidence": "石の橋を1本かける"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅64m、奥行64mの谷を作成する",
+        "source": "request",
+        "evidence": "幅64m、奥行64mの谷。"
+      },
+      {
+        "description": "中央に川を流す",
+        "source": "request",
+        "evidence": "中央に川が流れ"
+      },
+      {
+        "description": "石の橋を1本かける",
+        "source": "request",
+        "evidence": "石の橋を1本かける。"
+      },
+      {
+        "description": "両岸を丘にし、歩ける道を橋までつなぐ",
+        "source": "request",
+        "evidence": "両岸は丘にして、歩ける道を橋までつなぐ。"
+      },
+      {
+        "description": "建物は配置しない",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅64m、奥行64mのグラウンドをベースとし、中央（X軸付近）に南北方向の谷と川を配置する。東西の両岸には高さ約6mの丘（ridgesとhills）を形成し、谷の底を流れる川をまたぐように中央に石の橋を架ける。両岸の丘の上から橋へとアクセスできる歩行用の道（paths）を接続し、自然豊かな景観を構築する。建物や不要な戦闘設備は一切配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。中央X=0付近に南北方向に幅8mの川(water)を配置する。東西の領域(-32〜-4および4〜32)にridgesとhillsを用いて高さ約6mのなだらかな両岸の丘を形成する。中央の川を横断する形で東西を結ぶ石の橋(bridge)を配置する。両岸の高台から橋へスムーズにアクセスできるようにpathsで道をつなぐ。",
+      "overall_intent": "広大な64x64mのスケールを活かした自然の谷景色、中央を流れる川とそれを結ぶ石橋、両岸の丘と歩行路の調和を重視する。",
+      "key_decisions": [
+        {
+          "object_id": "river_main",
+          "reason": "中央を流れる川の表現"
+        },
+        {
+          "object_id": "stone_bridge",
+          "reason": "川の両岸を繋ぐ石の橋"
+        },
+        {
+          "object_id": "path_west",
+          "reason": "西側の丘から橋への導線"
+        },
+        {
+          "object_id": "path_east",
+          "reason": "東側の丘から橋への導線"
+        }
+      ],
+      "tradeoffs": [
+        "地形の起伏と歩行路の高低差を自然に接続するため、道の勾配を緩やかに保った。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b5323"
+      },
+      {
+        "id": "river_main",
+        "name": "中央の川",
+        "type": "box",
+        "role": "water",
+        "pos": [
+          0,
+          -1.9,
+          0
+        ],
+        "size": [
+          8,
+          0.2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "stone_bridge",
+        "name": "石の橋",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          1.2,
+          0
+        ],
+        "size": [
+          12,
+          0.8,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#808080",
+        "material": 2,
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "path_west",
+        "name": "西側の小道",
+        "type": "box",
+        "role": "path",
+        "pos": [
+          -14,
+          0.1,
+          0
+        ],
+        "size": [
+          16,
+          0.1,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#c2b280",
+        "material": 1,
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "path_east",
+        "name": "東側の小道",
+        "type": "box",
+        "role": "path",
+        "pos": [
+          14,
+          0.1,
+          0
+        ],
+        "size": [
+          16,
+          0.1,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#c2b280",
+        "material": 1,
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_west_1",
+        "name": "西側の装飾岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          -20,
+          1,
+          -15
+        ],
+        "size": [
+          3,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0.5,
+          0
+        ],
+        "color": "#708090",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_east_1",
+        "name": "東側の装飾岩",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          22,
+          1,
+          15
+        ],
+        "size": [
+          4,
+          2.5,
+          3
+        ],
+        "rot": [
+          0,
+          -0.3,
+          0
+        ],
+        "color": "#708090",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7023",
+      "hills": [
+        {
+          "x": -22,
+          "z": -12,
+          "radius": 14,
+          "rise": 5
+        },
+        {
+          "x": -22,
+          "z": 12,
+          "radius": 14,
+          "rise": 5
+        },
+        {
+          "x": 22,
+          "z": -12,
+          "radius": 14,
+          "rise": 5
+        },
+        {
+          "x": 22,
+          "z": 12,
+          "radius": 14,
+          "rise": 5
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 10,
+          "points": [
+            {
+              "x": 0,
+              "z": -32,
+              "rise": -3
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -3
+            },
+            {
+              "x": 0,
+              "z": 32,
+              "rise": -3
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -28,
+              "z": 0,
+              "height": 2
+            },
+            {
+              "x": -14,
+              "z": 0,
+              "height": 1
+            },
+            {
+              "x": -6,
+              "z": 0,
+              "height": 1
+            }
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 6,
+              "z": 0,
+              "height": 1
+            },
+            {
+              "x": 14,
+              "z": 0,
+              "height": 1
+            },
+            {
+              "x": 28,
+              "z": 0,
+              "height": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

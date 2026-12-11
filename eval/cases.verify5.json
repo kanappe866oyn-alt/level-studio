@@ -1,0 +1,16 @@
+[
+  {
+    "id": "image_valley_z",
+    "theme": "参考画像の自然地形",
+    "buildings": false,
+    "image": "docs/nature-backdrop-overview-preview.jpg",
+    "request": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。起伏のある地形に、歩ける道を一本通す。建物は不要。"
+  },
+  {
+    "id": "image_rest_z",
+    "theme": "岩壁と階段の広場",
+    "buildings": false,
+    "image": "docs/nature-backdrop-rest-preview.jpg",
+    "request": "添付画像を参考に、幅48m、奥行48mの休憩地点を作る。橋は不要。建物は不要。"
+  }
+]

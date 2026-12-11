@@ -1,0 +1,62 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": false,
+        "objectIds": [],
+        "detail": "中央に平らな広場は配置されていますが、石畳の材質が確認できません。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "building1",
+          "building2",
+          "building3"
+        ],
+        "detail": "3棟の建物が広場を囲むように配置されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "ground1",
+          "__generated_terrain"
+        ],
+        "detail": "地面は平らな地形として構築されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "building1",
+          "building2",
+          "building3"
+        ],
+        "detail": "建物の内部構造は最終配置データからは確認できず、外部のみが表現されています。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [
+          "building1",
+          "building2",
+          "building3",
+          "dress_tree_0",
+          "dress_plant_21"
+        ],
+        "detail": "建物、木、植物が配置されており、「広場の村」のテーマに沿った景観が形成されています。"
+      },
+      {
+        "index": 5,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "地形の構築元にあるパッドにより、中央に平らな広場が生成されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

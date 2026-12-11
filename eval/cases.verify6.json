@@ -1,0 +1,22 @@
+[
+  {
+    "id": "terrace_lr_a",
+    "theme": "左の段丘と右の川",
+    "buildings": false,
+    "request": "幅48m、奥行48m。左(西)側に2段の段丘の高台を作り、階段で登れるようにする。右(東)側に川を南北に流し、橋をかける。建物は不要。"
+  },
+  {
+    "id": "image_valley_a",
+    "theme": "参考画像の自然地形",
+    "buildings": false,
+    "image": "docs/nature-backdrop-overview-preview.jpg",
+    "request": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。起伏のある地形に、歩ける道を一本通す。建物は不要。"
+  },
+  {
+    "id": "image_entry_a",
+    "theme": "川沿いの橋と石垣",
+    "buildings": false,
+    "image": "docs/nature-backdrop-entry-preview.jpg",
+    "request": "添付画像を参考に、幅48m、奥行48mの川沿いの景色を作る。川に木の橋をかけ、片側は石垣のような高台にする。建物は不要。"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_1",
+          "__generated_terrain"
+        ],
+        "detail": "幅50m、奥行50mの起伏のある公園の地面と地形が正常に構築されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "tree_1",
+          "tree_2",
+          "tree_3",
+          "tree_4",
+          "tree_5",
+          "rock_1",
+          "rock_2",
+          "rock_3"
+        ],
+        "detail": "木がちょうど5本、岩がちょうど3個配置されており、他に木や岩はありません。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建物は配置されていません。"
+      }
+    ],
+    "omissions": []
+  }
+]

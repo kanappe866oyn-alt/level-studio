@@ -1,0 +1,38 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "central_plaza"
+        ],
+        "detail": "中央に平らな石畳の広場が正しく配置されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "central_plaza",
+          "building_1",
+          "building_2",
+          "building_3"
+        ],
+        "detail": "広場の周囲を取り囲むように3棟の建物が適切に配置されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "building_1",
+          "building_2",
+          "building_3"
+        ],
+        "detail": "地面は平らに作成されており、建物の内部構造は省略されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

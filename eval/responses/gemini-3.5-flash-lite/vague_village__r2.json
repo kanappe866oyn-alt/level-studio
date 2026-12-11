@@ -1,0 +1,157 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "建物を2棟"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "のどかな丘の村の景観を構築する",
+        "source": "theme",
+        "evidence": "のどかな丘の村"
+      }
+    ],
+    "spatialStrategy": "地面サイズを40x40mとし、起伏のある丘陵地に2棟の建物を配置する。のどかな村の雰囲気を出すため、建物同士に適度な距離を置き、緩やかな道を配置する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        40,
+        40
+      ],
+      "spatial_plan": "地面40x40→丘陵地を表現するためhillsを配置。建物1(-8, 0, -5)と建物2(8, 0, 5)をそれぞれの平場(pads)の上に配置し、道をpathsで接続する。",
+      "overall_intent": "のどかな丘の村というテーマに沿って、適度な高低差と2棟の建物、およびそれらを結ぶ道と植生を配置する。",
+      "key_decisions": [
+        {
+          "object_id": "building_1",
+          "reason": "要求された2棟の建物のうち1棟目"
+        },
+        {
+          "object_id": "building_2",
+          "reason": "要求された2棟の建物のうち2棟目"
+        }
+      ],
+      "tradeoffs": [
+        "平坦すぎないように緩やかな丘を配置し、村の雰囲気を高めた"
+      ]
+    },
+    "objects": [
+      {
+        "id": "building_1",
+        "name": "村の建物1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -8,
+          2.5,
+          -5
+        ],
+        "size": [
+          10.8,
+          5,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "variant": 1
+      },
+      {
+        "id": "building_2",
+        "name": "村の建物2",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          8,
+          2.5,
+          5
+        ],
+        "size": [
+          7.7,
+          5,
+          10.6
+        ],
+        "rot": [
+          0,
+          0.5,
+          0
+        ],
+        "variant": 2
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#557a46",
+      "hills": [
+        {
+          "x": -10,
+          "z": -10,
+          "radius": 15,
+          "rise": 4
+        },
+        {
+          "x": 10,
+          "z": 10,
+          "radius": 15,
+          "rise": 3
+        }
+      ],
+      "ridges": [],
+      "pads": [
+        {
+          "x": -8,
+          "z": -5,
+          "width": 14,
+          "depth": 18,
+          "height": 0
+        },
+        {
+          "x": 8,
+          "z": 5,
+          "width": 11,
+          "depth": 14,
+          "height": 0
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -15,
+              "z": 15,
+              "height": 0
+            },
+            {
+              "x": -8,
+              "z": -5,
+              "height": 0
+            },
+            {
+              "x": 8,
+              "z": 5,
+              "height": 0
+            },
+            {
+              "x": 15,
+              "z": -15,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

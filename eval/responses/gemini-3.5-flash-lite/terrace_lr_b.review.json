@@ -1,0 +1,26 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "terrace_1_floor_1",
+          "terrace_1_floor_2",
+          "terrace_1_stairs_1"
+        ],
+        "detail": "左(西)側に2段の段丘の高台が正常に構築され、階段が配置されて登れるようになっています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "river_1_1",
+          "bridge_main"
+        ],
+        "detail": "右(東)側に南北方向に川が流れ、それを跨ぐように橋が架けられています。"
+      }
+    ],
+    "omissions": []
+  }
+]

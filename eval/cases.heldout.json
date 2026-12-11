@@ -1,0 +1,12 @@
+[
+  { "id": "highland_plateau", "theme": "高原の村", "buildings": true,
+    "request": "幅64m、奥行64m。北側に高さ6mの広い台地があり、南の低地から緩い坂道で登れる。台地の上に建物を2棟置く。建物の内部は不要。" },
+  { "id": "valley_walk", "theme": "谷の散歩道", "buildings": false,
+    "request": "幅64m、奥行64mの自然地形。中央に東西へ延びる谷があり、谷底を歩ける道が通る。谷の北側と南側にはそれぞれ連続した尾根が並ぶ。建物は不要。" },
+  { "id": "village_plaza", "theme": "広場の村", "buildings": true,
+    "request": "幅56m、奥行56m。中央に平らな石畳の広場があり、その周りを囲むように建物を3棟置く。地面は平らでよい。建物の内部は不要。" },
+  { "id": "image_cliff", "theme": "崖のある景色", "buildings": false, "image": "docs/nature-cliff-shape-preview.jpg",
+    "request": "添付画像の崖の雰囲気を参考に、幅64m、奥行64mの地形を作る。崖の上に登れる道を一本通す。建物は不要。" },
+  { "id": "vague_village", "theme": "のどかな丘の村", "buildings": true,
+    "request": "のどかな丘の村。建物を2棟。" }
+]

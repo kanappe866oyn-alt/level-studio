@@ -1,0 +1,74 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "__generated_terrain"
+        ],
+        "detail": "幅56m、奥行56mのステージが正常に構築されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "river_1",
+          "bridge_main"
+        ],
+        "detail": "東西に流れる川と、それを渡る橋および道が正しく配置されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建物は配置されておらず、自然豊かな景観が構成されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "river_1"
+        ],
+        "detail": "川が東西に流れるように配置されています。"
+      },
+      {
+        "index": 4,
+        "passed": true,
+        "objectIds": [
+          "bridge_main"
+        ],
+        "detail": "川を渡る橋と道を一本通す要件を満たしています。"
+      },
+      {
+        "index": 5,
+        "passed": true,
+        "objectIds": [
+          "river_1"
+        ],
+        "detail": "参考画像の特徴通り、中央を東西に流れる川が適切に反映されています。"
+      },
+      {
+        "index": 6,
+        "passed": true,
+        "objectIds": [
+          "bridge_main"
+        ],
+        "detail": "川にかかる橋が中央付近にしっかりと架かっています。"
+      },
+      {
+        "index": 7,
+        "passed": true,
+        "objectIds": [
+          "formation_1_1",
+          "formation_1_2",
+          "formation_1_3",
+          "formation_1_4"
+        ],
+        "detail": "左側に岩や崖のエリアが岩の塔として適切に再現されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

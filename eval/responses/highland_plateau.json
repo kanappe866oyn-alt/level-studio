@@ -1,0 +1,215 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64m"
+      },
+      {
+        "kind": "elevation",
+        "role": "platform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "6",
+        "evidence": "北側に高さ6mの広い台地"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "2",
+        "evidence": "建物を2棟置く"
+      },
+      {
+        "kind": "above",
+        "role": "building",
+        "targetRole": "platform",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "台地の上に建物を2棟置く"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高さ6mの広い台地がある",
+        "source": "request",
+        "evidence": "北側に高さ6mの広い台地"
+      },
+      {
+        "description": "南の低地から緩い坂道で台地に登れる",
+        "source": "request",
+        "evidence": "南の低地から緩い坂道で登れる"
+      },
+      {
+        "description": "台地の上に建物を2棟置く",
+        "source": "request",
+        "evidence": "台地の上に建物を2棟置く"
+      },
+      {
+        "description": "建物の内部は不要",
+        "source": "request",
+        "evidence": "建物の内部は不要"
+      },
+      {
+        "description": "高原の村の雰囲気",
+        "source": "theme",
+        "evidence": "高原の村"
+      }
+    ],
+    "spatialStrategy": "ステージは64x64mの広さとする。北側には高さ6mの広い台地（platform）を配置し、南側は低地とする。低地と台地の間は緩やかな坂道（path）で接続する。台地の上には2棟の建物を配置し、高原の村の景観を形成する。建物は外部モデルのみを使用し、内部構造は設けない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面は64x64mとする。中央を(0,0)とする。\n- 北側（-Z方向）に高さ6mの台地を配置する。台地の中心を(0, 0, -16)とし、幅40m、奥行30mのpadを標高6mに設定する。\n- 南側（+Z方向）は低地とし、標高0mとする。\n- 低地と台地を繋ぐ坂道は、南側低地(0,0,16)付近から北側台地(0,0,-1)付近まで、幅6mで緩やかに登るpathを配置する。\n- 台地の上に建物を2棟配置する。建物variant1(10.8x14.6m)とvariant3(12.9x12.9m)を使用する。\n  - building1 (variant1)を台地上のpadの中心から西側(-X)にずらした位置、例えば(-10, 6, -16)に配置する。\n  - building2 (variant3)を台地上のpadの中心から東側(+X)にずらした位置、例えば(10, 6, -16)に配置する。",
+      "overall_intent": "ユーザーの要求に基づき、64x64mのフィールドに北側に高さ6mの台地を設け、南の低地から坂道でアクセスできるようにする。台地の上には2棟の建物を配置し、高原の村というテーマに沿った景観と動線を提供する。",
+      "key_decisions": [
+        {
+          "object_id": "ground1",
+          "reason": "ユーザーの要求するステージの幅と奥行きを定義する。"
+        },
+        {
+          "object_id": "plateau_pad",
+          "reason": "北側に高さ6mの広い台地という要求を満たすため、terrainDesignのpadとして配置する。建物配置の基盤となる。"
+        },
+        {
+          "object_id": "path_to_plateau",
+          "reason": "南の低地から緩い坂道で台地に登れるという要求を満たすため、terrainDesignのpathとして配置する。"
+        },
+        {
+          "object_id": "building1",
+          "reason": "台地の上に建物を2棟置くという要求を満たすため、台地上のpadに配置する。"
+        },
+        {
+          "object_id": "building2",
+          "reason": "台地の上に建物を2棟置くという要求を満たすため、台地上のpadに配置する。"
+        }
+      ],
+      "tradeoffs": [
+        "建物の内部は不要という指示のため、建物は外観のみで内部構造は考慮しない。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground1",
+        "name": "ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.05,
+          0
+        ],
+        "size": [
+          64,
+          0.1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#4A4A4A"
+      },
+      {
+        "id": "building1",
+        "name": "building_variant1",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          -10,
+          6,
+          -16
+        ],
+        "size": [
+          10.8,
+          8,
+          14.6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 1
+      },
+      {
+        "id": "building2",
+        "name": "building_variant3",
+        "type": "box",
+        "role": "building",
+        "pos": [
+          10,
+          6,
+          -16
+        ],
+        "size": [
+          12.9,
+          8,
+          12.9
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain",
+        "variant": 3
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#7C9F5F",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -16,
+          "width": 40,
+          "depth": 30,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 6,
+          "points": [
+            {
+              "x": 0,
+              "z": 16,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -1,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

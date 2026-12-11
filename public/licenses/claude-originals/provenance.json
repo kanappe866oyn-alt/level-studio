@@ -1,0 +1,74 @@
+{
+  "source": "Claude Codeによる独自形状制作、Codexによる受入修正",
+  "externalAssets": false,
+  "license": "project-original",
+  "note": "外部素材を使わない本プロジェクト向けの独自制作という出自区分。CC0等の配布ライセンスを自動付与しない。",
+  "models": [
+    {
+      "id": "timber_market_stall",
+      "key": "prop/66",
+      "label": "木材市場の屋台",
+      "size": [
+        3,
+        2.8375000298023223,
+        2.2849999993294476
+      ],
+      "sha256": "6891986441c4a2618033efc230fab917ad6a52dc18503817c5df4e54a6dbfbc2"
+    },
+    {
+      "id": "stone_courtyard_fountain",
+      "key": "prop/67",
+      "label": "石造り中庭噴水",
+      "size": [
+        3.5,
+        2.0900000071525575,
+        3.5
+      ],
+      "sha256": "8c39bbab7859982fa7226299ca4430bc26743de821e5652e68f8074001590427"
+    },
+    {
+      "id": "curved_public_shelter",
+      "key": "prop/68",
+      "label": "曲がった屋根の公共シェルター",
+      "size": [
+        4,
+        2.8303109373897315,
+        2.323854685403223
+      ],
+      "sha256": "e698b18931982ea95758bf6361c5644ee1f946066a07d8158dc10928cf6643ee"
+    },
+    {
+      "id": "iron_street_lamp",
+      "key": "prop/69",
+      "label": "鋳鉄の二灯式街灯",
+      "size": [
+        1.2534812688827515,
+        3.5320000050961973,
+        0.5600000023841858
+      ],
+      "sha256": "5b40fd51374d9d58b986b562cf23189ca305727b7b9d965a985181e1ac9a6c7f"
+    },
+    {
+      "id": "market_barrel_crate_stack",
+      "key": "prop/70",
+      "label": "市場の樽と木箱と荷",
+      "size": [
+        2.1699999928474427,
+        1.035000004172325,
+        1.2899999856948852
+      ],
+      "sha256": "1c760afcc97ab5b1fdb51756514dac3ae8a25e77fda7abdbc16fd46681597516"
+    },
+    {
+      "id": "stone_wishing_well",
+      "key": "prop/71",
+      "label": "屋根付きの石井戸",
+      "size": [
+        2.049999952316284,
+        2.7599999991059305,
+        1.8938518134777707
+      ],
+      "sha256": "b40d492bdfcdfc3213912042c3654307fc71d071eced9ad1705aceb8cd7d0ca2"
+    }
+  ]
+}

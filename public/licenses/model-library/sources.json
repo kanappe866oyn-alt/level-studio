@@ -1,0 +1,14 @@
+{
+  "furniture": {
+    "source": "https://kenney.nl/assets/furniture-kit",
+    "retrieved": "2026-10-30T04:11:05.388Z",
+    "bytes": 5130729,
+    "sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0"
+  },
+  "factory": {
+    "source": "https://kenney.nl/assets/factory-kit",
+    "retrieved": "2026-10-30T04:11:12.486Z",
+    "bytes": 4511890,
+    "sha256": "7e31fb2308e90304672bd15cd18fa9d9f02c03731a8cbc57a8e3e1c181dfb0a7"
+  }
+}

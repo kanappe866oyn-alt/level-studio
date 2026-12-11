@@ -1,0 +1,26 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "platform_plateau",
+          "stair_main",
+          "building_main"
+        ],
+        "detail": "幅48mの台地の上に平らな広場が作られ、幅3mの階段で登れる構造になっており、台地の上には建物が1棟配置されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "platform_plateau"
+        ],
+        "detail": "台地の高さはsize[1]が4となっており、高さ4mの要求を満たしています。"
+      }
+    ],
+    "omissions": []
+  }
+]

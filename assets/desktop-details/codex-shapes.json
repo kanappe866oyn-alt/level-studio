@@ -1,0 +1,1490 @@
+{
+  "models": [
+    {
+      "id": "book_notebook_stack",
+      "label": "本とノートの束",
+      "description": "濃紺と赤茶の布張りの本、薄いノートを少しずらして重ねた束。紙の層、背表紙の帯、しおりが見える。",
+      "aliases": [
+        "本",
+        "書籍",
+        "ノート",
+        "資料",
+        "積んだ本"
+      ],
+      "family": "book",
+      "materials": [
+        {
+          "name": "navy_cloth",
+          "color": "#304c60",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "wine_cloth",
+          "color": "#805445",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "notebook_cover",
+          "color": "#748477",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "paper",
+          "color": "#e8dfc5",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "page_lines",
+          "color": "#c9bfa4",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "bookmark",
+          "color": "#bb8d37",
+          "roughness": 0.8,
+          "metalness": 0
+        }
+      ],
+      "parts": [
+        {
+          "name": "book_0_pages",
+          "shape": "box",
+          "material": "paper",
+          "size": [
+            0.258,
+            0.029000000000000005,
+            0.207
+          ],
+          "position": [
+            0,
+            0.0175,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_bottom",
+          "shape": "box",
+          "material": "navy_cloth",
+          "size": [
+            0.27,
+            0.003,
+            0.215
+          ],
+          "position": [
+            0,
+            0.0015,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_cover",
+          "shape": "box",
+          "material": "navy_cloth",
+          "size": [
+            0.27,
+            0.003,
+            0.215
+          ],
+          "position": [
+            0,
+            0.0335,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_spine",
+          "shape": "box",
+          "material": "navy_cloth",
+          "size": [
+            0.005,
+            0.035,
+            0.215
+          ],
+          "position": [
+            -0.1325,
+            0.0175,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_page_line_1",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.255,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            0,
+            0.010750000000000001,
+            0.1038
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_page_line_2",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.255,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            0,
+            0.0175,
+            0.1038
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_page_line_3",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.255,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            0,
+            0.024250000000000004,
+            0.1038
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_spine_band_-0.06665",
+          "shape": "box",
+          "material": "bookmark",
+          "size": [
+            0.0008,
+            0.0245,
+            0.007
+          ],
+          "position": [
+            -0.1351,
+            0.0175,
+            -0.06665
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_0_spine_band_0.06665",
+          "shape": "box",
+          "material": "bookmark",
+          "size": [
+            0.0008,
+            0.0245,
+            0.007
+          ],
+          "position": [
+            -0.1351,
+            0.0175,
+            0.06665
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_pages",
+          "shape": "box",
+          "material": "paper",
+          "size": [
+            0.22299999999999998,
+            0.024,
+            0.182
+          ],
+          "position": [
+            0.018,
+            0.05,
+            -0.006
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_bottom",
+          "shape": "box",
+          "material": "wine_cloth",
+          "size": [
+            0.235,
+            0.003,
+            0.19
+          ],
+          "position": [
+            0.018,
+            0.036500000000000005,
+            -0.006
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_cover",
+          "shape": "box",
+          "material": "wine_cloth",
+          "size": [
+            0.235,
+            0.003,
+            0.19
+          ],
+          "position": [
+            0.018,
+            0.0635,
+            -0.006
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_spine",
+          "shape": "box",
+          "material": "wine_cloth",
+          "size": [
+            0.005,
+            0.03,
+            0.19
+          ],
+          "position": [
+            -0.09699999999999999,
+            0.05,
+            -0.006
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_page_line_1",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.21999999999999997,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            0.018,
+            0.044500000000000005,
+            0.0853
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_page_line_2",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.21999999999999997,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            0.018,
+            0.05,
+            0.0853
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_page_line_3",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.21999999999999997,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            0.018,
+            0.05550000000000001,
+            0.0853
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_spine_band_-0.0589",
+          "shape": "box",
+          "material": "bookmark",
+          "size": [
+            0.0008,
+            0.020999999999999998,
+            0.007
+          ],
+          "position": [
+            -0.0996,
+            0.05,
+            -0.0649
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_1_spine_band_0.0589",
+          "shape": "box",
+          "material": "bookmark",
+          "size": [
+            0.0008,
+            0.020999999999999998,
+            0.007
+          ],
+          "position": [
+            -0.0996,
+            0.05,
+            0.0529
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_pages",
+          "shape": "box",
+          "material": "paper",
+          "size": [
+            0.19299999999999998,
+            0.008,
+            0.157
+          ],
+          "position": [
+            -0.012,
+            0.07200000000000001,
+            0.008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_bottom",
+          "shape": "box",
+          "material": "notebook_cover",
+          "size": [
+            0.205,
+            0.003,
+            0.165
+          ],
+          "position": [
+            -0.012,
+            0.0665,
+            0.008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_cover",
+          "shape": "box",
+          "material": "notebook_cover",
+          "size": [
+            0.205,
+            0.003,
+            0.165
+          ],
+          "position": [
+            -0.012,
+            0.0775,
+            0.008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_spine",
+          "shape": "box",
+          "material": "notebook_cover",
+          "size": [
+            0.005,
+            0.014,
+            0.165
+          ],
+          "position": [
+            -0.11199999999999999,
+            0.07200000000000001,
+            0.008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_page_line_1",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.19,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            -0.012,
+            0.07050000000000001,
+            0.0868
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_page_line_2",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.19,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            -0.012,
+            0.07200000000000001,
+            0.0868
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "book_2_page_line_3",
+          "shape": "box",
+          "material": "page_lines",
+          "size": [
+            0.19,
+            0.0007,
+            0.0006
+          ],
+          "position": [
+            -0.012,
+            0.07350000000000001,
+            0.0868
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bookmark_ribbon",
+          "shape": "box",
+          "material": "bookmark",
+          "size": [
+            0.014,
+            0.0008,
+            0.045
+          ],
+          "position": [
+            0.06,
+            0.0355,
+            0.112
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ceramic_mug_stationery",
+      "label": "マグカップとペン立て",
+      "description": "内側の空いた青緑のマグカップと暗い飲み物、コルクのコースター、3本の筆記具が入った小さなペン立て。取っ手は曲線。",
+      "aliases": [
+        "マグカップ",
+        "ペン立て",
+        "文具",
+        "筆記具"
+      ],
+      "family": "writingSupplies",
+      "materials": [
+        {
+          "name": "ceramic_teal",
+          "color": "#416e73",
+          "roughness": 0.3,
+          "metalness": 0
+        },
+        {
+          "name": "drink",
+          "color": "#382920",
+          "roughness": 0.25,
+          "metalness": 0
+        },
+        {
+          "name": "cork",
+          "color": "#a38253",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "cup_cream",
+          "color": "#d9c7a3",
+          "roughness": 0.5,
+          "metalness": 0
+        },
+        {
+          "name": "pencil_wood",
+          "color": "#b48348",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "pen_charcoal",
+          "color": "#29313a",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "brass_tip",
+          "color": "#b39a60",
+          "roughness": 0.4,
+          "metalness": 0.55
+        }
+      ],
+      "parts": [
+        {
+          "name": "coaster",
+          "shape": "cylinder",
+          "material": "cork",
+          "size": [
+            0.064,
+            0.064,
+            0.006,
+            16
+          ],
+          "position": [
+            -0.067,
+            0.003,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "mug_hollow_wall",
+          "shape": "tube",
+          "material": "ceramic_teal",
+          "size": [
+            0.045,
+            0.038,
+            0.087,
+            20
+          ],
+          "position": [
+            -0.067,
+            0.0525,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "mug_bottom",
+          "shape": "cylinder",
+          "material": "ceramic_teal",
+          "size": [
+            0.04,
+            0.04,
+            0.004,
+            16
+          ],
+          "position": [
+            -0.067,
+            0.008,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "recessed_drink",
+          "shape": "cylinder",
+          "material": "drink",
+          "size": [
+            0.037,
+            0.037,
+            0.001,
+            16
+          ],
+          "position": [
+            -0.067,
+            0.079,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "curved_handle",
+          "shape": "torus",
+          "material": "ceramic_teal",
+          "size": [
+            0.025,
+            0.005,
+            6,
+            24,
+            5.026548245743669
+          ],
+          "position": [
+            -0.118,
+            0.055,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0.6283185307179586
+          ]
+        },
+        {
+          "name": "holder_bottom",
+          "shape": "cylinder",
+          "material": "cup_cream",
+          "size": [
+            0.03,
+            0.03,
+            0.004,
+            16
+          ],
+          "position": [
+            0.072,
+            0.002,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "holder_open_wall",
+          "shape": "tube",
+          "material": "cup_cream",
+          "size": [
+            0.031,
+            0.027,
+            0.065,
+            20
+          ],
+          "position": [
+            0.072,
+            0.0365,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pen_0",
+          "shape": "cylinder",
+          "material": "pencil_wood",
+          "size": [
+            0.003,
+            0.003,
+            0.13,
+            16
+          ],
+          "position": [
+            0.061,
+            0.069,
+            -0.008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pen_0_tip",
+          "shape": "cylinder",
+          "material": "brass_tip",
+          "size": [
+            0.0018,
+            0.0018,
+            0.008,
+            16
+          ],
+          "position": [
+            0.061,
+            0.138,
+            -0.008
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pen_1",
+          "shape": "cylinder",
+          "material": "pen_charcoal",
+          "size": [
+            0.003,
+            0.003,
+            0.145,
+            16
+          ],
+          "position": [
+            0.085,
+            0.0765,
+            -0.004
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pen_1_tip",
+          "shape": "cylinder",
+          "material": "brass_tip",
+          "size": [
+            0.0018,
+            0.0018,
+            0.008,
+            16
+          ],
+          "position": [
+            0.085,
+            0.153,
+            -0.004
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pen_2",
+          "shape": "cylinder",
+          "material": "pencil_wood",
+          "size": [
+            0.003,
+            0.003,
+            0.12,
+            16
+          ],
+          "position": [
+            0.071,
+            0.064,
+            0.012
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pen_2_tip",
+          "shape": "cylinder",
+          "material": "brass_tip",
+          "size": [
+            0.0018,
+            0.0018,
+            0.008,
+            16
+          ],
+          "position": [
+            0.071,
+            0.128,
+            0.012
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "craft_tool_tray",
+      "label": "制作道具のトレー",
+      "description": "浅い木製トレーに木柄のドライバー、2本の握りと金属の顎を持つペンチ、目盛り付き定規と小さな留め具をまとめた制作道具。",
+      "aliases": [
+        "工具",
+        "制作道具",
+        "道具",
+        "工具トレー"
+      ],
+      "family": "handTools",
+      "materials": [
+        {
+          "name": "tray_wood",
+          "color": "#a77b4d",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "tray_edge",
+          "color": "#775636",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "steel",
+          "color": "#8b9499",
+          "roughness": 0.38,
+          "metalness": 0.7
+        },
+        {
+          "name": "handle_red",
+          "color": "#805044",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "ruler_marks",
+          "color": "#303538",
+          "roughness": 0.8,
+          "metalness": 0
+        },
+        {
+          "name": "wood_handle",
+          "color": "#bd945e",
+          "roughness": 0.8,
+          "metalness": 0
+        }
+      ],
+      "parts": [
+        {
+          "name": "tray_bottom",
+          "shape": "box",
+          "material": "tray_wood",
+          "size": [
+            0.34,
+            0.006,
+            0.22
+          ],
+          "position": [
+            0,
+            0.003,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tray_side",
+          "shape": "box",
+          "material": "tray_edge",
+          "size": [
+            0.008,
+            0.025,
+            0.22
+          ],
+          "position": [
+            -0.166,
+            0.0185,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tray_side",
+          "shape": "box",
+          "material": "tray_edge",
+          "size": [
+            0.008,
+            0.025,
+            0.22
+          ],
+          "position": [
+            0.166,
+            0.0185,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tray_end",
+          "shape": "box",
+          "material": "tray_edge",
+          "size": [
+            0.324,
+            0.025,
+            0.008
+          ],
+          "position": [
+            0,
+            0.0185,
+            -0.106
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tray_end",
+          "shape": "box",
+          "material": "tray_edge",
+          "size": [
+            0.324,
+            0.025,
+            0.008
+          ],
+          "position": [
+            0,
+            0.0185,
+            0.106
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "screwdriver_handle",
+          "shape": "cylinder",
+          "material": "wood_handle",
+          "size": [
+            0.012,
+            0.012,
+            0.06,
+            16
+          ],
+          "position": [
+            -0.093,
+            0.018,
+            -0.045
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "screwdriver_shaft",
+          "shape": "cylinder",
+          "material": "steel",
+          "size": [
+            0.003,
+            0.003,
+            0.08,
+            16
+          ],
+          "position": [
+            -0.093,
+            0.018,
+            0.025
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "screwdriver_flat_tip",
+          "shape": "box",
+          "material": "steel",
+          "size": [
+            0.008,
+            0.003,
+            0.015
+          ],
+          "position": [
+            -0.093,
+            0.018,
+            0.0725
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "plier_grip",
+          "shape": "cylinder",
+          "material": "handle_red",
+          "size": [
+            0.008,
+            0.008,
+            0.072,
+            16
+          ],
+          "position": [
+            0.018,
+            0.014,
+            -0.035
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            -0.14
+          ]
+        },
+        {
+          "name": "plier_jaw",
+          "shape": "box",
+          "material": "steel",
+          "size": [
+            0.012,
+            0.012,
+            0.038
+          ],
+          "position": [
+            0.018,
+            0.012,
+            0.025
+          ],
+          "rotation": [
+            0,
+            0.14,
+            0
+          ]
+        },
+        {
+          "name": "plier_grip",
+          "shape": "cylinder",
+          "material": "handle_red",
+          "size": [
+            0.008,
+            0.008,
+            0.072,
+            16
+          ],
+          "position": [
+            0.052,
+            0.014,
+            -0.035
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0.14
+          ]
+        },
+        {
+          "name": "plier_jaw",
+          "shape": "box",
+          "material": "steel",
+          "size": [
+            0.012,
+            0.012,
+            0.038
+          ],
+          "position": [
+            0.052,
+            0.012,
+            0.025
+          ],
+          "rotation": [
+            0,
+            -0.14,
+            0
+          ]
+        },
+        {
+          "name": "plier_pivot",
+          "shape": "cylinder",
+          "material": "steel",
+          "size": [
+            0.014,
+            0.014,
+            0.009,
+            16
+          ],
+          "position": [
+            0.035,
+            0.013,
+            0.003
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "metal_ruler",
+          "shape": "box",
+          "material": "steel",
+          "size": [
+            0.14,
+            0.003,
+            0.018
+          ],
+          "position": [
+            0.045,
+            0.0075,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_0",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.012
+          ],
+          "position": [
+            -0.012,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_1",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_2",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.012,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_3",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.024000000000000004,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_4",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.036000000000000004,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_5",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.012
+          ],
+          "position": [
+            0.048,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_6",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.06000000000000001,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_7",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.07200000000000001,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_8",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.084,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ruler_tick_9",
+          "shape": "box",
+          "material": "ruler_marks",
+          "size": [
+            0.001,
+            0.0005,
+            0.007
+          ],
+          "position": [
+            0.096,
+            0.00925,
+            0.078
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "loose_washer",
+          "shape": "torus",
+          "material": "steel",
+          "size": [
+            0.005,
+            0.0015,
+            6,
+            24,
+            6.283185307179586
+          ],
+          "position": [
+            -0.052,
+            0.0075,
+            0.078
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "loose_washer",
+          "shape": "torus",
+          "material": "steel",
+          "size": [
+            0.005,
+            0.0015,
+            6,
+            24,
+            6.283185307179586
+          ],
+          "position": [
+            -0.032,
+            0.0075,
+            0.078
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

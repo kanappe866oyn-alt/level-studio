@@ -1,0 +1,3 @@
+問題:
+main_stairs: stairFrom（下の床ID）とstairTo（上の床ID）が欠落しています。例 stairFrom="ground", stairTo="main_platform"。向きだけを変える修正ではなく両IDを出力してください。
+元の指示・必須条件・設計目標を保持した全objectsと設計理由を再出力。検証を通すために指定個数や寸法を変更しない。

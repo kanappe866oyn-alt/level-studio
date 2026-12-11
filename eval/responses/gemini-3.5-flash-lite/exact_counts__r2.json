@@ -1,0 +1,310 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "50",
+        "evidence": "幅50m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "50",
+        "evidence": "奥行50m"
+      },
+      {
+        "kind": "count",
+        "role": "tree",
+        "targetRole": "tree",
+        "comparison": "exact",
+        "value": "5",
+        "evidence": "木をちょうど5本"
+      },
+      {
+        "kind": "count",
+        "role": "rock",
+        "targetRole": "rock",
+        "comparison": "exact",
+        "value": "3",
+        "evidence": "岩をちょうど3個"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅50m、奥行50mの起伏のある公園を制作する",
+        "source": "request",
+        "evidence": "幅50m、奥行50mの起伏のある公園。"
+      },
+      {
+        "description": "木をちょうど5本、岩をちょうど3個配置し、他に木や岩は置かない",
+        "source": "request",
+        "evidence": "木をちょうど5本、岩をちょうど3個置く。他に木や岩は置かない。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "50mx50mの地面に起伏（hills）を適度に持たせ、中央付近に自然な空間を作り出す。木5本と岩3個を均一な配置にならず自然な景観となるように分散配置し、歩行動線が妨げられないようにする。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        50,
+        50
+      ],
+      "spatial_plan": "地面サイズ50x50を基準とする。起伏のある公園として、hillsを使用して緩やかな丘陵地帯を構成する。木5本と岩3個を周囲および丘の周辺に分散配置する。",
+      "overall_intent": "起伏のある自然な公園景観を構築し、指定された本数の木と岩をバランスよく配置する。",
+      "key_decisions": [
+        {
+          "object_id": "tree_1",
+          "reason": "指定された5本の木のうちの1本目を自然な位置に配置"
+        },
+        {
+          "object_id": "rock_1",
+          "reason": "指定された3個の岩のうちの1個目を配置"
+        }
+      ],
+      "tradeoffs": [
+        "起伏の強さは公園として自然な範囲に抑えた"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_1",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          50,
+          1,
+          50
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b7a57"
+      },
+      {
+        "id": "tree_1",
+        "name": "Tree 1",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -10,
+          2,
+          -10
+        ],
+        "size": [
+          3,
+          6,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_2",
+        "name": "Tree 2",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          12,
+          2.5,
+          -8
+        ],
+        "size": [
+          3.5,
+          7,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_3",
+        "name": "Tree 3",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -15,
+          1.5,
+          10
+        ],
+        "size": [
+          2.8,
+          5.5,
+          2.8
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_4",
+        "name": "Tree 4",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          8,
+          2,
+          14
+        ],
+        "size": [
+          3,
+          6.5,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "tree_5",
+        "name": "Tree 5",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          0,
+          3,
+          -18
+        ],
+        "size": [
+          4,
+          8,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_1",
+        "name": "Rock 1",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -5,
+          0.75,
+          5
+        ],
+        "size": [
+          2.5,
+          1.5,
+          2.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_2",
+        "name": "Rock 2",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          10,
+          1,
+          4
+        ],
+        "size": [
+          3,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rock_3",
+        "name": "Rock 3",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -2,
+          1.2,
+          -6
+        ],
+        "size": [
+          2,
+          1.8,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c3f",
+      "hills": [
+        {
+          "x": -10,
+          "z": -10,
+          "radius": 15,
+          "rise": 4
+        },
+        {
+          "x": 12,
+          "z": -8,
+          "radius": 12,
+          "rise": 5
+        },
+        {
+          "x": 0,
+          "z": -18,
+          "radius": 14,
+          "rise": 6
+        }
+      ],
+      "ridges": [],
+      "pads": [],
+      "paths": []
+    }
+  }
+}

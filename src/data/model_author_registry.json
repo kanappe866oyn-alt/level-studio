@@ -1,0 +1,2133 @@
+{
+  "timber_market_stall": {
+    "role": "prop",
+    "variant": 66,
+    "sha256": "6891986441c4a2618033efc230fab917ad6a52dc18503817c5df4e54a6dbfbc2",
+    "previousHashes": [
+      "91142d11f58b3c963f4285fd9fee52005c66f286cdb612ea245decfd1a60d9c7",
+      "ff7ad4d21b8ce854e7d02d64c637a2e83dc8ccff518640e2a98b0be0ef398719"
+    ]
+  },
+  "stone_courtyard_fountain": {
+    "role": "prop",
+    "variant": 67,
+    "sha256": "8c39bbab7859982fa7226299ca4430bc26743de821e5652e68f8074001590427"
+  },
+  "curved_public_shelter": {
+    "role": "prop",
+    "variant": 68,
+    "sha256": "e698b18931982ea95758bf6361c5644ee1f946066a07d8158dc10928cf6643ee"
+  },
+  "iron_street_lamp": {
+    "role": "prop",
+    "variant": 69,
+    "sha256": "5b40fd51374d9d58b986b562cf23189ca305727b7b9d965a985181e1ac9a6c7f"
+  },
+  "market_barrel_crate_stack": {
+    "role": "prop",
+    "variant": 70,
+    "sha256": "1c760afcc97ab5b1fdb51756514dac3ae8a25e77fda7abdbc16fd46681597516"
+  },
+  "stone_wishing_well": {
+    "role": "prop",
+    "variant": 71,
+    "sha256": "b40d492bdfcdfc3213912042c3654307fc71d071eced9ad1705aceb8cd7d0ca2"
+  },
+  "book_notebook_stack": {
+    "role": "prop",
+    "variant": 72,
+    "sha256": "a9d19bc7a093b9a3951000c9fd57e6efee0503a6a1d351b05b725cb299aa71da"
+  },
+  "ceramic_mug_stationery": {
+    "role": "prop",
+    "variant": 73,
+    "sha256": "6c459f94c4e5fc81e0288bbb95ff08b646a514279e2e0cd9cf7a888d8a13a2a1",
+    "previousHashes": [
+      "0990ddc2b54635d25cf864fbcb05622d4803435f75c114780b76e523dd4d9e0a"
+    ]
+  },
+  "craft_tool_tray": {
+    "role": "prop",
+    "variant": 74,
+    "sha256": "b25b21746767b878018f362a8f3e50311570bc3a551e9584402d754a87999e73"
+  },
+  "torii_gate": {
+    "role": "prop",
+    "variant": 75,
+    "sha256": "bb10c48ddc5aac514ce8088528f13d21616b91f969e1c1e7d1185c393755b41d"
+  },
+  "shrine_haiden": {
+    "role": "prop",
+    "variant": 76,
+    "sha256": "9d0d6731b96e8487f7060fbff2e3993a3d91188209348461e9c71d050df27614"
+  },
+  "shrine_honden": {
+    "role": "prop",
+    "variant": 77,
+    "sha256": "0f0acf6128fcf394b505711e6c75d911b2fae6c757b1f2eee0926a3363e11d43"
+  },
+  "stone_lantern": {
+    "role": "prop",
+    "variant": 78,
+    "sha256": "2edf35eca5e804334a946b3ce71e09147c57c2f8e86e782e087ca2d36fdfdf67"
+  },
+  "komainu_guardian": {
+    "role": "prop",
+    "variant": 79,
+    "sha256": "a2e4cf46cb4b93587ebdd0d04d487b2b8c6924c4bc2c6ba3eade907aaba85289"
+  },
+  "temizuya_pavilion": {
+    "role": "prop",
+    "variant": 80,
+    "sha256": "ca07d3d08da53cdd8171e74c39588e1c6ab66c6f168125eafbb181c54f867841"
+  },
+  "offering_box": {
+    "role": "prop",
+    "variant": 81,
+    "sha256": "ef8fa675f6babf175092dc6b5cfa13299951e136443f6d2ae3cdfc01bf23f6af"
+  },
+  "votive_plaque_rack": {
+    "role": "prop",
+    "variant": 82,
+    "sha256": "1c889633742dd9e01c0753364ce865fdc29a9e5b6c8bfbfaf01da5701a4d1bd9"
+  },
+  "shrine_amulet_office": {
+    "role": "prop",
+    "variant": 83,
+    "sha256": "d1a04986511d121a88416a5c915cfdafbeab6eec4ae243e5e6df31045926436e"
+  },
+  "lab_bench": {
+    "role": "prop",
+    "variant": 84,
+    "sha256": "1cad14de2c40af58efa2ea35f43422ba573b01de81a3c9eeba884fd9dcc75c94"
+  },
+  "specimen_capsule": {
+    "role": "prop",
+    "variant": 85,
+    "sha256": "032f9b22d4912dc58c3135b9ffce626db4042500a26eb10ee9d861e3b01d7d41"
+  },
+  "hologram_table": {
+    "role": "prop",
+    "variant": 86,
+    "sha256": "f0dcc6ade4abab05254e7bf03713b77eb4bd6aa6d5a7586786d699caa4db9f16"
+  },
+  "server_rack": {
+    "role": "prop",
+    "variant": 87,
+    "sha256": "99956df557e734fe8ea8e4b6fc35b41396db3a0b287116572d23e1731147b69b"
+  },
+  "cafe_counter": {
+    "role": "prop",
+    "variant": 88,
+    "sha256": "f983bbd51d63cc090708fdbe364c0882a3e3570f8dbeb26b7ec649e50f71759b"
+  },
+  "display_case": {
+    "role": "prop",
+    "variant": 89,
+    "sha256": "9c31469801803fb5c8f459725dced1097209be3c44e610511656a5904131b7c8"
+  },
+  "sculpture_on_plinth": {
+    "role": "prop",
+    "variant": 90,
+    "sha256": "a3bd1af23b1806b1e9ab6d354bffc2bb724005d022a226d485635e284960177d"
+  },
+  "easel_painting": {
+    "role": "prop",
+    "variant": 91,
+    "sha256": "ac8b70724c6fd0fc4083430319e66ab253efcd81d40f674df539273af7e6edae"
+  },
+  "wooden_cart": {
+    "role": "prop",
+    "variant": 92,
+    "sha256": "338de79014703f6d3cb58c60c7f910452232f583941876e6130515fa2cd21f7a"
+  },
+  "town_sedan": {
+    "role": "vehicle",
+    "variant": 4,
+    "sha256": "2f1249cc39d4d5f0cce9c1347f3e400a2a238b9ff8c7c37d4f68673a134f8937"
+  },
+  "town_delivery_van": {
+    "role": "vehicle",
+    "variant": 5,
+    "sha256": "3d268ddda5eb6793bf0b68cab54e29d62b6da99068fcd0af9c9d294f158b772e"
+  },
+  "fishing_boat": {
+    "role": "vehicle",
+    "variant": 6,
+    "sha256": "b3ab034527101ebcfee71732c312b7d435339ee7e7d697b930bf2193ead946d9"
+  },
+  "wooden_pier": {
+    "role": "prop",
+    "variant": 93,
+    "sha256": "3e92fa0a3840d3299832c83b506da4979137974a6ebe6114f5a8770b74610381"
+  },
+  "harbor_lighthouse": {
+    "role": "prop",
+    "variant": 94,
+    "sha256": "89c054c8140261b4cd1d335fea59ec50607ffb2ec62c6dcfb3e780bb425fd773"
+  },
+  "mooring_bollard": {
+    "role": "prop",
+    "variant": 95,
+    "sha256": "7a8d981146c12bbab373c80b7c720bb1cd9ce756a1c86c414598713babf48c08"
+  },
+  "fish_crates": {
+    "role": "prop",
+    "variant": 96,
+    "sha256": "b6cd0813610c87257ef4bf2abba79475868a08894bde68017af663bd132ac425"
+  },
+  "vending_machine": {
+    "role": "prop",
+    "variant": 97,
+    "sha256": "5f11049ac0182e670425a558eb0af2f973cf5922f001c1f1ef8a0686078eb563"
+  },
+  "post_box": {
+    "role": "prop",
+    "variant": 98,
+    "sha256": "05126db971a8a8f27f48d332e6b10e7e3c898a2af2c3a457e6fdcac7638bffac"
+  },
+  "city_bicycle": {
+    "role": "prop",
+    "variant": 99,
+    "sha256": "1dffd973cff6dbede6c4f80f259167b58b6c84252b480f6cb736bcdbfc2c1c87"
+  },
+  "camp_chair": {
+    "role": "prop",
+    "variant": 100,
+    "sha256": "ddca0f14ac016a4f49adc93d3da79177b259bd5a75f6c990572fbb09b2a09835"
+  },
+  "camp_lantern": {
+    "role": "prop",
+    "variant": 101,
+    "sha256": "b63025177d138307fed2d65b2af4c5678145cffafcbe2f4217f42e452f2ee4bb"
+  },
+  "stone_fireplace": {
+    "role": "prop",
+    "variant": 102,
+    "sha256": "a46d5a96a901778471aa5074a31fc714cdfb0807d53be93a324b6eb458460872"
+  },
+  "upright_piano": {
+    "role": "prop",
+    "variant": 103,
+    "sha256": "09f4eb44ed9f49d177d9fce7b0f3882179fc3661374126376cf92619385c41b1"
+  },
+  "bathtub": {
+    "role": "prop",
+    "variant": 104,
+    "sha256": "0cc1a647336eab56ee346bca4cd3fceaf7f3dc0994815a058bc10c09ca1dd9e7"
+  },
+  "machiya_townhouse": {
+    "role": "building",
+    "variant": 12,
+    "sha256": "d94cef8704699feda86b8124eeb1dca7a7113ff421db0cea8f0d6980a07108ab"
+  },
+  "cherry_blossom_tree": {
+    "role": "tree",
+    "variant": 21,
+    "sha256": "a23eaba1f987f0f3a6e3215a8fd4efaaeff9042559550a17bedf0c829d12c7a8"
+  },
+  "city_bus": {
+    "role": "vehicle",
+    "variant": 7,
+    "sha256": "f30d872e75c0b409cce5abc1c50e5ce1127efe15b46cda310c117bbc20584dee"
+  },
+  "concrete_jersey_barrier": {
+    "role": "cover",
+    "variant": 10,
+    "sha256": "75f70c38ff28b11f18f390b378e3bc3358889e008df13ca1332487cecf2654b9"
+  },
+  "stone_windmill": {
+    "role": "landmark",
+    "variant": 3,
+    "sha256": "4321e6fd39bf98954429d6db9cdc9720e58c4e985c6262ebe9062fff6dc255f8"
+  },
+  "kura_storehouse": {
+    "role": "building",
+    "variant": 13,
+    "sha256": "80e65ae002a4f3743f478c3525f42a23e4c70726bdc7bdc23aa8583d21a1cd0b"
+  },
+  "brick_shopfront": {
+    "role": "building",
+    "variant": 14,
+    "sha256": "c7957bb70e58fbe63b52653789b0b8259b2e2a5ad7b809efa72e64d2e4df1139"
+  },
+  "stone_church": {
+    "role": "building",
+    "variant": 15,
+    "sha256": "f97a5d55a609e4867d160a5e6d93738b5b487ef66bb1fa27427830e67e456174",
+    "previousHashes": [
+      "9d5e62af325454e6762e84a26854b7d5814af7dbfcba293775a09b05b8faee8d"
+    ]
+  },
+  "wooden_schoolhouse": {
+    "role": "building",
+    "variant": 16,
+    "sha256": "186d1996fe6a0eff8b61ab50035a1fe2fd68f96bfa0520086be944720dd06b49"
+  },
+  "small_clinic": {
+    "role": "building",
+    "variant": 17,
+    "sha256": "3ed885d79132916fbf30fa6800037f8c841f5868e40a551c2199466d87a4d824"
+  },
+  "log_cabin": {
+    "role": "building",
+    "variant": 18,
+    "sha256": "2d0c6ff838d96923e58731586b35480bdd0f75f8749995301ff6b04b97a12c2e"
+  },
+  "thatched_farmhouse": {
+    "role": "building",
+    "variant": 19,
+    "sha256": "d908e9598711e26e1d2e1fbebc171f847f4e4a5bfcc8186b2dea850d4b4574cb"
+  },
+  "three_story_inn": {
+    "role": "building",
+    "variant": 20,
+    "sha256": "b3d1ad23adcfb956c3628065584f928d76d7ede9a77db0317773713af06e7033"
+  },
+  "white_birch": {
+    "role": "tree",
+    "variant": 22,
+    "sha256": "5cc28be63594a2096495c61d61298de6d49af22aac01e1eb6ea05d68501f9ebb"
+  },
+  "weeping_willow": {
+    "role": "tree",
+    "variant": 23,
+    "sha256": "5b804c959de52950903bd39368473604ed18e4ed4f790f31d38695f216c95c98"
+  },
+  "bamboo_clump": {
+    "role": "tree",
+    "variant": 24,
+    "sha256": "6da59b77826e32fb2c7e1b9089b3c01cdca7d0be4f5c88dd38727845d47fe40f"
+  },
+  "small_palm": {
+    "role": "tree",
+    "variant": 25,
+    "sha256": "29beac5fc28d5b6909f26f73a1b7183a71c1240ebbc1cf5d31f762bf0bcd834a"
+  },
+  "ginkgo_golden": {
+    "role": "tree",
+    "variant": 26,
+    "sha256": "2f856297133b322a326a39102d1fc75e9cf904554ca0e911da54b6967d8dda36"
+  },
+  "garden_pine_niwaki": {
+    "role": "tree",
+    "variant": 27,
+    "sha256": "567a6a1cb80f4cf9938dba27f85b9b0eddf6f9b547b6bf20ec1a9413b88c4017"
+  },
+  "young_broadleaf_sapling": {
+    "role": "tree",
+    "variant": 28,
+    "sha256": "c1c045968d98469f7aea292795913046493b7720f6b0ef5890e41dce4a3b2051"
+  },
+  "low_fruit_tree": {
+    "role": "tree",
+    "variant": 29,
+    "sha256": "0e362fd7f176997af42eac6ad596b87f8e0a2e06c6b6a37f14f787b863f9ae11"
+  },
+  "round_boulder": {
+    "role": "rock",
+    "variant": 8,
+    "sha256": "424d9d532a34fdde09b4a18919b215d4710c4e5d44f6ad8738190247eef3bd0c"
+  },
+  "stepping_stones": {
+    "role": "rock",
+    "variant": 9,
+    "sha256": "c79a40dd1078a601c05219a132dcc0b5e8effcb9d4b723d1f4b22a68716d78ae"
+  },
+  "rock_spire": {
+    "role": "rock",
+    "variant": 10,
+    "sha256": "25d74e16e8311cb55620b25c850edfda591de452aca52fe71f70f414107d0b29"
+  },
+  "sandstone_mass": {
+    "role": "rock",
+    "variant": 11,
+    "sha256": "c662186feb8adc9ef94552701192127a7c664b53a8347066783c1c5a3d59d2bc"
+  },
+  "ice_block": {
+    "role": "rock",
+    "variant": 12,
+    "sha256": "e1ec577c17c205638e843eca5c99ca2beeee350650ba5286dc049bac066aa67c"
+  },
+  "lava_rock": {
+    "role": "rock",
+    "variant": 13,
+    "sha256": "0abc11d578b19ea81c2a9a7c7631ee5837fb36c9568cf96c38529b2f41f59869"
+  },
+  "ore_outcrop": {
+    "role": "rock",
+    "variant": 14,
+    "sha256": "0c3e54a6b5fb12e5086a2c632533dfd2e597302decae0a232b520ed24a748f92"
+  },
+  "box_truck": {
+    "role": "vehicle",
+    "variant": 8,
+    "sha256": "e84e2d8fea576f7496c4892c1883f5e348cdfc55319b866aa4416c01dd21395a"
+  },
+  "patrol_car": {
+    "role": "vehicle",
+    "variant": 9,
+    "sha256": "c8326391192bb8f1ff668ce720c952e6ce187aeb755f8d9de928882d432ecf8e"
+  },
+  "ambulance_van": {
+    "role": "vehicle",
+    "variant": 10,
+    "sha256": "a5657ce36bba3e0736983bb316a71a85f0fdb95d539e3e1a887fba69e5996f14"
+  },
+  "street_motorcycle": {
+    "role": "vehicle",
+    "variant": 11,
+    "sha256": "a24004aec94995f715cb92a5422f3987c7706ff6a094a7deb681cd7a5646ff98"
+  },
+  "commuter_train_car": {
+    "role": "vehicle",
+    "variant": 12,
+    "sha256": "87db75107a6418515fc0b25ce407c5335bbc9faeb42b6b9def807da12cd26e24"
+  },
+  "sailing_ship": {
+    "role": "vehicle",
+    "variant": 13,
+    "sha256": "a842aad8c192dd057baa0d29983e78560c5633cb3f7701d4b9b34c30ac1574bd"
+  },
+  "light_aircraft": {
+    "role": "vehicle",
+    "variant": 14,
+    "sha256": "4222eb75ac6b057888b53a5222a2bc73f0c341bfd60ba68e8b049eccd5b8b701"
+  },
+  "battle_tank": {
+    "role": "vehicle",
+    "variant": 15,
+    "sha256": "8d2e92ff6b26767dcb86cc29abfc229ae39359871416e7feebc3cb7831987f51"
+  },
+  "low_stone_wall": {
+    "role": "cover",
+    "variant": 11,
+    "sha256": "d862d8156a11ee7be3ec0435953cee80db2d1e99c61c86293ef4b14ffa69d7db"
+  },
+  "wooden_stake_fence": {
+    "role": "barrier",
+    "variant": 3,
+    "sha256": "65d59417654bb433a0d8ce284272266f8271eb412fb00cf4a59620ca6091c4e4"
+  },
+  "chain_link_fence": {
+    "role": "barrier",
+    "variant": 4,
+    "sha256": "427e9e3dba8f685f9e0d4912e590e13845f489fc09632cd0dac2eb99c4f27e49"
+  },
+  "construction_barricade": {
+    "role": "barrier",
+    "variant": 5,
+    "sha256": "7277e671c4c1203ff50f9622d2eb7733b91e04e2b068bc0c95f1d84e9c03dc86"
+  },
+  "checkpoint_gate": {
+    "role": "barrier",
+    "variant": 6,
+    "sha256": "7ab669832ab30aff61ee100aabb93d056d60426db7091902b568b1f394e93c77"
+  },
+  "tire_wall": {
+    "role": "cover",
+    "variant": 12,
+    "sha256": "e14c7c23a728831cfbe13899b31b4914f5e856f8830e278cf70630a9823fd3ab"
+  },
+  "broken_brick_wall": {
+    "role": "cover",
+    "variant": 13,
+    "sha256": "4c018833e46dadc1296122f349705e947b20d9c77175f56b8462828976b1ab29"
+  },
+  "clock_tower": {
+    "role": "landmark",
+    "variant": 4,
+    "sha256": "6cb96d126652bff9a114b7e70e6bc4bcc4902646479b305dba8696c860dec2be"
+  },
+  "wooden_watchtower": {
+    "role": "tower",
+    "variant": 5,
+    "sha256": "bc5c8bf86759998137bf6079ccc43560f791642f2e7e0ded44455c78b31d5f8b"
+  },
+  "riveted_water_tower": {
+    "role": "landmark",
+    "variant": 5,
+    "sha256": "cc5fa0bc1a9340b0122eb47ef2a464f80b970079e5cc51300c4d5d94508b05fc"
+  },
+  "memorial_obelisk": {
+    "role": "landmark",
+    "variant": 6,
+    "sha256": "3d5e4243d9218120bb3bfff1c0f1142f6ba49044d662d22cc1276aadb34fb97c"
+  },
+  "plaza_fountain_statue": {
+    "role": "landmark",
+    "variant": 7,
+    "sha256": "45440a6abebcc41a4de202fff26711a9c0848b5be83d1b5aa6c594a0c9840784"
+  },
+  "five_story_pagoda": {
+    "role": "landmark",
+    "variant": 8,
+    "sha256": "0cc8898ecda6578dabc868cbb033b128c1a51354fe213ba7a4d69d8bd0c4e044"
+  },
+  "castle_keep": {
+    "role": "building",
+    "variant": 21,
+    "sha256": "acfaf262255f0bcb5b3f863e451660eb434cf4378808615c351dad2900508425"
+  },
+  "glass_tower": {
+    "role": "building",
+    "variant": 22,
+    "sha256": "6be8aa0c1ff275fcc8ca6b0807696e5ad4c49b0389ac8eed7e8c647800a04cc1"
+  },
+  "station_building": {
+    "role": "building",
+    "variant": 23,
+    "sha256": "cf25c198a2aa4c7632a1610bd9a474068770117591a355c7026e00c2e96e8ab4"
+  },
+  "library_building": {
+    "role": "building",
+    "variant": 24,
+    "sha256": "45e179ae905dedf88dfad41dbe3f93b81c8eafe904232c66fe15bb3523e9efcb"
+  },
+  "art_museum": {
+    "role": "building",
+    "variant": 25,
+    "sha256": "4ca4467d1f2c3e274f957efe053a7f949ab663798eb4d8d6d3513178fe03d9a4"
+  },
+  "victorian_mansion": {
+    "role": "building",
+    "variant": 26,
+    "sha256": "9e72d58c2f41f5deaef2cd663ca6e4162e27191a4880b761c179926aff388882"
+  },
+  "apartment_block": {
+    "role": "building",
+    "variant": 27,
+    "sha256": "d22da99eed3e6ac221e374b50b489ae9f9b717023fa734cf02bfe757038a7963"
+  },
+  "timber_tavern": {
+    "role": "building",
+    "variant": 28,
+    "sha256": "244545362b2d31227e807677e5cf667832088653264c75123bf67a206ad328d4"
+  },
+  "brick_warehouse": {
+    "role": "building",
+    "variant": 29,
+    "sha256": "a159341f160762b4e3031280e7842a85488c6b645a602dfe6b7a2ccdc909eed5"
+  },
+  "concrete_warehouse": {
+    "role": "building",
+    "variant": 30,
+    "sha256": "3fea6905ba312e63925fed31a256d8d8d53a93c85eaed5137f1ceefedd3206fa"
+  },
+  "hospital_building": {
+    "role": "building",
+    "variant": 31,
+    "sha256": "468a6fa7673426b5e58c74b8ef8500891c9ee481374fe4fec35f47abd589455a"
+  },
+  "nagaya_row": {
+    "role": "building",
+    "variant": 32,
+    "sha256": "c0f0cf04804d304386b63f2120f4b5ba6fb50a23cb41abac7e754ec1461cf1bc"
+  },
+  "cherry_sapling": {
+    "role": "tree",
+    "variant": 30,
+    "sha256": "e71e82faf64b00a87904877a95b3545a2656833b745104f7e18f38379e47531a"
+  },
+  "japanese_maple": {
+    "role": "tree",
+    "variant": 31,
+    "sha256": "3409cfdbb9921bc3bf6131de8a6ac91439c424860c009dcfa28386b2a373cf21"
+  },
+  "lombardy_poplar": {
+    "role": "tree",
+    "variant": 32,
+    "sha256": "3ec54c13df7b0295c734fa8e1cd195506a1585c70fbb4834a1749be9360f347c"
+  },
+  "japanese_cedar": {
+    "role": "tree",
+    "variant": 33,
+    "sha256": "ca7c3deb55b2a70d707d178bd6027b5acaa0fb7f6754a7fc3e289eabeeb03bad"
+  },
+  "hollow_dead_oak": {
+    "role": "tree",
+    "variant": 34,
+    "sha256": "8ada6969d7ddd24d07e9f20866a7f0ec0b9588b6d24d55125d2cba84a24abf18"
+  },
+  "snowy_fir": {
+    "role": "tree",
+    "variant": 35,
+    "sha256": "0402a9ddf1c5ce38ea83ea586f89f18b9edd3a09026642bdd885376db10ae9c5"
+  },
+  "coconut_palm": {
+    "role": "tree",
+    "variant": 36,
+    "sha256": "36be1abc55c44cb8cbbde029eb716561ad2f4e9a7f532700935a08ecf2352fb4"
+  },
+  "windmill_palm": {
+    "role": "tree",
+    "variant": 37,
+    "sha256": "bcac1d06279b167611e484914a454e72447f6c7120d07d91b293920626dab4aa"
+  },
+  "rice_plants": {
+    "role": "plant",
+    "variant": 31,
+    "sha256": "9e90a75b0b78b614008bad5ca4e9ef85a0ab2b99ba0f56900104134356ef6386"
+  },
+  "wheat_sheaf": {
+    "role": "plant",
+    "variant": 32,
+    "sha256": "cf6a1d6821200838dfec6faed1618e4e0e1bfed9f7c8d053b7a2a465c2a8432b"
+  },
+  "cosmos_patch": {
+    "role": "plant",
+    "variant": 33,
+    "sha256": "884750c462481c3cfbb0aa9a220a411d943ef4b0e23e3215108526192f1e86bc"
+  },
+  "sunflower_cluster": {
+    "role": "plant",
+    "variant": 34,
+    "sha256": "335e1d53871f45bb88d8ec7f84d677c958944d40aafc7e91006759b8bae15585"
+  },
+  "wisteria_pergola": {
+    "role": "plant",
+    "variant": 35,
+    "sha256": "ff4c7f948d665f62cd503b8f82c16411b1c590b7a084ae832309509d448224c6"
+  },
+  "lotus_patch": {
+    "role": "plant",
+    "variant": 36,
+    "sha256": "18529adf804cd9c85ba7d78a34aea76716451cd6d15cb8e640d88b4d245c89fd"
+  },
+  "reed_clump": {
+    "role": "plant",
+    "variant": 37,
+    "sha256": "c988c97add57cd096f9616206ae0b17dde5a74f6c402a330551a56c6e59e5742"
+  },
+  "tree_fern": {
+    "role": "plant",
+    "variant": 38,
+    "sha256": "2065c18133add55f76bf0e78cebdb0673765de1309e5275e044a33f60c13ffcc"
+  },
+  "cliff_face_panel": {
+    "role": "cliff",
+    "variant": 2,
+    "sha256": "8ecb220a7b5c2041882d124dd034bf32d21413e0787ab74d8ab260f75070f044"
+  },
+  "craggy_rock_mountain": {
+    "role": "cliff",
+    "variant": 3,
+    "sha256": "0e2ea7b3d08cea353fd45aee20a1885e071cdb070e52dea864bd178ca1fbe06c"
+  },
+  "natural_rock_arch": {
+    "role": "cliff",
+    "variant": 4,
+    "sha256": "6c912a29ab4fb72d32376049f466965af2f121bdecb2cd8aba4c8af6c689895f"
+  },
+  "megalith_boulder": {
+    "role": "rock",
+    "variant": 15,
+    "sha256": "1f14765fe5dd9dbd7c8112ecc719722784d8f3a815c765eac20e7bce029a02f6"
+  },
+  "rock_ledge": {
+    "role": "rock",
+    "variant": 16,
+    "sha256": "012925baaacbb23704e52838d2a674938bc61227cdaf277b32bb9bcee2506cd5"
+  },
+  "quartz_cluster": {
+    "role": "rock",
+    "variant": 17,
+    "sha256": "efab9508118f0a8027194e472ab6fa0d1f24d998f26448c8ed78724671f5d4aa"
+  },
+  "gravestone_row": {
+    "role": "rock",
+    "variant": 18,
+    "sha256": "9f6a176ca0a4d0d98493d42f6d90a0d88f21d50d448951327bda2d41f2e5bb4f"
+  },
+  "rowboat": {
+    "role": "vehicle",
+    "variant": 16,
+    "sha256": "d97618d48f44904962a9a8c768aee3837d7af36468fe65482e809621dc8c11a9"
+  },
+  "cargo_ship": {
+    "role": "vehicle",
+    "variant": 17,
+    "sha256": "f669cdbb00e1a1497c3ce5dcba3fcc6c5701a884ffdfadfdecde70e1bdd279e8"
+  },
+  "tram": {
+    "role": "vehicle",
+    "variant": 18,
+    "sha256": "a2b9443a5b595168600b49e0d370e45059a35356047899d8128b6483aaedb775"
+  },
+  "double_decker_bus": {
+    "role": "vehicle",
+    "variant": 19,
+    "sha256": "9063f5f7e56e91d65728ca680bb53644837d0c490129cf059176689ebfafa306"
+  },
+  "farm_tractor": {
+    "role": "vehicle",
+    "variant": 20,
+    "sha256": "8d3849f9c47f0b1ff53561fa9d2c3f80817690b6e414cec41eac128279a2e958"
+  },
+  "rescue_helicopter": {
+    "role": "vehicle",
+    "variant": 21,
+    "sha256": "4e7a0690fdeee820f33083b2c7d85afc1ecadbd714e5504d54ec9bb9ff23f33a"
+  },
+  "sandbag_emplacement": {
+    "role": "cover",
+    "variant": 14,
+    "sha256": "353eaae4bab6486ae6b505cc695ee2293cf73824e9670ce02caf1ba4f17f9c83"
+  },
+  "stacked_containers": {
+    "role": "cover",
+    "variant": 15,
+    "sha256": "5d05ad5bc6c1b9ad97a45192d31b4ac353961b7ddd6ecb2b5579cbe14e114c9a"
+  },
+  "fence_corner": {
+    "role": "barrier",
+    "variant": 7,
+    "sha256": "c5f19cc49e265dd9207f580b4da8bd26ed38675779cc10437d6847d1296788b8"
+  },
+  "farm_gate": {
+    "role": "barrier",
+    "variant": 8,
+    "sha256": "c169d54be7c0dbfcdafb70cbeb6003bf07cc06a3c4e93cf5bfdf87d07e4cc67b"
+  },
+  "scaffold_tower": {
+    "role": "tower",
+    "variant": 6,
+    "sha256": "2aa862d9300a375886d4b93618090704cbce2fd38fc02fa8060630c9cfec9ec0"
+  },
+  "castle_gate": {
+    "role": "landmark",
+    "variant": 9,
+    "sha256": "32eb555d91d969757132fca8a6c8c10ed7e0a8eb7105993df868c36dceeb24e7"
+  },
+  "striped_lighthouse": {
+    "role": "landmark",
+    "variant": 10,
+    "sha256": "ad1c04b6511fd1a8e1911b2a5ac6f2e938e4e47213b832b42af70e8f05b78ebc"
+  },
+  "post_windmill": {
+    "role": "landmark",
+    "variant": 11,
+    "sha256": "74a6ea6d6b4f49dcf704052fc2c63039a103cfbe23923858f37242e1ca694c23"
+  },
+  "temple_sanmon": {
+    "role": "landmark",
+    "variant": 12,
+    "sha256": "5e732e437adcde47d1538a7233a3f242bdd1d7bf0babdd57066a304474da2253"
+  },
+  "radio_tower": {
+    "role": "landmark",
+    "variant": 13,
+    "sha256": "f60014954c01ace53902290b05f29068dc154f6ec9b747f38a66d772d9ba5d6a"
+  },
+  "ferris_wheel": {
+    "role": "landmark",
+    "variant": 14,
+    "sha256": "8b69e8b253117aa059173b528c3f83cc682622e7b03893984772aaf7760af2bd"
+  },
+  "sawtooth_factory": {
+    "role": "building",
+    "variant": 33,
+    "sha256": "ddb50f19c6283b81ea39c1d48dd98738b9cedf87f2485223939af8b1b42bacdc"
+  },
+  "coal_power_plant": {
+    "role": "building",
+    "variant": 34,
+    "sha256": "9f0a6a0a7c1612cc333085c81645cd3500cf7d60e1fe846c812c528c4a1e315d"
+  },
+  "city_hotel": {
+    "role": "building",
+    "variant": 35,
+    "sha256": "95d843bb090461ea2225d619742ba6e8dc94a0228f6706ef65aca74684306309"
+  },
+  "grand_theatre": {
+    "role": "building",
+    "variant": 36,
+    "sha256": "af7224a914d5fd54ae08f8a6d6f693ed5aa45f782879e9e2c6198635e3339777"
+  },
+  "fire_station": {
+    "role": "building",
+    "variant": 37,
+    "sha256": "a3e2fc6fcf55679ea8bb4f879e5b387b9d48cbbd7a7c1ea076f8e7478294b331"
+  },
+  "police_station": {
+    "role": "building",
+    "variant": 38,
+    "sha256": "9623c49642711e10186585244ff68d831b3bf8772584fb146e89e9c799ebb669"
+  },
+  "post_office": {
+    "role": "building",
+    "variant": 39,
+    "sha256": "c3ee7a672023f3ce7fca87fb3d2ca37f6c2b9726007dea63cf6bed40b532b74b"
+  },
+  "elevated_station": {
+    "role": "building",
+    "variant": 40,
+    "sha256": "004f87ae5b166c30597f379d55a6c846eb652e6503df32fe422f288c24ac143d"
+  },
+  "wooden_chapel": {
+    "role": "building",
+    "variant": 41,
+    "sha256": "af8c311bcbc2cd0e55b2aab108e685bf97dd23de30aa2237d9186faa5832ddd1"
+  },
+  "temple_hondo": {
+    "role": "building",
+    "variant": 42,
+    "sha256": "52cc4b88d1347fe03c25dcd2a9d691fe168824670bc9b7b815064da3c4836ba6"
+  },
+  "dome_habitat": {
+    "role": "building",
+    "variant": 43,
+    "sha256": "2b6381f1cf80bdd3986a6a85684cc18517735095f1eaecc679ad87bbcaa3d6c5"
+  },
+  "fantasy_tower_house": {
+    "role": "building",
+    "variant": 44,
+    "sha256": "0dfabc89784661b8ea6af2669e3c8dd1ce11431fc5ffa9a995809323039b5485"
+  },
+  "market_hall": {
+    "role": "building",
+    "variant": 45,
+    "sha256": "5f09f0e47b67f04898edaded5e42f5be782d2e2584e2c09ebe6c82f6c3f558dd"
+  },
+  "ume_blossom": {
+    "role": "tree",
+    "variant": 38,
+    "sha256": "a71d18b8925679b59aa497ad37ed9d1b3446bfef9a5bdc6257e22c4e1e3eafd7"
+  },
+  "red_pine": {
+    "role": "tree",
+    "variant": 39,
+    "sha256": "25dbdb38e88adb08d67aec83efddfc07e7cd8cc626b61819fabb11392068c99e"
+  },
+  "young_ginkgo": {
+    "role": "tree",
+    "variant": 40,
+    "sha256": "9cdc064733dc39a6b0c876da0d461af863195da2b9285e5b9c15d2383ce8e7af"
+  },
+  "giant_cedar": {
+    "role": "tree",
+    "variant": 41,
+    "sha256": "4b620f0d3be5a6f670641b496620b74579de28389f3b470c705183f40fb5fc08"
+  },
+  "persimmon_tree": {
+    "role": "tree",
+    "variant": 42,
+    "sha256": "1f8642b4733aebc680fc845fb04b8f5bb272df0c60208e8a104e59dfacf1a086"
+  },
+  "banana_plant": {
+    "role": "tree",
+    "variant": 43,
+    "sha256": "39099a670505f8f8402cd1310693e1a05452d681e0dc1183f874eea47d22dcb5"
+  },
+  "sago_cycad": {
+    "role": "tree",
+    "variant": 44,
+    "sha256": "f531c46f812040bd0bff0c3c4e94685e2f916472222874a7d645daeec775e2cc"
+  },
+  "saguaro_grove": {
+    "role": "tree",
+    "variant": 45,
+    "sha256": "345bad7af35a08370e017d3fbf5a2bef1c1f3f8c3eedce865f68cca0805bba4e"
+  },
+  "frozen_dead_tree": {
+    "role": "tree",
+    "variant": 46,
+    "sha256": "2b65c06d6c144918b417a76362e7c9bd367537a5bd428f92f14605ffbecfe4e8"
+  },
+  "weeping_cherry": {
+    "role": "tree",
+    "variant": 47,
+    "sha256": "3f26e783fbadcabda6bd567c9eeb982d11e9f1aee987ed2486dc298aa1222df6"
+  },
+  "rapeseed_field": {
+    "role": "plant",
+    "variant": 39,
+    "sha256": "d85bbf18d5a875dd296e3f40ed4256b94b97df3b7514e3486187edd9d18cef94"
+  },
+  "red_spider_lily": {
+    "role": "plant",
+    "variant": 40,
+    "sha256": "f4395041f8c08ce1e4b639804c2b70463a4c0b53e36384f90629eb243a21411e"
+  },
+  "tulip_field": {
+    "role": "plant",
+    "variant": 41,
+    "sha256": "ce89cc6ffdbe0ccd85352cc0c63fc0e2866213230345616c4e55df051eddcdd1"
+  },
+  "lavender_patch": {
+    "role": "plant",
+    "variant": 42,
+    "sha256": "db40cd0a0ded0103c880d264b9e61defd98c91b0a54db60434b4423fa61769c4"
+  },
+  "corn_stalks": {
+    "role": "plant",
+    "variant": 43,
+    "sha256": "d78cc4b743bb1e1246fc7b20713daada0201bb8c82359b73df6241ebdb36cbbd"
+  },
+  "daikon_field": {
+    "role": "plant",
+    "variant": 44,
+    "sha256": "bc0e5a7076634d077bf31a4a569291c0542e5dddcea4fc35acb4c5ebb71a6eb7"
+  },
+  "moss_carpet": {
+    "role": "plant",
+    "variant": 45,
+    "sha256": "139cb428d523b6103eeaa196d8f0e89528cc35cad35031fa678d9de184f5d075"
+  },
+  "ivy_wall": {
+    "role": "plant",
+    "variant": 46,
+    "sha256": "d35625cd4a494753dc6dd1d1381efeffb6dfcc888df37206310a4ab985c31135"
+  },
+  "giant_fern_clump": {
+    "role": "plant",
+    "variant": 47,
+    "sha256": "5fcd6f26b507aad213a2c9d4f00acfcfbf5b0ee20167fa09513b4dc9ff39fdf9"
+  },
+  "cave_mouth_cliff": {
+    "role": "cliff",
+    "variant": 5,
+    "sha256": "4f2564c7dc28003215ed635f1f9135c8538f0005bc7037feaf170baf77cf38b0"
+  },
+  "chalk_sea_cliff": {
+    "role": "cliff",
+    "variant": 6,
+    "sha256": "b3b582ef23fe3a751c85dccb93352500740e9d12bb11ed9a9e2ca8614dabfab5"
+  },
+  "basalt_column_cliff": {
+    "role": "cliff",
+    "variant": 7,
+    "sha256": "106f4cebf464f58f7773e0295a4fa391b4cef887c38b450efbb2ce3bc94eb268"
+  },
+  "volcano_slope": {
+    "role": "cliff",
+    "variant": 8,
+    "sha256": "a4c79a7007bfa39a23cc99d4321bf32c48b44be3b073cc9735e42a3ed3182fc8",
+    "previousHashes": [
+      "5b62a5acc67fb19e1c2f7080f05706354fc4f327cdb43826d2bd6dc205002af6"
+    ]
+  },
+  "jointed_slab_rock": {
+    "role": "rock",
+    "variant": 19,
+    "sha256": "26207f7d36b384f2713388a616724f0f62bad407d5801cf9d6c50c422396ec8f"
+  },
+  "stalactite_column": {
+    "role": "rock",
+    "variant": 20,
+    "sha256": "e74670439713e25e944e07548d4c99eab06cacb3c7ca91a367b0838c788f3198"
+  },
+  "stone_cairn": {
+    "role": "rock",
+    "variant": 21,
+    "sha256": "1e3be6321ad2d24d7d726c7c2d0b10e9accce8d1e9d3623e664b4c9387db7a36"
+  },
+  "garden_stone_trio": {
+    "role": "rock",
+    "variant": 22,
+    "sha256": "ac20dfe719259b796974a027d63edb98a6989414c139595d3ac0d86076006246"
+  },
+  "glacial_erratic": {
+    "role": "rock",
+    "variant": 23,
+    "sha256": "62593eddab6d0a79fbf5a7b835316271123b3432d921120c7101997e55d5dc4e"
+  },
+  "hydraulic_excavator": {
+    "role": "vehicle",
+    "variant": 22,
+    "sha256": "45264a1d6c321ffad5df7d41f5fda6b837d7b0e7cbe33e160eff69b6e9d3d07d"
+  },
+  "dump_truck": {
+    "role": "vehicle",
+    "variant": 23,
+    "sha256": "e093ebd79a177b3620ba97fbf92c9b36762bad767ff98156a0d690ef2645c729"
+  },
+  "fire_engine": {
+    "role": "vehicle",
+    "variant": 24,
+    "sha256": "af0a53f4a71c766c4ac43816311e8b218846e39404aab06a7dbb6da90b8aee04"
+  },
+  "taxi_cab": {
+    "role": "vehicle",
+    "variant": 25,
+    "sha256": "a066dc73807bfe0761b395b8a0a4b64d930f25dd364157c8ccfc4b31e7bf066a"
+  },
+  "hot_air_balloon": {
+    "role": "vehicle",
+    "variant": 26,
+    "sha256": "d4714c2b20aba6dfbeaf7005826aac5b67ae69bef6271b32715eaf0a612e9aaf"
+  },
+  "steam_locomotive": {
+    "role": "vehicle",
+    "variant": 27,
+    "sha256": "ab547d4da1bb3489ac8a3a9f7042999392b475feb011e95b059d00c845366b6b"
+  },
+  "mini_submarine": {
+    "role": "vehicle",
+    "variant": 28,
+    "sha256": "366a3828aff5c68926b8b75729c69dcef97e7ee5b37ebb61388d65f2e78f3b02"
+  },
+  "sailing_yacht": {
+    "role": "vehicle",
+    "variant": 29,
+    "sha256": "9e89d615d45e7fcce1d74cb6a7eb6fec7a25615abb300b647dc6f3d2a67bf456"
+  },
+  "horse_wagon": {
+    "role": "vehicle",
+    "variant": 30,
+    "sha256": "2dfbd187280151ebcd12c2f65ea63ab43855dc57bb2b1fb1a8ad8ae3af6c0999"
+  },
+  "wrecked_car": {
+    "role": "cover",
+    "variant": 16,
+    "sha256": "62ad6e4b2595c78cbf28c6e85f5410556b85383cef6e3638059bf336969a9afb"
+  },
+  "crate_stack": {
+    "role": "cover",
+    "variant": 17,
+    "sha256": "397441cc5fb2cdd500028104ce2b0a11de4a9a1074b46c26672676d5a7c77c35"
+  },
+  "earth_rampart": {
+    "role": "cover",
+    "variant": 18,
+    "sha256": "505f08b6ed79387e6973dd7be09d2f6c46ad5a68589f82577c7e08691107fe9c"
+  },
+  "stone_defense_wall": {
+    "role": "barrier",
+    "variant": 9,
+    "sha256": "f099c3cdbfccd11c8808e23bb7b9fae7295482d5e7e7993be2846e26df640163"
+  },
+  "stone_defense_wall_corner": {
+    "role": "barrier",
+    "variant": 10,
+    "sha256": "6788b1dc11916fde23513c6247772f0c78f2611c7924d293e35ca7ae3255cdfd"
+  },
+  "razor_wire_fence": {
+    "role": "barrier",
+    "variant": 11,
+    "sha256": "bdef548def415254139dce9db785b25e00ffd5a64548194d8e4cd0779191352d"
+  },
+  "ruined_lighthouse": {
+    "role": "landmark",
+    "variant": 15,
+    "sha256": "97312510b5be56834a6c2a2e47eece590c1d1e12b6ccc7ccd87f5be9a97fd2f3"
+  },
+  "stone_bell_tower": {
+    "role": "landmark",
+    "variant": 16,
+    "sha256": "ddd3d8f85e37678b8e645f685735c1edf84d72fdbd0976f80cd4b29e28d99a02"
+  },
+  "bulb_water_tower": {
+    "role": "landmark",
+    "variant": 17,
+    "sha256": "3b2f11d3d9a4dfb5970f6c50f7818ae3ea2020518520055e520fad28f0b0d529"
+  },
+  "gothic_spire": {
+    "role": "landmark",
+    "variant": 18,
+    "sha256": "b4e51b280ab9ea2bf7d120f3a8c0e329ee7d841c4b06ac14101fad5dbbcbc8aa"
+  },
+  "great_torii": {
+    "role": "landmark",
+    "variant": 19,
+    "sha256": "cf8272be1e044cac37367e14c824a6ff28adda02a548a039b1a23d174817d2d9"
+  },
+  "observation_tower": {
+    "role": "landmark",
+    "variant": 20,
+    "sha256": "0099ea3be7ebf96169b96b2de0339ddcf1524f1e72693d53e824f7985a68a29a"
+  },
+  "desert_pyramid": {
+    "role": "landmark",
+    "variant": 21,
+    "sha256": "9725f54e18db2e10dbb295b902e2d72332855f3312710afd2d493509a8b05951"
+  },
+  "colossal_seated_king": {
+    "role": "landmark",
+    "variant": 22,
+    "sha256": "299db07f88cc9ef712e006cfc8da5113c2846f252633378bb5475fe6865732e3"
+  },
+  "kitchen_island": {
+    "role": "prop",
+    "variant": 105,
+    "sha256": "1804d185ae5916ec023fe86af99382d1595eb3959a84b83a4840b0e1c71025f0"
+  },
+  "dish_drying_rack": {
+    "role": "prop",
+    "variant": 106,
+    "sha256": "34d3650ec1741a4e9e9427386a8bbbefc38585d971cbbdca4b76e00b9b19ebdf"
+  },
+  "stock_pot_set": {
+    "role": "prop",
+    "variant": 107,
+    "sha256": "464d837fac8bae60efed57dd57fc1ff7cb7808f04296939ea308d20c4d5daad9"
+  },
+  "glass_door_hutch": {
+    "role": "prop",
+    "variant": 108,
+    "sha256": "70ac93afd8ca64c88ff58dbb8cfcac3847d5ac4dce9e3de695368be25b68443a"
+  },
+  "hanging_pan_rail": {
+    "role": "prop",
+    "variant": 109,
+    "sha256": "383ff488612629e665630489c9326a734743fff8e99b2147f60dbbff24ee7b5f"
+  },
+  "grocery_shelf": {
+    "role": "prop",
+    "variant": 110,
+    "sha256": "754f56fec4478efb6ec0fdf1c25053f02e73e96a15c669f8f4e9deb292344e0c"
+  },
+  "cash_register_counter": {
+    "role": "prop",
+    "variant": 111,
+    "sha256": "2b314a06fec5c47656f14b4daf9ad3bb75149bc93c0b28638cff47fa0cf13b5d"
+  },
+  "produce_display": {
+    "role": "prop",
+    "variant": 112,
+    "sha256": "2cc2c0a2db791111245934fe658af004eaaed08d1e5d3bc7a4dc546f5fe77be1"
+  },
+  "shopping_cart": {
+    "role": "prop",
+    "variant": 113,
+    "sha256": "b32107f7f30897b54e7024ce1d6730e665dbe38767e2b190445605c1336bdfd4"
+  },
+  "garment_rack": {
+    "role": "prop",
+    "variant": 114,
+    "sha256": "619688d3a9e9740023241eeaa704713c455ae5e0a47b63aa5c90b6019b452173"
+  },
+  "vise_workbench": {
+    "role": "prop",
+    "variant": 115,
+    "sha256": "0deacdf3801e87affd9365ce2b8d68b7fbfb6bad29fc1da93e6d2e17873e1db1"
+  },
+  "blacksmith_forge": {
+    "role": "prop",
+    "variant": 116,
+    "sha256": "a9ced2e8263690f101925548235c3479a6781dca292597ef327da21a6707aade"
+  },
+  "potter_wheel": {
+    "role": "prop",
+    "variant": 117,
+    "sha256": "eb007acc481b34bdb19752c3c1c1c538610680f0d8d5ce1c6ae542dd043432ba"
+  },
+  "hand_loom": {
+    "role": "prop",
+    "variant": 118,
+    "sha256": "419958839f8005cc5c2300ffffd443f9ca464fc6650d200d6b610303901e334b"
+  },
+  "hospital_bed": {
+    "role": "prop",
+    "variant": 119,
+    "sha256": "68e7d45d265d991507d1610790912fcf6c131ba4687efab27deaeecae7e0e9f7"
+  },
+  "iv_drip_stand": {
+    "role": "prop",
+    "variant": 120,
+    "sha256": "626e8bda22f44abf74340cd549f5c83e2565b0046cc178ec9dccd62cdb8d91e4"
+  },
+  "medical_scanner": {
+    "role": "prop",
+    "variant": 121,
+    "sha256": "2fd4c79a671664353578c4b889bd95ee5796ea34edddecedf6ef3f5e536efed7"
+  },
+  "medicine_trolley": {
+    "role": "prop",
+    "variant": 122,
+    "sha256": "8c84c99eca08d532e5a024fcd3c9bdbfc18c24f43c04d9b64e147c38cca350c3"
+  },
+  "school_desk_chair": {
+    "role": "prop",
+    "variant": 123,
+    "sha256": "3be72598400df77da94eb21dbadd6a2902095defb1b29c86be4180ee9d4c7379"
+  },
+  "classroom_blackboard": {
+    "role": "prop",
+    "variant": 124,
+    "sha256": "7e683cd5740d88f109ca1e13d5c67d73ba904ca7ccf4c102f07675a488c07eab"
+  },
+  "desk_globe": {
+    "role": "prop",
+    "variant": 125,
+    "sha256": "3680d9de034f24664822091ca35ccb756b6c152a0c447b55bfaf268943e2f55f"
+  },
+  "wheelbarrow": {
+    "role": "prop",
+    "variant": 126,
+    "sha256": "24ba2d6664d862439a94f1c68b9e1b3a5c6a30d1b10ed7e8092e10e49639da48"
+  },
+  "round_hay_bales": {
+    "role": "prop",
+    "variant": 127,
+    "sha256": "ff165da50637bba165c47080d2f81b408fac7d750fadbabead4283bdfe9bf285"
+  },
+  "hand_water_pump": {
+    "role": "prop",
+    "variant": 128,
+    "sha256": "26f032bfd1d5394031620ffd352daee351c8d9a45de12f654c80fa471e48da16"
+  },
+  "scarecrow": {
+    "role": "prop",
+    "variant": 129,
+    "sha256": "3244d702454af9a14e76e43708e10a68bb4f888d9e184d7119c072dae722cacc"
+  },
+  "red_toolbox": {
+    "role": "prop",
+    "variant": 130,
+    "sha256": "1389d43137d6091f8164cd7ff0f35d4bb503bd74b9c1f399a5f0b10124e9fd3a"
+  },
+  "step_ladder": {
+    "role": "prop",
+    "variant": 131,
+    "sha256": "5fc2709299c69f637add6f01fa694062a1b9ec8a93c40dc4d2916e3a77aae955"
+  },
+  "sawhorse_planks": {
+    "role": "prop",
+    "variant": 132,
+    "sha256": "49c66d5922d22a7b73c5e4e3aff7108fa6950e570382be05dc7c19343b3914bd"
+  },
+  "drum_kit": {
+    "role": "prop",
+    "variant": 133,
+    "sha256": "9768db23d53aeeb670b24c2618b2c2db34f7c7d6baef1716fd65a1e5ac760305"
+  },
+  "concert_harp": {
+    "role": "prop",
+    "variant": 134,
+    "sha256": "e61060f8c78bc69e077a2832106b327b3baaeb6308cfb6404d813a0125ebcd76"
+  },
+  "taiko_drum": {
+    "role": "prop",
+    "variant": 135,
+    "sha256": "161af3f203ab80cd6b0282080a84d0b95841d3ee6469d627fe6adff17a1c4754"
+  },
+  "rocking_horse": {
+    "role": "prop",
+    "variant": 136,
+    "sha256": "26c761986f64a1700e5f6d41b2a720e3a56abd3fa58969c7cdb6aef65cd32a87"
+  },
+  "toy_block_pile": {
+    "role": "prop",
+    "variant": 137,
+    "sha256": "a219908c0d67500a61362b72bf31871d52da4e56d762a2a8212aaf49caa6462e"
+  },
+  "toy_train_set": {
+    "role": "prop",
+    "variant": 138,
+    "sha256": "8adb72156f7c3c5eca44e361c36beb0b99d696a82df8addcc34e66093e07921a"
+  },
+  "portable_shrine": {
+    "role": "prop",
+    "variant": 139,
+    "sha256": "d1ca1d2c96435bdb70c09ba9ab93404d228c68f24b5ae89053b2f25866130294"
+  },
+  "lantern_string": {
+    "role": "prop",
+    "variant": 140,
+    "sha256": "0eb09b16f69282c17a0ffb044904725abf04fde2a10a796b04f797d1db110fa9"
+  },
+  "festival_food_stall": {
+    "role": "prop",
+    "variant": 141,
+    "sha256": "e909877e2ef909c63dd276c04ba3cbb24e563e57b506c9398f70e5cdc087bd26"
+  },
+  "goldfish_scoop_pool": {
+    "role": "prop",
+    "variant": 142,
+    "sha256": "8668f3d925b3ebe85286c1ee98c78767fef720b9bf42b09e0c3aed1bb20d5ba3"
+  },
+  "crystal_pedestal": {
+    "role": "prop",
+    "variant": 143,
+    "sha256": "4e4385cbe29b7d1905700c239676c22d263a587a7db2d0d629b9257f477c79aa"
+  },
+  "treasure_chest": {
+    "role": "prop",
+    "variant": 144,
+    "sha256": "339c671247e7237e3b57ac8226a8fe2036c6d61df207b9982f7a19b8cea5e6fe"
+  },
+  "witch_cauldron": {
+    "role": "prop",
+    "variant": 145,
+    "sha256": "288344f25f753ba5813315e0af0ade1a0ad97fed8a12363cb5f0ae84fb434ba1"
+  },
+  "rune_circle_slab": {
+    "role": "prop",
+    "variant": 146,
+    "sha256": "e045e3de87bfb9c03d29401bbefcd7961bafa9c9e1227a999c942d78da945faa"
+  },
+  "hover_cargo_pod": {
+    "role": "prop",
+    "variant": 147,
+    "sha256": "22f5fbe1a9deca75ef0763b5de324242b009449ed53c976a85780e262f07075b"
+  },
+  "service_robot": {
+    "role": "prop",
+    "variant": 148,
+    "sha256": "2454fd69a7eed3422612c01c310b56e9a015c641b2203c213b2e44334609d9c8"
+  },
+  "teleporter_pad": {
+    "role": "prop",
+    "variant": 149,
+    "sha256": "9a5f11cdd042696f0bd4ed3095d4b6da5930ddbb7f54605fafe5346eb2fcb3e3"
+  },
+  "energy_core_reactor": {
+    "role": "prop",
+    "variant": 150,
+    "sha256": "92b151c444513894ed9342adec62d32ea0b20b4e708322b0e32b41e2447c2c89"
+  },
+  "playground_slide": {
+    "role": "prop",
+    "variant": 151,
+    "sha256": "98ab46714bc086776fd1e93c16b8e72108f7ebcdfee8069b2c8ce27d25f8471c"
+  },
+  "swing_set": {
+    "role": "prop",
+    "variant": 152,
+    "sha256": "a887af8ec919db3261e34876894e2f9a784560aff5a3010cc3b42e48d3cd057b"
+  },
+  "backrest_park_bench": {
+    "role": "prop",
+    "variant": 153,
+    "sha256": "83264a9bf70658ecaf066df64aaff68fa2ee1a77c98e5645b3317ea03c8df058"
+  },
+  "bus_stop_shelter": {
+    "role": "prop",
+    "variant": 154,
+    "sha256": "2c70fb34a29f24c60f92ded424b1351d63bb1d42994bee8cb436378a61ef63ab"
+  },
+  "bicycle_rack": {
+    "role": "prop",
+    "variant": 155,
+    "sha256": "d4966c20e58d1001d1a36c323fcda6d973d40cbaa1524c03f6080ee51e3b1e8d"
+  },
+  "street_hydrant": {
+    "role": "prop",
+    "variant": 156,
+    "sha256": "e5240f99b422fa21ee3378e4202dc5f33efb290cb873a86901017d093707f893"
+  },
+  "traffic_signal": {
+    "role": "prop",
+    "variant": 157,
+    "sha256": "f2e1ab4c8e6eabdbeb3b684f3069f4bcfaaf40e8e952599facc91823f9c2acab"
+  },
+  "bonsai_on_stand": {
+    "role": "prop",
+    "variant": 158,
+    "sha256": "1fd1f8521789cb275236e610d4439eb9d3be89f71573767e99b63391ef95e2ed"
+  },
+  "tall_foliage_plant": {
+    "role": "prop",
+    "variant": 159,
+    "sha256": "e505d9838e5dfabbc45633b56511d512338ab52cb0f3a849fcfedfdd6d195ce8"
+  },
+  "a_frame_signboard": {
+    "role": "paper",
+    "variant": 4,
+    "sha256": "6f046a32e89f99bdd82fc67b0eb560b836d78dee2453eab40e496601223d770f"
+  },
+  "direction_signpost": {
+    "role": "paper",
+    "variant": 5,
+    "sha256": "7686f864a6a2b87f83c87030b802decf58a25b3bfec8104fc3fc4adbbe7936c7"
+  },
+  "notice_board": {
+    "role": "paper",
+    "variant": 6,
+    "sha256": "d025f97a6081239f205115e7f28eb96333254755220cf3521c1409507978a9e3"
+  },
+  "nobori_flags": {
+    "role": "paper",
+    "variant": 7,
+    "sha256": "bb4b57a1cfb1744e808e1a9acc90683351420f156ba49e75a8645173ae7556bf"
+  },
+  "banner_between_poles": {
+    "role": "paper",
+    "variant": 8,
+    "sha256": "e97d271a8afcf4737545660daf4a039fc5376f5c01fc3b86f44ec5bbc71ce402"
+  },
+  "bracket_shop_sign": {
+    "role": "paper",
+    "variant": 9,
+    "sha256": "fd40f08c020be45554b00caae61bdc7e246e0d9a93999d0c8248b36b0a105dde"
+  },
+  "tourist_map_board": {
+    "role": "paper",
+    "variant": 10,
+    "sha256": "1c1686121ba65e212c0f5009055c4c0c28fa24796087b93c8c9b7c9e0eb7213a"
+  },
+  "stone_gun_tower": {
+    "role": "tower",
+    "variant": 7,
+    "sha256": "d25f6932fc1d943c5ee8c0a20d40ed53925c2c27000a28b2fb11a67974b20bdd"
+  },
+  "sumi_yagura": {
+    "role": "tower",
+    "variant": 8,
+    "sha256": "79a6f64fdcf063f86e7b9699b4df8b3322dc690a0eade0623940bdc4abe3e9a7"
+  },
+  "fire_lookout_tower": {
+    "role": "tower",
+    "variant": 9,
+    "sha256": "75701ee9373a2a62e7ec770e9ac0764abb0e1d1f16271d9f51b6e238840fd2d4"
+  },
+  "beacon_tower": {
+    "role": "tower",
+    "variant": 10,
+    "sha256": "3058341420efb752bd8a76657c3e1c437a7f048fbfa9cdbda1764b25683bb3be"
+  },
+  "wooden_tank_tower": {
+    "role": "tower",
+    "variant": 11,
+    "sha256": "fe46987ba229ea2cd68fe3cb60e7f074b91f9b65b9ba610ff1abada14c6e3e1f"
+  },
+  "white_clock_turret": {
+    "role": "tower",
+    "variant": 12,
+    "sha256": "20094ebbc6d4976bbde11cd7c48d9612e0d9a121bcb33f5897ef99a598c49cfa"
+  },
+  "dogwood": {
+    "role": "tree",
+    "variant": 48,
+    "sha256": "618b67b4d9a821962b98f49a7c89366b250dcf563ee180bbdd692b2e97eea534"
+  },
+  "baobab": {
+    "role": "tree",
+    "variant": 49,
+    "sha256": "4cef32df77f581c2d8537bf474d97375a95b1555e536c68582b6fc9e7e55244b"
+  },
+  "metasequoia": {
+    "role": "tree",
+    "variant": 50,
+    "sha256": "ba4ec748aa8cf05d3a27e5ecbb98ba468759cd5e68f21cdfa36c50d039a55a03"
+  },
+  "eucalyptus": {
+    "role": "tree",
+    "variant": 51,
+    "sha256": "b5fbf47d32817b0113653bb8577d7398df87681a4e225c0e61bc03a993801b62"
+  },
+  "hyacinth_bed": {
+    "role": "plant",
+    "variant": 48,
+    "sha256": "7763b5d17af0ed94740b0fe7845e278a5c2e868850b63ac289825b1a5f4e3287"
+  },
+  "pampas_grass": {
+    "role": "plant",
+    "variant": 49,
+    "sha256": "59557efd644cd4b3ae49e3b8853227089bb0a774215395b564156e0386260b86"
+  },
+  "hydrangea_shrub": {
+    "role": "plant",
+    "variant": 50,
+    "sha256": "98ef9c5b8589cead686ad7c56dcd215959844bad62304954eb105b8c8ca5de85"
+  },
+  "rice_stubble": {
+    "role": "plant",
+    "variant": 51,
+    "sha256": "36baa50e722bfba91396b988e78707030fce72c2efb83ee8761bb01d64774ab3"
+  },
+  "cabbage_patch": {
+    "role": "plant",
+    "variant": 52,
+    "sha256": "df23d49f70c9a887d97568ff081583ef97be9a80ab5ff24437cf5f6b49fa2622"
+  },
+  "dandelion_patch": {
+    "role": "plant",
+    "variant": 53,
+    "sha256": "7f6bf59e0bea48873f7583f606a392dc6d9f017a2cbb5f0b6318f9b3c25c6ec6"
+  },
+  "iris_marsh": {
+    "role": "plant",
+    "variant": 54,
+    "sha256": "d66e83b44e896f5f43219414c419efe83c87a6e912d8bd724205445d89315a7b"
+  },
+  "rose_shrub": {
+    "role": "plant",
+    "variant": 55,
+    "sha256": "708b27fabd8e76f1aa6195cee0593e9f890d631fb70652547877353b7a9217a2"
+  },
+  "topiary_trio": {
+    "role": "plant",
+    "variant": 56,
+    "sha256": "a12b72ee106fde2e8d721c84ca33771cfcee00dc9b72a16da674bccdad9f00d9"
+  },
+  "tea_rows": {
+    "role": "plant",
+    "variant": 57,
+    "sha256": "4488b62ccabc5b7305d53d380630e4b6e61076714a195c6120ec1fc3a00b59a7"
+  },
+  "pumpkin_patch": {
+    "role": "plant",
+    "variant": 58,
+    "sha256": "f04c96506460f7448a0a44c1e4b5d78074d503df806fed4d2e3242a5feaa871b"
+  },
+  "tomato_trellis": {
+    "role": "plant",
+    "variant": 59,
+    "sha256": "b2234c540596cc0ca2ab08f0172996b1b0e6ff5d37b2baa860a2ebb0bb3b78b1"
+  },
+  "strawberry_bed": {
+    "role": "plant",
+    "variant": 60,
+    "sha256": "3cdb321195e6528a494ecec0cb3a7d9aea0866348f7b38e27ab6ce48a9ae3178"
+  },
+  "poppy_field": {
+    "role": "plant",
+    "variant": 61,
+    "sha256": "c23528af4a4f56c02f7a8b6b855b81a032a3d7e74c661fabb3dd0d45976bef67"
+  },
+  "sasa_thicket": {
+    "role": "plant",
+    "variant": 62,
+    "sha256": "c0217507d9e6281c2d5f30e4c166bfd45866c6747dfd348fa37e0eab17e1ffc0"
+  },
+  "agave_plant": {
+    "role": "plant",
+    "variant": 63,
+    "sha256": "8a449c131c8085f3381b75803657b66d811cf6bbe781001e8ce39dc9ad04e8b7"
+  },
+  "prickly_pear": {
+    "role": "plant",
+    "variant": 64,
+    "sha256": "2ef16a935e0ab96b55985e6cb02973b458583d1b78f1ff1f8842e51524c8b1c3"
+  },
+  "water_lily_pond": {
+    "role": "plant",
+    "variant": 65,
+    "sha256": "10206948a4ad284b57bde1356dfcbdac55498097c1c869d0eb3c72c74d51876d"
+  },
+  "fairy_ring": {
+    "role": "plant",
+    "variant": 66,
+    "sha256": "024db30b8991b80de42b47e3a7b004e4a7e5c7dfa20918a0c101f18a99c56c81"
+  },
+  "hasagake_rack": {
+    "role": "plant",
+    "variant": 67,
+    "sha256": "a9fa72c686c16c96ae652ed5a1dc2731d4c7ad874e2328083dd63e831e4287d7"
+  },
+  "mosque": {
+    "role": "building",
+    "variant": 46,
+    "sha256": "36077bdb912132bde273878f09b9a80fec5316e28eb0a1dfdcb180e4dc3a0847"
+  },
+  "department_store": {
+    "role": "building",
+    "variant": 47,
+    "sha256": "8eb34b3dc3ef56f837cd0ae212232c7700325e2a5f32458231003101550b227f"
+  },
+  "chemical_plant": {
+    "role": "building",
+    "variant": 48,
+    "sha256": "451fb686713a82ac8a1151ea1973c4b46ae5b75b298f2566789b14b5883b7cd7"
+  },
+  "barn": {
+    "role": "building",
+    "variant": 49,
+    "sha256": "4f98c6baa747cb4beef021c901fcf504e12c58369d1cb48b510bfb51efc4d0d9"
+  },
+  "sento": {
+    "role": "building",
+    "variant": 50,
+    "sha256": "aaabb159d2cdae3ae961ab5ac410a898212a466a2524cd49338efcdb18487723"
+  },
+  "aquarium": {
+    "role": "building",
+    "variant": 51,
+    "sha256": "40a4e4465a6444a1cf2dc3c15365b1027677c30d103627416ef28fe5b7ba8586"
+  },
+  "bakery": {
+    "role": "building",
+    "variant": 52,
+    "sha256": "89c7c57aec98b965695dbdae6812f2a2fbdac3ccca44b1c7f99b496ae4d2c64d"
+  },
+  "dango_tea_house": {
+    "role": "building",
+    "variant": 53,
+    "sha256": "de7449ffd8abcd5519611e120b5f9c06db70c8921be753dde19752699fa8e218"
+  },
+  "observatory": {
+    "role": "building",
+    "variant": 54,
+    "sha256": "7e168b660129cb9a5332372a61f3459ad7a3520ec22d62aa5d4d1db99f0252e4"
+  },
+  "greenhouse": {
+    "role": "building",
+    "variant": 55,
+    "sha256": "07ddf3dd248029a7c9e57841eb8d126e84c03885310c18e6db4218a6f6f26f9f"
+  },
+  "mushroom_house": {
+    "role": "building",
+    "variant": 56,
+    "sha256": "69d9e7667fc0eac682ae0b875698c6c043935bf1c2aa11835509b224f1486c91"
+  },
+  "yurt": {
+    "role": "building",
+    "variant": 57,
+    "sha256": "9befafd2318b3543b658ddbc043ad6783de6f58715144c09a7b9bdf9974a3b65"
+  },
+  "wood_palisade": {
+    "role": "barrier",
+    "variant": 12,
+    "sha256": "8d7d16335199a4534ff38e544da7754d49c01d957041b05a46c2a6f9b0e670b7"
+  },
+  "bamboo_fence": {
+    "role": "barrier",
+    "variant": 13,
+    "sha256": "b14139b876bfcfec69d1b4efe0d3beaaf872d645573316b0053f20080c65b19c"
+  },
+  "iron_railing": {
+    "role": "barrier",
+    "variant": 14,
+    "sha256": "16aebeaa475d4f5dd51b1f182a28ba2f85937b770e2125080a1e2eea084c2234"
+  },
+  "guardrail": {
+    "role": "barrier",
+    "variant": 15,
+    "sha256": "25cdeebf03335f77a22fed296033ed1dc644aa1a0532ed56fcbdb39274e33d74"
+  },
+  "stone_chain_posts": {
+    "role": "barrier",
+    "variant": 16,
+    "sha256": "ed7ec07fde57600b7748d6dd635def5e95c1781d02726da6358ada332305a132"
+  },
+  "trench_section": {
+    "role": "cover",
+    "variant": 19,
+    "sha256": "9cf78a37d45ab9e215b2fd26fc41337e703d4f30ed63c62e43bd1ebdca32d005"
+  },
+  "czech_hedgehog": {
+    "role": "cover",
+    "variant": 20,
+    "sha256": "7996d64448b25cb5b5219c006f4f0bfaf88fe014ef234bca80169227d54615bc"
+  },
+  "gabion_wall": {
+    "role": "cover",
+    "variant": 21,
+    "sha256": "619d1bf50b089b8016b29c3d030994e129411e25afe1113fe0e7f888680678ae"
+  },
+  "oil_drum_wall": {
+    "role": "cover",
+    "variant": 22,
+    "sha256": "ec39f5fe1f795ef2db0a92e0db6bd649f2665c12ee70bc0a562e379e3a20bac8"
+  },
+  "table_barricade": {
+    "role": "cover",
+    "variant": 23,
+    "sha256": "54c76aa9354bed466a548d9e998b6fc822464505295e993611907768648d4b5a"
+  },
+  "waterfall_cliff": {
+    "role": "cliff",
+    "variant": 9,
+    "sha256": "8d67ced5f0580a2e539da8e3516b7302323b9145fe9ccd3b7740eedc85b31f01"
+  },
+  "sea_cave_cliff": {
+    "role": "cliff",
+    "variant": 10,
+    "sha256": "0a559ad738d1972b601e3d01ab7a5ba77c5aa5ce376c03f18007d87412684c74"
+  },
+  "terraced_cliff": {
+    "role": "cliff",
+    "variant": 11,
+    "sha256": "a061adb06ee6cdf7fc279eae85f8dd097b224cbb5f1824afe384dfa97c220597"
+  },
+  "red_mesa": {
+    "role": "cliff",
+    "variant": 12,
+    "sha256": "64560615aa119118086687bc11f3c4fd497140a23731cfb6d05361fd097bcf6b"
+  },
+  "split_boulder": {
+    "role": "rock",
+    "variant": 24,
+    "sha256": "d35dc5758f94c4e69cf793d7533862f298c4e118db746bd2f22d4ce29d13268d"
+  },
+  "petroglyph_rock": {
+    "role": "rock",
+    "variant": 25,
+    "sha256": "7fe4448c41d38048889516af053324246cab928734dacc99e3d441419aa616cc"
+  },
+  "hot_spring_rocks": {
+    "role": "rock",
+    "variant": 26,
+    "sha256": "c50dde890f4f50aefce89c9ca1afa5fdf8dc39226df10503f4b397ee3f40c3b4"
+  },
+  "mushroom_rock": {
+    "role": "rock",
+    "variant": 27,
+    "sha256": "a21eb5de5ac323a242537c3bb450b420c34e033337e08428bb5533a62c4f48cd"
+  },
+  "kamado_stove": {
+    "role": "prop",
+    "variant": 160,
+    "sha256": "9a9ad3fb98ab570743035b59c70c2f255806eebb9504533bf7ff9b33507524e3"
+  },
+  "sewing_machine": {
+    "role": "prop",
+    "variant": 161,
+    "sha256": "a69b95b75318455e40d2f859827cd235f82d6dffe1d15076c19907b31fd6ef2b"
+  },
+  "metal_lathe": {
+    "role": "prop",
+    "variant": 162,
+    "sha256": "2e7ba56c7c935b0ae842a1df75974bbb828d67c86d253dea3d937239825fbe2d"
+  },
+  "wheelchair": {
+    "role": "prop",
+    "variant": 163,
+    "sha256": "53624aecb3171f8af676e3ce6aeaad45a9d557c628db9678a9e468c9de6f00bb"
+  },
+  "stretcher": {
+    "role": "prop",
+    "variant": 164,
+    "sha256": "bfe4c960f450c04a10dea68b7751b937c1b6cac1019b7f131a983d39f385d6da"
+  },
+  "microscope": {
+    "role": "prop",
+    "variant": 165,
+    "sha256": "bcbc1226f76b001e715bbb2e5c702324fc2ad15c442826a1990a4d397a84754c"
+  },
+  "stone_mill": {
+    "role": "prop",
+    "variant": 166,
+    "sha256": "1d15d2c2e48e2e827f79a7454b3d675fbf181172d82c0a3754ab83b246925d85"
+  },
+  "beehive_boxes": {
+    "role": "prop",
+    "variant": 167,
+    "sha256": "12552770ba61e09899cf789e71bbe13c824b72c04de5dcc22667a2518624355c"
+  },
+  "koto": {
+    "role": "prop",
+    "variant": 168,
+    "sha256": "a6c4f804c40568355aba8a92420cc614a4f395f0862a807ed2572989bef8c284"
+  },
+  "pipe_organ": {
+    "role": "prop",
+    "variant": 169,
+    "sha256": "ac1e6065796c6f72b99739755d025b3d68bffb68e0f6f1e4e16933216e863949"
+  },
+  "bon_odori_yagura": {
+    "role": "prop",
+    "variant": 170,
+    "sha256": "f1956746824559df38ff12444fd859adcea1b58b6c96f74f9d0a6e8762244f62"
+  },
+  "alchemy_table": {
+    "role": "prop",
+    "variant": 171,
+    "sha256": "c18280bb64355ef20f74cba8e269102ab1210111271b75728be2155c0940c87a"
+  },
+  "dragon_statue": {
+    "role": "prop",
+    "variant": 172,
+    "sha256": "2f171792f23fa947bc6915fbe57bbf7bf1deec25de47c5cd974789a2235c3cda"
+  },
+  "space_suit_stand": {
+    "role": "prop",
+    "variant": 173,
+    "sha256": "4601478a8d886b3c0fdb80b7385c724d89c7b384f9bd5e1882e15ec4de8a50ed"
+  },
+  "cryo_pod": {
+    "role": "prop",
+    "variant": 174,
+    "sha256": "ac05d5b7a6fc2261cd7ac2c281c1ddaa3f5e5b8d62f7b9296fa622eef03f3919"
+  },
+  "phone_booth": {
+    "role": "prop",
+    "variant": 175,
+    "sha256": "b4caac36260d8e86b995d4bf114382bd9741ee30262d6d38fb2db2bd442d5dc5"
+  },
+  "ticket_gate": {
+    "role": "prop",
+    "variant": 176,
+    "sha256": "80aba93880e4937e732dd99240247830334c3a341a0a005c7b7bf92604187976"
+  },
+  "andon": {
+    "role": "prop",
+    "variant": 177,
+    "sha256": "dca167143afd14780649b6650f22acb3f9d4fa06c0c5e62877500b96ffd4ef7a"
+  },
+  "chandelier": {
+    "role": "prop",
+    "variant": 178,
+    "sha256": "0b491b17a711754bcaaa73cbffe7c2bef16301762fb6dcb24f171b52e18da1a1"
+  },
+  "gas_lamp": {
+    "role": "prop",
+    "variant": 179,
+    "sha256": "cf82c3ceba9b2c29c3cf2185a1bad25b1dc77b15c9a0b0aa557e9e0b2dc5f782"
+  },
+  "violin_stand": {
+    "role": "prop",
+    "variant": 180,
+    "sha256": "872873119c665871c339e39f88af33fa4d917bfc26db0472081c85db11bdc13f"
+  },
+  "marimba": {
+    "role": "prop",
+    "variant": 181,
+    "sha256": "56b6fba1b9c0de42007e7389ca94c2dcf8a2fc0237d6a32ada10ae3a0bc8224a"
+  },
+  "shamisen_stand": {
+    "role": "prop",
+    "variant": 182,
+    "sha256": "f8915e9830f08c523295f785a22810e7afc10b0d4f569c91b1eb4c415a3448ff"
+  },
+  "acoustic_guitar": {
+    "role": "prop",
+    "variant": 183,
+    "sha256": "ec0e8bce72e32f40c9f842ffbd297a977ae5dfdf221f89544585cd5f530678de"
+  },
+  "stone_pizza_oven": {
+    "role": "prop",
+    "variant": 184,
+    "sha256": "b1f417a406c5910ab5bdbca0440e754e05c9eb7a1ef523e8add31277497bf50b"
+  },
+  "commercial_range": {
+    "role": "prop",
+    "variant": 185,
+    "sha256": "0b437dea7011eda100aacdb765b6eb9dda2c0710c02220e497d3588bff85afb1"
+  },
+  "steel_prep_table": {
+    "role": "prop",
+    "variant": 186,
+    "sha256": "2732c01b1f2f320edfa77cb5b17909b1112f58f2ac720706131aee4e59625e67"
+  },
+  "wok_stove": {
+    "role": "prop",
+    "variant": 187,
+    "sha256": "b72b3f656ec6e29b831b3abc4a5598f0043d4918746e9033ae9956b3d6e957db"
+  },
+  "spinning_wheel": {
+    "role": "prop",
+    "variant": 188,
+    "sha256": "26994be8fb302b86163504ea74ec29762fe9147380ce4dac31b65908d22f36da"
+  },
+  "printing_press": {
+    "role": "prop",
+    "variant": 189,
+    "sha256": "88b1e8358429ae849322a938d903d0b26cc01cc8a20e0b85bab854bc2cb5cb09"
+  },
+  "glass_furnace": {
+    "role": "prop",
+    "variant": 190,
+    "sha256": "a8e6cd44538c46d40cf917f67b34c18fed262c5121d75b79b1b44d5cb5a613f6"
+  },
+  "cobbler_bench": {
+    "role": "prop",
+    "variant": 191,
+    "sha256": "029cced1a0ede7f4c7f7616fb0f77f5c96d133dc291e3b9c6328a060e755bc48"
+  },
+  "dental_chair": {
+    "role": "prop",
+    "variant": 192,
+    "sha256": "ff5db306374346c29b9d527d2f923f395f5e8faeb2575d97b35903a9499f0774"
+  },
+  "exam_table": {
+    "role": "prop",
+    "variant": 193,
+    "sha256": "dbfae22288bbde1fd84743b5884cb56bccb8e4784bbe8cd6c727272bddeed1f2"
+  },
+  "medicine_cabinet": {
+    "role": "prop",
+    "variant": 194,
+    "sha256": "4b691c3861ac09c5196c9127b6b43acff6342ba954d775669da6a02eec64e666"
+  },
+  "skeleton_model": {
+    "role": "prop",
+    "variant": 195,
+    "sha256": "45a9d529865d9feacd8becf1c8e4ab1031cdbd105e195d242778fe66a7f9d384"
+  },
+  "vaulting_box": {
+    "role": "prop",
+    "variant": 196,
+    "sha256": "53bb7ec24a8daad63f7769d4e8fbe534733112d021bd721cd0b1b87fc151383b"
+  },
+  "shoe_lockers": {
+    "role": "prop",
+    "variant": 197,
+    "sha256": "bdce866978dc7f229232465cebfac0858cf0d94141bec84286ccf25f74fe491d"
+  },
+  "barber_chair": {
+    "role": "prop",
+    "variant": 198,
+    "sha256": "3110ad2d32034a817c5ec244cc47f9e0033474b88b911272fe615f6e73a8a2ef"
+  },
+  "capsule_toy_machines": {
+    "role": "prop",
+    "variant": 199,
+    "sha256": "114af7beeca8148825def23165ef719a979fa0f8678a2f7a2dd439645682329a"
+  },
+  "flower_stand": {
+    "role": "prop",
+    "variant": 200,
+    "sha256": "82e68c290319da04803446e00815179c73058371f9c7a6a4ca00da780301674f"
+  },
+  "water_wheel": {
+    "role": "prop",
+    "variant": 201,
+    "sha256": "91b6ffcc6185790455e622ce94eded6072724b92d96aefa23ce536b85e03b0b6"
+  },
+  "plow": {
+    "role": "prop",
+    "variant": 202,
+    "sha256": "a2a9e4de3a79a6e1f1e01072cbc272fcdae736cea28e4f504872581f4779f9a0"
+  },
+  "milk_churns": {
+    "role": "prop",
+    "variant": 203,
+    "sha256": "72a167b253072b96f51c242d60a5d893ebfd1b074a135f37475f6b3cbb09b99c"
+  },
+  "drill_press": {
+    "role": "prop",
+    "variant": 204,
+    "sha256": "88dd6d63e9cc2059f4b7bf71680ec8507abe2eb2bdb004b18036fb8db3658e4c"
+  },
+  "welding_cart": {
+    "role": "prop",
+    "variant": 205,
+    "sha256": "2902fcaec7631dae9d4ae5ce2914ad0d7edf2105047fe43cbf0ea516d47702e3"
+  },
+  "ramen_yatai": {
+    "role": "prop",
+    "variant": 206,
+    "sha256": "9f71257ed8a8bba970de4bea4d6cf9f95907ca993ad2225ec0c4f1a72e1240b5"
+  },
+  "kadomatsu": {
+    "role": "prop",
+    "variant": 207,
+    "sha256": "f1f1aa65ec66af8d5a2a9d24eba8e625005cd63bd8c0c9aa1ec2186318c7e634"
+  },
+  "wind_chime_stand": {
+    "role": "prop",
+    "variant": 208,
+    "sha256": "2f9ea2175f409491fddb0dbcc89edc053726b2780f0df535bc44053321c78220"
+  },
+  "staff_stand": {
+    "role": "prop",
+    "variant": 209,
+    "sha256": "65ac0089d478cd88f323c5eb133b7e199ecb0368306dc6a78beb37b82b7b689d"
+  },
+  "armor_stand": {
+    "role": "prop",
+    "variant": 210,
+    "sha256": "ff0a0785ebfa938b2275811a97aa7d1ba858a41f082d566f117f00d7e5008a30"
+  },
+  "sword_in_stone": {
+    "role": "prop",
+    "variant": 211,
+    "sha256": "1963342895c0ef081c3420c3390caa051acaf99fc5d82845bf4dea39c7dcb26e"
+  },
+  "pilot_seat": {
+    "role": "prop",
+    "variant": 212,
+    "sha256": "27ba1d5526ca605067a0cd26081b76db7dbe7ebe29742b789ec7a235c1d53324"
+  },
+  "holo_map_table": {
+    "role": "prop",
+    "variant": 213,
+    "sha256": "59a263120e031296d36e363c3e59eb8825987b48f50c95084eb1d313e2d34960"
+  },
+  "robot_charging_pod": {
+    "role": "prop",
+    "variant": 214,
+    "sha256": "de6a8135eee09cf656d07edbfbe0f05d1da35b4636a9f0121e7ff8c3af7f4f1a"
+  },
+  "drinking_fountain": {
+    "role": "prop",
+    "variant": 215,
+    "sha256": "8a791ffb714c83c27fa8799bc0842c573da2c8b99c68ca981a0891163763cc83"
+  },
+  "seesaw": {
+    "role": "prop",
+    "variant": 216,
+    "sha256": "cff8c96309b984e4f6041a80f389aa6e392429757318453758106b4fb1b5431e"
+  },
+  "ev_charger": {
+    "role": "prop",
+    "variant": 217,
+    "sha256": "8ae722ab83b9eab82c92321aff015d929dfbd0d4a5498885e92a2e0452604668"
+  },
+  "stage_spotlight_stand": {
+    "role": "prop",
+    "variant": 218,
+    "sha256": "8fff9af5849d69059482232ec1bc917ffdc1cf03f45cfc97d6aeb483386e8c7f"
+  },
+  "wall_candle_sconce": {
+    "role": "prop",
+    "variant": 219,
+    "sha256": "2f56b9827d0d6d32c1b5aee31b669aecef8f6ad5ba30331f4b523d898ef40b1c"
+  },
+  "garden_path_lamp": {
+    "role": "prop",
+    "variant": 220,
+    "sha256": "97c18ec31b2fbae8509cf56563574a6234e4da59623e636f519f3967c32e7ae2"
+  },
+  "town_hall": {
+    "role": "building",
+    "variant": 58,
+    "sha256": "b759985f56f686b986d460f2aea08a6c3b34a998a5213cc63919e589ff381c0d"
+  },
+  "horse_stable": {
+    "role": "building",
+    "variant": 59,
+    "sha256": "843a1e54587ee53aae2cb90a86d18f7a718520ff598807dba6b359f50c9b9eab"
+  },
+  "small_cinema": {
+    "role": "building",
+    "variant": 60,
+    "sha256": "cc6b9a31f7404825c9d27d6f3c592e13c507a78e1d422b20906bdf1c0466ddb1"
+  },
+  "negi_rows": {
+    "role": "plant",
+    "variant": 68,
+    "sha256": "50263084438754b70335f6981afd51ccbbb65a996908aad6725832b14d78ae63"
+  },
+  "herb_garden": {
+    "role": "plant",
+    "variant": 69,
+    "sha256": "6d8999ab656bfca4fb187dfe4324161f998e303b6683b05bfa6481252e7fb977"
+  },
+  "grape_arbor": {
+    "role": "plant",
+    "variant": 70,
+    "sha256": "d6033d8ef0720c3c8f32a0a98151b8ea35be02fe39f11e691a6c2407efeafa82"
+  },
+  "geode_rock": {
+    "role": "rock",
+    "variant": 28,
+    "sha256": "0324153daf2aa08c90bcf289002e91fdc210b148b8593870a8dae2681972f0a9"
+  },
+  "menhir_stones": {
+    "role": "rock",
+    "variant": 29,
+    "sha256": "793af48dc58fdccd260b42324461fcd76bb4b02d4b3d730f0dde462c918812fc"
+  },
+  "tide_pool_rocks": {
+    "role": "rock",
+    "variant": 30,
+    "sha256": "85b106bac1575dd2313d921f56fb414c23b494bc440a0f46ed27cded4906d720"
+  },
+  "pallet_stack_wall": {
+    "role": "cover",
+    "variant": 24,
+    "sha256": "5d8f39c60eea9190bb54fc68e6ae566b8dda5e97e2af936ede341e839924eaec"
+  },
+  "corrugated_sheet_wall": {
+    "role": "cover",
+    "variant": 25,
+    "sha256": "7c7de25dd820ca5ff6c1640f5003d26c2148da9549475069d6f869cdcc4418bb"
+  },
+  "bike_repair_stand": {
+    "role": "prop",
+    "variant": 221,
+    "sha256": "71cb195d4367aee7ade36e9ce487490a1812ccbcc21825821f935ae0c66dba9f"
+  },
+  "tool_pegboard": {
+    "role": "prop",
+    "variant": 222,
+    "sha256": "caf27499c565fb72bb621e6197d8f04018d0c92f7f38b6f599bad1cb78bd5a68"
+  },
+  "parts_bin_shelf": {
+    "role": "prop",
+    "variant": 223,
+    "sha256": "5fb224ff314f7b833c9a21e4ec6e06a0f0de70da423140aa824f98964c62c8de"
+  },
+  "floor_pump": {
+    "role": "prop",
+    "variant": 224,
+    "sha256": "69acaa63cca139b24c0628d6a4e015fdd71a5e716223d10081dcda769ca4af62"
+  },
+  "tire_rack": {
+    "role": "prop",
+    "variant": 225,
+    "sha256": "ec0e268b1dbc05c41c639fe41472eae1097c5345e304caa99cfd34a6b6205c59"
+  },
+  "iced_fish_counter": {
+    "role": "prop",
+    "variant": 226,
+    "sha256": "0374f8554e1d49720476e25a428d3f085bfe7902151125afeb591aea572491cc"
+  },
+  "hanging_scale": {
+    "role": "prop",
+    "variant": 227,
+    "sha256": "994a83d6c1d747cb1757a3ebe383a8006f50492e7a2064f3a6dee5cbd2ed6ad7"
+  },
+  "foam_ice_boxes": {
+    "role": "prop",
+    "variant": 228,
+    "sha256": "1e72cdde80d0086a6013e51d9bbbd65a6ca096bfeaa07cb198a530c534cc1ff9"
+  },
+  "auction_block": {
+    "role": "prop",
+    "variant": 229,
+    "sha256": "3acd32eda1acbeb8bfcc1573c9f109a5f74bab090c1bb4a0daef645bb8348d7c"
+  },
+  "bread_display_shelf": {
+    "role": "prop",
+    "variant": 230,
+    "sha256": "e26ef6e09422f1c38455b60d7407d506335ef187b392696b0a42ae933f602f10"
+  },
+  "bread_basket_table": {
+    "role": "prop",
+    "variant": 231,
+    "sha256": "b63b5f3c90075a25fa25f9ffc1538fea67cb3f14a188085b9aad372690f3e43c"
+  },
+  "glass_bread_case": {
+    "role": "prop",
+    "variant": 232,
+    "sha256": "1e2c84215a6bcb6fcd7c52b4cfde9f1962b9964b02facc13103c67b49029f881"
+  },
+  "garden_gazebo": {
+    "role": "prop",
+    "variant": 233,
+    "sha256": "6e28f2f043ce7955083eeaa8965ff9320579d856ffcf218d26e4d36d8d749ae3"
+  },
+  "pottery_kiln": {
+    "role": "prop",
+    "variant": 234,
+    "sha256": "e27efb82c1dcad9cfa156cd692816189f9d0669dcfd925b7bfe4f9be36dff7f4"
+  },
+  "greenware_shelf": {
+    "role": "prop",
+    "variant": 235,
+    "sha256": "16ec20c60b6e54a64af15497fafbf6636184b7d0015cded5c46966685f53b761"
+  },
+  "parking_bays": {
+    "role": "prop",
+    "variant": 236,
+    "sha256": "a0614eb0bae940b916cfe6d3b882af52ec82fc4b8cbd6cb45b9c3d0b8db3cae0",
+    "previousHashes": [
+      "bda023bc16818f7fff1b5c357d7f6af51d5f70b9439f0a4e72a04bf4e47dc7ae"
+    ]
+  },
+  "gate_post": {
+    "role": "prop",
+    "variant": 237,
+    "sha256": "f47619ddbb40f1d2e2b7fc3e1e7d4b58e12dfe8136a52ea61739e5cf1bde9c84"
+  },
+  "bus_stop_sign": {
+    "role": "prop",
+    "variant": 238,
+    "sha256": "72dc40838ba4a23bc1d3bab387b25ffb260bb06b5902f44927db82a6ba40071b"
+  },
+  "direction_sign": {
+    "role": "prop",
+    "variant": 239,
+    "sha256": "46f68e366ca8fbd4169fb5b394a89dd51aca54c35a76a5a1da7d79a859157678"
+  },
+  "bookshop_bookcase": {
+    "role": "prop",
+    "variant": 240,
+    "sha256": "a06271ab73bc8b63db5f4530cb168c9c33443638d426a0e5caa3b31407f8679f"
+  },
+  "bookshop_display_table": {
+    "role": "prop",
+    "variant": 241,
+    "sha256": "3376a6654827b4e0ce0092f9089ad3269e5b1ad88a3ea11d3abf07296de8c2e0"
+  },
+  "bookshop_counter": {
+    "role": "prop",
+    "variant": 242,
+    "sha256": "1a09e1325d93bb17a3008b09f5ee39d1990a452b0c52ffae5a381a72d23608b3"
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_1",
+          "__generated_terrain"
+        ],
+        "detail": "幅64m、奥行64mの地形が構築され、崖と崖上に登る道が正しく配置されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain",
+          "tree_left_1",
+          "tree_right_1",
+          "rock_left_1",
+          "rock_right_1"
+        ],
+        "detail": "「崖のある景色」というテーマに沿って自然な起伏や崖、木や岩などが配置され景観が構築されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "低地から崖上の平地へ向けて一本の道が適切に通されています。"
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "画像や地形データに基づき、階段の要素が地形の中に反映されています。"
+      }
+    ],
+    "omissions": []
+  }
+]

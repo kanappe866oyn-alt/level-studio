@@ -1,0 +1,45 @@
+[
+  {
+    "checks": [
+      {
+        "index": 0,
+        "passed": true,
+        "objectIds": [
+          "ground_base",
+          "__generated_terrain"
+        ],
+        "detail": "幅64m奥行64mの自然公園が作成され、地形と雰囲気が適切に再現されています。"
+      },
+      {
+        "index": 1,
+        "passed": true,
+        "objectIds": [
+          "__generated_terrain"
+        ],
+        "detail": "起伏のある地形が構築され、その中に歩ける道が一本通されています。"
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "objectIds": [],
+        "detail": "建物類は一切配置されておらず、要件を満たしています。"
+      },
+      {
+        "index": 3,
+        "passed": false,
+        "objectIds": [],
+        "detail": "参考画像に見られる川の要素が、最終配置の地形および道筋に反映されていません。"
+      },
+      {
+        "index": 4,
+        "passed": false,
+        "objectIds": [],
+        "detail": "参考画像にある橋や階段などのエリア間を結ぶ構造物が最終配置に含まれていません。"
+      }
+    ],
+    "omissions": [
+      "川の表現",
+      "橋や階段の表現"
+    ]
+  }
+]

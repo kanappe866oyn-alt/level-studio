@@ -1,0 +1,426 @@
+{
+  "brief": {
+    "imageObservations": [
+      "中央に石造りの階段がある",
+      "階段の両脇に柱状の構造物がある",
+      "奥に岩壁のような土地や木が見える",
+      "手前には木製のベンチのようなプロップが置かれている"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "幅48m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "48",
+        "evidence": "奥行48m"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "橋は不要"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "幅48m、奥行48mの休憩地点を作る",
+        "source": "request",
+        "evidence": "幅48m、奥行48mの休憩地点を作る。"
+      },
+      {
+        "description": "岩壁と階段の広場というテーマを反映した景観にする",
+        "source": "theme",
+        "evidence": "岩壁と階段の広場"
+      },
+      {
+        "description": "橋や建物を置かない開放的な休憩スペースを構成する",
+        "source": "request",
+        "evidence": "橋は不要。建物は不要。"
+      }
+    ],
+    "spatialStrategy": "48m四方の広大な敷地に対し、中央付近に岩壁を配置して背景のスケール感を演出し、手前から高台へ上るための階段と広場を構築する。周囲には岩や木を配置して自然な休憩地点の雰囲気を高めつつ、橋や建物は一切配置せずにオープンスペースを保つ。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        48,
+        48
+      ],
+      "spatial_plan": "地面サイズ48x48を基準とする。中央に高さ3mの岩壁（landform）を配置し、その手前に広場（platform）と階段（climb）を設ける。階段の両脇に対象的な柱状のpropや灯りを置き、周囲の景観として岩や木を適度に配置して自然な休憩地点を演出する。橋と建物はルール通り配置しない。",
+      "overall_intent": "岩壁と階段を主役とした静かな休憩地点を表現し、指定された寸法と条件を正確に満たす自由制作の空間を作る。",
+      "key_decisions": [
+        {
+          "object_id": "ground",
+          "reason": "48m四方のベース領域を指定通り構築"
+        },
+        {
+          "object_id": "main_cliff",
+          "reason": "岩壁と階段の広場というテーマに沿った背景の岩山を表現"
+        },
+        {
+          "object_id": "main_stairs",
+          "reason": "手前の低地から上方の広場へ繋がる動線を確保"
+        }
+      ],
+      "tradeoffs": [
+        "建物や橋を排除し、代わりに岩壁と階段の立体感で景観の単調さを防いだ"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground",
+        "name": "地面",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          48,
+          1,
+          48
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3b5323",
+        "material": 0
+      },
+      {
+        "id": "main_cliff",
+        "name": "背景の岩壁",
+        "type": "box",
+        "role": "landform",
+        "pos": [
+          0,
+          4,
+          -14
+        ],
+        "size": [
+          36,
+          8,
+          10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#6e6e6e",
+        "color2": "#4f4f4f",
+        "supportId": "__generated_terrain",
+        "terrainProfile": {
+          "seed": 42,
+          "relief": 4,
+          "edgeRoughness": 0.5
+        }
+      },
+      {
+        "id": "upper_plaza",
+        "name": "上段の広場",
+        "type": "box",
+        "role": "platform",
+        "pos": [
+          0,
+          3,
+          -4
+        ],
+        "size": [
+          20,
+          0.6,
+          12
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8c8c8c",
+        "supportId": "__generated_terrain",
+        "surfaceY": 3.3
+      },
+      {
+        "id": "main_stairs",
+        "name": "中央の階段",
+        "type": "box",
+        "role": "climb",
+        "pos": [
+          0,
+          1.5,
+          3
+        ],
+        "size": [
+          4,
+          3,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#9e9e9e",
+        "supportId": "__generated_terrain",
+        "variant": 1
+      },
+      {
+        "id": "pillar_left",
+        "name": "左の装飾柱",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          -4,
+          1,
+          5
+        ],
+        "size": [
+          1.2,
+          2,
+          1.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#5c4033",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "pillar_right",
+        "name": "右の装飾柱",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          4,
+          1,
+          5
+        ],
+        "size": [
+          1.2,
+          2,
+          1.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#5c4033",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rest_bench_1",
+        "name": "休憩用ベンチ左",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          -1.5,
+          0.3,
+          10
+        ],
+        "size": [
+          2,
+          0.4,
+          0.8
+        ],
+        "rot": [
+          0,
+          0.2,
+          0
+        ],
+        "color": "#8b5a2b",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "rest_bench_2",
+        "name": "休憩用ベンチ右",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          1.5,
+          0.3,
+          10
+        ],
+        "size": [
+          2,
+          0.4,
+          0.8
+        ],
+        "rot": [
+          0,
+          -0.2,
+          0
+        ],
+        "color": "#8b5a2b",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "scenery_rock_1",
+        "name": "装飾岩左",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          -12,
+          0.8,
+          -6
+        ],
+        "size": [
+          3.5,
+          2.5,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#737373",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "scenery_rock_2",
+        "name": "装飾岩右",
+        "type": "sphere",
+        "role": "rock",
+        "pos": [
+          12,
+          1,
+          -5
+        ],
+        "size": [
+          4,
+          3,
+          4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#737373",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "scenery_tree_1",
+        "name": "装飾樹木",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -14,
+          2.5,
+          2
+        ],
+        "size": [
+          3.5,
+          5,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#2e8b57",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7023",
+      "hills": [
+        {
+          "x": -16,
+          "z": -12,
+          "radius": 14,
+          "rise": 4
+        },
+        {
+          "x": 16,
+          "z": -12,
+          "radius": 14,
+          "rise": 4.5
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 8,
+          "points": [
+            {
+              "x": -10,
+              "z": -16,
+              "rise": 5
+            },
+            {
+              "x": 0,
+              "z": -18,
+              "rise": 6
+            },
+            {
+              "x": 10,
+              "z": -16,
+              "rise": 5
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": -4,
+          "width": 20,
+          "depth": 12,
+          "height": 3
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 12,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 3,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -4,
+              "height": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

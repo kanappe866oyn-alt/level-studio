@@ -1,0 +1,143 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64m。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      },
+      {
+        "kind": "padElevation",
+        "role": "landform",
+        "targetRole": "landform",
+        "comparison": "exact",
+        "value": "5",
+        "evidence": "山の手前の高さ5mの小さな峠の平場"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高い連続した山並みがあり、南から山へ登る曲がりくねった道が続く",
+        "source": "request",
+        "evidence": "北側に高い連続した山並みがあり、南から山へ登る曲がりくねった道が続く。"
+      },
+      {
+        "description": "道は山の手前の高さ5mの小さな峠の平場で終わる",
+        "source": "request",
+        "evidence": "道は山の手前の高さ5mの小さな峠の平場で終わる。"
+      },
+      {
+        "description": "建物は不要",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "北側(-Z方向)に連続する高い山並みをridgesでダイナミックに配置し、南側(+Z方向)のスタート地点からその山の手前の高さ5mの峠の平場へ向かって、pathsを使って蛇行する曲がりくねった坂道を構築する。建物は配置せず、自然の山道景観を重視する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面64x64mの中央を基準に、北側(-Z)に高さ10mの連続した山並み(ridges)を配置し、南側(+Z)からその山に向かって蛇行する道(paths)を通す。道の終点である北側手前(-Z=10付近)に高さ5mの小さな峠の平場(pads)を設ける。建物は一切配置しない。",
+      "overall_intent": "北側の雄大な山並みと、南からそこへ至る自然な曲がりくねった登山道を表現する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "北側の山並みと南からの登山道を滑らかにつなぐため。"
+        }
+      ],
+      "tradeoffs": [
+        "戦闘設備や建物を一切置かず、テーマである「山道」の景観と動線に特化した。"
+      ]
+    },
+    "objects": [],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a6b41",
+      "hills": [],
+      "ridges": [
+        {
+          "radius": 18,
+          "points": [
+            {
+              "x": -25,
+              "z": -25,
+              "rise": 10
+            },
+            {
+              "x": 0,
+              "z": -28,
+              "rise": 12
+            },
+            {
+              "x": 25,
+              "z": -25,
+              "rise": 10
+            }
+          ]
+        }
+      ],
+      "pads": [
+        {
+          "x": 0,
+          "z": 10,
+          "width": 8,
+          "depth": 8,
+          "height": 5
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": -10,
+              "z": 20,
+              "height": 1.5
+            },
+            {
+              "x": 10,
+              "z": 10,
+              "height": 3
+            },
+            {
+              "x": 0,
+              "z": 10,
+              "height": 5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

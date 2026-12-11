@@ -1,0 +1,350 @@
+{
+  "brief": {
+    "imageObservations": [
+      "画像には、低い地面から階段で上部に続く崖のような地形が見られます。",
+      "階段の両側には低い壁または崖の側面があります。",
+      "まばらな植生（草、針葉樹）が配置されています。",
+      "地面には2本の小さな木製の丸太が置かれています。",
+      "石の柱が1本立っています。",
+      "背景の右側には木製のフェンスが見えます。",
+      "全体的に自然でやや荒々しい風景の雰囲気です。"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "奥行64mの地形を作る"
+      },
+      {
+        "kind": "count",
+        "role": "path",
+        "targetRole": "path",
+        "comparison": "atLeast",
+        "value": "1",
+        "evidence": "道を一本通す"
+      },
+      {
+        "kind": "above",
+        "role": "path",
+        "targetRole": "cliff",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "崖の上に登れる道を一本通す"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の崖の雰囲気を参考に、崖のある景色を表現する。",
+        "source": "image",
+        "evidence": "添付画像の崖の雰囲気を参考に"
+      },
+      {
+        "description": "崖の上に登れる一本の道を提供する。",
+        "source": "request",
+        "evidence": "崖の上に登れる道を一本通す"
+      },
+      {
+        "description": "建物は配置しない。",
+        "source": "request",
+        "evidence": "建物は不要"
+      },
+      {
+        "description": "崖のある景色をテーマとする。",
+        "source": "theme",
+        "evidence": "崖のある景色"
+      }
+    ],
+    "spatialStrategy": "64m x 64mの広大な地面を基盤とし、その中央付近に大きな崖を配置して、ステージを低地と高地に二分する。低地はスタート地点として機能し、高地は目標地点または景観を楽しむ場所とする。低地から高地へは、画像に見られるような階段状の道（path）を一本設けて接続する。この道は、プレイヤーが崖を登るための主要な動線となる。建物は配置せず、自然な景観と崖の雰囲気を最大限に活かす配置とする。崖の周囲には、画像に見られるような植生や岩を配置し、自然な雰囲気を強調する。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面は64x64mとする。中央付近に幅40m、奥行30m、高さ6mのlandform（崖）を配置し、その上面を標高6mの平場とする。このlandformは、地面の中心(0,0,0)からやや奥(-Z方向)に配置する。低地（標高0m）から高地（標高6m）へ登るための道として、landformの前面中央に幅4mのpathを配置する。pathは低地の(0,0,-10)から始まり、landformの上面(0,6,5)まで緩やかに上昇させる。pathの勾配は1/3以下を維持する。低地にはspawn地点を配置し、高地にはgoal地点を配置する。その他、画像に見られるような装飾的なprop（柱、丸太、フェンス）を低地と高地に散りばめる。",
+      "overall_intent": "ユーザーの要求に基づき、64x64mの広大なフィールドに、画像のような雰囲気の崖と、その上へ続く一本の道を配置した自然景観ステージを構築する。建物は配置せず、崖の存在感を際立たせる。",
+      "key_decisions": [
+        {
+          "object_id": "cliff_landform",
+          "reason": "ユーザーの「崖の雰囲気」と「崖の上に登れる道」の要求を満たすため、ステージの中心的な地形として配置した。幅64m、奥行64mの地面に対して、視覚的なインパクトと移動の目的を与えるために、ある程度の大きさを持たせた。"
+        },
+        {
+          "object_id": "path_to_cliff",
+          "reason": "「崖の上に登れる道を一本通す」というユーザーの明確な要求を満たすため、低地と高地を接続する唯一の経路として配置した。歩行専用のテストプレイ要件に合わせ、緩やかな勾配のpathとした。"
+        },
+        {
+          "object_id": "ground_main",
+          "reason": "ユーザーの指定通り、幅64m、奥行64mのステージ基盤として配置した。他のオブジェクトの配置基準となる。"
+        },
+        {
+          "object_id": "spawn_point",
+          "reason": "プレイヤーがステージを開始する地点として、低地の平坦な場所に配置した。"
+        },
+        {
+          "object_id": "goal_point",
+          "reason": "プレイヤーが到達すべき目標地点として、崖の上の高地に配置した。これにより、pathを登る目的が明確になる。"
+        },
+        {
+          "object_id": "pillar_prop",
+          "reason": "参考画像に見られる要素を取り入れ、景観のアクセントとして低地に配置した。"
+        },
+        {
+          "object_id": "logs_prop",
+          "reason": "参考画像に見られる要素を取り入れ、自然な雰囲気を演出するために低地に配置した。"
+        },
+        {
+          "object_id": "fence_prop",
+          "reason": "参考画像に見られる要素を取り入れ、背景のアクセントとして高地の端に配置した。"
+        }
+      ],
+      "tradeoffs": [
+        "画像では階段が急勾配に見えるが、歩行専用のテストプレイ要件と、ジャンプに頼らない経路確保のため、pathは緩やかな勾配とした。これにより、画像通りの急峻な印象はやや薄れる可能性がある。",
+        "「崖の雰囲気」を再現するため、landformの形状や色を調整したが、画像に具体的な数値指定がないため、解釈に幅を持たせた。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_main",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          64,
+          1,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#6B8E23"
+      },
+      {
+        "id": "cliff_landform",
+        "name": "Cliff Landform",
+        "type": "box",
+        "role": "landform",
+        "pos": [
+          0,
+          3,
+          5
+        ],
+        "size": [
+          40,
+          6,
+          30
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8B4513",
+        "color2": "#A0522D",
+        "terrainProfile": {
+          "seed": 123,
+          "relief": 0.5,
+          "edgeRoughness": 0.2
+        }
+      },
+      {
+        "id": "spawn_point",
+        "name": "Spawn Point",
+        "type": "sphere",
+        "role": "spawn",
+        "pos": [
+          0,
+          0.5,
+          -25
+        ],
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#00FF00",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "goal_point",
+        "name": "Goal Point",
+        "type": "sphere",
+        "role": "goal",
+        "pos": [
+          0,
+          6.5,
+          15
+        ],
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#FFD700",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "pillar_prop",
+        "name": "Stone Pillar",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          -10,
+          1.5,
+          -15
+        ],
+        "size": [
+          1.5,
+          3,
+          1.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#808080",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "logs_prop",
+        "name": "Wooden Logs",
+        "type": "cylinder",
+        "role": "prop",
+        "pos": [
+          5,
+          0.25,
+          -18
+        ],
+        "size": [
+          0.5,
+          2,
+          0.5
+        ],
+        "rot": [
+          0,
+          1.57,
+          0
+        ],
+        "color": "#8B4513",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "fence_prop",
+        "name": "Wooden Fence",
+        "type": "box",
+        "role": "prop",
+        "pos": [
+          18,
+          6.5,
+          10
+        ],
+        "size": [
+          10,
+          1,
+          0.2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8B4513",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#7CFC00",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": -25,
+          "width": 10,
+          "depth": 10,
+          "height": 0
+        },
+        {
+          "x": 0,
+          "z": 15,
+          "width": 20,
+          "depth": 20,
+          "height": 6
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": -20,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": -10,
+              "height": 1.5
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "height": 3
+            },
+            {
+              "x": 0,
+              "z": 10,
+              "height": 4.5
+            },
+            {
+              "x": 0,
+              "z": 15,
+              "height": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

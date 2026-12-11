@@ -1,0 +1,190 @@
+{
+  "brief": {
+    "imageObservations": [],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m、奥行56m"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "56",
+        "evidence": "幅56m、奥行56m"
+      },
+      {
+        "kind": "count",
+        "role": "bridge",
+        "targetRole": "bridge",
+        "comparison": "exact",
+        "value": "1",
+        "evidence": "橋を1本かける"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "北側に高い岩山(岩壁)を並べる",
+        "source": "request",
+        "evidence": "北側に高い岩山(岩壁)を並べ"
+      },
+      {
+        "description": "中央を東西に川が流れ、橋を1本かける",
+        "source": "request",
+        "evidence": "中央を東西に川が流れ、橋を1本かける。"
+      },
+      {
+        "description": "南側は平らな広場にし、広場から橋まで歩ける道を通す",
+        "source": "request",
+        "evidence": "南側は平らな広場にし、広場から橋まで歩ける道を通す。"
+      }
+    ],
+    "spatialStrategy": "幅56m奥行56mの地面を配置し、北側に岩山（formations）を配置。中央に東西方向の川（rivers）を通し、その中央付近に橋（bridge）を架ける。南側を広場とし、広場から橋へ至る道（paths）を通す。建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        56,
+        56
+      ],
+      "spatial_plan": "地面サイズ56x56を基準とする。北側(-Z付近)に岩山をformationsで配置し、中央(Z=0付近)を東西に貫く川をriversで配置する。川の中央付近に南北を繋ぐ橋(bridge)を1本配置する。南側(+Z付近)を平らな広場とし、広場から橋へと接続する道(paths)を通す。",
+      "overall_intent": "ユーザーの指示に基づき、北側の岩山、中央の川と橋、南側の広場と道を備えた自然豊かな景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "ground_base",
+          "reason": "指定された56x56mの地面を確保"
+        },
+        {
+          "object_id": "river_main",
+          "reason": "中央を東西に流れる川を再現"
+        },
+        {
+          "object_id": "bridge_main",
+          "reason": "川を渡るための橋を1本配置"
+        }
+      ],
+      "tradeoffs": [
+        "建物不要の指示に従い、構造物を排除して自然景観に特化した。"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "Ground",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -0.5,
+          0
+        ],
+        "size": [
+          56,
+          1,
+          56
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#334433"
+      },
+      {
+        "id": "bridge_main",
+        "name": "Bridge",
+        "type": "box",
+        "role": "bridge",
+        "pos": [
+          0,
+          0.5,
+          0
+        ],
+        "size": [
+          4,
+          0.4,
+          10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c59",
+      "hills": [],
+      "ridges": [],
+      "pads": [
+        {
+          "x": 0,
+          "z": 16,
+          "width": 30,
+          "depth": 20,
+          "height": 0
+        }
+      ],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": 0,
+              "z": 16,
+              "height": 0
+            },
+            {
+              "x": 0,
+              "z": 5,
+              "height": 0
+            }
+          ]
+        }
+      ],
+      "rivers": [
+        {
+          "width": 8,
+          "points": [
+            {
+              "x": -28,
+              "z": 0
+            },
+            {
+              "x": 28,
+              "z": 0
+            }
+          ]
+        }
+      ],
+      "terraces": [],
+      "formations": [
+        {
+          "x": 0,
+          "z": -24,
+          "count": 6,
+          "height": 12,
+          "spread": 40
+        }
+      ]
+    }
+  }
+}

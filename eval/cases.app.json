@@ -1,0 +1,20 @@
+[
+  {
+    "id": "app_park",
+    "theme": "自然公園",
+    "buildings": false,
+    "request": "幅64m、奥行64mの自然公園。起伏のある地形に歩ける道を一本通す。建物は不要。"
+  },
+  {
+    "id": "app_valley",
+    "theme": "谷と尾根",
+    "buildings": false,
+    "request": "幅64m、奥行64m。中央に東西へ延びる谷があり、谷底を歩ける道が通る。谷の両側は連続した尾根。建物は不要。"
+  },
+  {
+    "id": "app_park__app",
+    "theme": "自然公園",
+    "buildings": false,
+    "request": "幅64m、奥行64mの自然公園。起伏のある地形に歩ける道を一本通す。建物は不要。"
+  }
+]

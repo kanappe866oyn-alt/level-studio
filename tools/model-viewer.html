@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>viewer</title>
+<style>html,body{margin:0;height:100%;background:#cfd8e0;font:12px sans-serif}#info{position:fixed;left:8px;top:8px;background:#fffc;padding:4px 8px;border-radius:4px}</style></head>
+<body><div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search),ids=(q.get('ids')||'').split(',').filter(Boolean),yaw=Number(q.get('yaw')||.6),pitch=Number(q.get('pitch')||.35),dir=q.get('dir')||'output/original-models',zoom=Number(q.get('zoom')||1);
+const W=Number(q.get("w"))||innerWidth||1000,H=Number(q.get("h"))||innerHeight||700;const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.setClearColor(0xcfd8e0);document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x667788,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(6,10,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40});scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x8a9a78,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const loader=new GLTFLoader();let x=0;const boxes=[];const info=[];
+for(const id of ids){const gltf=await loader.loadAsync(`/${dir}/${id}.glb`);gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});const b=new THREE.Box3().setFromObject(gltf.scene);const s=b.getSize(new THREE.Vector3());gltf.scene.position.x=x+s.x/2;x+=s.x+0.6;scene.add(gltf.scene);boxes.push(new THREE.Box3().setFromObject(gltf.scene));info.push(id+' '+s.toArray().map(v=>v.toFixed(2)).join('x'));}
+document.getElementById('info').textContent=info.join(' | ');
+const all=boxes.reduce((a,b)=>a.union(b),new THREE.Box3()),c=all.getCenter(new THREE.Vector3()),size=all.getSize(new THREE.Vector3());if(q.has('cy'))c.y=Number(q.get('cy'));
+const cam=new THREE.PerspectiveCamera(35,W/H,.1,300);const r=zoom*Math.max(size.length()/2/Math.sin(THREE.MathUtils.degToRad(17.5))*0.62,size.x/2/Math.tan(THREE.MathUtils.degToRad(17.5))/(W/H)*1.1);
+cam.position.set(c.x+Math.sin(yaw)*Math.cos(pitch)*r,c.y+Math.sin(pitch)*r,c.z+Math.cos(yaw)*Math.cos(pitch)*r);cam.lookAt(c);
+renderer.render(scene,cam);window.__done=true;
+</script></body></html>

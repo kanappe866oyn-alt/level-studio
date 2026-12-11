@@ -1,0 +1,14 @@
+Pictures in this folder (docs chapter 58, 2026-12-01)
+
+MK_BarkNormalTree_Color.jpg, MK_BarkNormalTree_NormalGL.jpg
+  From: Quaternius, Stylized Nature MegaKit (free Standard edition), Textures/Bark_NormalTree.png and
+        Textures/Bark_NormalTree_Normal.png (2048 px PNG), shrunk to 512 px JPEG (quality 88).
+  Page: https://quaternius.com/packs/stylizednaturemegakit.html
+  Licence: CC0 1.0 Universal (public domain). The licence text and the archive's hash are kept in
+           public/licenses/vegetation/ (LICENSE.txt, sources.json); the same archive gave public/tree/16-20 and
+           public/vegetation-lite.
+  sha256 of the source files:
+    Bark_NormalTree.png         f36e94fdd73255347325b998e02a0b2575fdf714b0315bfe5e8ff34bc8e13603
+    Bark_NormalTree_Normal.png  852f6155404b8c39e100e41e26970e02a6a5c81b482d3726618dab28e3ad03a2
+  Used by src/diorama/render/geometry.js (NATURE.bark: tree trunks built from shapes) and render/vegetation.js
+  (finishModelMaterial: the colour-only tree models' bark).

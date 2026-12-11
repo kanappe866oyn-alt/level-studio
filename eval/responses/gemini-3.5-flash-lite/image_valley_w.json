@@ -1,0 +1,264 @@
+{
+  "brief": {
+    "imageObservations": [
+      "自然の地形を模したステージで、中央を川が流れ、橋が架かっている",
+      "起伏のある緑豊かな公園エリアと、北東にある岩山のような崖がある",
+      "木々や小道が配置されており、歩いて回れる自然公園の構成になっている"
+    ],
+    "requirements": [
+      {
+        "kind": "groundWidth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園を作る。"
+      },
+      {
+        "kind": "groundDepth",
+        "role": "ground",
+        "targetRole": "ground",
+        "comparison": "exact",
+        "value": "64",
+        "evidence": "幅64m、奥行64mの自然公園を作る。"
+      },
+      {
+        "kind": "count",
+        "role": "building",
+        "targetRole": "building",
+        "comparison": "exact",
+        "value": "0",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "designGoals": [
+      {
+        "description": "添付画像の地形と雰囲気を参考にした自然公園の制作",
+        "source": "request",
+        "evidence": "添付画像の地形と雰囲気を参考に、幅64m、奥行64mの自然公園を作る。"
+      },
+      {
+        "description": "起伏のある地形に、歩ける道を一本通す",
+        "source": "request",
+        "evidence": "起伏のある地形に、歩ける道を一本通す。"
+      },
+      {
+        "description": "建物は不要で、自然景観を重視した構成にする",
+        "source": "request",
+        "evidence": "建物は不要。"
+      }
+    ],
+    "spatialStrategy": "幅64x奥行64の地面をベースにし、中央を蛇行する川と、起伏のある丘陵地帯をterrainDesignで構築する。自然公園の雰囲気を出すために落ち着いた緑の地表色(#4a7c59)を採用し、起伏の間を縫うように歩行可能な小道(paths)を一本通す。画像に見られるような自然豊かな景観を再現し、建物は配置しない。",
+    "unsupported": []
+  },
+  "stage": {
+    "design_rationale": {
+      "ground_size": [
+        64,
+        64
+      ],
+      "spatial_plan": "地面サイズ64x64を基準とする。中央に川を通すため、ridgesで緩やかな谷を北西から南東へ走らせる。その両側に自然な丘陵地帯をhillsで形成し、全体を繋ぐ一本の小道(paths)を蛇行させながら配置する。建物は不要のためオブジェクトは最小限の装飾(木や岩)に留める。",
+      "overall_intent": "参考画像の自然豊かな公園の雰囲気を再現し、起伏と一本の道、川のある景観を構築する。",
+      "key_decisions": [
+        {
+          "object_id": "__generated_terrain",
+          "reason": "起伏のある自然公園の地形を表現するため、hillsとridgesを用いて立体的な起伏を生成する"
+        }
+      ],
+      "tradeoffs": [
+        "自由制作のため戦闘要素や不要な建物を排除し、景観と歩行のしやすさを最優先した"
+      ]
+    },
+    "objects": [
+      {
+        "id": "ground_base",
+        "name": "地面土台",
+        "type": "box",
+        "role": "ground",
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "size": [
+          64,
+          2,
+          64
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#335533"
+      },
+      {
+        "id": "river_water",
+        "name": "川",
+        "type": "box",
+        "role": "water",
+        "pos": [
+          0,
+          0.1,
+          0
+        ],
+        "size": [
+          6,
+          0.5,
+          64
+        ],
+        "rot": [
+          0,
+          -0.3,
+          0
+        ],
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "park_tree_1",
+        "name": "樹木1",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          -15,
+          2,
+          -15
+        ],
+        "size": [
+          3,
+          6,
+          3
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#2d5a27",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "park_tree_2",
+        "name": "樹木2",
+        "type": "cylinder",
+        "role": "tree",
+        "pos": [
+          18,
+          2,
+          15
+        ],
+        "size": [
+          3.5,
+          7,
+          3.5
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "color": "#2d5a27",
+        "supportId": "__generated_terrain"
+      },
+      {
+        "id": "park_rock_1",
+        "name": "岩1",
+        "type": "box",
+        "role": "rock",
+        "pos": [
+          -18,
+          1,
+          12
+        ],
+        "size": [
+          4,
+          2,
+          3
+        ],
+        "rot": [
+          0,
+          0.5,
+          0
+        ],
+        "color": "#7c7c7c",
+        "supportId": "__generated_terrain"
+      }
+    ],
+    "terrainDesign": {
+      "enabled": true,
+      "baseHeight": 0,
+      "material": "grass",
+      "surfaceColor": "#4a7c59",
+      "hills": [
+        {
+          "x": -20,
+          "z": -15,
+          "radius": 15,
+          "rise": 4
+        },
+        {
+          "x": 20,
+          "z": 15,
+          "radius": 16,
+          "rise": 5
+        },
+        {
+          "x": -18,
+          "z": 18,
+          "radius": 12,
+          "rise": 3
+        }
+      ],
+      "ridges": [
+        {
+          "radius": 8,
+          "points": [
+            {
+              "x": -25,
+              "z": -30,
+              "rise": -2
+            },
+            {
+              "x": 0,
+              "z": 0,
+              "rise": -2.5
+            },
+            {
+              "x": 25,
+              "z": 30,
+              "rise": -2
+            }
+          ]
+        }
+      ],
+      "pads": [],
+      "paths": [
+        {
+          "width": 4,
+          "points": [
+            {
+              "x": -28,
+              "z": 28,
+              "height": 0
+            },
+            {
+              "x": -10,
+              "z": 10,
+              "height": 1
+            },
+            {
+              "x": 10,
+              "z": -10,
+              "height": 1.5
+            },
+            {
+              "x": 28,
+              "z": -28,
+              "height": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

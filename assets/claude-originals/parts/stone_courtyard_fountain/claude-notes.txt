@@ -1,0 +1,3 @@
+【未実行】このコードはClaude Codeの応答として生成されたものであり、実際には実行されていない。そのため stone_courtyard_fountain.glb および manifest.json はまだ書き出されておらず、manifest 内の triangles / materials / size / bounds / sha256 は実行時に計算・記録される実際の値であり、現時点では不明。実行するには Node.js 環境で `node stone_courtyard_fountain.mjs`（または `.js` + package.json の type:module）として起動し、three パッケージがインストールされている必要がある。
+
+【形状設計の概要】17個のメッシュで構成: 2段の円形基壇（darkStoneMat）、主水盤外壁・天端リング・縁トーラス（stoneMat/carvedMat）、水盤内壁・底面（wetStoneMat/DoubleSide でくぼみを表現）、中央台柱ベース・シャフト・支持カラー（carvedMat）、上段皿外壁・天端リング・縁トーラス・内壁・底面（各種）、頂部フィニアル球（carvedMat）。材質4種、三角形数は推定1500〜2500程度（12000以下）。くぼんだ水盤はCylinderGeometry openEnded=true の内壁＋底面ディスクで実現。Y-up / +Z正面 / XZ中心 / 最低Y=0 に準拠。
