@@ -1,0 +1,21 @@
+// (2026-12-13, ch.77) tools/check_sign_in_ready.mjs must refuse to let placeholder settings be published.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readinessProblems } from '../tools/check_sign_in_ready.mjs';
+
+const TOML = id => `[[d1_databases]]\nbinding = "DB"\ndatabase_id = "${id}"\n\n[vars]\nGOOGLE_CLIENT_ID = "CID"\n`;
+const PAGE = mail => `<a id="contact" data-contact="${mail}" href="mailto:${mail}">${mail}</a>`;
+const ok = { toml: TOML('1b2c3d4e-0000-4000-8000-123456789abc').replace('CID', 'x.apps.googleusercontent.com'), code: "export const CONTACT_EMAIL = 'studio@example.com';", page: PAGE('studio@example.com'), personal: ['me@example.com'] };
+
+test('ready when every value is real', () => assert.deepEqual(readinessProblems(ok), []));
+test('placeholder D1 id', () => assert.ok(readinessProblems({ ...ok, toml: ok.toml.replace(/database_id = "[^"]*"/, 'database_id = "00000000-0000-0000-0000-000000000000"') }).some(p => p.includes('database_id'))));
+test('empty or odd client id', () => {
+  assert.ok(readinessProblems({ ...ok, toml: ok.toml.replace(/GOOGLE_CLIENT_ID = "[^"]*"/, 'GOOGLE_CLIENT_ID = ""') }).some(p => p.includes('GOOGLE_CLIENT_ID')));
+  assert.ok(readinessProblems({ ...ok, toml: ok.toml.replace(/GOOGLE_CLIENT_ID = "[^"]*"/, 'GOOGLE_CLIENT_ID = "dummy"') }).some(p => p.includes('GOOGLE_CLIENT_ID')));
+});
+test('contact empty, mismatched, still 準備中, or the personal address', () => {
+  assert.ok(readinessProblems({ ...ok, code: "export const CONTACT_EMAIL = '';" }).length > 0);
+  assert.ok(readinessProblems({ ...ok, page: PAGE('other@example.com') }).length > 0);
+  assert.ok(readinessProblems({ ...ok, page: `${ok.page}>準備中</a>` }).length > 0);
+  assert.ok(readinessProblems({ ...ok, code: "export const CONTACT_EMAIL = 'me@example.com';", page: PAGE('me@example.com') }).length > 0);
+});

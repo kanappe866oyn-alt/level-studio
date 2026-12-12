@@ -167,9 +167,15 @@ export function planAssembled(stage, opts = {}) {
   const { theme, rng } = stage;
   const lr = opts.rng || rng;
   let shape = sk.shape === 'enclose' && athletic ? 'ring' : sk.shape || 'auto';
+  const automaticAreas = mode === 'free' && shape === 'auto' && !sk.count && !sk.placed;
   if(shape==='auto'&&!sk.count&&!sk.placed)shape=lr.pick(['auto','auto',...Object.keys(VARIETY_SHAPES)]);
   if (shape === 'enclose') return planEnclosed(stage, { ...opts, mode });
-  const L = latticeFor(shape, mode, lr, sk.count, opts.vary || 0);
+  // An unspecified town should vary in the number of districts as well as
+  // their arrangement. Named shapes and explicit area counts stay complete.
+  // Keeping these automatic recipes compact also avoids building 13 areas
+  // when the sentence only asked for a few places.
+  const areaCount = automaticAreas ? stage.streamFor('区域の数').int(Math.min(8,Math.max(4,sk.areas?.length||0,placesIn(opts.text||'').length)),8) : sk.count;
+  const L = latticeFor(shape, mode, lr, areaCount, opts.vary || 0);
   let centreKind = theme.landmark;
   // (2026-11-22, docs chapter 46) the places the request names: a town gets an area for each one the skeleton's roles
   // leave out (its role dresses it: a harbour's quay and cargo, a market's stalls), a course their props and sections
@@ -329,8 +335,14 @@ export function planAssembled(stage, opts = {}) {
   const stairsAt = [];
   for (const L0 of links.filter(l => l.kind === 'path' && Math.abs(l.A.h - l.B.h) > 0.05)) {
     const Hi = L0.A.h > L0.B.h ? L0.A : L0.B, Lo = Hi === L0.A ? L0.B : L0.A;
-    const [hx, hz] = Hi === L0.A ? L0.p0 : L0.p1, [lx, lz] = Hi === L0.A ? L0.p1 : L0.p0;
-    const d = Math.hypot(hx - lx, hz - lz) || 1, ux = (hx - lx) / d, uz = (hz - lz) / d;
+    const [hx, hz] = centreOf(Hi), [cx, cz] = centreOf(Lo);
+    // Adjacent areas can overlap after their bounds snap to 2 m cells.
+    // Their nominal edge may already be inside the high floor. Search from
+    // the low area's centre along the corridor, so the stair finishes at
+    // the first real high cell, rather than starting underneath it.
+    const lx = L0.horiz ? cx : L0.p0[0], lz = L0.horiz ? L0.p0[1] : cz;
+    const ux = L0.horiz ? Math.sign(hx - cx) : 0, uz = L0.horiz ? 0 : Math.sign(hz - cz);
+    const d = Math.hypot(hx - lx, hz - lz) || 1;
     // the top edge: the first cell at the higher height going from the lower end towards the higher area
     let t = 0;
     while (t < d + 30) { const c = map.get(map.ci(lx + ux * (t + 0.05)), map.cj(lz + uz * (t + 0.05))); if (c && c.h >= Hi.h - 0.01) break; t += 0.05; }
@@ -447,7 +459,9 @@ export function planAssembled(stage, opts = {}) {
     // (ch.46) a town's centre piece is the place's own when the request names one (a harbour's lighthouse...)
     const lmKind = (!opts.contents?.centerpiece && placeIds.map(id => PLACE_LANDMARKS[id]).find(Boolean)) || theme.landmark;
     centreKind = lmKind;
-    stage.piece(`${M.name}の主役`, 'landmark', k => k.at(mx, M.h, mz, lr.range(0, Math.PI * 2), kk => { lmTop = M.h + landmark(kk, theme, rng, lmKind, 6).top; }), { label: `${M.name}の主役` });
+    const minLandmarkHeight = L.climb && lmKind === 'clocktower' ? 1.6 : n >= 10 && lmKind === 'lighthouse' ? 1.5 : ['dome', 'temple'].includes(lmKind) ? 1.35 : 1;
+    const lmTheme = minLandmarkHeight > 1 ? { ...theme, landmarkScaleKind: lmKind, landmarkScale: { h: theme.landmarkScale?.h || 1, v: Math.max(minLandmarkHeight, theme.landmarkScale?.v || 1) } } : theme;
+    stage.piece(`${M.name}の主役`, 'landmark', k => k.at(mx, M.h, mz, lr.range(0, Math.PI * 2), kk => { lmTop = M.h + landmark(kk, lmTheme, rng, lmKind, 6).top; }), { label: `${M.name}の主役` });
     goalP = M === seaA ? (M.sea[0] === 'x' ? [mx + (M.sea === 'x0' ? 1 : -1) * Math.min(6, (M.x1 - M.x0) - 5), M.h, mz] : [mx + Math.min(6, (M.x1 - M.x0) / 2 - 1.5), M.h, mz]) : [mx + Math.min(6, (M.x1 - M.x0) / 2 - 1.5), M.h, mz];
   }
   // fill each area by its role
@@ -456,17 +470,18 @@ export function planAssembled(stage, opts = {}) {
     // off it, including the terminal villages on the new branching layouts.
     keep.push(...areas.map(A => [...centreOf(A), 3.2]));
     const town = createTown(stage, map, { keep, views: [{ ax: spawnP[0], az: spawnP[2], bx: mx, bz: mz, t: 0.75, r: 3.2 }] });
+    const floors = ['dome','temple','candy_house'].includes(centreKind) ? [1] : [2,2,3];
     for (const A of areas) {
       if (A === M) continue;
       if (TOWN.test(A.role) || (!NATURE.test(A.role) && !HARBOR.test(A.role))) {
         const before = town.houses.length;
         // houses along the edges, facing in (the long sides first; the short sides too when the area is deep enough)
         const max = TOWN.test(A.role) ? 4 : 2;
-        town.row(A.x0, A.z0, A.x1, A.z0, { h: A.h, off: 0.4, face: 1, max, row: A.name });
-        town.row(A.x1, A.z1, A.x0, A.z1, { h: A.h, off: 0.4, face: 1, max, row: A.name });
-        if (A.x1 - A.x0 >= 16) { town.row(A.x0, A.z1, A.x0, A.z0, { h: A.h, off: 0.4, face: 1, max: 2, row: A.name }); town.row(A.x1, A.z0, A.x1, A.z1, { h: A.h, off: 0.4, face: 1, max: 2, row: A.name }); }
+        town.row(A.x0, A.z0, A.x1, A.z0, { h: A.h, off: 0.4, face: 1, max, floors, row: A.name });
+        town.row(A.x1, A.z1, A.x0, A.z1, { h: A.h, off: 0.4, face: 1, max, floors, row: A.name });
+        if (A.x1 - A.x0 >= 16) { town.row(A.x0, A.z1, A.x0, A.z0, { h: A.h, off: 0.4, face: 1, max: 2, floors, row: A.name }); town.row(A.x1, A.z0, A.x1, A.z1, { h: A.h, off: 0.4, face: 1, max: 2, floors, row: A.name }); }
         // too few on the edges (links and the landmark's view take them): houses where they fit in the area, facing its middle
-        if (town.houses.length - before < 2) { const [cx, cz] = centreOf(A); town.fill(A.x0 + 1, A.z0 + 1, A.x1 - 1, A.z1 - 1, { h: A.h, max: TOWN.test(A.role) ? 4 : 2, face: (x, z) => Math.atan2(cx - x, cz - z), row: A.name }); }
+        if (town.houses.length - before < 2) { const [cx, cz] = centreOf(A); town.fill(A.x0 + 1, A.z0 + 1, A.x1 - 1, A.z1 - 1, { h: A.h, max: TOWN.test(A.role) ? 4 : 2, floors, face: (x, z) => Math.atan2(cx - x, cz - z), row: A.name }); }
       }
     }
     emitHouses(stage, town, { prefix: '家' });

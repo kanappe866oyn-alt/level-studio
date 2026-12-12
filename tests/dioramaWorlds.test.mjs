@@ -11,7 +11,7 @@ const tagged = (objects, tag) => objects.filter(o => o.role === 'diorama' && (o.
 
 test('the new worlds are never the random pick of a request with no cue', () => {
   for (const id of NEW) { assert.ok(THEMES[id]?.askOnly, id); assert.ok(!PICKABLE_THEME_IDS.includes(id), id); }
-  assert.equal(PICKABLE_THEME_IDS.length, 28); // chapter 73 adds 16 ordinary worlds
+  assert.equal(PICKABLE_THEME_IDS.length, 40); // chapters 73 and 75 add 28 ordinary worlds
   for (const t of ['なにか', 'きれいなところ', 'asdf', 'すごいの作って']) assert.ok(!NEW.includes(interpretRequest(t).themeId), t);
 });
 

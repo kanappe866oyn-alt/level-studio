@@ -107,6 +107,7 @@ import { planConnection, applyConnection } from './core/connectionKinds.js';
 import { roadEndsOf, roadPathsOf } from './core/generatedConnections.js';
 
 import FPSController from './components/FPSController';
+import PlayTargets from './components/PlayTargets';
 
 
 
@@ -296,6 +297,15 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
   const [isLocked, setIsLocked] = useState(false);
   const [playProgress, setPlayProgress] = useState(null);
+  // (2026-12-12, docs chapter 76) practice targets in an FPS test play: how many are down, and a short hit / miss mark
+  const [targetCount, setTargetCount] = useState(null);
+  const [shotMark, setShotMark] = useState(null);
+  const shotTimer = useRef(null);
+  const handleShot = useCallback(kind => {
+    clearTimeout(shotTimer.current);
+    setShotMark({ kind, at: Date.now() });
+    shotTimer.current = setTimeout(() => setShotMark(null), kind === 'hit' ? 380 : 160);
+  }, []);
 
   const [dummyPos, setDummyPos] = useState(initialWorkspace?.editor.dummyPos || [0, 0, 0]);
 
@@ -1560,6 +1570,7 @@ ${serializeSceneForAI(objects)}
   const atmosphereSun = useMemo(() => atmosphere ? sunDirection(atmosphere) : undefined, [atmosphere]);
   const ambience = useMemo(() => stageAmbience(objects, designRationale), [objects, designRationale]);
   const dioramaEnv = useMemo(() => objects.find(o => o.role === 'diorama' && o.diorama?.env)?.diorama.env || null, [objects]);
+  const playTargetsOn = isPlaying && !!dioramaSession && !!dioramaEnv && dioramaSession.report.mode === 'fps';
   // (2026-12-04, docs chapter 61) the world the renderer's options may depend on (render/foliage.js RENDER_ENV)
   RENDER_ENV.theme = dioramaEnv?.theme || null;
   // (2026-11-18) a joined world's areas, each with its own sky and light (diorama/areas.js); none for one stage
@@ -1984,7 +1995,13 @@ ${serializeSceneForAI(objects)}
 
           <>
 
-            <div className="crosshair" />
+            <div className={`crosshair${shotMark ? ` shot-${shotMark.kind}` : ''}`} />
+            {playTargetsOn && targetCount?.total > 0 && (
+              <div className="play-targets" role="status" aria-live="polite">
+                <strong>的 {targetCount.hit} / {targetCount.total}</strong>
+                <span>{targetCount.hit === targetCount.total ? '全部当たりました。R で置き直し' : 'クリックで撃つ ・ R で置き直し'}</span>
+              </div>
+            )}
             {playProgress && (playProgress.checkpointTotal > 0 || playProgress.hasGoal || playProgress.flow) && (
               <div className="play-progress" role="status" aria-live="polite">
                 <strong>{playProgress.goalReached ? 'ゴールに到着' : 'ステージ探索中'}</strong>
@@ -2081,7 +2098,7 @@ ${serializeSceneForAI(objects)}
               <div className="play-hint">
 
                 {/* (2026-11-23, docs chapter 47) the car key only on a map with cars */}
-                WASD: 移動 / Space: ジャンプ / マウス: 視点{vehicleSpots(objects).length ? ' / E: 車の乗り降り' : ''} / Esc: ロック解除
+                WASD: 移動 / Space: ジャンプ / マウス: 視点{playTargetsOn ? ' / クリック: 撃つ / R: 的を置き直す' : ''}{vehicleSpots(objects).length ? ' / E: 車の乗り降り' : ''} / Esc: ロック解除
 
               </div>
 
@@ -2378,6 +2395,7 @@ ${serializeSceneForAI(objects)}
 
 
 
+            {playTargetsOn && <PlayTargets objects={objects} start={dioramaSession.report.playStart} seed={dioramaSession.report.seed} onCount={setTargetCount} onShot={handleShot} />}
             {isPlaying ? (
 
               <FPSController

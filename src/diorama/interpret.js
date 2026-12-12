@@ -13,6 +13,10 @@ export const MODE_WORDS = {
   // (2026-11-16) hide-and-seek words: a game to walk round in, not a shooter
   free: ['動物園', '水族館', 'かくれんぼ', '隠れんぼ', 'かくれ鬼', '自由', '散策', '探索', '歩いて', '歩く', '散歩', 'ぶらぶら', 'のんびり', '街並み', '観光', '見て回', '見回り', 'explore', 'walk', 'stroll', 'peaceful', 'village', 'sandbox'],
 };
+// A complete request may be one short verb, or a quiet place with no explicit
+// mode name. Keep those local readings useful without an AI call.
+MODE_WORDS.athletic.push('跳ぶ', '飛びたい');
+MODE_WORDS.free.push('静か', '穏やか', 'ひと休み');
 
 // extra words that point at a theme without being its name
 const THEME_HINTS = {

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import './landing.css';
 import { formatDraftTime, draftTitle } from './core/draftStorage.js';
 import { isDesktopApp } from './core/runtimePlatform.js';
+import AccountButton from './components/AccountButton.jsx';
 import { desktopDownload } from './core/desktopDistribution.js';
 
 // (2026-12-08, docs chapter 64) The top page in the logo's colours (black, the white solid, the cyan-to-violet glow).
@@ -170,6 +171,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <nav aria-label="トップページ">
             <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#lp-starters">サンプル</a>{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
+          <AccountButton variant="landing" />
           <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>
         </div>
       </header>

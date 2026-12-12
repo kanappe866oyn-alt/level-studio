@@ -466,20 +466,20 @@ function generateOnce(request = {}) {
   let autoCover = null;
   // (the vehicle field is open on purpose and too wide for the analysis to stay quick: it brings its own roadside cover)
   if (reading.mode === 'fps' && request.autoCover !== false && !plan.noAutoCover) {
-    const sightPlan = { mode: reading.mode, anchors: plan.anchors, districts: plan.districts, routes: plan.routes, neutral: plan.neutral, customChecks: plan.customChecks, minLevels: plan.minLevels, bridges: plan.bridges, tactical: plan.tactical, alternatives: plan.alternatives, altTargets: plan.altTargets, altLabel: plan.altLabel };
+    const sightPlan = { ...plan, mode: reading.mode };
     const before = analyzeSightlines(objects, sightPlan);
     if (before.gaps.length) {
       const recheck = (objs, pl) => analyzeStage(objs, pl);
       // (2026-11-26, docs chapter 51) no wall on a team's start either (the snow station's seed 66 put one 0.2 m from the
       // blue start: the first view was that wall and no turn was clear)
       const coverAvoid = [...(plan.coverAvoid || []), ...objects.filter(o => o.role === 'spawn' && o.pos).map(o => [o.pos[0], o.pos[2]])];
-      let proposal = proposeCover(objects, sightPlan, before, theme, { recheck, Kit, style: plan.coverStyle, avoid: coverAvoid });
+      let proposal = proposeCover(objects, sightPlan, before, theme, { recheck, Kit, style: plan.coverStyle, avoid: coverAvoid, baseline: analysis });
       // second round: the first walls move the watched spots, so look again and add to the same piece
       if (proposal.pieces.length) {
         const mid = analyzeSightlines([...objects, ...proposal.pieces], sightPlan);
         const fresh = mid.gaps.filter(g => !proposal.placed.some(q => Math.hypot(q.x - g.x, q.z - g.z) < 3));
         if (fresh.length) {
-          const second = proposeCover(objects, sightPlan, { gaps: [...proposal.placed, ...fresh] }, theme, { recheck, Kit, style: plan.coverStyle, avoid: coverAvoid });
+          const second = proposeCover(objects, sightPlan, { gaps: [...proposal.placed, ...fresh] }, theme, { recheck, Kit, style: plan.coverStyle, avoid: coverAvoid, baseline: analysis });
           if (second.pieces.length && second.placed.length > proposal.placed.length) proposal = second;
         }
       }
@@ -671,7 +671,7 @@ function chooseBuild({ request, reading, layoutId, skeleton, aiPicked, roomType,
     if (best) named = { layout: best.id, words: best.hits, fallback: true };
   }
   const fitting = aiPicked ? request.blueprint.layout : named?.layout;
-  if(fitting&&L[fitting]?.variety&&L[fitting].shape===skeleton?.shape&&!skeleton?.count)return {kind:'type',why:aiPicked?'ai':'words',...(named?.fallback?{layout:named.layout}:{})};
+  if(fitting&&L[fitting]?.variety&&[L[fitting].shape,...(L[fitting].compatible||[])].includes(skeleton?.shape)&&!skeleton?.count)return {kind:'type',why:aiPicked?'ai':'words',...(named?.fallback?{layout:named.layout}:{})};
   if (aiPicked && skeleton?.soft) return { kind: 'type', why: 'ai' };
   if (aiPicked && ['bomb2', 'bomb3', 'control', 'sniper', 'campus'].includes(layoutId)) return { kind: 'type', why: 'ai' };
   if (layoutAsked(skeleton)) {

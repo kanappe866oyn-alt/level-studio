@@ -17,7 +17,8 @@
     "test:quality": "node tools/generation_quality_test.js",
     "test:spatial-matrix": "node tools/check_spatial_matrix.mjs",
     "test:terrain-matrix": "node tools/check_terrain_layouts.mjs",
-    "test:nowrite": "node tools/test_nowrite.mjs"
+    "test:nowrite": "node tools/test_nowrite.mjs",
+    "dev:server": "vite build && wrangler d1 migrations apply level-studio --local && wrangler pages dev --port 8788"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -40,6 +41,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "wrangler": "^4.173.1"
   }
 }

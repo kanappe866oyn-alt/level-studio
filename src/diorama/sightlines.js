@@ -34,12 +34,31 @@ function blockGrid(parts, bounds) {
     for (let i = 0; i < list.length; i += 2) if (y > list[i] && y < list[i + 1]) return true;
     return false;
   };
-  return { blocked };
+  const planes = new Map();
+  const plane = y => {
+    if (planes.has(y)) return planes.get(y);
+    const mask = new Uint8Array(nx * nz);
+    cells.forEach((list, k) => { for (let i=0;i<list.length;i+=2) if (y>list[i]&&y<list[i+1]) { mask[k]=1;break; } });
+    const out = { mask, nx, nz, x:bounds.minX, z:bounds.minZ };
+    planes.set(y,out);return out;
+  };
+  return { blocked, plane };
 }
 
 export function canSee(grid, a, b) {
   const d = Math.hypot(b[0] - a[0], b[2] - a[2]);
   const n = Math.max(2, Math.ceil(d / (CELL * 0.8)));
+  // Most pairs on a lane have exactly the same eye height. Evaluate the
+  // original solid intervals once for that height, then sample the same ray
+  // points against a byte mask. Sloping rays retain the interval calculation.
+  if (grid.plane && a[1] === b[1]) {
+    const { mask,nx,nz,x,z } = grid.plane(a[1]);
+    for (let i=1;i<n;i++) {
+      const t=i/n, ix=Math.floor((a[0]+(b[0]-a[0])*t-x)/CELL), iz=Math.floor((a[2]+(b[2]-a[2])*t-z)/CELL);
+      if (ix>=0&&iz>=0&&ix<nx&&iz<nz&&mask[iz*nx+ix]) return false;
+    }
+    return true;
+  }
   for (let i = 1; i < n; i++) {
     const t = i / n;
     if (grid.blocked(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)) return false;
@@ -61,6 +80,16 @@ export function analyzeSightlines(objects, plan, { maxDist = 80, longLine = 30 }
   nodes.forEach((n, i) => { if (reach.reached(i) && n.ix % 4 === 0 && n.iz % 4 === 0) spots.push({ i, x: n.x, h: n.h, z: n.z, seen: 0, vx: 0, vz: 0 }); });
   const grid = blockGrid(nav.world.parts, nav.bounds);
   const lines = [];
+  // Quantise each standing spot once. The previous summary allocated the
+  // same coordinate strings for every visible pair (often hundreds of thousands).
+  // Numeric pair keys preserve both endpoint cells and their original order.
+  const cellIds = new Map();
+  const lineCells = spots.map(s => {
+    const key = `${Math.round(s.x / 6)},${Math.round(s.z / 6)}`;
+    if (!cellIds.has(key)) cellIds.set(key, cellIds.size);
+    return cellIds.get(key);
+  });
+  const longCells = new Set();
   for (let a = 0; a < spots.length; a++) {
     const A = spots[a], ea = [A.x, A.h + EYE, A.z];
     for (let b = a + 1; b < spots.length; b++) {
@@ -71,7 +100,10 @@ export function analyzeSightlines(objects, plan, { maxDist = 80, longLine = 30 }
       A.seen++; B.seen++;
       // which way the watchers are: used to put proposed cover on the right side
       A.vx += (B.x - A.x) / d; A.vz += (B.z - A.z) / d; B.vx += (A.x - B.x) / d; B.vz += (A.z - B.z) / d;
-      if (d >= longLine) lines.push({ a: [A.x, A.h + 1.2, A.z], b: [B.x, B.h + 1.2, B.z], len: d });
+      if (d >= longLine) {
+        lines.push({ a, b, len: d });
+        longCells.add(lineCells[a] * cellIds.size + lineCells[b]);
+      }
     }
   }
   const maxSeen = Math.max(1, ...spots.map(s => s.seen));
@@ -81,8 +113,9 @@ export function analyzeSightlines(objects, plan, { maxDist = 80, longLine = 30 }
   const shown = [];
   for (const l of lines) {
     if (shown.length >= 12) break;
-    if (shown.some(s => Math.min(Math.hypot(s.a[0] - l.a[0], s.a[2] - l.a[2]) + Math.hypot(s.b[0] - l.b[0], s.b[2] - l.b[2]), Math.hypot(s.a[0] - l.b[0], s.a[2] - l.b[2]) + Math.hypot(s.b[0] - l.a[0], s.b[2] - l.a[2])) < 10)) continue;
-    shown.push({ ...l, len: Math.round(l.len) });
+    const A = spots[l.a], B = spots[l.b];
+    if (shown.some(s => Math.min(Math.hypot(s.a[0] - A.x, s.a[2] - A.z) + Math.hypot(s.b[0] - B.x, s.b[2] - B.z), Math.hypot(s.a[0] - B.x, s.a[2] - B.z) + Math.hypot(s.b[0] - A.x, s.b[2] - A.z)) < 10)) continue;
+    shown.push({ a:[A.x,A.h+1.2,A.z], b:[B.x,B.h+1.2,B.z], len: Math.round(l.len) });
   }
   // exposed spots with nothing to hide behind within 2.5 m (at crouch-to-chest height)
   const sorted = [...spots].sort((p, q) => q.e - p.e);
@@ -132,7 +165,7 @@ export function analyzeSightlines(objects, plan, { maxDist = 80, longLine = 30 }
       spots: spots.length,
       exposedShare: Math.round(exposed / Math.max(1, spots.length) * 100),
       longest: shown[0]?.len || 0,
-      longLines: lines.length ? new Set(lines.map(l => `${Math.round(l.a[0] / 6)},${Math.round(l.a[2] / 6)}|${Math.round(l.b[0] / 6)},${Math.round(l.b[2] / 6)}`)).size : 0,
+      longLines: longCells.size,
       gaps: gaps.length,
       ms: Date.now() - started,
     },
@@ -179,7 +212,7 @@ const COVER_STYLES = {
 
 // Proposal: a low wall at each exposed spot, on the side the watchers are, checked so no route is cut.
 // Every wall is its own editable piece; its reference point is where its wall's collider is (stored offset 0). Returns the pieces to add and what was placed; nothing is added if it would break a check.
-export function proposeCover(objects, plan, sight, theme, { recheck, Kit, style = null, avoid = null }) {
+export function proposeCover(objects, plan, sight, theme, { recheck, Kit, style = null, avoid = null, baseline = null }) {
   const placed = [];
   const stamp = Date.now().toString(36);
   const wall = (g, i) => {
@@ -215,7 +248,7 @@ export function proposeCover(objects, plan, sight, theme, { recheck, Kit, style 
   // (ch.46) `avoid` (an assembled field's stair landings, catwalk and bridge ends): no wall is proposed within 3.5 m of
   // one (such a wall closed the way up and was only taken out again after a full re-check, one wall at a time)
   let list = avoid ? sight.gaps.filter(g => avoid.every(([ax, az]) => Math.hypot(g.x + g.dir[0] * 1.4 - ax, g.z + g.dir[1] * 1.4 - az) > 3.5)) : [...sight.gaps];
-  const before = recheck(objects, plan);
+  const before = baseline || recheck(objects, plan);
   const okIds = new Set(before.checks.filter(c => c.ok).map(c => c.id));
   // drop proposals one at a time until every check that passed before still passes
   while (list.length) {

@@ -290,7 +290,17 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   const shapeId = course.shape && COURSE_SHAPES[course.shape] ? course.shape : lr.pick(Object.keys(COURSE_SHAPES).filter(id => !COURSE_SHAPES[id].askOnly));
   // (round 2, 2026-11-17) the walkways are a roller-coaster track: the coaster course, or a coaster asked on any course
   const rails = !!COURSE_SHAPES[shapeId].rails || (contents?.scenery || []).some(s => s.item === 'coaster');
-  const shape0 = COURSE_SHAPES[shapeId];
+  const recipe = COURSE_SHAPES[shapeId];
+  // Change the silhouette without scaling an obstacle or its jump distance.
+  // The five aspect ratios keep the island area virtually unchanged. Paths,
+  // forks, merge points and their inspection boxes use the same transform.
+  const [ax, az] = recipe.tower ? [1,1] : stage.streamFor('コースの輪郭').pick([[1,1],[1.15,.87],[.87,1.15],[1.08,.93],[.93,1.08]]);
+  const point = p => [p[0]*ax,p[1]*az], bounds = b => b.map((v,i)=>v*(i%2?az:ax));
+  const shape0 = { ...recipe, points:recipe.points.map(point),
+    size:[(recipe.size?.[0]||COURSE_SIZE.width)*ax,(recipe.size?.[1]||COURSE_SIZE.depth)*az],
+    ...(recipe.fork?{fork:{...recipe.fork,trunk:recipe.fork.trunk.map(point),hard:recipe.fork.hard.map(point),easy:recipe.fork.easy.map(point),tail:recipe.fork.tail.map(point),hardBox:bounds(recipe.fork.hardBox),easyBox:bounds(recipe.fork.easyBox)}}:{}),
+    ...(recipe.race?{race:{...recipe.race,trunk:recipe.race.trunk.map(point),a:recipe.race.a.map(point),b:recipe.race.b.map(point),tail:recipe.race.tail.map(point),boxA:bounds(recipe.race.boxA),boxB:bounds(recipe.race.boxB)}}:{}),
+  };
   // the island and the path can be made larger or smaller (course.scale, tuning.js): waypoints, island, pit and the
   // scenery bounds scale; the obstacle modules keep their real size (a jump stays a jump), so a longer path simply
   // carries more sections. The tower course's laps are tied to the tower and do not scale.
@@ -312,7 +322,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   };
   // shapes may bring their own island size (the side-on course is long and narrow)
   const W = shape.size?.[0] || COURSE_SIZE.width * S, D = shape.size?.[1] || COURSE_SIZE.depth * S;
-  const sized = !!shape.size;
+  const sized = !!recipe.size;
   const map = new TileMap(W, D);
   for (let j = 0; j < map.D; j++) for (let i = 0; i < map.W; i++) {
     const x = map.cx(i), z = map.cz(j);
@@ -321,7 +331,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   // the pit under the course; the start plaza and the goal garden are solid ground
   // (courses that end low cover the whole island: a ground rim would be a way round to the goal; the floor-freeing
   // rule below then gives back only floor that keeps its distance from the course)
-  const pit = shape.pitAll ? [-W / 2, -D / 2, W / 2, D / 2] : sized ? [-W / 2 + 2, -D / 2 + 3, W / 2 - 2, D / 2 - 3] : [-34 * S, -27 * S, 34 * S, 27 * S];
+  const pit = shape.pitAll ? [-W / 2, -D / 2, W / 2, D / 2] : sized ? [-W / 2 + 2, -D / 2 + 3, W / 2 - 2, D / 2 - 3] : [-34 * S * ax, -27 * S * az, 34 * S * ax, 27 * S * az];
   if (!shape.tower) map.rect(...pit, { h: -1.2, s: 'goo', depth: 0.6 }, c => !!c);
   else map.rect(...pit, { h: 0, s: 'grass' }, c => !!c);
   const pts = shape.points;
@@ -583,6 +593,11 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
 
   // goal: a podium at the end with a big star
   const gx = ended.x + ended.dx * 4, gz = ended.z + ended.dz * 4;
+  // A wider course needs a taller real beacon: the old fixed 14 m light
+  // disappeared behind the central scenery on the new long paths. Keep the
+  // stacked tower's calibrated sight angle, where a higher light hits a lap.
+  const beaconHeight = shape.tower ? (shapeId === 'stack_run' ? 22 : 14.2)
+    : 14.2 * Math.max(1,Math.sqrt(W*D/(COURSE_SIZE.width*COURSE_SIZE.depth)));
   stage.piece('ゴールの台', 'landmark', k => {
     k.floor([gx, h - 0.4, gz], [8, 0.8, 8], theme.plaza);
     // on the tower course the podium hangs from the tower (a column would stand in the lower laps)
@@ -592,8 +607,8 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
     k.cyl([gx, h + 0.03, gz], [5, 0.05, 5], theme.glow, { m: 'glow' });
     k.at(gx, h + 3.2, gz, 0, kk => star(kk, theme.glow, 2.6));
     // a beacon of light so the goal reads from anywhere on the course
-    k.cyl([gx, h + 8.5, gz], [0.5, 11, 0.5], theme.glow, { m: 'glow', shadow: false });
-    k.part('sphere', [gx, h + 14.2, gz], [1.8, 1.8, 1.8], theme.glow, { m: 'glow' });
+    k.cyl([gx, h + (3 + beaconHeight) / 2, gz], [0.5, beaconHeight - 3, 0.5], theme.glow, { m: 'glow', shadow: false });
+    k.part('sphere', [gx, h + beaconHeight, gz], [1.8, 1.8, 1.8], theme.glow, { m: 'glow' });
     k.cyl([gx + 2.6, h + 3, gz - 2.6], [0.14, 6, 0.14], theme.metal);
     k.box([gx + 3.4, h + 5.4, gz - 2.6], [1.6, 1.0, 0.06], theme.accent[1] || theme.accent[0]);
     k.marker('goal', [gx, h, gz + 2.2], 'ゴール（大きなスター）');
@@ -705,7 +720,12 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   // the central tower the course winds around
   if (shape.tower) stage.piece('中央の塔', 'landmark', k => {
     const top = h + 1;
-    k.solid([0, top / 2, 0], [13, top, 13], theme.wall[0]);
+    if (['volcano_forge', 'red_mesa', 'mining_settlement'].includes(theme.id)) {
+      k.part('rock', [0, top / 2, 0], [13, top, 13], theme.rock[0], { m: 'rock' });
+      k.collider([0, top / 2, 0], [13, top, 13], false);
+      k.tags.add('rock_mountain');
+      if (theme.id === 'volcano_forge') k.tags.add('volcano');
+    } else k.solid([0, top / 2, 0], [13, top, 13], theme.wall[0]);
     for (let y = 2.2; y < top; y += 2.2) k.box([0, y, 0], [13.3, 0.25, 13.3], (y / 2.2) % 2 ? theme.accent[0] : shade(theme.wall[0], 0.85));
     for (let y = 3.3; y < top - 1; y += 4.4) for (const [x, z, ry] of [[0, 6.56, 0], [0, -6.56, Math.PI], [6.56, 0, Math.PI / 2], [-6.56, 0, -Math.PI / 2]]) k.at(x, y, z, ry, kk => { kk.box([-3, 0, 0], [1.1, 1.5, 0.08], theme.mood === 'night' ? theme.glow : '#3f5a6e', theme.mood === 'night' ? { m: 'glow' } : undefined); kk.box([3, 0, 0], [1.1, 1.5, 0.08], '#3f5a6e'); });
     k.at(0, top * 0.62, 6.6, 0, kk => { kk.cyl([0, 0, 0.15], [5, 0.3, 5], '#fff6e0', { rx: Math.PI / 2 }); kk.part('torus', [0, 0, 0.3], [5.2, 5.2, 0.5], theme.accent[0]); kk.box([0, 0.8, 0.35], [0.25, 1.8, 0.1], '#3a3a3a'); kk.box([0.6, 0, 0.35], [1.4, 0.2, 0.1], '#3a3a3a'); });
@@ -829,7 +849,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   return {
     map,
     grid: rows.join(String.fromCharCode(10)),
-    anchors: { spawn: [sx - dir0 * 6, startH, sz - dirz0 * 6], goal: [gx, h, gz + 2.2], landmarkTop: [gx, h + 14.2, gz] },
+    anchors: { spawn: [sx - dir0 * 6, startH, sz - dirz0 * 6], goal: [gx, h, gz + 2.2], landmarkTop: [gx, h + beaconHeight, gz] },
     ...(h > startH + 3 ? { returnPaths: [...[-1,1].flatMap(side => [-1,1].map(end => [
       [gx,h,gz+2.2], [side*(W/2+8),h,gz+2.2],
       [side*(W/2+8),(h+startH)/2,end*(D/2+8)], startP,
@@ -866,7 +886,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
         };
       },
     } : {}),
-    course: { shape: shapeId, shapeName: shape.name, modules: placed.map(p => p.id), escape, ...(course.variety ? { variety: true, kindsAvailable: MODULE_IDS.length } : {}), ...(branches ? { branches } : {}), ...(lanes ? { lanes } : {}), ...(startH ? { startHeight: startH } : {}) },
+    course: { shape: shapeId, shapeName: shape.name, aspect:[ax,az], modules: placed.map(p => p.id), escape, ...(course.variety ? { variety: true, kindsAvailable: MODULE_IDS.length } : {}), ...(branches ? { branches } : {}), ...(lanes ? { lanes } : {}), ...(startH ? { startHeight: startH } : {}) },
     story: (lanes ? `${shape.name}（1本の道に${lanes.a.length}区間）。スタートラインの先で、同じ仕掛けが同じ順に並ぶ2本の道に分かれます（${lanes.a.map(id => MODULES[id].name).join(' → ')}）。友だちと1本ずつ並んで走って、どちらが先に合流点を抜けてゴールの台の大きなスターを取るか競争できます。`
       : startH ? `${shape.name}（${names.length}区間）。高さ${startH}mの岩山の上から、段差を飛び降りながら${names.join(' → ')} と下っていき、高さ${Math.round(h * 10) / 10}mのゴールの台で大きなスターを取ります。`
       : branches ? `${shape.name}（${names.length}区間）。スタート広場の先で道が2つに分かれます。難しい道は${branches.hard.map(id => MODULES[id].name).join('・')}、やさしい道は${branches.easy.map(id => MODULES[id].name).join('・')}。合流点の後は ${placed.filter(p => !p.branch).slice(-4).map(p => p.name).join(' → ')} と進み、高さ${Math.round(h * 10) / 10}mのゴールの台で大きなスターを取ります。`

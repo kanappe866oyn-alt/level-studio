@@ -40,15 +40,15 @@ test('the canyon dam (a panelled facility in the open) has grass and soil tops; 
   assert.ok(parts.filter(p => p.tx === 'panel').length >= 10);
 });
 
-test('the volcano demo start faces its course and a straight walk does not end in the lava', () => {
+test('the volcano demo starts with clear walking and sight and a straight walk does not end in the lava', () => {
   for (const seed of [435573165, 1, 2, 3]) {
     const r = generateDiorama({ text: VOLCANO, mode: 'athletic', seed });
     const w = walkFromStart(r);
     assert.equal(w.fell, null, `${seed} ${JSON.stringify(w)}`);
     assert.ok(w.metres >= 5, `${seed} ${JSON.stringify(w)}`);
+    assert.ok(r.report.startView.clear >= 5, `${seed} clear walking`);
+    assert.ok(r.report.startView.sight >= 5, `${seed} clear sight`);
   }
-  // seed 435573165 leaves the start plaza east, toward its first checkpoint
-  const r = generateDiorama({ text: VOLCANO, mode: 'athletic', seed: 435573165 });
-  const [x, , z] = r.report.playStart, [lx, , lz] = r.report.playLookAt;
-  assert.ok(Math.abs(Math.atan2(lz - z, lx - x)) < 0.05, JSON.stringify(r.report.playLookAt));
+  // A varied outline can change the heading. Keep the physical safety and
+  // clear-view promises, rather than pinning one old layout to due east.
 });

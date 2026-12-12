@@ -1,0 +1,14 @@
+# (2026-12-12, ch.77) Cloudflare Pages settings for the sign-in server (functions/) and its D1 database.
+# Neither value below is a secret. When this file exists, Pages reads bindings and vars from it.
+name = "level-studio"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "level-studio"
+database_id = "4e3ec235-3a91-46f3-afb0-a35cc0fdd22a"
+migrations_dir = "migrations"
+
+[vars]
+GOOGLE_CLIENT_ID = "909236761953-9iebuievhmf2mifsc076hnsaq2csc425.apps.googleusercontent.com" # the OAuth client id (public); .dev.vars can override it locally

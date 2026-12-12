@@ -49,13 +49,37 @@ function mirrored(stage, src, name, kind, meta) {
 }
 const CENTRED = new Set(['ring', 'enclose', 'cross', 'center', 'split', 'islands', 'rise']);
 
+// Consecutive presses occupy separate slots even when every press also gets
+// a new seed. The rim cycles, while seed chooses a floor/height combination
+// within that press's slot. Thus the first five looks cannot collide.
+export function frontFinish(edges, floors, heights, textOffset, press, seedOffset) {
+  const phaseCount = Math.ceil(5 / edges.length), combinations = floors.length * heights.length;
+  const phase = Math.floor(press / edges.length) % phaseCount;
+  const bucketCount = Math.floor((combinations - 1 - phase) / phaseCount) + 1;
+  const bucket = seedOffset % bucketCount;
+  const rank = (Math.floor(textOffset / 7) + phase + phaseCount * bucket) % combinations;
+  const height = Math.floor(rank / floors.length), floor = (rank % floors.length + height) % floors.length;
+  return { edge: edges[(textOffset + press) % edges.length], floor: floors[floor], heightUse: heights[height] };
+}
+
 export function planAssembledFps(stage, opts) {
   const sk = opts.skeleton || { shape: 'auto', areas: [] };
   const { theme, rng } = stage;
   const lr = opts.rng || rng;
   let requestedShape=sk.shape||'auto';
   if(requestedShape==='auto'&&!sk.count&&!sk.placed)requestedShape=lr.pick(['auto','auto',...Object.keys(VARIETY_SHAPES)]);
-  const profile=VARIETY_SHAPES[requestedShape]?.fps;
+  const baseProfile=VARIETY_SHAPES[requestedShape]?.fps;
+  const structure=stage.streamFor('前線の骨組み');
+  // Keep the requested central structure, but vary the number of approach
+  // courts, the depth of the field and the height of its flanks. A fixed
+  // profile otherwise repeated the same three-lane lattice for every seed.
+  const heightScale=structure.pick([.5,1,1.5]);
+  const profile=baseProfile?{...baseProfile,K:structure.pick([1,2,3]),
+    D:Math.max(40,Math.min(56,baseProfile.D+structure.pick([-8,0,8]))),
+    // Four-row fields have less room for the bend into the middle. Cap the
+    // flank at the height whose stair fits that band; a taller stair crossed
+    // the neighbouring lane even though every place remained reachable.
+    heights:baseProfile.heights.map(h=>+Math.min(baseProfile.R===4?3.6:4.8,h*heightScale).toFixed(1))}:null;
   const shape = profile?.core || requestedShape;
   // (2026-11-21, docs chapter 45) how this build is dressed, on a stream of its own (the skeleton's draws stay as they
   // were): the world's parts (assembledDress.js), what fills the ground between the lanes (the world's buildings and
@@ -75,17 +99,17 @@ export function planAssembledFps(stage, opts) {
   // five different combinations; a harbour always faces the water
   const press = opts.vary || 0;
   // (a press changes the seed too, so the step starts from the sentence: press p takes the p-th next of each list)
-  const textOff = hashString(`${opts.text || ''}|${theme.id}`);
-  let li = 0;
-  // (the third list also steps once more after three presses, so lists of three never give one combination twice in five)
-  const pickStep = list => { look.int(0, 59); const q = li++ % 3; return list[(Math.floor(textOff / [1, 7, 31][q]) + press + (q === 2 ? Math.floor(press / 3) : 0)) % list.length]; };
+  const textBase = hashString(`${opts.text || ''}|${theme.id}`), finishOffset = stage.streamFor('前線の仕上げ').int(0, 65535);
+  const textOff = textBase + finishOffset;
   // (2026-12-10, docs chapter 72) a rim of water only when the sentence speaks of water (or the place is a harbour):
   // 「廃工場で撃ち合う」 took the canyon dam's list and every build was a works ringed by water (recheck 11)
   const waterSaid = WATER_WORDS.test(opts.text || '') || watery;
   const edgeList = waterSaid || !opts.text ? EDGES[group] : EDGES[group].filter(e => e !== 'water');
-  const edge = places.includes('harbor') ? 'water' : pickStep(edgeList.length ? edgeList : EDGES[group]);
-  const floorS = pickStep(FLOORS[group]);
-  const heightUse = pickStep(HEIGHT_USES);
+  const harbor = places.includes('harbor');
+  const finish = frontFinish(harbor ? ['water'] : edgeList.length ? edgeList : EDGES[group], FLOORS[group], HEIGHT_USES, textBase, press, finishOffset);
+  // Preserve the dressing stream's draws; the finish has a stream of its own.
+  for (let i = 0; i < (harbor ? 2 : 3); i++) look.int(0, 59);
+  const { edge, floor: floorS, heightUse } = finish;
   // (the press's use of height is added to the seed's own draws, never taken from them: forcing the lanes' heights made
   // the five builds' floors alike and some first tries fail the lane checks)
   const elevated = look.chance(0.5) !== ((opts.vary || 0) % 2 === 1) || heightUse === 'catwalks';
@@ -233,13 +257,13 @@ export function planAssembledFps(stage, opts) {
     if (l.kind === 'bridge') { segs.push({ l, A, B, bridge: true }); continue; }
     const [ax, az] = centreOf(A), [bx, bz] = centreOf(B);
     const zo = [Math.max(A.z0, B.z0) + 2, Math.min(A.z1, B.z1) - 2], xo = [Math.max(A.x0, B.x0) + 2, Math.min(A.x1, B.x1) - 2];
-    let legs;
-    if (!l.cross && zo[0] <= zo[1]) { const z = snap((zo[0] + zo[1]) / 2); legs = [[[Math.min(A.x1, B.x1), z], [Math.max(A.x0, B.x0), z]]]; }
-    else if (xo[0] <= xo[1]) { const x = snap((xo[0] + xo[1]) / 2); legs = [[[x, Math.min(A.z1, B.z1)], [x, Math.max(A.z0, B.z0)]]]; }
-    else { const cz = snap(az), cx = snap(bx); legs = [[[ax, cz], [cx, cz]], [[cx, cz], [cx, bz]]]; }
+    let legs,legAxes;
+    if (!l.cross && zo[0] <= zo[1]) { const z = snap((zo[0] + zo[1]) / 2); legs = [[[Math.min(A.x1, B.x1), z], [Math.max(A.x0, B.x0), z]]]; legAxes=[0]; }
+    else if (xo[0] <= xo[1]) { const x = snap((xo[0] + xo[1]) / 2); legs = [[[x, Math.min(A.z1, B.z1)], [x, Math.max(A.z0, B.z0)]]]; legAxes=[1]; }
+    else { const cz = snap(az), cx = snap(bx); legs = [[[ax, cz], [cx, cz]], [[cx, cz], [cx, bz]]]; legAxes=[0,1]; }
     // a raised lane's squares at the same height are joined by a catwalk (one straight leg, both squares open)
     const walkway = !l.cross && legs.length === 1 && A.h >= 2.4 && Math.abs(A.h - B.h) < 0.05 && A.lane !== undefined && B.lane !== undefined && !A.axis && !B.axis && A.open && B.open;
-    segs.push({ l, A, B, legs, h: Math.min(A.h, B.h), walkway });
+    segs.push({ l, A, B, legs, legAxes, h: Math.min(A.h, B.h), walkway });
   }
   for (const sg of segs.filter(q => q.legs && !q.walkway)) for (const [[x0, z0], [x1, z1]] of sg.legs) map.rect(Math.min(x0, x1) - pathW / 2, Math.min(z0, z1) - pathW / 2, Math.max(x0, x1) + pathW / 2, Math.max(z0, z1) + pathW / 2, { h: sg.h, s: pathS });
   for (const A of all) map.rect(A.x0, A.z0, A.x1, A.z1, { h: A.h, s: A.team === 'a' ? 'team_a' : A.team === 'b' ? 'team_b' : squareS, ...(A.h > 0.5 ? { wall: shade(theme.rock[0], 1.05) } : {}) });
@@ -310,9 +334,14 @@ export function planAssembledFps(stage, opts) {
     const Hi = sg.A.h > sg.B.h ? sg.A : sg.B, Lo = Hi === sg.A ? sg.B : sg.A;
     const inHi = ([x, z]) => x >= Hi.x0 - 0.1 && x <= Hi.x1 + 0.1 && z >= Hi.z0 - 0.1 && z <= Hi.z1 + 0.1;
     // the leg with an end at the higher area, walked from its other end
-    const leg = sg.legs.find(([p, q]) => inHi(p) || inHi(q)) || sg.legs[sg.legs.length - 1];
-    const [from, to] = inHi(leg[1]) ? leg : [leg[1], leg[0]];
-    const d = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, ux = (to[0] - from[0]) / d, uz = (to[1] - from[1]) / d;
+    const found=sg.legs.findIndex(([p,q])=>inHi(p)||inHi(q)),li=found<0?sg.legs.length-1:found;
+    const leg=sg.legs[li],axis=sg.legAxes[li],hi=centreOf(Hi),lo=centreOf(Lo);
+    // Snapping can make a connecting leg zero-length, or put its nominal
+    // low end inside the high area. Keep its authored axis and start from
+    // the low centre projected onto that leg, including at a bend.
+    const from=axis===0?[lo[0],leg[0][1]]:[leg[0][0],lo[1]];
+    const sign=Math.sign(hi[axis]-lo[axis]),ux=axis===0?sign:0,uz=axis===1?sign:0;
+    const d=Math.abs(hi[axis]-from[axis]);
     let t = 0;
     while (t < d + 30) { const c = map.get(map.ci(from[0] + ux * (t + 0.05)), map.cj(from[1] + uz * (t + 0.05))); if (c && c.h >= Hi.h - 0.01) break; t += 0.05; }
     // (ch.46) the top step reaches 5 cm into the higher area: the search above stops one 5 cm step short of its edge, and
@@ -479,7 +508,7 @@ export function planAssembledFps(stage, opts) {
   const inLane = (i, x, z) => { for (const dx of [-0.01, 0.01]) for (const dz of [-0.01, 0.01]) if (laneCells[i].has(`${Math.floor(x + dx)},${Math.floor(z + dz)}`)) return true; return false; };
   const laneTest = i => (x, y, z) => inBase(x, z) || inLane(i, x, z) || (!!shared && x > shared.x0 - 1 && x < shared.x1 + 1 && z > band(i)[0] && z < band(i)[1]);
   const midBridge = bridges.find(B => B.lane === 1 && B.A.id.startsWith('l'));
-  const centreP = midBridge ? [0, midBridge.A.h + 0.95, midBridge.mid[1]] : shared ? [0, shared.h, (rowZ(0) + rowZ(1)) / 2] : shape === 'enclose' ? [0, 0, 4.5] : (() => { const m = byId.m1 || byId.m0, c = rowZ(endRows[byId.m1 ? 1 : 0]), half = Math.min((m.z1 - m.z0) / 2, D / R / 2); return [0, m.h, lmAt[2] < c ? c + half - 1.4 : c - half + 1.4]; })();
+  const centreP = midBridge ? [0, midBridge.A.h + 0.95, midBridge.mid[1]] : shape === 'enclose' ? [0, 0, 5.5] : shared ? [0, shared.h, (rowZ(0) + rowZ(1)) / 2] : (() => { const m = byId.m1 || byId.m0, c = rowZ(endRows[byId.m1 ? 1 : 0]), half = Math.min((m.z1 - m.z0) / 2, D / R / 2); return [0, m.h, lmAt[2] < c ? c + half - 1.4 : c - half + 1.4]; })();
   const districts = [
     { id: 'base_a', name: '西の拠点', p: spawnA },
     { id: 'base_b', name: '東の拠点', p: spawnB },
@@ -512,7 +541,7 @@ export function planAssembledFps(stage, opts) {
     minLevels: Math.min(3, new Set([0, ...laneH]).size),
     variant: { shape:requestedShape, K, R, lanes: lanes.map(p => p.join('')).join('/'), heights: laneH.join(','), look: { group, places, edge, heightUse, fill: fillMode, bias: fillBias, catwalks: catwalks.length, halls, stepped, floor: squareS } },
     assembly: { shape:requestedShape, areas: all.filter(a => a.open !== false).map(a => ({ name: a.name, h: a.h })), links: linksAll.map(l => [l.a, l.b, l.kind || 'path']) },
-    story: (profile ? `${VARIETY_SHAPES[requestedShape].name}対戦マップ。${FPS_VARIETY_STORIES[requestedShape]}西と東の拠点は北・中・南の3本の道で結ばれています。` : `西と東の拠点を北・中・南の3本の道で結ぶ、左右対称の対戦マップ（${shapeName('fps', shape)}）。`) +
+    story: (profile ? `${VARIETY_SHAPES[requestedShape].name}対戦マップ。${VARIETY_SHAPES[requestedShape].story || FPS_VARIETY_STORIES[requestedShape]}西と東の拠点は北・中・南の3本の道で結ばれています。` : `西と東の拠点を北・中・南の3本の道で結ぶ、左右対称の対戦マップ（${shapeName('fps', shape)}）。`) +
       `${laneH[0] !== laneH[2] ? `北の道は高さ${laneH[0]}m、南の道は${laneH[2]}mで、` : ''}${K > 1 ? '道は途中で曲がり、' : ''}道どうしは途中でつながって回り込めます。左右対称なので、どちらの拠点も不利になりません。`,
   };
 }

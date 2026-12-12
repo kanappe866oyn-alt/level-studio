@@ -32,6 +32,7 @@ export const terrainUpperBound = object => {
 
 export function localXZ(object, x, z) {
   const angle = object.rot?.[1] || 0;
+  if (!angle) return [x - object.pos[0], z - object.pos[2]];
   const c = Math.cos(angle), s = Math.sin(angle);
   const dx = x - object.pos[0], dz = z - object.pos[2];
   return [c * dx - s * dz, s * dx + c * dz];
@@ -48,6 +49,9 @@ export function isUpright(object) {
 }
 
 export function footprintContains(object, x, z, inset = 0) {
+  if (!(object.rot?.[1]) && !(object.role === 'water' && object.riverProfile && !object.customModelUrl) && !(object.role === 'landform' && object.terrainProfile && !object.customModelUrl)) {
+    return Math.abs(x - object.pos[0]) <= object.size[0] / 2 - inset + 1e-6 && Math.abs(z - object.pos[2]) <= object.size[2] / 2 - inset + 1e-6;
+  }
   const [lx, lz] = localXZ(object, x, z);
   if (object.role === 'water' && object.riverProfile && !object.customModelUrl) return riverContains(object, lx, lz, inset);
   if (object.role === 'landform' && object.terrainProfile && !object.customModelUrl) {
@@ -178,7 +182,14 @@ export function createSpatialWorld(objects) {
     boundaryCells.set(key, neighbours);
     return neighbours;
   };
-  const heights = (x, z) => nearby(x, z).filter(isWalkablePart).map(o => surfaceTop(o, x, z)).filter(y => y !== null);
+  const heights = (x, z) => {
+    const out = [];
+    for (const o of nearby(x, z)) if (isWalkablePart(o)) {
+      const y = surfaceTop(o, x, z);
+      if (y !== null) out.push(y);
+    }
+    return out;
+  };
   const blockedAt = (neighbours, x, z, footY) => neighbours.some(o => {
     if (isGeneratedPrimitive(o)) return generatedPrimitiveBlocked(o, x, z, footY, WALKING);
     if (o.role === 'landform' && o.terrainProfile && !o.customModelUrl) {
@@ -197,9 +208,9 @@ export function createSpatialWorld(objects) {
     const bottom = o.pos[1] - o.size[1] / 2, top = o.pos[1] + o.size[1] / 2;
     if (top <= footY + 1e-5 || bottom >= footY + WALKING.height - 1e-5) return false;
     if (isWalkablePart(o) && top <= footY + WALKING.stepHeight + 1e-5 && bottom <= footY + 0.05) return false;
-    const [lx, lz] = localXZ(o, x, z);
-    const dx = Math.max(Math.abs(lx) - o.size[0] / 2, 0);
-    const dz = Math.max(Math.abs(lz) - o.size[2] / 2, 0);
+    const at = o.rot?.[1] ? localXZ(o, x, z) : null;
+    const dx = Math.max(Math.abs(at ? at[0] : x - o.pos[0]) - o.size[0] / 2, 0);
+    const dz = Math.max(Math.abs(at ? at[1] : z - o.pos[2]) - o.size[2] / 2, 0);
     return dx * dx + dz * dz < WALKING.radius * WALKING.radius - 1e-6;
   });
   const blocked = (x, z, footY) => blockedAt(nearby(x, z), x, z, footY);

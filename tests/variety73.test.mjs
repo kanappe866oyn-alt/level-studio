@@ -20,9 +20,9 @@ import fs from 'node:fs';
 import {EXTRA_COURSE_SHAPES} from '../src/diorama/plans/courseShapesVariety.js';
 
 test('chapter 73 expands actual registries by at least 1.5 times in every mode',()=>{
- assert.equal(Object.keys(THEMES).length,36);
+ assert.equal(Object.keys(THEMES).length,48);
  for(const [mode,old] of [['free',19],['fps',16],['athletic',16]])assert.ok(Object.keys(LAYOUTS[mode]).length>=Math.ceil(old*1.5));
- assert.equal(SHAPES.length-1,19);assert.equal(Object.keys(MODULES).length,31);assert.equal(Object.keys(COURSE_SHAPES).length,18);
+ assert.equal(SHAPES.length-1,25);assert.equal(Object.keys(MODULES).length,31);assert.equal(Object.keys(COURSE_SHAPES).length,26);
 });
 
 test('allocation-free floor selection preserves layered floors and boundary clearance at 6000 positions',()=>{

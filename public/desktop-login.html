@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>LEVEL STUDIO デスクトップにログイン</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0b12; color: #e6e8ec; font: 15px/1.7 system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    main { width: min(440px, calc(100vw - 32px)); padding: 28px; border: 1px solid #ffffff22; border-radius: 14px; background: #13131d; display: grid; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .04em; }
+    h1 { font-size: 18px; margin: 0; }
+    p { margin: 0; }
+    .note { color: #f0b4ae; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button { font: inherit; padding: 9px 16px; border-radius: 10px; border: 1px solid #ffffff38; background: transparent; color: inherit; cursor: pointer; }
+    button.primary { background: #7d6bff; border-color: #7d6bff; color: #fff; font-weight: 700; }
+    .google { min-height: 44px; }
+    footer { color: #9aa0aa; font-size: 12px; }
+    footer a { color: inherit; }
+  </style>
+  <script type="module" src="/desktop-login.js"></script>
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="/brand/logo-mark-128.webp" alt="" width="28" height="28" />LEVEL STUDIO</div>
+    <div id="desktop-login"><p role="status">読み込んでいます…</p></div>
+    <footer><a href="/privacy" target="_blank" rel="noopener">保存する情報について</a></footer>
+  </main>
+</body>
+</html>

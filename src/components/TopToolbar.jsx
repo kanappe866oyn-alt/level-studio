@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import AccountButton from './AccountButton.jsx';
 
 export default function TopToolbar({
   editorMode, setEditorMode, transformType, setTransformType, hasSelection,
@@ -48,5 +49,6 @@ export default function TopToolbar({
     </div>
     <input type="file" ref={fileInputRef} accept=".json" onChange={handleLoadProject} style={{ display: 'none' }} />
     <div className={`autosave-status ${autosaveFailed ? 'failed' : ''}`} role="status" aria-live="polite">{autosaveStatus}</div>
+    <AccountButton variant="editor" />
   </div>;
 }

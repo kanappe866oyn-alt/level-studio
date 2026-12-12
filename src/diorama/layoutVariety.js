@@ -5,6 +5,15 @@ import { VARIETY_SHAPES } from './varietyShapes.js';
 // same builders and checks as chapters 44–46, rather than duplicating geometry.
 export function addVarietyLayouts(layouts) {
   const free = [
+    ['bamboo_paths','竹林の集落の曲がり道','pinwheel',['竹林','村','庭園'],['竹林の集落','竹林の小道']],
+    ['cloister_courts','修道院の連なる中庭','courtyardChain',['回廊','中庭','庭園'],['修道院','連なる中庭']],
+    ['greenhouse_walk','温室庭園の内庭巡り','inward',['庭園','花の広場','回廊'],['温室庭園','内庭へ']],
+    ['salt_quays','岸辺の交易所と分岐路','delta',['港','市場','広場'],['塩湖','塩湖の','河口の道','干潟','水上集落']],
+    ['mining_terraces','鉱山集落の段丘','escarpment',['岩場','市場','村'],['鉱山集落','段丘の道']],
+    ['station_lanes','駅前広場と並列の細道','switchyard',['駅','商店街','公園'],['駅前の通り','駅前広場']],
+    ['western_yards','西部の通りと裏庭','courtyardChain',['宿場町','市場','広場'],['西部開拓','西部の町']],
+    ['lavender_fields','ラベンダー畑の段々道','escarpment',['畑','庭園','村'],['ラベンダー畑','段々畑']],
+    ['mushroom_trails','キノコの森の曲がり道','pinwheel',['森','木立','広場'],['キノコの森','きのこの森']],
     ['market_spurs','くし形の市場と路地','comb',['市場','路地','商店街'],['くし形の市場','くし形の通り']],
     ['garden_loops','二連の庭園広場','doubleRing',['庭園','花の広場','公園'],['二連の庭園','二つの輪の庭園']],
     ['ridge_walk','段違いの尾根の町','staircase',['坂の町','丘の上','見晴らしの広場'],['段違いの町','尾根の町','階段状の通り']],
@@ -17,6 +26,14 @@ export function addVarietyLayouts(layouts) {
     ['orchard_lanes','果樹園と畑の分かれ道','comb',['畑','果樹園','村'],['果樹園の小道','畑の分かれ道']],
   ];
   const fps = [
+    ['shipyard_flanks','造船所の三つの埠頭','delta',['港','倉庫'],['造船所','河口の道']],
+    ['mesa_front','赤い台地と谷の前線','escarpment',['岩場'],['赤い台地','台地の砦']],
+    ['snow_market','雪祭りの市場と横道','switchyard',['市場'],['雪祭り','雪の市場']],
+    ['bamboo_flanks','竹林の十字の前線','pinwheel',['森'],['竹林の基地','竹林の戦場']],
+    ['western_courts','西部の中庭の攻防','courtyardChain',['路地','市場'],['西部開拓','西部の町']],
+    ['salt_crossings','水路と渡り道の攻防','delta',['港'],['塩湖','デルタ状','干潟','水上集落']],
+    ['cloister_field','修道院の回廊の攻防','courtyardChain',[],['修道院','連なる中庭']],
+    ['mining_flanks','鉱山集落の高低の攻防','escarpment',['倉庫'],['鉱山集落','段丘状']],
     ['warehouse_spurs','くし形の倉庫街','comb',['倉庫','港'],['くし形の倉庫街']],
     ['twin_courts','二連の中庭の攻防','doubleRing',[],['二つの輪の基地','二連の中庭']],
     ['terraced_flanks','段違いの両側の通り','staircase',[],['階段状の通り','段違いの戦場']],
@@ -27,7 +44,7 @@ export function addVarietyLayouts(layouts) {
     ['arcade_field','並行する回廊の戦場','arcade',[],['並行する回廊','格子の回廊']],
   ];
   for (const [mode, definitions] of [['free', free], ['fps', fps]]) for (const [id, name, shape, roles, words] of definitions) {
-    layouts[mode][id] = { name, words, shape, roles, variety: true, plan: (stage, options) => planAssembled(stage, { ...options, mode,
+    layouts[mode][id] = { name, words, shape, roles, ...(shape === 'courtyardChain' ? { compatible: ['enclose'] } : {}), variety: true, plan: (stage, options) => planAssembled(stage, { ...options, mode,
       skeleton: { shape, areas: roles.map(role => ({ role, size:'medium', height:'level', at:'any' })), source:'type', from:id } }) };
   }
   // Type-preserving presses retain their own structural family and places.

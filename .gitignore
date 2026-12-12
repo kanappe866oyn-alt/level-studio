@@ -42,3 +42,7 @@ sites/
 
 # packaged desktop builds
 x/
+
+# (ch.77) local wrangler secrets/overrides and state
+.dev.vars
+.wrangler/

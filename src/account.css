@@ -1,0 +1,17 @@
+/* (2026-12-12, ch.77) The account corner (src/components/AccountButton.jsx) on the top page and in the editor. */
+.account { position: relative; display: inline-flex; flex: none; }
+.account-toggle { display: inline-flex; align-items: center; gap: 8px; max-width: 220px; }
+.account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.account-badge { width: 22px; height: 22px; border-radius: 50%; flex: none; object-fit: cover; }
+.account-badge-letter { display: inline-grid; place-items: center; background: var(--accent, #4f8cff); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
+.account-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: min(300px, calc(100vw - 24px)); padding: 14px; display: grid; gap: 10px;
+  background: var(--bg-panel, #1e2025); color: var(--text, #e6e8ec); border: 1px solid var(--border, #363941); border-radius: 10px; box-shadow: 0 16px 40px -12px #000a; font-size: 13px; line-height: 1.6; text-align: left; }
+.account-panel p { margin: 0; }
+.account-who { display: grid; gap: 2px; }
+.account-who span, .account-note { color: var(--text-dim, #9aa0aa); font-size: 12px; overflow-wrap: anywhere; }
+.account-action { justify-self: start; }
+.account-google { min-height: 44px; }
+.account-waiting { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.account-privacy { color: var(--text-dim, #9aa0aa); font-size: 12px; justify-self: start; }
+.account-landing .account-panel { --bg-panel: #11121b; --border: #ffffff26; }
+@media (max-width: 640px) { .account-name { display: none; } .account-toggle { max-width: none; } }

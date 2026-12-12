@@ -208,6 +208,9 @@ export function planTactical(stage, { rng: layoutRng, tactical = {} } = {}) {
   }
   const cellBox = b => ({ x0: cx(b.c0) - G / 2, x1: cx(b.c1) + G / 2, z0: cz(b.r0) - G / 2, z1: cz(b.r1) + G / 2 });
   stage.piece('地形と壁', 'terrain', k => { // (name kept: it seeds this piece's random stream)
+    // These paths run between the blocks with windows and doors below.
+    // Record the street that is actually built for the fidelity card.
+    if (blocks.length) k.tags.add('street');
     emitTerrain(k, map, { ...theme, ground: theme.ground }, { baseY: -3 });
     emitSkirt(k, map, theme, rng, { baseY: -3 });
   }, { label: '地形と通り', env: envOf(theme, 'fps'),

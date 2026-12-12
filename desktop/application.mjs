@@ -1,7 +1,39 @@
-import { app, BrowserWindow, dialog, Menu, net, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, safeStorage, session, shell } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP_URL, CONTENT_POLICY, isAppURL, resolveBundleFile, safeExternalURL } from './bundlePaths.mjs';
+import { createAccountFlow, isAllowedPictureUrl } from './accountFlow.mjs';
+import { createAccountStore } from './accountStore.mjs';
+
+// (2026-12-12, ch.77) Google sign-in server; LEVEL_STUDIO_SERVER points a dev build at wrangler pages dev.
+const ACCOUNT_SERVER = (process.env.LEVEL_STUDIO_SERVER || 'https://level-studio.pages.dev').replace(/\/$/, '');
+const PICTURE_LIMIT = 1024 * 1024;
+
+async function fetchPicture(url) {
+  if (!isAllowedPictureUrl(url)) return null;
+  const response = await net.fetch(url);
+  const type = response.headers.get('content-type') || '';
+  if (!response.ok || !/^image\/(png|jpeg|webp|gif)$/.test(type.split(';')[0].trim())) return null;
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return bytes.length <= PICTURE_LIMIT ? `data:${type.split(';')[0].trim()};base64,${bytes.toString('base64')}` : null;
+}
+
+// The page asks through desktop/preload.cjs; only the app's own page gets an answer.
+function registerAccount(getWindow) {
+  const flow = createAccountFlow({
+    server: ACCOUNT_SERVER,
+    openExternal: url => shell.openExternal(url),
+    fetch: (url, init) => net.fetch(url, init),
+    store: createAccountStore({ file: path.join(app.getPath('userData'), 'account.bin'), safeStorage }),
+    fetchPicture,
+    onSignedIn: () => { const win = getWindow(); if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } },
+  });
+  const handle = (channel, run) => ipcMain.handle(channel, event => (isAppURL(event.senderFrame?.url || '') ? run() : null));
+  handle('account:me', () => flow.me());
+  handle('account:sign-in', () => flow.signIn());
+  handle('account:cancel', () => flow.cancel());
+  handle('account:sign-out', () => flow.signOut());
+}
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'levelstudio', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
@@ -33,7 +65,7 @@ export async function startDesktop({ bundleRoot = path.join(app.getAppPath(), 'd
   ]));
   const createWindow = async () => {
     const win = new BrowserWindow({ width: 1440, height: 940, minWidth: 1024, minHeight: 720, show, backgroundColor: '#000000', title: 'LEVEL STUDIO デスクトップ',
-      webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, webviewTag: false } });
+      webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, webviewTag: false, preload: path.join(import.meta.dirname, 'preload.cjs') } });
     win.webContents.on('page-title-updated', event => { event.preventDefault(); win.setTitle('LEVEL STUDIO デスクトップ'); });
     win.webContents.on('will-navigate', (event, url) => { if (!isAppURL(url)) event.preventDefault(); });
     win.webContents.on('will-redirect', (event, url) => { if (!isAppURL(url)) event.preventDefault(); });
@@ -41,7 +73,9 @@ export async function startDesktop({ bundleRoot = path.join(app.getAppPath(), 'd
     await win.loadURL(APP_URL);
     return win;
   };
-  const win = await createWindow();
+  let win = null;
+  registerAccount(() => win ?? BrowserWindow.getAllWindows()[0]);
+  win = await createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) void createWindow().catch(error => dialog.showErrorBox('起動できませんでした', error.message)); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
   return win;

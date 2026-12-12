@@ -11,6 +11,14 @@ const STEP = 0.5;
 const CLIMB_SIDE = 0.2;
 const WALK_SIDE = 0.15;
 export const JUMP = { rise: 1.25, reach: 2.7, velocity: 9.2 };
+// Integer column coordinates fit far inside this range for every bounded plan.
+// Numeric keys avoid allocating coordinate strings for every graph edge.
+const colKey = (x,z) => (x+1048576)*2097152+(z+1048576);
+const jumpOffsets = [];
+for(let dz=-Math.ceil(JUMP.reach/STEP);dz<=Math.ceil(JUMP.reach/STEP);dz++)for(let dx=-Math.ceil(JUMP.reach/STEP);dx<=Math.ceil(JUMP.reach/STEP);dx++) {
+  const dist=Math.hypot(dx,dz)*STEP;
+  if(dist>1&&dist<=JUMP.reach)jumpOffsets.push([dx,dz]);
+}
 
 // Animated colliders, frozen at the positions a player can use (a lift at both ends, a gear as a still disc).
 function frozenDynamicParts(objects) {
@@ -44,7 +52,7 @@ function frozenDynamicParts(objects) {
 const EDGE_FALL = 1.0;
 function dropEdgeSpots(world, nodes, cols) {
   const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const level = (ix, iz, h) => (cols.get(ix + ',' + iz) || []).find(i => Math.abs(nodes[i].h - h) <= 0.45);
+  const level = (ix, iz, h) => (cols.get(colKey(ix,iz)) || []).find(i => Math.abs(nodes[i].h - h) <= 0.45);
   const rim = new Uint8Array(nodes.length);
   nodes.forEach((n, k) => sides.forEach(([dx, dz], s) => {
     if (level(n.ix + dx, n.iz + dz, n.h) !== undefined) return;
@@ -88,8 +96,8 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
     minZ = Math.min(minZ, o.pos[2] - o.size[2] / 2); maxZ = Math.max(maxZ, o.pos[2] + o.size[2] / 2);
   }
   const nx = Math.ceil((maxX - minX) / STEP), nz = Math.ceil((maxZ - minZ) / STEP);
-  const cols = new Map(); // "ix,iz" -> [node indices]
-  const colTops = new Map(); // "ix,iz" -> every floor top there (blocked ones too)
+  const cols = new Map(); // column key -> [node indices]
+  const colTops = new Map(); // column key -> every floor top there (blocked ones too)
   // (2026-12-09, docs chapter 69) only a stage with floors under the ground keeps them: there the walk must take the
   // stairs down. Other stages keep the walk as it was (a stage with no such floor is built exactly as before)
   const underground = objects.some(o => (o.diorama?.floor ?? 0) < 0);
@@ -97,14 +105,14 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
   for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
     const x = minX + (ix + 0.5) * STEP, z = minZ + (iz + 0.5) * STEP;
     const tops = [...new Set(world.heights(x, z).map(h => Math.round(h * 100) / 100))];
-    if (underground && tops.length > 1) colTops.set(ix + ',' + iz, tops);
+    if (underground && tops.length > 1) colTops.set(colKey(ix,iz), tops);
     const here = [];
     for (const h of tops) {
       if (world.blocked(x, z, h) || world.dangerous(x, z, h)) continue;
       here.push(nodes.length);
       nodes.push({ x, z, h, ix, iz });
     }
-    if (here.length) cols.set(ix + ',' + iz, here);
+    if (here.length) cols.set(colKey(ix,iz), here);
   }
   if (!athletic && rims) dropEdgeSpots(world, nodes, cols);
   const springs = parts.filter(p => p.spring);
@@ -122,7 +130,7 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
   }
   const nodeAt = (x, z, h, tol = 0.2) => {
     const ix = Math.floor((x - minX) / STEP), iz = Math.floor((z - minZ) / STEP);
-    const list = cols.get(ix + ',' + iz) || [];
+    const list = cols.get(colKey(ix,iz)) || [];
     let best = -1, bd = tol;
     for (const i of list) { const d = Math.abs(nodes[i].h - h); if (d <= bd) { bd = d; best = i; } }
     return best;
@@ -132,7 +140,7 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
     const r = Math.ceil(radius / STEP), cx = Math.floor((x - minX) / STEP), cz = Math.floor((z - minZ) / STEP);
     let best = -1, bd = Infinity;
     for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
-      for (const i of cols.get((cx + dx) + ',' + (cz + dz)) || []) {
+      for (const i of cols.get(colKey(cx+dx,cz+dz)) || []) {
         const n = nodes[i];
         if (Math.abs(n.h - h) > tol) continue;
         const d = Math.hypot(n.x - x, n.z - z);
@@ -196,7 +204,7 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
     let ledge = false;
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
       if (!dx && !dz) continue;
-      const list = cols.get((n.ix + dx) + ',' + (n.iz + dz));
+      const list = cols.get(colKey(n.ix+dx,n.iz+dz));
       let same = false;
       if (list) for (const j of list) {
         const m = nodes[j], rise = m.h - n.h;
@@ -204,7 +212,7 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
           if (rise > -WALKING.stepHeight - 0.01) same = true;
           // (2026-12-09, docs chapter 69) a drop lands on the first floor under the feet: not through a slab to the floor
           // under it (from the ground floor into the cellar, from an upper floor to the one below)
-          else if ((colTops.get((n.ix + dx) + ',' + (n.iz + dz)) || []).some(t => t > m.h + 0.05 && t <= n.h + WALKING.stepHeight + 0.01)) continue;
+          else if ((colTops.get(colKey(n.ix+dx,n.iz+dz)) || []).some(t => t > m.h + 0.05 && t <= n.h + WALKING.stepHeight + 0.01)) continue;
           // (2026-12-08, docs chapter 65) a step up is walked as the test play walks it: a spot on the edge between two
           // faces holds both heights (0.60 m and 1.37 m on a 2 m ground cell's edge, and 1.11 m of the cell beside),
           // so a 0.77 m face was taken as two steps of 0.51 m and 0.26 m; the body (0.35 m round) is stopped there
@@ -220,11 +228,8 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
     // (2026-12-07, docs chapter 62) a plan's jumpZone (a town's course): jumps looked for only inside it
     if (opts.athletic && (!jumpZone || jumpZone.some(([x0, z0, x1, z1]) => n.x >= x0 && n.x <= x1 && n.z >= z0 && n.z <= z1))) {
       if (ledge) {
-        const r = Math.ceil(JUMP.reach / STEP);
-        for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
-          const dist = Math.hypot(dx, dz) * STEP;
-          if (dist <= 1.0 || dist > JUMP.reach) continue;
-          const list = cols.get((n.ix + dx) + ',' + (n.iz + dz));
+        for (const [dx,dz] of jumpOffsets) {
+          const list = cols.get(colKey(n.ix+dx,n.iz+dz));
           if (!list) continue;
           for (const j of list) {
             const m = nodes[j], rise = m.h - n.h;
@@ -241,7 +246,7 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
         const apex = n.spring * n.spring / (2 * WALKING.gravity);
         const r = Math.ceil(4.5 / STEP);
         for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
-          const list = cols.get((n.ix + dx) + ',' + (n.iz + dz));
+          const list = cols.get(colKey(n.ix+dx,n.iz+dz));
           if (!list) continue;
           for (const j of list) { const rise = nodes[j].h - n.h; if (rise <= apex - 0.15 && rise > 0.6) out.push(j); }
         }
@@ -280,12 +285,21 @@ export function buildNavigation(objects, { athletic = false, jumpZone = null, ri
 }
 
 // Segment against axis-aligned bounds of solid parts (rotated parts use their enclosing box).
+// Each caller creates a static list for one analysis. Reuse its exact box
+// bounds across all view rays; never cache a moving world's parts by identity.
+const visibilityBounds = new WeakMap();
 function visible(parts, from, to, skip) {
-  for (const p of parts) {
+  let boxes = visibilityBounds.get(parts);
+  if (!boxes) {
+    boxes = parts.map(p => {
+      const c = Math.abs(Math.cos(p.rot?.[1] || 0)), s = Math.abs(Math.sin(p.rot?.[1] || 0));
+      const hx = (p.size[0] * c + p.size[2] * s) / 2, hz = (p.size[0] * s + p.size[2] * c) / 2, hy = p.size[1] / 2;
+      return { p, min: [p.pos[0] - hx, p.pos[1] - hy, p.pos[2] - hz], max: [p.pos[0] + hx, p.pos[1] + hy, p.pos[2] + hz] };
+    });
+    visibilityBounds.set(parts, boxes);
+  }
+  for (const {p,min,max} of boxes) {
     if (skip(p)) continue;
-    const c = Math.abs(Math.cos(p.rot?.[1] || 0)), s = Math.abs(Math.sin(p.rot?.[1] || 0));
-    const hx = (p.size[0] * c + p.size[2] * s) / 2, hz = (p.size[0] * s + p.size[2] * c) / 2, hy = p.size[1] / 2;
-    const min = [p.pos[0] - hx, p.pos[1] - hy, p.pos[2] - hz], max = [p.pos[0] + hx, p.pos[1] + hy, p.pos[2] + hz];
     let t0 = 0, t1 = 1, hit = true;
     for (let a = 0; a < 3; a++) {
       const d = to[a] - from[a];

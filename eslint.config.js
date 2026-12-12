@@ -12,6 +12,12 @@ export default defineConfig([
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
   },
   {
+    // (2026-12-12, ch.77) the sandboxed preload must be CommonJS
+    files: ['desktop/**/*.cjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs', globals: globals.node },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,

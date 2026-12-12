@@ -241,6 +241,7 @@ function judgeOne(req, ctx) {
       const named = q.length >= 2 && (ctx.names || []).find(n => n.includes(q));
       const covered = q.length >= 2 && ((TAGS[v] || '').includes(q) || (q === 'お城' && v === 'keep'));
       if (named) return r('met', `「${named}」を置きました`);
+      if (v === 'harbor' && /港の倉庫街|倉庫街|コンテナヤード/.test(q) && tags.has('harbor') && (tags.has('warehouse') || tags.has('container'))) return r('met', '岸壁と倉庫・コンテナのある港を作りました');
       if (v === 'indoor' && ctx.plan?.floorGraph?.building === 'hospital' && /病院/.test(q) && tags.has('ward')) return r('met', '病室と診察室を持つ病院の内部を作りました');
       // a stand-in: the thing itself is not made yet; the near one counts as part of it when it is there
       if (req.match === 'similar' && !covered) return r(tags.has(v) ? 'partial' : 'missed', tags.has(v) ? `まだ作れません。近い「${name}」で代用` : `まだ作れません（近い「${name}」もありません）`);
@@ -332,6 +333,7 @@ export function isModeItself(r) {
   if ((r?.kind === 'place' || r?.kind === 'object' || (r?.kind === 'play' && r?.value === 'none')) && MODE_NOUN.test(q)) return true;
   if (r?.kind === 'other') return MODE_ITSELF.test(q) && !MORE_THAN_MODE.test(q);
   if (r?.value !== 'none') return false;
+  if (r.kind === 'play' && /^(急いで)?(頂上|てっぺん|上)まで(駆け上がる|登る|のぼる)$/.test(q)) return true;
   return r.kind === 'play' && MODE_ITSELF.test(q) && !MORE_THAN_MODE.test(q);
 }
 // (round 2 of widening, 2026-11-17) at temperature 0 the AI still returns some ways of playing it was given a value
@@ -358,7 +360,7 @@ function rereadNone(r) {
 export function isWorldItself(r, text = '', themeId = null) {
   if (!(r?.kind === 'object' || r?.kind === 'place') || r.source === 'local') return false;
   const q = String(r.quote || '').trim(), t = String(text || '');
-  const names = [THEMES[themeId]?.name, ...(THEMES[themeId]?.names || [])].filter(n => n && n.length > q.length && n.includes(q));
+  const names = [THEMES[themeId]?.name, ...(THEMES[themeId]?.names || [])].filter(n => n && n.length >= q.length && n.includes(q));
   if (!q || !names.length || !t.includes(q)) return false;
   // every place the quote appears in the sentence is inside the world's name
   const rest = names.reduce((s, n) => s.split(n).join('＿'), t);

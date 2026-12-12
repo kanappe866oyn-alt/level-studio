@@ -149,6 +149,12 @@ export function planLakeTown(stage, { rng: layoutRng, vary = 0, text = '' } = {}
   // ('corner' has its hill by the gate and no far end: a sentence asking for a shortcut 「奥まで行くと近道」 takes the north)
   if (/近道|ショートカット/.test(text)) way = 'north';
   const P = LAKE_WAYS[way], LK = P.look, G = P.garden;
+  const townLook = (stage.streamFor ? stage.streamFor('湖の町並み') : lr).pick([
+    { ring: 6, outer: 3, floors: [1], name: '開けた湖畔' },
+    { ring: 12, outer: 10, floors: [1, 2], name: '湖畔の家並み' },
+    { ring: 18, outer: 5, floors: [2, 3], name: '湖を囲む宿場' },
+    { ring: 4, outer: 16, floors: [1, 2], name: '岸の奥へ広がる村' },
+  ]);
   const map = new TileMap(W, D);
   island(map);
   const liquid = theme.hazardLiquid ? 'goo' : 'water';
@@ -244,8 +250,8 @@ export function planLakeTown(stage, { rng: layoutRng, vary = 0, text = '' } = {}
       keep: [[-2, 20.5, 5], [-20, -14, 3.5], [dockAt[0], dockAt[2], 3.5], [G.at[0], G.at[2], 3.5], [L.x, L.z, L.r + 2.4],...(returnLanding?[[returnX,returnFace-1,4]]:[])],
       views: [{ ax: -2, az: 20.5, bx: L.x, bz: L.z, t: 0.7, r: 3 }],
     });
-    town.ring(L.x, L.z, L.r + 3.4, { max: 12 });
-    town.fill(-34, -24, 34, 24, { max: 10, face: (x, z) => Math.atan2(L.x - x, L.z - z) });
+    town.ring(L.x, L.z, L.r + 3.4, { max: townLook.ring, floors: townLook.floors });
+    town.fill(-34, -24, 34, 24, { max: townLook.outer, floors: townLook.floors, face: (x, z) => Math.atan2(L.x - x, L.z - z) });
     // ('corner': houses on the raised lookout hill too, facing the lake)
     if (LK.houses) town.fill(LK.x0 + 2, LK.z0 + 1, LK.x1 - 2, LK.z1 - 2, { h: LK.h, max: 5, face: (x, z) => Math.atan2(L.x - x, L.z - z), floors: [2] });
     emitHouses(stage, town);
@@ -266,6 +272,7 @@ export function planLakeTown(stage, { rng: layoutRng, vary = 0, text = '' } = {}
     bridges: bridges.map(b => ({ id: b.id, p: [b.x, 0.5, b.z] })),
     ...(returnLanding?{bridgeHints:[{a:returnLanding,b:[returnX,0,returnFace+9]}]}:{}),
     lakeWay: way,
+    settlement: townLook.name,
     story: `湖をぐるりと囲む遊歩道の町。入口から湖畔に出ると、湖の島に建つ${theme.landmark === 'clocktower' ? '時計塔' : '主役'}が${way === 'corner' ? '右手の奥' : '正面'}に見えます。${where}を巡り、2本の橋のどちらからでも島へ渡れます。`,
   };
 }

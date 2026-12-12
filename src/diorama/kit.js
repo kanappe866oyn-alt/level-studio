@@ -241,7 +241,18 @@ export function tree(k, theme, rng, style = theme.tree, scale = 1) {
   treeShapes(k, theme, rng, style, s, f);
 }
 function treeShapes(k, theme, rng, style, s, f) {
-  if (style === 'pine') {
+  if (style === 'bamboo') {
+    k.tags?.add('bamboo');
+    for (const [x,z,h] of [[0,0,4],[-.4,.25,3.4],[.35,-.2,3.7]]) {
+      k.cyl([x*s,h*s/2,z*s],[.15*s,h*s,.15*s],rng.pick(f),{seg:6});
+      for(let y=.6;y<h;y+=.65) k.cyl([x*s,y*s,z*s],[.19*s,.06*s,.19*s],shade(f[0],1.2),{seg:6});
+      k.part('sphere',[x*s,(h-.3)*s,z*s],[1.5*s,.65*s,1.1*s],rng.pick(f),{m:'leaf'});
+    }
+  } else if (style === 'mushroom') {
+    k.cyl([0,1.1*s,0],[.6*s,2.2*s,.6*s],'#e3d7b7',{seg:9});
+    k.part('dome',[0,2.1*s,0],[3*s,1.5*s,3*s],rng.pick(f));
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;k.part('sphere',[Math.cos(a)*.85*s,2.65*s,Math.sin(a)*.85*s],[.35*s,.1*s,.35*s],'#eee5d1');}
+  } else if (style === 'pine') {
     k.cyl([0, 0.8 * s, 0], [0.35 * s, 1.6 * s, 0.35 * s], theme.wood);
     for (let i = 0; i < 3; i++) k.part('cone', [0, (1.6 + i * 1.1) * s, 0], [(3 - i * 0.7) * s, 1.8 * s, (3 - i * 0.7) * s], i === 2 ? theme.rockTop : rng.pick(f), { seg: 7 });
   } else if (style === 'cypress') {
@@ -382,6 +393,17 @@ export function building(k, theme, rng, { w = 6, d = 5, floors = 2, style = them
   const fh = style === 'bunker' || style === 'scifi' ? 3.4 : 2.9;
   const h = floors * fh;
   const trim = shade(wc, 0.82);
+  // A framed glasshouse has the same solid footprint as the other exterior
+  // buildings. Its glass panels and roof are geometry, with existing materials.
+  if (style === 'glasshouse') {
+    k.solid([0,h/2,0],[w,h,d],wc,{m:'glass'});
+    for(const x of [-w/2,0,w/2])for(const z of [-d/2,d/2])k.box([x,h/2,z],[.16,h,.16],theme.metal);
+    for(const z of [-d/2,0,d/2])for(const x of [-w/2,w/2])k.box([x,h/2,z],[.16,h,.16],theme.metal);
+    k.part('gable',[0,h+.65,0],[w,1.3,d],rc,{m:'glass'});
+    for(const z of [-d/2,0,d/2])k.box([0,h+.65,z],[w,.12,.12],theme.metal);
+    k.box([0,.2,0],[w,.4,d],trim);
+    return;
+  }
   // body (stone/plaster) with a darker plinth
   k.solid([0, h / 2, 0], [w, h, d], wc);
   k.box([0, 0.3, 0], [w + 0.12, 0.6, d + 0.12], trim);
