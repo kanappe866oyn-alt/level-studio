@@ -10,6 +10,7 @@ const reply = (status, body) => async () => new Response(JSON.stringify(body), {
 test('me maps 200/401/500/throw to signed_in/signed_out/unavailable/unavailable', async () => {
   assert.deepEqual(await createAccountClient({ fetchImpl: reply(200, { user: USER }), desktop: null }).me(), { status: 'signed_in', user: USER });
   assert.deepEqual(await createAccountClient({ fetchImpl: reply(401, { error: 'signed_out' }), desktop: null }).me(), { status: 'signed_out' });
+  assert.deepEqual(await createAccountClient({ fetchImpl: reply(200, { user: null }), desktop: null }).me(), { status: 'signed_out' }, 'no cookie at all answers 200 { user: null }');
   assert.deepEqual(await createAccountClient({ fetchImpl: reply(500, {}), desktop: null }).me(), { status: 'unavailable' });
   assert.deepEqual(await createAccountClient({ fetchImpl: async () => { throw new TypeError('offline'); }, desktop: null }).me(), { status: 'unavailable' });
   assert.deepEqual(await createAccountClient({ fetchImpl: async () => new Response('<html>', { status: 200 }), desktop: null }).me(), { status: 'unavailable' });

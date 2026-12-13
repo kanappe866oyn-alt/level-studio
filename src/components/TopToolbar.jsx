@@ -7,7 +7,7 @@ export default function TopToolbar({
   onOpenSizePreview, onOpenGuide, autosaveStatus, autosaveFailed,
   canvasFocused, onToggleCanvasFocus, showGrid, onToggleGrid, gridDisabled,
   renderQuality, onRenderQualityChange, measuringPerformance, onTogglePerformance,
-  glbCover = false, onToggleGlbCover
+  glbCover = false, onToggleGlbCover, cloud, onAccountChange, accountRefreshKey
 }) {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsId = useId(), wrapper = useRef(null), toggle = useRef(null);
@@ -19,7 +19,7 @@ export default function TopToolbar({
   }, [optionsOpen]);
   const run = action => () => { setOptionsOpen(false); action(); };
   return <div className="toolbar">
-    <div className="studio-brand"><img className="studio-logo" src={`${import.meta.env.BASE_URL}brand/logo-mark-128.webp`} alt="" width="30" height="30" /><span className="studio-word">LEVEL STUDIO<small>3D LEVEL EDITOR</small></span></div>
+    <button type="button" className="studio-brand" title="トップページへ戻る（作業はそのまま残ります）" aria-label="トップページへ戻る" onClick={() => setIsEditorStarted(false)}><img className="studio-logo" src={`${import.meta.env.BASE_URL}brand/logo-mark-128.webp`} alt="" width="30" height="30" /><span className="studio-word">LEVEL STUDIO<small>3D LEVEL EDITOR</small></span></button>
     <button type="button" className={`tbtn focus-toggle ${canvasFocused ? 'on' : ''}`} aria-pressed={canvasFocused} onClick={onToggleCanvasFocus} title="左右のパネルとAI入力をまとめて切り替えます">{canvasFocused ? '↙ 編集パネルを戻す' : '⛶ キャンバスを広げる'}</button>
     <button type="button" className="tbtn" onClick={handleSaveProject}>保存</button>
     {hasSelection && !canvasFocused && !gridDisabled && <div className="tgroup" role="group" aria-label="選択した物の編集">
@@ -49,6 +49,6 @@ export default function TopToolbar({
     </div>
     <input type="file" ref={fileInputRef} accept=".json" onChange={handleLoadProject} style={{ display: 'none' }} />
     <div className={`autosave-status ${autosaveFailed ? 'failed' : ''}`} role="status" aria-live="polite">{autosaveStatus}</div>
-    <AccountButton variant="editor" />
+    <AccountButton variant="editor" cloud={cloud} onAccountChange={onAccountChange} refreshKey={accountRefreshKey} />
   </div>;
 }

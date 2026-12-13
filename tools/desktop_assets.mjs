@@ -15,7 +15,11 @@ const KEEP_DIRS = new Set(['assets', 'images', 'licenses', 'brand', 'fonts']);
 export const KEEP_FILES = new Set(['dummy.glb', ...MODEL_PATHS.map(p => `${p}.glb`)]);
 
 // relative path inside dist/ (forward slashes) -> ship it?
+// (ch.78) pages only the website serves (the exe opens them on level-studio.pages.dev in the browser)
+const WEB_ONLY = new Set(['desktop-login.html', 'desktop-login.js', 'privacy.html']);
+
 export function shipInDesktop(rel) {
+  if (WEB_ONLY.has(rel)) return false;
   const parts = rel.split('/');
   if (parts.length === 1) return true; // index.html, vite.svg, dummy.glb ...
   if (KEEP_DIRS.has(parts[0])) return true;

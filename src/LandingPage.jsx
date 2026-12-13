@@ -3,6 +3,7 @@ import './landing.css';
 import { formatDraftTime, draftTitle } from './core/draftStorage.js';
 import { isDesktopApp } from './core/runtimePlatform.js';
 import AccountButton from './components/AccountButton.jsx';
+import CloudStages from './components/CloudStages.jsx';
 import { desktopDownload } from './core/desktopDistribution.js';
 
 // (2026-12-08, docs chapter 64) The top page in the logo's colours (black, the white solid, the cyan-to-violet glow).
@@ -155,7 +156,10 @@ function ModeFx({ kind }) {
 
 function PlayMark() { return <span className="lp-play" aria-hidden="true" />; }
 
-export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = [], storageWarning = '', onRestoreDraft, hasCurrentWork = false }) {
+// (2026-12-13, ch.78) account / onAccountChange / accountRefreshKey come from App; cloudStages is the stage client and
+// onOpenCloudStage(stage) opens one in the editor. The saved-stages section shows only for a signed-in account.
+export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = [], storageWarning = '', onRestoreDraft, hasCurrentWork = false,
+  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut }) {
   const desktop = isDesktopApp();
   const download = desktopDownload({ url: import.meta.env.VITE_DESKTOP_DOWNLOAD_URL || '', hostname: globalThis.location?.hostname || '' });
   const page = useRef(null);
@@ -171,7 +175,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <nav aria-label="トップページ">
             <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#lp-starters">サンプル</a>{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
-          <AccountButton variant="landing" />
+          <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} />
           <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>
         </div>
       </header>
@@ -187,6 +191,10 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
             </button>)}</div>
           </section>}
         </div>}
+        <div className="lp-wrap">{account?.status === 'signed_in' && cloudStages && <CloudStages cloud={cloudStages} onOpen={onOpenCloudStage} onRenamed={onRenamedCloudStage} onDeleted={onDeletedCloudStage} onSignedOut={onSignedOut} variant="landing" className="lp-cloud" labelledBy="lp-cloud-title">
+          <h2 id="lp-cloud-title">アカウントに保存した作品</h2>
+          <p>エディタ右上のアカウントから「サーバーに保存」した作品です。別の端末やアプリ版からも開けます。</p>
+        </CloudStages>}</div>
 
         <section className="lp-hero lp-wrap" aria-labelledby="lp-title">
           <div className="lp-hero-copy">
@@ -261,7 +269,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
 
         <section id="lp-desktop" className="lp-section lp-wrap lp-download" aria-labelledby="lp-desktop-title">
           <h2 id="lp-desktop-title">まず試すならブラウザ。<br />じっくり作るならWindowsアプリ。</h2>
-          <p className="lp-section-intro">生成・編集の機能は同じです。作品はJSONファイルで持ち運べます。アプリは開発サーバーを起動せずに使えて、ネットがなくても生成から保存までできます（AIで読む時だけ接続が要ります）。</p>
+          <p className="lp-section-intro">生成・編集の機能は同じです。作品はJSONファイルで持ち運べます。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。アプリは開発サーバーを起動せずに使えて、ネットがなくても生成から保存までできます（AIで読む時だけ接続が要ります）。</p>
           <div className="lp-comparison-wrap"><table className="lp-comparison"><caption>使い方に合わせて選ぶ</caption><thead><tr><th scope="col">できること</th><th scope="col">ブラウザ</th><th scope="col">Windowsアプリ</th></tr></thead><tbody>
             <tr><th scope="row">生成・編集・歩いて確認</th><td>対応</td><td>対応</td></tr>
             <tr><th scope="row">はじめ方</th><td>URLを開く</td><td>ZIPを展開して起動</td></tr>
@@ -275,13 +283,13 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
               ? <a className="lp-button" href={download.url} download={download.local ? download.fileName : undefined}>Windows版をダウンロード</a>
               : <p className="lp-download-status" role="status">配布ファイルの公開準備中です。ブラウザ版は今すぐ使えます。</p>}
             <ol><li>ZIPをダウンロードして「すべて展開」します。</li><li>展開したフォルダ内の「LevelStudio.exe」を開きます。</li><li>周りのファイルも必要です。移動するときはフォルダごとコピーします。</li></ol>
-            <p className="lp-note">Windows 64bit向けの試作版です。ブラウザとアプリの自動保存は同期しません。「保存」で残したJSONを「開く」から読み込んで移動してください。</p>
+            <p className="lp-note">Windows 64bit向けの試作版です。ブラウザとアプリの自動保存は同期しません。「保存」で残したJSONを「開く」から読み込んで移動してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。</p>
           </div>
         </section>
 
         <section className="lp-section lp-wrap lp-faq" aria-labelledby="lp-faq-title"><h2 id="lp-faq-title">はじめる前に。</h2>
           <details><summary>サンプルを使うのにAPIキーは必要ですか？</summary><p>必要ありません。1文からの生成も、APIキーがなければ手元の読み取りで作ります。編集・一人称で歩く・JSONやGLBでの保存もそのまま使えます。AIに文章を読ませたい時だけ「AI設定」でキーを入れてください。</p></details>
-          <details><summary>作業は自動保存されますか？</summary><p>{desktop ? 'このアプリ内に最近の作業を最大5件保存します。終了して開き直した後も「保存した作業を再開」から戻れます。ブラウザ版との保存領域は別です。作品の移動や長期保管には「保存」でJSONファイルを残してください。APIキー・参考画像・Undoの履歴は自動保存に含みません。' : 'このブラウザ内に最近の作業を最大5件保存します。再読み込み後はページ上部の「保存した作業を再開」から戻れます。タブやブラウザを閉じても残ります。同じブラウザ・同じURLで再開してください。サイトデータの削除やシークレットモードの終了時には消えます。別の端末への移動や長期保管には、エディタの「保存」でJSONファイルを残してください。APIキー・参考画像・Undoの履歴は自動保存に含みません。'}</p></details>
+          <details><summary>作業は自動保存されますか？</summary><p>{desktop ? 'このアプリ内に最近の作業を最大5件保存します。終了して開き直した後も「保存した作業を再開」から戻れます。ブラウザ版との保存領域は別です。作品の移動や長期保管には「保存」でJSONファイルを残してください。ログインすれば、アカウントに保存して別の端末やブラウザ版でも開けます。APIキー・参考画像・Undoの履歴は自動保存に含みません。' : 'このブラウザ内に最近の作業を最大5件保存します。再読み込み後はページ上部の「保存した作業を再開」から戻れます。タブやブラウザを閉じても残ります。同じブラウザ・同じURLで再開してください。サイトデータの削除やシークレットモードの終了時には消えます。別の端末への移動や長期保管には、エディタの「保存」でJSONファイルを残してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。APIキー・参考画像・Undoの履歴は自動保存に含みません。'}</p></details>
           <details><summary>他の人の作品が表示されることはありますか？</summary><p>{desktop ? '作品は、このWindowsユーザーのアプリ内に保存されます。ブラウザ版や別の端末との自動同期はありません。同じWindowsユーザーを共有する場合は保存履歴も共有されます。' : '別のPCの作品は表示されません。作品は各自のブラウザに保存され、端末間の自動同期はありません。同じPC・同じブラウザの同じプロフィールを共有する場合は、保存履歴も共有されます。'}</p></details>
           <details><summary>操作方法はどこで確認できますか？</summary><p>エディタ上部の「その他の操作」にある「操作ガイド」で、視点の動かし方・編集・テストプレイ・保存の手順を確認できます。PCとマウスでの操作をおすすめします。</p></details>
           <details><summary>AIを使うには何が必要ですか？</summary><p>GeminiにはAPIキー、ローカルAIには対応サーバーの起動が必要です。エディタ内の「AI設定」で設定してください。</p></details>

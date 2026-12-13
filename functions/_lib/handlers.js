@@ -32,11 +32,16 @@ export async function handleGoogle({ request, env }, { getKeys, now = Date.now()
     throw failure;
   }
   const user = await upsertUser(env.DB, profile, now);
+  // (ch.78) signing in again ends the web session this browser already had
+  const previous = readSessionToken(request);
+  if (previous?.via === 'cookie') await deleteSession(env.DB, previous.token);
   const { token } = await createSession(env.DB, user.id, 'web', now);
   return json({ user }, 200, { 'Set-Cookie': sessionCookie(token) });
 }
 
 export async function handleMe(context) {
+  // (ch.78) no token at all is the normal signed-out case: a quiet 200, not a red 401 in the console
+  if (!readSessionToken(context.request)) return json({ user: null });
   const user = await getUser(context);
   return user ? json({ user }) : error('signed_out', 401);
 }

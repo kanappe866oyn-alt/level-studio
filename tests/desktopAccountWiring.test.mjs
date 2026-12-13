@@ -35,18 +35,19 @@ test('store refuses to write without OS encryption and ignores a damaged file', 
   assert.equal(await createAccountStore({ file, safeStorage: fakeSafeStorage(true) }).read(), null);
 });
 
-test('preload exposes only the four account calls', () => {
+test('preload exposes only the four account calls and the five stage calls', () => {
   const text = fs.readFileSync('desktop/preload.cjs', 'utf8');
   assert.match(text, /contextBridge\.exposeInMainWorld\('levelStudioDesktop'/);
   for (const channel of ['account:me', 'account:sign-in', 'account:cancel', 'account:sign-out']) assert.ok(text.includes(`'${channel}'`), channel);
   assert.deepEqual([...text.matchAll(/require\('([^']+)'\)/g)].map(m => m[1]), ['electron']);
-  assert.equal([...text.matchAll(/ipcRenderer\.invoke\('/g)].length, 4);
+  for (const channel of ['stages:list', 'stages:save', 'stages:open', 'stages:rename', 'stages:remove']) assert.ok(text.includes(`'${channel}'`), channel);
+  assert.equal([...text.matchAll(/ipcRenderer\.invoke\('/g)].length, 9);
   assert.doesNotMatch(text, /ipcRenderer\.(send|on)\b/);
 });
 
 test('package script ships the new desktop files', () => {
   const text = fs.readFileSync('tools/package_desktop.mjs', 'utf8');
-  for (const name of ['preload.cjs', 'accountFlow.mjs', 'accountStore.mjs']) assert.ok(text.includes(`'${name}'`), name);
+  for (const name of ['preload.cjs', 'accountFlow.mjs', 'accountStore.mjs', 'stageFlow.mjs']) assert.ok(text.includes(`'${name}'`), name);
 });
 
 test('application wires the preload, the IPC handlers and the server override', () => {
@@ -55,6 +56,9 @@ test('application wires the preload, the IPC handlers and the server override', 
   assert.match(text, /sandbox: true/);
   assert.match(text, /LEVEL_STUDIO_SERVER/);
   for (const channel of ['account:me', 'account:sign-in', 'account:cancel', 'account:sign-out']) assert.ok(text.includes(`'${channel}'`), channel);
+  // (ch.78) the stage channels go through the same isAppURL guard, with their arguments passed along
+  for (const channel of ['stages:list', 'stages:save', 'stages:open', 'stages:rename', 'stages:remove']) assert.ok(text.includes(`'${channel}'`), channel);
+  assert.match(text, /ipcMain\.handle\(channel, \(event, \.\.\.args\) => \(isAppURL\(event\.senderFrame\?\.url \|\| ''\) \? run\(\.\.\.args\) : null\)\)/);
 });
 
 test('content policy unchanged', () => {

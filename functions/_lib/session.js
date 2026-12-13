@@ -3,7 +3,8 @@
 // getUser(context) is the one call later features (saving, AI proxy, my page) use to know who is asking.
 import { newToken, sha256Hex } from './crypto.js';
 
-const COOKIE = 'ls_session';
+// (ch.78) __Host-: only this exact site over https may set it (no Domain, Path=/, Secure)
+const COOKIE = '__Host-ls_session';
 const WEB_MS = 30 * 24 * 60 * 60 * 1000;
 const DESKTOP_MS = 90 * 24 * 60 * 60 * 1000;
 const COOKIE_ATTRS = 'HttpOnly; Secure; SameSite=Lax; Path=/';
@@ -11,14 +12,11 @@ const COOKIE_ATTRS = 'HttpOnly; Secure; SameSite=Lax; Path=/';
 const publicUser = row => ({ id: row.id, email: row.email, name: row.name, picture: row.picture });
 
 export async function upsertUser(db, { sub, email, name = '', picture = '' }, now) {
-  const found = await db.prepare('SELECT id FROM users WHERE google_sub = ?').bind(sub).first();
-  if (found) {
-    await db.prepare('UPDATE users SET email = ?, name = ?, picture = ?, last_login_at = ? WHERE id = ?').bind(email, name, picture, now, found.id).run();
-    return { id: found.id, email, name, picture };
-  }
-  const id = crypto.randomUUID();
-  await db.prepare('INSERT INTO users (id, google_sub, email, name, picture, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, sub, email, name, picture, now, now).run();
-  return { id, email, name, picture };
+  // (ch.78) one statement, so two first sign-ins at the same moment cannot both insert
+  const row = await db.prepare(`INSERT INTO users (id, google_sub, email, name, picture, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email, name = excluded.name, picture = excluded.picture, last_login_at = excluded.last_login_at
+    RETURNING id`).bind(crypto.randomUUID(), sub, email, name, picture, now, now).first();
+  return { id: row.id, email, name, picture };
 }
 
 export async function createSession(db, userId, kind, now) {

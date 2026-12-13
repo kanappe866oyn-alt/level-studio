@@ -16,7 +16,7 @@ async function signedIn() {
   const db = createTestDB();
   const user = await upsertUser(db, { sub: 's1', email: 'a@example.com', name: 'A', picture: '' }, NOW);
   const { token } = await createSession(db, user.id, 'web', NOW);
-  return { env: { DB: db }, user, cookie: `ls_session=${token}` };
+  return { env: { DB: db }, user, cookie: `__Host-ls_session=${token}` };
 }
 const askCode = (s, challenge = CHALLENGE, headers = { origin: SITE, cookie: s.cookie }) => handleDesktopCode({ request: post('/api/auth/desktop/code', { challenge }, headers), env: s.env }, { now: NOW });
 const trade = (s, code, verifier = VERIFIER, now = NOW + 1000) => handleDesktopToken({ request: post('/api/auth/desktop/token', { code, verifier }), env: s.env }, { now });

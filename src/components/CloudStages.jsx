@@ -1,0 +1,150 @@
+// (2026-12-13, ch.78) Stages saved to the account: the list (open / rename / delete, with the usage line) used in the
+// editor's 「保存した作品」 window and on the top page, and the small 「サーバーに保存」 window that asks for the name.
+// Every failure is shown in plain words (messageFor) and never touches the work in progress.
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { checkTitle, deleteConfirmText, formatBytes, formatSavedAt, messageFor, usageText, STAGE_LIMITS } from '../core/stageCloud.js';
+import '../cloudStages.css';
+
+const QUIET = new Set(['cancelled']);
+
+/** The list. variant 'landing' is a whole section (children = its heading) and shows nothing, heading too, until the
+ * first list answer arrives, so an unreachable server never flashes a heading or 「読み込んでいます…」. */
+// onRenamed(id, title) / onDeleted(id) tell App, so the link to the stage this work came from stays right.
+export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onDeleted, variant = 'dialog', className = '', labelledBy, children }) {
+  const [list, setList] = useState(null); // { stages, usage } once loaded
+  const [busy, setBusy] = useState('読み込んでいます…');
+  const [message, setMessage] = useState('');
+  const [renaming, setRenaming] = useState(null); // { id, title }
+  const live = useRef(true);
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+
+  // result may be null (the desktop app answers null to a sender it does not know): the generic message then
+  const fail = useCallback(result => {
+    if (!live.current) return;
+    const code = result?.code;
+    if (code === 'signed_out') onSignedOut?.();
+    if (!QUIET.has(code)) setMessage(messageFor(code));
+  }, [onSignedOut]);
+
+  const load = useCallback(async () => {
+    setBusy('読み込んでいます…');
+    const result = await cloud.list();
+    if (!live.current) return;
+    setBusy('');
+    if (result?.ok) setList({ stages: result.stages ?? [], usage: result.usage ?? { count: 0, bytes: 0 } });
+    else fail(result);
+  }, [cloud, fail]);
+  useEffect(() => { void load(); }, [load]);
+
+  const open = async stage => {
+    setMessage(''); setBusy('読み込んでいます…');
+    const result = await onOpen(stage);
+    if (!live.current) return;
+    setBusy('');
+    if (!result?.ok) fail(result);
+  };
+  const rename = async event => {
+    event.preventDefault();
+    const title = checkTitle(renaming.title);
+    if (!title) { setMessage(messageFor('bad_title')); return; }
+    setMessage(''); setBusy('保存しています…');
+    const result = await cloud.rename(renaming.id, title);
+    if (!live.current) return;
+    setBusy('');
+    if (result?.ok) { onRenamed?.(renaming.id, result?.stage?.title ?? title); setRenaming(null); await load(); } else fail(result);
+  };
+  const remove = async stage => {
+    if (!window.confirm(deleteConfirmText(stage.title))) return;
+    setMessage(''); setBusy('消しています…');
+    const result = await cloud.remove(stage.id);
+    if (!live.current) return;
+    setBusy('');
+    if (result?.ok) { onDeleted?.(stage.id); await load(); } else fail(result);
+  };
+
+  // the top page shows nothing until the first list answer, and nothing at all when the server cannot be reached
+  if (variant === 'landing' && !list) return null;
+
+  const stages = list?.stages ?? [];
+  const Frame = variant === 'landing' ? 'section' : 'div';
+  return <Frame className={`cloud-stages cloud-${variant} ${className}`.trim()} aria-labelledby={labelledBy} aria-busy={busy ? 'true' : 'false'}>
+    {children}
+    {list && <p className="cloud-usage">{usageText(list.usage)}</p>}
+    {busy && <p className="cloud-busy" role="status">{busy}</p>}
+    {message && <p className="cloud-message" role="alert">{message}</p>}
+    {list && !stages.length && <p className="cloud-empty">まだ保存した作品はありません。エディタ右上のアカウントから「サーバーに保存」で残せます。</p>}
+    {stages.length > 0 && <ul className="cloud-list">{stages.map(stage => <li key={stage.id} className="cloud-item">
+      {renaming?.id === stage.id
+        ? <form className="cloud-rename" onSubmit={rename}>
+          <input type="text" aria-label="新しい名前" value={renaming.title} maxLength={STAGE_LIMITS.title * 2} autoFocus
+            onChange={event => setRenaming({ id: stage.id, title: event.target.value })} />
+          <button type="submit" className="tbtn" disabled={!!busy}>決定</button>
+          <button type="button" className="tbtn" onClick={() => setRenaming(null)}>やめる</button>
+        </form>
+        : <div className="cloud-info"><strong>{stage.title}</strong><span>{formatSavedAt(stage.updatedAt)}・{formatBytes(stage.bytes)}</span></div>}
+      {renaming?.id !== stage.id && <div className="cloud-actions">
+        <button type="button" className="tbtn cloud-open" disabled={!!busy} onClick={() => open(stage)}>開く</button>
+        <button type="button" className="tbtn" disabled={!!busy} onClick={() => { setMessage(''); setRenaming({ id: stage.id, title: stage.title }); }}>名前を変える</button>
+        <button type="button" className="tbtn" disabled={!!busy} onClick={() => remove(stage)}>消す</button>
+      </div>}
+    </li>)}</ul>}
+  </Frame>;
+}
+
+function useModal(onClose) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  return { ref: dialog, onCancel: event => { event.preventDefault(); onClose(); } };
+}
+
+/** The editor's 「保存した作品」 window. */
+export function CloudStagesDialog({ cloud, onOpen, onSignedOut, onRenamed, onDeleted, onClose }) {
+  const modal = useModal(onClose);
+  const titleId = useId();
+  return <dialog {...modal} className="cloud-dialog" aria-labelledby={titleId}>
+    <header><h2 id={titleId}>保存した作品</h2><button type="button" className="tbtn" onClick={onClose}>閉じる</button></header>
+    <CloudStages cloud={cloud} onOpen={onOpen} onSignedOut={onSignedOut} onRenamed={onRenamed} onDeleted={onDeleted} variant="dialog" />
+  </dialog>;
+}
+
+/** The 「サーバーに保存」 window: the name (editable), then onSave(title) -> { ok } | { ok:false, code }. */
+export function CloudSaveDialog({ initialTitle, overwriting, onSave, onSignedOut, onClose }) {
+  const titleId = useId();
+  const [title, setTitle] = useState(initialTitle);
+  const [busy, setBusy] = useState(false);
+  // Escape does nothing while saving: closing then would let a second save start alongside this one
+  const modal = useModal(() => { if (!busy) onClose(); });
+  const [message, setMessage] = useState('');
+  const [done, setDone] = useState(false);
+  const submit = async event => {
+    event.preventDefault();
+    const clean = checkTitle(title);
+    if (!clean) { setMessage(messageFor('bad_title')); return; }
+    setBusy(true); setMessage('');
+    const result = await onSave(clean);
+    setBusy(false);
+    if (result?.ok) { setDone(true); return; }
+    if (result?.code === 'signed_out') onSignedOut?.();
+    if (!QUIET.has(result?.code)) setMessage(messageFor(result?.code));
+  };
+  return <dialog {...modal} className="cloud-dialog cloud-save" aria-labelledby={titleId}>
+    <header><h2 id={titleId}>{overwriting ? 'サーバーに保存（上書き）' : 'サーバーに保存'}</h2></header>
+    {done ? <>
+      <p role="status">サーバーに保存しました。</p>
+      <div className="cloud-buttons"><button type="button" className="tbtn" onClick={onClose} autoFocus>閉じる</button></div>
+    </> : <form onSubmit={submit}>
+      <label className="cloud-field">作品の名前<input type="text" value={title} maxLength={STAGE_LIMITS.title * 2} disabled={busy} autoFocus onChange={event => setTitle(event.target.value)} /></label>
+      {overwriting && <p className="cloud-note">サーバーの「{overwriting}」を、今の作品で上書きします。</p>}
+      {busy && <p className="cloud-busy" role="status">保存しています…</p>}
+      {message && <p className="cloud-message" role="alert">{message}</p>}
+      <div className="cloud-buttons">
+        <button type="submit" className="tbtn on" disabled={busy}>保存する</button>
+        <button type="button" className="tbtn" disabled={busy} onClick={onClose}>やめる</button>
+      </div>
+    </form>}
+  </dialog>;
+}

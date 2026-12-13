@@ -12,6 +12,11 @@
 .account-action { justify-self: start; }
 .account-google { min-height: 44px; }
 .account-waiting { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.account-cloud { display: grid; gap: 6px; justify-items: start; padding-bottom: 10px; border-bottom: 1px solid var(--border, #363941); }
+.account-link { padding: 0 2px; border: 0; background: none; color: var(--text-dim, #9aa0aa); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .account-privacy { color: var(--text-dim, #9aa0aa); font-size: 12px; justify-self: start; }
 .account-landing .account-panel { --bg-panel: #11121b; --border: #ffffff26; }
 @media (max-width: 640px) { .account-name { display: none; } .account-toggle { max-width: none; } }
+/* (ch.78) the toolbar (z-index 10) is its own layer, under the play-buttons row (.scene-review-row, 32): while the
+   account panel or the options menu is open, lift the toolbar so the panel is not drawn under those buttons */
+.app .toolbar:has(.account-panel, .toolbar-options-panel) { z-index: 40; }

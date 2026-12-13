@@ -4658,7 +4658,7 @@ FPSの仕上げはseedだけで無作為に選ぶと、別配置を5回作った
 利用者の願い：アカウントを作れるようにして、次の回から作品の保存・自分のGeminiキーの登録・AIの中継・マイページを載せる。その土台として、まずログインだけを作る。exe版も同じ回で作る（本人の選択）。設計は `docs/superpowers/specs/2026-12-12-sign-in-design.md`、手順は `docs/superpowers/plans/2026-12-12-sign-in.md`。
 
 - サーバーは同じ Cloudflare Pages の Pages Functions（`functions/`）と D1（バインド `DB`、表は `migrations/0001_auth.sql`）。設定は `wrangler.toml`（D1 の ID とクライアント ID はどちらも秘密ではない）。外部ライブラリは使わず WebCrypto だけ。
-- Web：右上の「ログイン」→ 小さな窓 → Google 公式ボタン（GIS。窓を開いた時に初めて読み込む）→ ID トークンをサーバーで検証（`functions/_lib/google.js`）→ HttpOnly Cookie `ls_session`（30日）。トークンは DB に SHA-256 だけを残す。
+- Web：右上の「ログイン」→ 小さな窓 → Google 公式ボタン（GIS。窓を開いた時に初めて読み込む）→ ID トークンをサーバーで検証（`functions/_lib/google.js`）→ HttpOnly Cookie `ls_session`（ch.78で `__Host-ls_session` に変更）（30日）。トークンは DB に SHA-256 だけを残す。
 - exe：メインプロセスが 127.0.0.1 の空きポートで受け口を開き、既定ブラウザで `/desktop-login` を開く（`desktop/accountFlow.mjs`）。ブラウザ側でログインすると使い捨ての番号が受け口に戻り、verifier を持つ exe だけがそれを 90日の鍵に交換できる。鍵は safeStorage で暗号化して `userData/account.bin`。画面側は preload（`desktop/preload.cjs`）の4つの呼び出しで利用者だけを受け取る。CSP は変えず、アイコンはメイン側で data URL にして渡す。
 - サーバーに届かない・設定がない時は、アカウント欄ごと出さない（今まで通り全部使える）。
 - 次の回が使う共通の関数：`functions/_lib/session.js` の `getUser(context)`。
@@ -4666,3 +4666,20 @@ FPSの仕上げはseedだけで無作為に選ぶと、別配置を5回作った
 - 手元での確認：`npm run dev:server`（ビルド → ローカル D1 の表作成 → `wrangler pages dev` 8788）。exe は `LEVEL_STUDIO_SERVER=http://localhost:8788` で開発中のサーバーへ向けられる。
 - 罠：Electron の ESM のメインで最上位 await すると ready が来ずに止まる（確認用の脚本は関数の中で待つ）。
 - 確かめ：tests/authSchema・authGoogleToken・authSession・authRoutes・authDesktopCode・accountClient・desktopLoginPage・desktopAccountFlow・desktopAccountWiring。
+
+## 78. 作品をアカウントに保存（Web版・exe版）（2026-12-13）
+
+利用者の願い：ログインした人が、作ったステージをアカウントに保存して、別の端末やexe版でも開けるようにする。設計は `docs/superpowers/specs/2026-12-13-stage-save-design.md`、手順は `docs/superpowers/plans/` の stage-save。
+
+- 作ったもの：保存／一覧／開く／名前を変える／消す。編集画面のアカウントのパネル（`src/components/AccountButton.jsx`、一覧の小窓は `src/components/CloudStages.jsx`）と、トップページの「アカウントに保存した作品」欄（`src/LandingPage.jsx`、`src/App.jsx` でつなぐ）。画面側のクライアントは `src/core/stageCloud.js`（gzip の行き帰り、失敗のときの言葉）。
+- 保存先は D1 だけ（`migrations/0002_stages.sql`：`stages` と `stage_chunks`）。本人の選択で R2 は使わず、何も課金されない形にした。画面側で gzip した本文を base64 の文字にして送り、サーバーはその文字を 1,000,000 文字ずつに切って置き、開くときにつなぎ直して文字のまま返す（`functions/_lib/stages.js`、入口は `functions/api/stages/`）。
+- 上限：1人 30作品・gzip後 20MB（1作品も 20MB）、サイト全体 gzip で 300MB（base64 にすると約 400MB で、D1 の 1つのデータベース 500MB を超えないため。最初は 400MB だったが、文字で置くことにしたので下げた）→ `server_full`。名前は 1〜60文字（コードポイントで数える）。消すと元に戻せない（確認を出す）。
+- 入口：`GET/POST /api/stages`、`GET/PUT/PATCH/DELETE /api/stages/:id`。上書きは `X-Stage-Base` で 409 `newer_on_server`（「それでも上書き」は `force`）。他人の作品も無い作品も 404。応答は全部 `no-store`。Cookie の書き換えは `sameOrigin`、Bearer は不要。
+- exe：`desktop/stageFlow.mjs`（合言葉をメインプロセスが付ける、一覧・名前・消すは15秒、保存・開くは120秒、401 で signed_out）と preload の `stages`。呼べるのはアプリ自身の画面だけ（`isAppURL`）。
+- ログインしていない・届かない時は新しい項目を出さない。「保存」ボタン・「開く」・下書きは今まで通り。プライバシーの文（`public/privacy.html`）とトップページの説明（よくある質問・比べ表の注）に、アカウントに保存できることを足した。JSON の持ち運びの説明は残した。`tools/check_sign_in_ready.mjs` は `migrations/0002_stages.sql` が無い時も知らせる。
+- 第77章の残りの直し（ee613c9）：Cookie 名を `__Host-ls_session` に変えた。そのため、すでにログインしていた人は、公開後に一度だけログインし直しになる。
+- 罠：
+  - かけらを BLOB でなく base64 の TEXT で置く理由：Worker の中の D1 は、Uint8Array を渡すと数の配列にして JSON で送り、BLOB を数の配列で返す。測ると 1MB あたり約 125ms の CPU を使い、無料プランの約 10ms を大きく超えた。文字なら切る・渡すだけでほとんど CPU を使わない。サーバーは base64 を戻さず gzip も開かず、先頭が "H4sI"（gzip の印 1f 8b 08）で長さが4の倍数かだけを見る。大きさは文字数×3/4 から末尾の = の数を引いた gzip のバイト数で数える。exe はページ側とはバイトのまま受け渡し、メインプロセスが Buffer で base64 にする。d1Stub も本物と同じく BLOB を数の配列で返すようにした。
+  - サーバーは作品の JSON を開かない。Workers の CPU 上限のため、見るのは大きさ・gzip の印・名前・件数だけ。中身の確かめは開く側の画面（`validateProjectImport`）。
+  - worktree の `node_modules` などのリンクは、PowerShell の `New-Item -ItemType Junction` か `mklink /J`（実パスで）で作る。`git worktree remove` の前に、必ずリンクを外す（外さないと本体側の中身まで消える）。
+- 確かめ：tests/stagesApi（サーバー入口）・stageCloud（画面側のクライアント）・desktopStageFlow（exe のメインプロセス）・cloudStagesUi（画面とプライバシーの文）・signInReady。

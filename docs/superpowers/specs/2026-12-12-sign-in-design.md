@@ -101,11 +101,11 @@ CREATE TABLE desktop_codes (
 共通（`functions/_lib/` など。`_` 始まりのフォルダはルートにならない）
 - `verifyGoogleIdToken(token, clientId, fetchKeys)`: Google の公開鍵（`https://www.googleapis.com/oauth2/v3/certs`、Cache-Control に従って記憶）で RS256 署名を WebCrypto で検証。`aud == GOOGLE_CLIENT_ID`、`iss` が `accounts.google.com` か `https://accounts.google.com`、`exp` が未来（時計ずれ 60 秒まで許す）、`email_verified == true` を確かめる。外部ライブラリは入れない。
 - `newToken()`: 32 バイト乱数の base64url。保存は SHA-256 の16進のみ。
-- `getUser(context)`: Cookie `ls_session` または `Authorization: Bearer <鍵>` からセッションを引き、期限内なら `{ id, email, name, picture }`、無ければ `null`。次の回もこれを使う。
+- `getUser(context)`: Cookie `__Host-ls_session`（ch.78 で改名） または `Authorization: Bearer <鍵>` からセッションを引き、期限内なら `{ id, email, name, picture }`、無ければ `null`。次の回もこれを使う。
 - 状態を変える Cookie 付き POST は `Origin` がサイト自身（本番と開発の localhost）と一致しない時 403。Bearer 付きはこの確認を省く（Cookie が付かないため）。
 
 ルート（JSON を返す。エラーは `{ error: "<code>" }` と適切な状態番号）
-- `POST /api/auth/google` `{ credential }` → ID トークン検証 → users を google_sub で作成／更新（email, name, picture, last_login_at）→ web セッション作成 → `Set-Cookie: ls_session=<鍵>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000` → `{ user }`。
+- `POST /api/auth/google` `{ credential }` → ID トークン検証 → users を google_sub で作成／更新（email, name, picture, last_login_at）→ web セッション作成 → `Set-Cookie: __Host-ls_session=<鍵>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000` → `{ user }`。
 - `GET /api/auth/me` → `{ user }` または 401 `{ error: "signed_out" }`。
 - `POST /api/auth/logout` → そのセッション行を消す（Cookie なら Cookie も消す）→ `{ ok: true }`。
 - `POST /api/auth/desktop/code` `{ challenge }`（web セッション必須）→ 使い捨て番号を作って desktop_codes に保存 → `{ code }`。challenge は base64url 43 文字のみ受け付ける。

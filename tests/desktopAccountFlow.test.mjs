@@ -53,7 +53,8 @@ function flow(overrides = {}) {
   const opened = [];
   let signedIn = 0;
   const f = createAccountFlow({
-    server: SERVER, fetch: server.fetch, store, fetchPicture: async url => (url === USER.picture ? PICTURE : null), timeoutMs: overrides.timeoutMs ?? 5000,
+    server: SERVER, fetch: server.fetch, store, fetchPicture: overrides.fetchPicture ?? (async url => (url === USER.picture ? PICTURE : null)), timeoutMs: overrides.timeoutMs ?? 5000,
+    ...(overrides.requestTimeoutMs ? { requestTimeoutMs: overrides.requestTimeoutMs } : {}),
     openExternal: overrides.openExternal ?? (async url => { opened.push(url); const u = new URL(url); await hit(u.searchParams.get('port'), `/callback?code=CODE&state=${u.searchParams.get('state')}`); }),
     onSignedIn: () => { signedIn++; },
   });
@@ -76,9 +77,10 @@ test('sign-in round trip stores the token and returns the user', async () => {
 });
 
 test('the completion page is served once and then the port is closed', async () => {
-  let port, page;
-  const { f } = flow({ openExternal: async url => { const u = new URL(url); port = u.searchParams.get('port'); page = await hit(port, `/callback?code=CODE&state=${u.searchParams.get('state')}`); } });
+  let port, browser;
+  const { f } = flow({ openExternal: async url => { const u = new URL(url); port = u.searchParams.get('port'); browser = hit(port, `/callback?code=CODE&state=${u.searchParams.get('state')}`); } });
   await f.signIn();
+  const page = await browser;
   assert.equal(page.status, 200);
   assert.match(page.body, /ログインできました。LEVEL STUDIO に戻ってください。/);
   await assert.rejects(hit(port, '/callback'));
@@ -86,14 +88,16 @@ test('the completion page is served once and then the port is closed', async () 
 
 test('wrong state, missing code and other paths get 400 and the flow keeps waiting', async () => {
   const seen = [];
-  const { f } = flow({ openExternal: async url => {
+  let browser;
+  const { f } = flow({ openExternal: url => browser = (async () => {
     const u = new URL(url), port = u.searchParams.get('port'), state = u.searchParams.get('state');
     seen.push((await hit(port, '/callback?code=CODE&state=wrong')).status);
     seen.push((await hit(port, `/callback?state=${state}`)).status);
     seen.push((await hit(port, '/favicon.ico')).status);
     seen.push((await hit(port, `/callback?code=CODE&state=${state}`)).status);
-  } });
+  })() });
   assert.equal((await f.signIn()).status, 'signed_in');
+  await browser;
   assert.deepEqual(seen, [400, 400, 400, 200]);
 });
 
@@ -180,6 +184,99 @@ test('signOut calls logout with the token and clears it even if the server is do
   const down = flow({ server }); down.store.token = 'tok';
   assert.deepEqual(await down.f.signOut(), { status: 'signed_out' });
   assert.equal(down.store.token, null);
+});
+
+// A token exchange that waits until the test lets it go.
+function slowTokenServer() {
+  const server = fakeServer();
+  const base = server.fetch;
+  let release;
+  const gate = new Promise(r => { release = r; });
+  let reached;
+  const atToken = new Promise(r => { reached = r; });
+  server.fetch = async (url, init) => { if (url.endsWith('/desktop/token')) { reached(); await gate; } return base(url, init); };
+  return { server, release, atToken };
+}
+const backToApp = async url => { const u = new URL(url); return hit(u.searchParams.get('port'), `/callback?code=CODE&state=${u.searchParams.get('state')}`); };
+
+test('a good callback stops the clock: an exchange slower than the time limit still signs in', async () => {
+  const { server, release, atToken } = slowTokenServer();
+  const { f, store } = flow({ server, timeoutMs: 150, openExternal: async url => { backToApp(url); } });
+  const result = f.signIn();
+  await atToken;
+  await new Promise(r => setTimeout(r, 300));
+  release();
+  assert.equal((await result).status, 'signed_in');
+  assert.equal(store.token, 'T'.repeat(43));
+});
+
+test('cancel while the code is being traded ends as cancelled and keeps nothing', async () => {
+  const { server, release, atToken } = slowTokenServer();
+  const { f, store, signedInCount } = flow({ server, openExternal: async url => { backToApp(url); } });
+  const result = f.signIn();
+  await atToken;
+  await f.cancel();
+  release();
+  assert.deepEqual(await result, { status: 'cancelled' });
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(store.token, null);
+  assert.equal(store.writes, 0);
+  assert.equal(signedInCount(), 0);
+  assert.deepEqual(await f.me(), { status: 'signed_out' });
+});
+
+test('the browser hears "ログインできました" only after the token is kept', async () => {
+  let browser, tokenAtPage;
+  const { f, store } = flow({ openExternal: async url => { browser = backToApp(url).then(p => { tokenAtPage = store.token; return p; }); } });
+  assert.equal((await f.signIn()).status, 'signed_in');
+  const page = await browser;
+  assert.match(page.body, /ログインできました/);
+  assert.equal(tokenAtPage, 'T'.repeat(43));
+});
+
+test('the browser is told when the hand-over failed', async () => {
+  const server = fakeServer();
+  const base = server.fetch;
+  server.fetch = async (url, init) => (url.endsWith('/desktop/token') ? new Response('{"error":"invalid_code"}', { status: 400 }) : base(url, init));
+  let browser;
+  const { f } = flow({ server, openExternal: async url => { browser = backToApp(url); } });
+  assert.equal((await f.signIn()).status, 'error');
+  const page = await browser;
+  assert.doesNotMatch(page.body, /ログインできました/);
+  assert.match(page.body, /ログインできませんでした/);
+});
+
+test('a browser launch that never returns still times out, and can still be cancelled', async () => {
+  const never = () => new Promise(() => {});
+  const timed = flow({ timeoutMs: 150, openExternal: never });
+  assert.deepEqual(await timed.f.signIn(), { status: 'cancelled' });
+  const cancelled = flow({ openExternal: never });
+  const waiting = cancelled.f.signIn();
+  await new Promise(r => setTimeout(r, 50));
+  await cancelled.f.cancel();
+  assert.deepEqual(await waiting, { status: 'cancelled' });
+});
+
+test('me gives up on a server that never answers', { timeout: 3000 }, async () => {
+  const server = fakeServer();
+  server.fetch = async () => new Promise(() => {});
+  const signedOut = flow({ server, requestTimeoutMs: 100 });
+  assert.deepEqual(await signedOut.f.me(), { status: 'unavailable' });
+  const withToken = flow({ server, requestTimeoutMs: 100 }); withToken.store.token = 'tok';
+  assert.deepEqual(await withToken.f.me(), { status: 'unavailable' });
+  assert.equal(withToken.store.token, 'tok');
+});
+
+test('a picture that never arrives leaves the round badge without a picture', { timeout: 3000 }, async () => {
+  const { f, store } = flow({ requestTimeoutMs: 100, fetchPicture: () => new Promise(() => {}) });
+  store.token = 'tok';
+  assert.deepEqual(await f.me(), { status: 'signed_in', user: { ...USER, picture: null } });
+});
+
+test('fetch calls carry an abort signal', async () => {
+  const ok = flow(); ok.store.token = 'tok';
+  await ok.f.me();
+  assert.ok(ok.server.calls.at(-1).init.signal instanceof AbortSignal);
 });
 
 test('isAllowedPictureUrl', () => {

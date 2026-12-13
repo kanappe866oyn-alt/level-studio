@@ -22,16 +22,23 @@ test('upsert creates once, then updates name, email and picture', async () => {
   assert.equal(rows[0].last_login_at, NOW + 1000);
 });
 
+test('two first sign-ins of the same new person at the same moment make one user without an error', async () => {
+  const db = createTestDB();
+  const [a, b] = await Promise.all([upsertUser(db, P, NOW), upsertUser(db, { ...P, name: 'A2' }, NOW + 1)]);
+  assert.equal(a.id, b.id);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 1);
+});
+
 test('getUser reads cookie and bearer, rejects expired and unknown', async () => {
   const db = createTestDB();
   const u = await upsertUser(db, P, NOW);
   const { token, expiresAt } = await createSession(db, u.id, 'web', NOW);
   assert.equal(expiresAt, NOW + 2592000000);
-  assert.deepEqual(await getUser(ctx(db, { cookie: `a=1; ls_session=${token}` }), NOW), u);
+  assert.deepEqual(await getUser(ctx(db, { cookie: `a=1; __Host-ls_session=${token}` }), NOW), u);
   assert.deepEqual(await getUser(ctx(db, { authorization: `Bearer ${token}` }), NOW), u);
-  assert.equal(await getUser(ctx(db, { cookie: 'ls_session=unknown' }), NOW), null);
+  assert.equal(await getUser(ctx(db, { cookie: '__Host-ls_session=unknown' }), NOW), null);
   assert.equal(await getUser(ctx(db), NOW), null);
-  assert.equal(await getUser(ctx(db, { cookie: `ls_session=${token}` }), expiresAt + 1), null);
+  assert.equal(await getUser(ctx(db, { cookie: `__Host-ls_session=${token}` }), expiresAt + 1), null);
   const stored = (await db.prepare('SELECT token_hash FROM sessions').first()).token_hash;
   assert.equal(stored, await sha256Hex(token));
   assert.notEqual(stored, token);
@@ -49,7 +56,7 @@ test('logging out one session keeps the other', async () => {
   const web = await createSession(db, u.id, 'web', NOW);
   const desk = await createSession(db, u.id, 'desktop', NOW);
   await deleteSession(db, web.token);
-  assert.equal(await getUser(ctx(db, { cookie: `ls_session=${web.token}` }), NOW), null);
+  assert.equal(await getUser(ctx(db, { cookie: `__Host-ls_session=${web.token}` }), NOW), null);
   assert.deepEqual(await getUser(ctx(db, { authorization: `Bearer ${desk.token}` }), NOW), u);
 });
 
@@ -65,8 +72,8 @@ test('createSession sweeps expired sessions and desktop codes', async () => {
 
 test('readSessionToken prefers bearer and says where it came from', () => {
   const req = headers => new Request(SITE, { headers });
-  assert.deepEqual(readSessionToken(req({ cookie: 'x=1; ls_session=abc' })), { token: 'abc', via: 'cookie' });
-  assert.deepEqual(readSessionToken(req({ authorization: 'Bearer def', cookie: 'ls_session=abc' })), { token: 'def', via: 'bearer' });
+  assert.deepEqual(readSessionToken(req({ cookie: 'x=1; __Host-ls_session=abc' })), { token: 'abc', via: 'cookie' });
+  assert.deepEqual(readSessionToken(req({ authorization: 'Bearer def', cookie: '__Host-ls_session=abc' })), { token: 'def', via: 'bearer' });
   assert.equal(readSessionToken(req({ authorization: 'Basic xyz' })), null);
   assert.equal(readSessionToken(req({})), null);
 });
@@ -79,6 +86,6 @@ test('sameOrigin', () => {
 });
 
 test('cookies have the exact attributes', () => {
-  assert.equal(sessionCookie('t'), 'ls_session=t; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000');
-  assert.equal(clearedCookie(), 'ls_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
+  assert.equal(sessionCookie('t'), '__Host-ls_session=t; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000');
+  assert.equal(clearedCookie(), '__Host-ls_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
 });

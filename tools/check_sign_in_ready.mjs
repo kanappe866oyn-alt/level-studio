@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export function readinessProblems({ toml, code, page, personal = [] }) {
+export function readinessProblems({ toml, code, page, personal = [], stagesMigration = true }) {
   const problems = [];
+  if (!stagesMigration) problems.push('migrations/0002_stages.sql is missing (account stage saving needs it)');
   const databaseId = /database_id\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
   const clientId = /GOOGLE_CLIENT_ID\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(databaseId) || /^[0-]+$/.test(databaseId)) problems.push('wrangler.toml: database_id is still the placeholder; put in the real D1 id');
@@ -32,6 +33,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     code: fs.readFileSync('src/core/contact.js', 'utf8'),
     page: fs.readFileSync('public/privacy.html', 'utf8'),
     personal: gitEmails(),
+    stagesMigration: fs.existsSync('migrations/0002_stages.sql'),
   });
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log('sign-in settings ok');

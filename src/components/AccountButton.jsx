@@ -18,7 +18,9 @@ function Badge({ user }) {
   return <span className="account-badge account-badge-letter" aria-hidden="true">{initials(user.name, user.email)}</span>;
 }
 
-export default function AccountButton({ variant = 'editor' }) {
+// (2026-12-13, ch.78) `cloud` = { save(asNew), openList() } adds the stage-saving items for a signed-in person (editor only).
+// `onAccountChange` reports the state upward; a new `refreshKey` asks the server again (a stage call said signed_out).
+export default function AccountButton({ variant = 'editor', cloud, onAccountChange, refreshKey = 0 }) {
   const client = useMemo(() => createAccountClient(), []);
   const [account, setAccount] = useState(null);
   const [open, setOpen] = useState(false);
@@ -31,7 +33,9 @@ export default function AccountButton({ variant = 'editor' }) {
     let live = true;
     client.me().then(state => { if (live) setAccount(state); });
     return () => { live = false; };
-  }, [client]);
+  }, [client, refreshKey]);
+
+  useEffect(() => { if (account) onAccountChange?.(account); }, [account, onAccountChange]);
 
   const close = () => {
     if (waiting) void client.cancel();
@@ -90,6 +94,11 @@ export default function AccountButton({ variant = 'editor' }) {
       {signedIn ? <>
         <p className="account-who"><strong>{account.user.name}</strong><span>{account.user.email}</span></p>
         {account.remembered === false && <p className="account-note">{MESSAGES.remembered}</p>}
+        {signedIn && cloud && <div className="account-cloud" role="group" aria-label="サーバーの作品">
+          <button type="button" className="tbtn account-action" onClick={() => { setOpen(false); cloud.save(false); }}>サーバーに保存</button>
+          <button type="button" className="account-link" onClick={() => { setOpen(false); cloud.save(true); }}>別の作品として保存</button>
+          <button type="button" className="tbtn account-action" onClick={() => { setOpen(false); cloud.openList(); }}>保存した作品</button>
+        </div>}
         <button type="button" className="tbtn account-action" onClick={signOut}>ログアウト</button>
       </> : <>
         <p>Googleアカウントでログインすると、次の回から作品の保存やAIキーの登録が使えます。</p>

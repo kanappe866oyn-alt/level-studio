@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP_URL, CONTENT_POLICY, isAppURL, resolveBundleFile, safeExternalURL } from './bundlePaths.mjs';
 import { createAccountFlow, isAllowedPictureUrl } from './accountFlow.mjs';
+import { createStageFlow } from './stageFlow.mjs';
 import { createAccountStore } from './accountStore.mjs';
 
 // (2026-12-12, ch.77) Google sign-in server; LEVEL_STUDIO_SERVER points a dev build at wrangler pages dev.
@@ -11,7 +12,7 @@ const PICTURE_LIMIT = 1024 * 1024;
 
 async function fetchPicture(url) {
   if (!isAllowedPictureUrl(url)) return null;
-  const response = await net.fetch(url);
+  const response = await net.fetch(url, { signal: AbortSignal.timeout(15000) });   // (ch.78) never wait forever
   const type = response.headers.get('content-type') || '';
   if (!response.ok || !/^image\/(png|jpeg|webp|gif)$/.test(type.split(';')[0].trim())) return null;
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -33,6 +34,14 @@ function registerAccount(getWindow) {
   handle('account:sign-in', () => flow.signIn());
   handle('account:cancel', () => flow.cancel());
   handle('account:sign-out', () => flow.signOut());
+  // (ch.78) saved stages: same guard, but the page's arguments are passed along
+  const handleWith = (channel, run) => ipcMain.handle(channel, (event, ...args) => (isAppURL(event.senderFrame?.url || '') ? run(...args) : null));
+  const stages = createStageFlow({ server: ACCOUNT_SERVER, fetch: (url, init) => net.fetch(url, init), token: flow.token });
+  handleWith('stages:list', () => stages.list());
+  handleWith('stages:save', request => stages.save({ id: request?.id, title: request?.title, base: request?.base, bytes: request?.bytes }));
+  handleWith('stages:open', id => stages.open(id));
+  handleWith('stages:rename', (id, title) => stages.rename(id, title));
+  handleWith('stages:remove', id => stages.remove(id));
 }
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'levelstudio', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);

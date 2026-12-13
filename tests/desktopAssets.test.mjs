@@ -25,6 +25,7 @@ test('the desktop exe keeps the code, the top page, the licences and the diorama
   for (const rel of ['index.html', 'vite.svg', 'dummy.glb', 'assets/index-abc.js', 'images/stage-overview.png', 'images/landing/stage-canal.webp', 'brand/logo-mark-128.webp', 'fonts/unbounded/OFL.txt', 'favicon.ico', 'manifest.webmanifest', 'licenses/vegetation/LICENSE.txt', 'tree/29.glb', 'prop/153.glb', 'textures/ambientcg/Rock030_Color.jpg', 'textures/ambientcg/LICENSE.txt']) assert.equal(shipInDesktop(rel), true, rel);
   for (const rel of ['tower/4.glb', 'prop/1.glb', 'landmark/1.glb', 'tree/16.glb', 'ground/mat_1.jpg', 'cover/3.glb']) assert.equal(shipInDesktop(rel), false, rel);
   assert.ok(KEEP_FILES.has('tree/46.glb'));
+  for (const rel of ['desktop-login.html', 'desktop-login.js', 'privacy.html']) assert.equal(shipInDesktop(rel), false, `${rel} is a web-only page`);
 });
 
 test('a missing file is reported once', () => {

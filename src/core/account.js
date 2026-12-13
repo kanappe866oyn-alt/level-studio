@@ -37,6 +37,7 @@ function webClient(fetchImpl, timeoutMs) {
         const response = await call('/api/auth/me');
         if (response.status === 401) return { status: 'signed_out' };
         const body = response.ok ? await readJson(response) : null;
+        if (body && body.user === null) return { status: 'signed_out' };
         return body?.user ? { status: 'signed_in', user: body.user } : { status: 'unavailable' };
       } catch { return { status: 'unavailable' }; }
     },

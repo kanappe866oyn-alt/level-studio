@@ -18,6 +18,13 @@ export function callbackUrl({ port, state }, code) {
   return `http://127.0.0.1:${port}/callback?${new URLSearchParams({ code, state })}`;
 }
 
+/** What to show after /api/auth/me: the signed-in account, Google's button, or "try again". */
+export function nextStepAfterMe(me) {
+  if (me?.ok && me.body?.user) return 'confirm';
+  if ((me?.ok && me.body && me.body.user === null) || me?.status === 401) return 'google';
+  return 'fail';
+}
+
 const TRY_AGAIN = '今はログインできません。時間をおいて、LEVEL STUDIO デスクトップのボタンからやり直してください。';
 
 async function api(path, init) {
@@ -84,8 +91,9 @@ function main() {
   };
 
   api('/api/auth/me').then(me => {
-    if (me.ok && me.body?.user) confirm(me.body.user);
-    else if (me.status === 401) askGoogle();
+    const step = nextStepAfterMe(me);
+    if (step === 'confirm') confirm(me.body.user);
+    else if (step === 'google') askGoogle();
     else fail();
   }).catch(fail);
 }

@@ -1,0 +1,47 @@
+/* (2026-12-13, ch.78) Stages saved to the account (src/components/CloudStages.jsx): the editor windows and the top page section. */
+.cloud-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; box-sizing: border-box;
+  border: 1px solid var(--border, #363941); border-radius: 12px; background: var(--bg-panel, #1e2025); color: var(--text, #e6e8ec); box-shadow: 0 20px 80px #0008; font-size: 13px; line-height: 1.6; }
+.cloud-dialog::backdrop { background: #000a; }
+.cloud-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.cloud-dialog h2 { margin: 0; font-size: 17px; }
+.cloud-dialog p { margin: 0 0 8px; }
+.cloud-save form { display: grid; gap: 10px; }
+.cloud-field { display: grid; gap: 6px; font-weight: 600; }
+.cloud-field input, .cloud-rename input { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border, #363941); background: #0006; color: inherit; font: inherit; }
+.cloud-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.cloud-note, .cloud-usage, .cloud-empty { color: var(--text-dim, #9aa0aa); font-size: 12px; }
+.cloud-busy { color: var(--accent, #4f8cff); font-size: 12px; }
+.cloud-message { color: #f0cf8b; font-size: 13px; overflow-wrap: anywhere; }
+
+.cloud-stages { display: grid; gap: 8px; min-width: 0; }
+.cloud-stages p { margin: 0; }
+.cloud-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cloud-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #ffffff1c; background: #0005; min-width: 0; }
+.cloud-info { display: grid; gap: 2px; min-width: 0; flex: 1 1 180px; }
+.cloud-info strong { overflow-wrap: anywhere; }
+.cloud-info span { color: var(--text-dim, #9aa0aa); font-size: 12px; }
+.cloud-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cloud-rename { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; min-width: 0; }
+.cloud-rename input { flex: 1 1 160px; }
+
+/* top page: sits in the recovery zone, in the landing colours */
+.lp-cloud { margin-top: 24px; padding: 22px; border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px #2ce6f240 inset; }
+.lp .lp-cloud h2 { font-size: 19px; }
+.lp-cloud > p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.lp-cloud > h2 { margin: 0; }
+.cloud-landing .cloud-item { background: #000; }
+.cloud-landing .cloud-open { color: var(--cyan, #2ce6f2); font-weight: 700; }
+.cloud-landing .cloud-usage, .cloud-landing .cloud-empty, .cloud-landing .cloud-info span { color: var(--ink-2, #9aa0aa); }
+
+@media (max-width: 640px) {
+  .cloud-dialog { padding: 16px; }
+  .lp-cloud { padding: 16px; }
+  .cloud-actions { width: 100%; }
+}
+
+/* (ch.78) a fresh top page has not loaded the editor's theme.css, where .tbtn lives: style the section's buttons here */
+.cloud-landing .tbtn { background: transparent; color: var(--ink-2, #9aa0aa); border: 1px solid #ffffff26; border-radius: 8px; padding: 6px 12px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
+.cloud-landing .tbtn:hover { background: #ffffff14; color: #fff; }
+.cloud-landing .tbtn:disabled { opacity: .5; cursor: default; }
+.cloud-landing .tbtn.cloud-open { color: var(--cyan, #2ce6f2); border-color: #2ce6f266; }

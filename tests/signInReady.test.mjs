@@ -13,6 +13,10 @@ test('empty or odd client id', () => {
   assert.ok(readinessProblems({ ...ok, toml: ok.toml.replace(/GOOGLE_CLIENT_ID = "[^"]*"/, 'GOOGLE_CLIENT_ID = ""') }).some(p => p.includes('GOOGLE_CLIENT_ID')));
   assert.ok(readinessProblems({ ...ok, toml: ok.toml.replace(/GOOGLE_CLIENT_ID = "[^"]*"/, 'GOOGLE_CLIENT_ID = "dummy"') }).some(p => p.includes('GOOGLE_CLIENT_ID')));
 });
+test('missing stages migration (ch.78)', () => {
+  assert.ok(readinessProblems({ ...ok, stagesMigration: false }).some(p => p.includes('0002_stages.sql')));
+  assert.deepEqual(readinessProblems({ ...ok, stagesMigration: true }), []);
+});
 test('contact empty, mismatched, still 準備中, or the personal address', () => {
   assert.ok(readinessProblems({ ...ok, code: "export const CONTACT_EMAIL = '';" }).length > 0);
   assert.ok(readinessProblems({ ...ok, page: PAGE('other@example.com') }).length > 0);

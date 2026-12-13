@@ -20,16 +20,16 @@ async function credential(claims = {}) {
 const env = (extra = {}) => ({ DB: createTestDB(), GOOGLE_CLIENT_ID: 'cid', ...extra });
 const post = (path, body, headers = { origin: SITE }) => new Request(`${SITE}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 const get = (path, headers = {}) => new Request(`${SITE}${path}`, { headers });
-const cookieOf = response => /ls_session=([^;]*)/.exec(response.headers.get('set-cookie') || '')?.[1];
+const cookieOf = response => /__Host-ls_session=([^;]*)/.exec(response.headers.get('set-cookie') || '')?.[1];
 
 test('google sign-in sets the cookie and me returns the user', async () => {
   const e = env();
   const res = await handleGoogle({ request: post('/api/auth/google', { credential: await credential() }), env: e }, { getKeys, now: NOW });
   assert.equal(res.status, 200);
-  assert.match(res.headers.get('set-cookie'), /^ls_session=[A-Za-z0-9_-]{43}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=2592000$/);
+  assert.match(res.headers.get('set-cookie'), /^__Host-ls_session=[A-Za-z0-9_-]{43}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=2592000$/);
   assert.equal(res.headers.get('cache-control'), 'no-store');
   assert.equal((await res.json()).user.name, 'A');
-  const me = await handleMe({ request: get('/api/auth/me', { cookie: `ls_session=${cookieOf(res)}` }), env: e });
+  const me = await handleMe({ request: get('/api/auth/me', { cookie: `__Host-ls_session=${cookieOf(res)}` }), env: e });
   assert.equal(me.status, 200);
   assert.deepEqual(Object.keys((await me.json()).user).sort(), ['email', 'id', 'name', 'picture']);
 });
@@ -63,28 +63,46 @@ test('google sign-in without a configured client id is 503 not_configured', asyn
   assert.deepEqual(await res.json(), { error: 'not_configured' });
 });
 
-test('me without a session is 401 signed_out', async () => {
+test('me with no session token at all is a quiet 200 { user: null } (no red line in the browser console)', async () => {
   const res = await handleMe({ request: get('/api/auth/me'), env: env() });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { user: null });
+});
+
+test('me with a token that is unknown or expired is 401 signed_out', async () => {
+  const res = await handleMe({ request: get('/api/auth/me', { cookie: '__Host-ls_session=unknown' }), env: env() });
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { error: 'signed_out' });
+  assert.equal((await handleMe({ request: get('/api/auth/me', { authorization: 'Bearer unknown' }), env: env() })).status, 401);
+});
+
+test('signing in again ends the web session the browser already had', async () => {
+  const e = env();
+  const first = cookieOf(await handleGoogle({ request: post('/api/auth/google', { credential: await credential() }), env: e }, { getKeys, now: NOW }));
+  const again = await handleGoogle({ request: post('/api/auth/google', { credential: await credential() }, { origin: SITE, cookie: `__Host-ls_session=${first}` }), env: e }, { getKeys, now: NOW });
+  const second = cookieOf(again);
+  assert.notEqual(second, first);
+  assert.equal((await handleMe({ request: get('/api/auth/me', { cookie: `__Host-ls_session=${first}` }), env: e })).status, 401);
+  assert.equal((await handleMe({ request: get('/api/auth/me', { cookie: `__Host-ls_session=${second}` }), env: e })).status, 200);
+  assert.equal((await e.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first()).n, 1);
 });
 
 test('logout clears the cookie and the session', async () => {
   const e = env();
   const signed = await handleGoogle({ request: post('/api/auth/google', { credential: await credential() }), env: e }, { getKeys, now: NOW });
   const token = cookieOf(signed);
-  const out = await handleLogout({ request: post('/api/auth/logout', '', { origin: SITE, cookie: `ls_session=${token}` }), env: e });
+  const out = await handleLogout({ request: post('/api/auth/logout', '', { origin: SITE, cookie: `__Host-ls_session=${token}` }), env: e });
   assert.equal(out.status, 200);
   assert.deepEqual(await out.json(), { ok: true });
-  assert.equal(out.headers.get('set-cookie'), 'ls_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
-  assert.equal((await handleMe({ request: get('/api/auth/me', { cookie: `ls_session=${token}` }), env: e })).status, 401);
+  assert.equal(out.headers.get('set-cookie'), '__Host-ls_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0');
+  assert.equal((await handleMe({ request: get('/api/auth/me', { cookie: `__Host-ls_session=${token}` }), env: e })).status, 401);
 });
 
 test('cookie logout from another origin is 403; bearer logout needs no origin; no session is still ok', async () => {
   const e = env();
   const signed = await handleGoogle({ request: post('/api/auth/google', { credential: await credential() }), env: e }, { getKeys, now: NOW });
   const token = cookieOf(signed);
-  assert.equal((await handleLogout({ request: post('/api/auth/logout', '', { origin: 'https://evil.example', cookie: `ls_session=${token}` }), env: e })).status, 403);
+  assert.equal((await handleLogout({ request: post('/api/auth/logout', '', { origin: 'https://evil.example', cookie: `__Host-ls_session=${token}` }), env: e })).status, 403);
   const bearer = await handleLogout({ request: post('/api/auth/logout', '', { authorization: `Bearer ${token}` }), env: e });
   assert.equal(bearer.status, 200);
   assert.equal(bearer.headers.get('set-cookie'), null);

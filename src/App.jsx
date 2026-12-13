@@ -95,6 +95,8 @@ import { DEFAULT_CLOUD_MODEL } from './core/modelProfiles';
 import { readSessionKey, explainAIError, shouldRetryAIError } from './core/aiSettings';
 
 import TopToolbar from './components/TopToolbar';
+import { CloudSaveDialog, CloudStagesDialog } from './components/CloudStages.jsx';
+import { createStageCloud, prepareCloudOpen, messageFor, defaultTitle, cloudSaveTarget } from './core/stageCloud.js';
 
 import BottomControl from './components/BottomControl';
 
@@ -155,7 +157,7 @@ const API_KEY = import.meta.env.DEV ? (import.meta.env.VITE_GEMINI_API_KEY || ''
 
 
 
-export default function App({ initialWorkspace: preparedWorkspace = null, initialDraft = null, initialDiorama = null }) {
+export default function App({ initialWorkspace: preparedWorkspace = null, initialDraft = null, initialDiorama = null, initialCloudStage = null }) {
   const [initialWorkspace] = useState(() => initialDraft ? validateDraft(initialDraft) : preparedWorkspace);
   const [sampleJob, setSampleJob] = useState(null), sampleControllerRef = useRef(null);
   React.useEffect(() => () => sampleControllerRef.current?.abort(), []);
@@ -163,6 +165,16 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const activeWorkspaceRef = useRef(documentId);
   activeWorkspaceRef.current = documentId;
   const [hasOpenedProject, setHasOpenedProject] = useState(!!initialWorkspace);
+  // (2026-12-13, ch.78) saving stages to the account. `account` is reported by AccountButton; a new refresh key makes
+  // it ask the server again (a stage call answered signed_out). cloudLink ties this very work (documentId) to the
+  // saved stage that 「サーバーに保存」 overwrites; opening a file or making a new stage changes documentId, so it goes stale.
+  const stageCloud = useMemo(() => createStageCloud(), []);
+  const [account, setAccount] = useState(null);
+  const [accountRefreshKey, setAccountRefreshKey] = useState(0);
+  const refreshAccount = useCallback(() => setAccountRefreshKey(key => key + 1), []);
+  const [cloudLink, setCloudLink] = useState(null); // { documentId, stageId, title, updatedAt, userId }
+  const [cloudSave, setCloudSave] = useState(null); // { asNew } while the name window is open
+  const [showCloudList, setShowCloudList] = useState(false);
 
   const [isEditorStarted, setIsEditorStarted] = useState(true);
 
@@ -931,7 +943,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
 
 
-  const handleSaveProject = () => {
+  // (2026-12-13, ch.78) the project file the 保存 button writes; the cloud save sends the same object
+  const buildProjectFile = () => {
 
     const finalData = {
 
@@ -972,10 +985,13 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
     };
 
-
-
     // (2026-12-09, docs chapter 67) an own model drawn many times is written once (core/modelData.js)
-    const dataStr = JSON.stringify(packProject(finalData), null, 2);
+    return packProject(finalData);
+  };
+
+  const handleSaveProject = () => {
+
+    const dataStr = JSON.stringify(buildProjectFile(), null, 2);
 
     const blob = new Blob([dataStr], { type: 'application/json' });
 
@@ -1040,6 +1056,20 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     if (canLeaveWorkspace()) applyWorkspace(validateDraft(draft));
   };
 
+  // Replaces the workspace with a project object (a JSON file or a stage saved to the account). Throws when the
+  // project is not valid; returns false when the current work could not be kept first. `id` = the new documentId.
+  const openProjectData = (project, { id } = {}) => {
+    const { objects: importedObjects, unknownRoles } = validateProjectImport(project, SEMANTIC_PREFABS, MODE_CONFIG);
+    // Preserve edits made while the file was being read before replacing the scene.
+    if (!autosaveRef.current.flush() && autosaveRef.current.hasUnsavedChanges) {
+      alert('自動保存できませんでした。今の作業をJSONファイルに保存してから開き直してください。');
+      return false;
+    }
+    applyWorkspace({ id, project: { ...project, objects: importedObjects, logs: project.logs || { ...createEmptyLogs(), participantId: logs.participantId, aiGenerateCount: 1 } } });
+    if (unknownRoles.length) alert('未定義のroleをwallに置き換えました: ' + unknownRoles.join(', '));
+    return true;
+  };
+
   const handleLoadProject = (event) => {
     const file = event.target.files[0];
     event.target.value = '';
@@ -1047,20 +1077,55 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     const reader = new FileReader();
     reader.onload = ({ target }) => {
       try {
-        const project = JSON.parse(target.result);
-        const { objects: importedObjects, unknownRoles } = validateProjectImport(project, SEMANTIC_PREFABS, MODE_CONFIG);
-        // Preserve edits made while the file was being read before replacing the scene.
-        if (!autosaveRef.current.flush() && autosaveRef.current.hasUnsavedChanges) {
-          alert('自動保存できませんでした。今の作業をJSONファイルに保存してから開き直してください。');
-          return;
-        }
-        applyWorkspace({ project: { ...project, objects: importedObjects, logs: project.logs || { ...createEmptyLogs(), participantId: logs.participantId, aiGenerateCount: 1 } } });
-        if (unknownRoles.length) alert('未定義のroleをwallに置き換えました: ' + unknownRoles.join(', '));
+        openProjectData(JSON.parse(target.result));
       } catch (error) { alert('読込失敗: ' + error.message); }
     };
     reader.onerror = () => alert('ファイルを読み込めませんでした。');
     reader.readAsText(file);
   };
+
+  // (2026-12-13, ch.78) 「サーバーに保存」: overwrites the stage this work is linked to, otherwise (or asNew) makes a new
+  // one. A newer copy on the server (409) is overwritten only after asking. Returns { ok } or { ok:false, code }.
+  const saveToCloud = async (title, asNew) => {
+    const savedDocument = documentId, userId = account?.user?.id;
+    const target = asNew ? null : cloudSaveTarget(cloudLink, savedDocument, userId);
+    let result = await stageCloud.save({ id: target?.stageId, title, base: target?.updatedAt, project: buildProjectFile() });
+    if (!result.ok && result.code === 'newer_on_server' && target) {
+      if (!window.confirm(messageFor('newer_on_server'))) return { ok: false, code: 'cancelled' };
+      result = await stageCloud.save({ id: target.stageId, title, base: 'force', project: buildProjectFile() });
+    }
+    if (!result.ok && result.code === 'not_found' && target) setCloudLink(null); // deleted elsewhere: the next save makes a new one
+    if (result.ok) setCloudLink({ documentId: savedDocument, stageId: result.stage.id, title: result.stage.title, updatedAt: result.stage.updatedAt, userId });
+    return result;
+  };
+
+  // (2026-12-13, ch.78) opens a stage saved to the account, from the editor's list or the top page.
+  // Nothing in the workspace changes unless the stage was read and checked.
+  const openCloudStage = async (stage) => {
+    if (!canLeaveWorkspace()) return { ok: false, code: 'cancelled' };
+    const result = await stageCloud.open(stage.id);
+    if (!result.ok) return result;
+    const prepared = prepareCloudOpen(result.project);
+    if (!prepared.ok) return prepared;
+    const id = crypto.randomUUID();
+    try {
+      if (!openProjectData(prepared.project, { id })) return { ok: false, code: 'cancelled' };
+    } catch { return { ok: false, code: 'bad_stage' }; }
+    setCloudLink({ documentId: id, stageId: stage.id, title: result.title || stage.title, updatedAt: result.updatedAt ?? stage.updatedAt, userId: account?.user?.id });
+    setShowCloudList(false);
+    setIsEditorStarted(true);
+    return { ok: true };
+  };
+
+  // a renamed linked stage keeps the new name on the next save; a deleted one unlinks (the next save makes a new one)
+  const renamedCloudStage = (id, title) => setCloudLink(link => (link?.stageId === id ? { ...link, title } : link));
+  const deletedCloudStage = id => setCloudLink(link => (link?.stageId === id ? null : link));
+
+  // the save window keeps the overwrite / new choice made when it opened (its heading must not flip after saving)
+  const cloudActions = account?.status === 'signed_in' ? {
+    save: asNew => { setIsPlaying(false); setCloudSave({ asNew, target: asNew ? null : cloudSaveTarget(cloudLink, documentId, account?.user?.id) }); },
+    openList: () => { setIsPlaying(false); setShowCloudList(true); },
+  } : undefined;
 
   const handleDownloadCSV = () => {
 
@@ -1478,6 +1543,19 @@ ${serializeSceneForAI(objects)}
     setIsEditorStarted(true);
     handleDioramaGenerate(request);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // (ch.78) started from a stage saved to the account on the first top page (already read and checked there)
+  const initialCloudStageRef = useRef(initialCloudStage);
+  React.useEffect(() => {
+    const request = initialCloudStageRef.current;
+    if (!request) return;
+    initialCloudStageRef.current = null;
+    const id = crypto.randomUUID();
+    try {
+      if (!openProjectData(request.project, { id })) return;
+    } catch { alert(messageFor('bad_stage')); return; }
+    setCloudLink({ documentId: id, stageId: request.stageId, title: request.title, updatedAt: request.updatedAt, userId: request.userId });
+    setIsEditorStarted(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
 
 
@@ -1866,6 +1944,8 @@ ${serializeSceneForAI(objects)}
         storageWarning={recovery.error}
         hasCurrentWork={true}
         onRestoreDraft={handleRestoreDraft}
+        account={account} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey}
+        cloudStages={stageCloud} onOpenCloudStage={openCloudStage} onRenamedCloudStage={renamedCloudStage} onDeletedCloudStage={deletedCloudStage} onSignedOut={refreshAccount}
         onLaunch={() => setIsEditorStarted(true)}
         onSelectScene={scene => { setIsEditorStarted(true); handleDioramaGenerate({ ...catalogRequest(scene.entry), useAI: false, catalogName: scene.title }); }}
       /><SampleGenerationOverlay job={sampleJob} onCancel={() => sampleControllerRef.current?.abort()} /></>
@@ -1880,6 +1960,9 @@ ${serializeSceneForAI(objects)}
       {showAISettings && <AISettings mode={aiMode} setMode={setAiMode} model={cloudModel} setModel={setCloudModel} apiKey={userApiKey} setApiKey={setUserApiKey} environmentKey={API_KEY} localUrl={localAIUrl} setLocalUrl={setLocalAIUrl} connection={aiConnection} setConnection={setAIConnection} onClose={() => setShowAISettings(false)} />}
       {showSizePreview && <SizePreview onClose={() => setShowSizePreview(false)} />}
       {showGuide && <QuickGuide onClose={() => setShowGuide(false)} />}
+      {cloudSave && <CloudSaveDialog initialTitle={cloudSave.target?.title || defaultTitle(inputText || logs.promptHistory?.[0])} overwriting={cloudSave.target?.title || null}
+        onSave={title => saveToCloud(title, cloudSave.asNew)} onSignedOut={refreshAccount} onClose={() => setCloudSave(null)} />}
+      {showCloudList && <CloudStagesDialog cloud={stageCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
 
       <SidebarLeft
 
@@ -1975,6 +2058,7 @@ ${serializeSceneForAI(objects)}
 
           setIsEditorStarted={(started) => { if (!started) { handleCancelGeneration(); autosave.flush(); } setIsEditorStarted(started); }}
           autosaveStatus={autosave.status} autosaveFailed={autosave.failed}
+          cloud={cloudActions} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey}
           onOpenGuide={() => { setIsPlaying(false); setShowGuide(true); }}
           onOpenSizePreview={() => { setIsPlaying(false); setShowSizePreview(true); }}
 

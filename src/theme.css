@@ -1028,6 +1028,10 @@ textarea.inp { font-family: inherit; line-height: 1.5; }
 .app .toolbar { top: 12px; left: 16px; align-items: center; flex-wrap: wrap; max-width: calc(100% - 32px); }
 .studio-brand { display: flex; align-items: center; gap: 9px; margin-right: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
 .studio-brand small { display: block; font-size: 8px; margin-top: 3px; color: #a6b5c9; letter-spacing: 1.6px; }
+/* (ch.78) the logo is the way back to the top page */
+button.studio-brand { background: none; border: 0; padding: 2px 6px 2px 2px; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 9px; }
+button.studio-brand:hover { background: rgba(255, 255, 255, .08); }
+button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
 .autosave-status { flex-basis: 100%; font-size: 11px; line-height: 1.5; color: #c0cec9; padding: 5px 9px; background: #171f2edb; border-radius: 5px; width: fit-content; }
 .autosave-status.failed { color: #f1c979; }
 .studio-mark { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #738fb9; border-radius: 8px; background: #24334a; color: #bed1ff; }
@@ -1071,7 +1075,7 @@ textarea.inp { font-family: inherit; line-height: 1.5; }
 .app .chip { flex-shrink: 0; }
 .app .rationale { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .app .sidebar { transition: none; } }
-@media (max-width: 1100px) { .studio-brand { display: none; } .app .tbtn { padding: 7px 8px; } }
+@media (max-width: 1100px) { .studio-brand .studio-word { display: none; } .app .tbtn { padding: 7px 8px; } }
 @media (max-width: 800px) { .app .sidebar.left, .app .sidebar.left .sidebar-inner { width: 210px; } .app .sidebar.right, .app .sidebar.right .sidebar-inner { width: 220px; } .app .sidebar.closed { width: 0; } }
 
 .size-preview-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: #000a; }
