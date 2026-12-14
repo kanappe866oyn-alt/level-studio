@@ -4683,3 +4683,37 @@ FPSの仕上げはseedだけで無作為に選ぶと、別配置を5回作った
   - サーバーは作品の JSON を開かない。Workers の CPU 上限のため、見るのは大きさ・gzip の印・名前・件数だけ。中身の確かめは開く側の画面（`validateProjectImport`）。
   - worktree の `node_modules` などのリンクは、PowerShell の `New-Item -ItemType Junction` か `mklink /J`（実パスで）で作る。`git worktree remove` の前に、必ずリンクを外す（外さないと本体側の中身まで消える）。
 - 確かめ：tests/stagesApi（サーバー入口）・stageCloud（画面側のクライアント）・desktopStageFlow（exe のメインプロセス）・cloudStagesUi（画面とプライバシーの文）・signInReady。
+
+## 79. AIの中継（Web版・exe版）（2026-12-14）
+
+利用者の願い：ログインしていて、自分のGeminiキーを持っていない人も、AI（1文からの読み取り・場所の作り直し・採点）を使えるようにする。持ち主のキーを使うが、持ち主が払う範囲は上限で決める。設計は `docs/superpowers/specs/2026-12-14-ai-proxy-design.md`、手順は `docs/superpowers/plans/2026-12-14-ai-proxy.md`。
+
+- 順番（`src/core/aiRoute.js`）：自分のキーが貼ってあれば今まで通りページから直接（回数に入れない）→ キーが無くログインしていれば中継 → どちらでもなければ今まで通りの手元の読み取り（採点は案内）。AI設定が「ローカル」なら中継は使わない。「AIに見た目を確認させる」は中継しない。中継が使えない時（準備中・上限・届かない・Google が答えない・ログイン切れ）は、読み取りと作り直しは手元の読み取りで作って理由を一言出し、採点は「採点できませんでした」と出す。
+- 方式ア（持ち主の選択）：ページは文・選ばれた所・採点するステージの中身だけを送り、指示の文はサーバーが「型」から組み立てる。型は `src/diorama/aiPromptPack.js`（three.js を読み込まない。`tools/build_ai_prompt_pack.mjs` が作る）。採点の指示の文とスキーマは `src/core/reviewPrompt.js` に移し、App.jsx（自分のキーの時）と書き出しの両方が使う。サーバーは Google の答えの文をそのまま返し、ページが今の `readBlueprint` / `readEditAI` / 採点の読み取りで読む。
+- 持ち主の決定：
+  - キー：新しい Google のプロジェクトで中継専用のキーを作り、本番（Production）だけに入れる（C / A の選び方）。
+  - 上限：1人1日 20回、gemini-3.5-flash-lite と gemini-3.1-flash-lite それぞれ1日 450回（50回ずつ余裕を残す）。数字は `functions/_lib/aiUsage.js` の `AI_LIMITS`（`aiProxy.js` から再公開）の1か所だけ。画面の文はサーバーが返す `limit` から作る。
+  - 日にちはアメリカ西海岸（America/Los_Angeles）の日付、戻る時刻 `resetAt` は次の西海岸の午前0時（日本時間では冬は午後5時）。
+  - 2本同時には送らない（持ち主のキーでは先に返った方を使う「ヘッジ」をしない）。順番は 3.5 → 3.1。
+  - 回数を戻すのは Google が答えずに断った時（429 / 503）だけ。こちらの時間切れ・その他のエラー・答えが空（SAFETY や MAX_TOKENS）は戻さない。
+  - 採点は「ア. 中継に乗せる」。自由な文で何でも聞けてしまう穴は、サーバーでの確かめ（下）で手間を増やし、残る穴（同じ短い文字のくり返し、文字コードを並べた数字）は承知のうえで、1人1日20回・モデルごと450回の上限でおさえる。
+- 入口：`POST /api/ai/ask`（`kind` は blueprint / edit / review）と `GET /api/ai/usage`（`functions/api/ai/`、中身は `functions/_lib/aiProxy.js`）。順番は、ログイン（401 `signed_out`、cookie は `sameOrigin` で 403）→ 中身の確かめ（400 / 413）→ キー（無ければ 503 `not_ready`）→ 1人の回数 → モデルの回数 → Google。どの答えにも `usage`（`used` / `limit` / `resetAt`）。制限時間は読み取り8秒・作り直し6秒・採点30秒（モデルを替えても合わせて）、ページの待ちはそれ+1秒。入力の上限は、読み取り1000文字・作り直し80・選ばれた所60・単位の言葉40・採点150,000文字（`[...s].length` で数える）、本文は 600,000 バイト、部品は2000個まで。
+- 回数の記録：`migrations/0003_ai_usage.sql`（`ai_user_usage`、`ai_model_usage`）。確保は「上限より少なければ1足す」の1つの書き込み（`ON CONFLICT … WHERE calls < ?`）で、同時に送っても上限を越えない。戻すのは、呼び出しの最初に控えた日にち（途中で日付が変わっても同じ行）。30日より古い行は、確保の前の別の手順で消す（回数を見る `usage` でも消す）。文も答えも残さない。ログにも出さない（種類・モデル・状態の番号だけ）。
+- 採点の中身の確かめ（`functions/_lib/reviewClean.js`）：`mode` は決まった言葉だけ、`scene` は `serializeSceneForAI` が出すキーだけ、`rationale` は `designRationale` のキーだけ。名前20文字・ほかの文字32文字で切り、入れ子は深さ4・配列4096個・キー32個まで。場面全体の「違う文字列」の合計は 10000 文字まで（越えた新しい文字は空にする）。`id` / `facingTargetId` のじかの文字だけ36文字まで、UUID の形なら合計に数えない。生成が付ける id の形（`dio_<短い英数字>_<番号>` など、`reviewClean.js` の `GENERATED_ID_PATTERNS`）なら、最後の番号を除いた頭だけを、違う頭ごとに1回数える。ふつうのステージは作り直しても1文字も変わらない（試験）。
+- exe：`desktop/aiFlow.mjs`（`stageFlow.mjs` と同じ形。合言葉はメインプロセスが付け、ページには `{ ok, text, model, usage }` か `{ ok: false, code, usage? }` だけ返す）、preload の `ai.ask` / `ai.usage`。ページ側のクライアントは `src/core/aiProxy.js`。
+- 画面：生成の欄の一行とAI設定に「AIの呼び出し 残り○回（ステージならあと約○個）・午後○時に戻ります」（`src/core/aiUsageText.js`）。準備中・使い切り・サイト全体の枠がいっぱい・ログイン切れ・混雑・時間切れは、それぞれ理由つきの言葉を出す。残りの回数は、使い切りや準備中の古い表示が `resetAt` を過ぎたら消えて、聞き直す。
+- プライバシー（`public/privacy.html`）：自分のキー無しでログインして使うと、文（採点ならステージの中身と設計の意図）がサーバーを通って Google に送られること、無料枠なので Google が改善に使ったり人が読んだりすること（個人情報や秘密は書かない）、サーバーには回数だけを残し30日で消すこと、消してほしい時の連絡先を書いた。「AIのキーは、今もサーバーに送っていません」は外した。`tools/check_sign_in_ready.mjs` は、`migrations/0003_ai_usage.sql` が無い時、`wrangler.toml` に `GEMINI_PROXY_KEY` がある時、プライバシーの文が古いままの時も知らせる。
+- 罠：
+  - 指示の文（`blueprintPrompt` / `editPrompt` / 採点の文）を直したら、必ず `npm run prompt-pack` で `src/diorama/aiPromptPack.js` を書き出し直す。忘れると型と今の文がずれて、試験（tests/aiPromptPack）が落ちる。
+  - `GEMINI_PROXY_KEY` は本番（Production）だけに入れる（`npx wrangler pages secret put GEMINI_PROXY_KEY --project-name level-studio`）。試し用（Preview）には入れない。`wrangler.toml`・リポジトリ・応答・ログには出さない。無いと 503 `not_ready`（準備中と画面に出る）。
+  - 公開の前に、`migrations/0003_ai_usage.sql` を本物の D1 に入れる（入れる前に公開すると、AIを使うたびに表が無くて失敗する）。
+  - 違う文字列の合計 10000 文字は、本物の生成ステージで測った値（最初の 3500 では町・島まるごとのステージの名前と id が空になった。測り直し 181 ステージ・生成の id は頭だけ数えて、最大 6593＝大きな町まるごと fps 種2、島まるごとは最大 5007、ほかの文は 896 まで。その約1.5倍）。生成の id の形を変えたら `GENERATED_ID_PATTERNS` も直す（直さないと id が全部数えられ、大きなステージが空になる）。ステージの作り方を変えて名前や文が大きく増えたら、測り直す。越えると新しい文字が空になり、採点の文が薄くなる。
+  - 3.5 の枠が先に使われる（3.5 → 3.1 の順）。3.5 が混んでいれば 3.1 に回る。両方いっぱいなら 429 `site_limit`（1人の回数は戻る）。
+  - Google が 200 で空の答え（候補なし・SAFETY・MAX_TOKENS）を返した時は 502 `ai_failed`、戻さない。ページは手元の読み取りへ。
+  - 利用者の文に `{{SCENE}}` や `$&` が入っても、型の穴埋めは1回だけ・そのままの文字で入る（試験 `fill is single-pass and literal`）。
+- 確かめ：tests/aiPromptPack・aiUsage・reviewClean・aiProxyApi・aiProxyClient・desktopAIFlow・aiRoute・aiUsageText・aiProxyReading・aiProxyEditor・signInReady・cloudStagesUi。本物の Cloudflare・本物の Google での確かめは、持ち主の OK の後に1回ずつ。
+
+### 79-追記. 本物のキーで見つかったこと（2026-12-14）
+
+- 手元の本物の確かめで、1文の読み取りが Google に 400（"too much branching"）で断られた。答えの形のうち `layout` の候補（約98個の enum）が原因で、外すと通った。自分のキーの読み取りも同じ形を使うので、公開版でも起きていたと思われる。
+- `layout` は enum をやめてただの文字にした。候補は今までどおり指示の文に並べ、`readBlueprint` が知っている id だけを残す（知らなければ auto）。読み取り・作り直し・採点の3つの形とも、本物の Google で 200 を確かめた。

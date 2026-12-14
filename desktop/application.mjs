@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { APP_URL, CONTENT_POLICY, isAppURL, resolveBundleFile, safeExternalURL } from './bundlePaths.mjs';
 import { createAccountFlow, isAllowedPictureUrl } from './accountFlow.mjs';
 import { createStageFlow } from './stageFlow.mjs';
+import { createAIFlow } from './aiFlow.mjs';
 import { createAccountStore } from './accountStore.mjs';
 
 // (2026-12-12, ch.77) Google sign-in server; LEVEL_STUDIO_SERVER points a dev build at wrangler pages dev.
@@ -42,6 +43,10 @@ function registerAccount(getWindow) {
   handleWith('stages:open', id => stages.open(id));
   handleWith('stages:rename', (id, title) => stages.rename(id, title));
   handleWith('stages:remove', id => stages.remove(id));
+  // (2026-12-14, ch.79) AI proxy: the flow itself drops every field it does not know
+  const ai = createAIFlow({ server: ACCOUNT_SERVER, fetch: (url, init) => net.fetch(url, init), token: flow.token });
+  handleWith('ai:ask', request => ai.ask(request));
+  handleWith('ai:usage', () => ai.usage());
 }
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'levelstudio', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);

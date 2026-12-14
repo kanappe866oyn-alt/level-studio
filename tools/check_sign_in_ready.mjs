@@ -6,9 +6,13 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export function readinessProblems({ toml, code, page, personal = [], stagesMigration = true }) {
+export function readinessProblems({ toml, code, page, personal = [], stagesMigration = true, aiMigration = true }) {
   const problems = [];
   if (!stagesMigration) problems.push('migrations/0002_stages.sql is missing (account stage saving needs it)');
+  // (2026-12-14, ch.79) The AI proxy counts calls in D1, keeps its key only as a Pages secret, and the privacy page must tell people their text goes to Google.
+  if (!aiMigration) problems.push('migrations/0003_ai_usage.sql is missing (the AI proxy counts calls in it; apply it to the remote D1 before publishing)');
+  if (toml.includes('GEMINI_PROXY_KEY')) problems.push('wrangler.toml: GEMINI_PROXY_KEY must not be here; it is a Pages secret (Production only)');
+  if (page.includes('AIのキーは、今もサーバーに送っていません')) problems.push('public/privacy.html still says the AI key is never sent to the server; rewrite it for the AI proxy');
   const databaseId = /database_id\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
   const clientId = /GOOGLE_CLIENT_ID\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(databaseId) || /^[0-]+$/.test(databaseId)) problems.push('wrangler.toml: database_id is still the placeholder; put in the real D1 id');
@@ -34,6 +38,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     page: fs.readFileSync('public/privacy.html', 'utf8'),
     personal: gitEmails(),
     stagesMigration: fs.existsSync('migrations/0002_stages.sql'),
+    aiMigration: fs.existsSync('migrations/0003_ai_usage.sql'),
   });
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log('sign-in settings ok');

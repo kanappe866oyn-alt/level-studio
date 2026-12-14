@@ -11,6 +11,7 @@ import { TOWN_SCHEMA, townPrompt, readTown } from './town.js';
 import { FLOW_SCHEMA, flowPrompt, readFlow } from './flow.js';
 import { VERTICAL_SCHEMA, verticalPrompt, readVertical } from './vertical.js';
 import { EDIT_SCHEMA, editPrompt, readEditAI } from './editWords.js';
+import { PROXY_STOP_KINDS } from '../core/aiRoute.js';
 
 // (2026-11-18) the assembled skeleton is not a type the AI picks: it answers the skeleton field instead
 const LAYOUT_IDS = [...new Set(Object.values(LAYOUTS).flatMap(l => Object.keys(l).filter(id => !l[id].assembled)))];
@@ -23,7 +24,9 @@ export const BLUEPRINT_SCHEMA = {
     theme: { type: 'string', enum: Object.keys(THEMES) },
     mood: { type: 'string', enum: ['day', 'sunset', 'night', 'morning'] },
     water: { type: 'boolean' },
-    layout: { type: 'string', enum: ['auto', ...LAYOUT_IDS] },
+    // (2026-12-14, ch.79) no enum here: with ~98 layout ids Google refused the whole schema (400 "too much branching").
+    // The prompt lists the ids, and readBlueprint keeps only a known id (else auto).
+    layout: { type: 'string' },
     modules: { type: 'array', items: { type: 'string', enum: MODULE_IDS } },
     escape: { type: 'boolean' },
     on_topic: { type: 'boolean' },
@@ -135,6 +138,10 @@ export function reusableBlueprint(session, { text, mode, variation }) {
 export function pressKeepsLocal(session, { text, mode, variation, retryAI = false }) {
   const r = session?.request;
   if (!variation || retryAI || !r || r.blueprint) return false;
+  // (2026-12-14, ch.79) a proxy that was used up / not ready / signed out says nothing about the sentence: a press asks again
+  if (PROXY_STOP_KINDS.includes(r.aiFailed)) return false;
+  // (too big is about the length sent, not about what the sentence says: a press asks again too)
+  if (r.aiFailed === 'too_big') return false;
   return !!r.aiFailed && r.text === text && (r.mode || 'auto') === (mode || 'auto');
 }
 
@@ -155,6 +162,8 @@ const RETRYABLE = /fetch|network|503|500|overloaded|unavailable|timed? ?out/i;
 // what the notice says when the AI did not answer: busy (503, 500), no answer in time (2026-11-26, docs chapter 50:
 // said apart from busy, 「AIが答えなかったので」) or something else (key, quota...)
 export function blueprintFailure(error) {
+  // (2026-12-14, ch.79) a reading through the proxy that did not come back (requestReadingViaProxy)
+  if (error?.code === 'AI_PROXY') return PROXY_FAILURES[error.proxyCode] || 'other';
   const text = String(error?.message || error || '');
   if (error?.code === 'AI_TIMEOUT') return 'timeout';
   if (/503|500|overloaded|unavailable/i.test(text) || [500, 503].includes(Number(error?.status))) return 'busy';
@@ -233,6 +242,33 @@ export async function requestBlueprint({ GoogleGenerativeAI, apiKey, aiMode = 'g
 // a shorter wait than a whole stage's blueprint (a small answer)
 export function requestEditReading({ text, selected = '', unitHint = '', ...rest }) {
   return requestBlueprint({ timeoutMs: 6000, firstTryMs: 3000, ...rest, text, prompt: editPrompt(text, { selected, unitHint }), schema: EDIT_SCHEMA, read: raw => readEditAI(raw, text) });
+}
+
+// (2026-12-14, ch.79) the same reading through the AI proxy (signed in, no own key): the server builds the prompt from
+// the sentence and asks the models in turn; the answer text is read here as the own-key answer is. One call per
+// reading (no hedge: the server asks the other model). Any failure throws an AI_PROXY error (the caller reads locally);
+// `onUsage` gets the server's usage whenever it comes back, with an answer or with a failure. `onCall` counts a request
+// unless the server says it never asked Google (signed out, not ready, a limit, too big, a bad request).
+// (2026-12-14, ch.79) exported for scoring through the proxy, which counts its call the same way
+export const PROXY_NOT_ASKED = ['signed_out', 'not_ready', 'user_limit', 'site_limit', 'too_big', 'bad_request', 'bad_origin'];
+const PROXY_FAILURES = { user_limit: 'limit', site_limit: 'site_limit', not_ready: 'not_ready', signed_out: 'signed_out', ai_timeout: 'timeout', timeout: 'timeout', ai_busy: 'busy', too_big: 'too_big' };
+// (2026-12-14, ch.79) the server's caps for the edit's extra pieces (functions/_lib/aiProxy.js CAPS): a longer piece name
+// or unit hint is cut here (by code points) so it never makes the whole edit fail as too big
+const PROXY_EDIT_CAPS = { selected: 60, unitHint: 40 };
+const cutCodePoints = (s, max) => [...String(s ?? '')].slice(0, max).join('');
+export async function requestReadingViaProxy({ proxy, kind, text, mode, selected = '', unitHint = '', signal, onCall = null, onUsage = null }) {
+  const request = kind === 'edit'
+    ? { kind, text, selected: cutCodePoints(selected, PROXY_EDIT_CAPS.selected), unitHint: cutCodePoints(unitHint, PROXY_EDIT_CAPS.unitHint) }
+    : { kind: 'blueprint', text, mode };
+  const result = await proxy.ask(request, { signal });
+  if (!PROXY_NOT_ASKED.includes(result?.code)) onCall?.();
+  if (result?.usage) onUsage?.(result.usage);
+  if (!result?.ok) {
+    const code = result?.code || 'bad_response';
+    throw Object.assign(new Error(code), { code: 'AI_PROXY', proxyCode: code, usage: result?.usage });
+  }
+  const raw = JSON.parse(result.text);
+  return { ...(kind === 'edit' ? readEditAI(raw, text) : readBlueprint(raw)), readBy: result.model };
 }
 
 // (2026-11-24, docs chapter 48) for checking the editor without AI calls (window.levelStudioDev.aiFail = 'busy' |

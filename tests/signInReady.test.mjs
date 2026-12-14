@@ -23,3 +23,14 @@ test('contact empty, mismatched, still 準備中, or the personal address', () =
   assert.ok(readinessProblems({ ...ok, page: `${ok.page}>準備中</a>` }).length > 0);
   assert.ok(readinessProblems({ ...ok, code: "export const CONTACT_EMAIL = 'me@example.com';", page: PAGE('me@example.com') }).length > 0);
 });
+test('missing ai usage migration (ch.79)', () => {
+  assert.ok(readinessProblems({ ...ok, aiMigration: false }).some(p => p.includes('0003_ai_usage.sql')));
+  assert.deepEqual(readinessProblems({ ...ok, aiMigration: true }), []);
+});
+test('the proxy key must never be in wrangler.toml (ch.79)', () => {
+  assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}GEMINI_PROXY_KEY = "x"
+` }).some(p => p.includes('GEMINI_PROXY_KEY')));
+});
+test('the privacy page must not still say the key is never sent (ch.79)', () => {
+  assert.ok(readinessProblems({ ...ok, page: `${ok.page}AIのキーは、今もサーバーに送っていません` }).some(p => p.includes('never sent')));
+});

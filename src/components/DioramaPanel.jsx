@@ -7,6 +7,8 @@ import { LAYOUTS } from '../diorama/layouts.js';
 // examples shown only while the input is empty: the chosen mode's own, or one per mode (examples.js)
 import { examplesFor } from '../diorama/examples.js';
 import { noveltyLine } from '../diorama/novelty.js';
+import { PROXY_STOP_KINDS } from '../core/aiRoute.js';
+import { proxyReason } from '../core/aiUsageText.js';
 
 const MODES = [['fps', 'FPS'], ['free', '自由'], ['athletic', 'アスレチック']];
 const MOODS = { sunset: '夕暮れ', night: '夜', morning: '朝' };
@@ -53,7 +55,7 @@ export function DioramaGenerator({ onGenerate, busy, status, canReadAI, aiSummar
   // (2026-11-24, docs chapter 48) after the AI failed, a press stays with the local reading (no AI call); asking the AI
   // again is its own button
   const variationButton = report && <>
-    <button type="button" className="btn b-gray dg-variation" disabled={busy || !sentence} onClick={() => run(true)} title={aiFailed ? '同じ文章のまま、手元の読み取りで配置と色を変えて作り直します（AIは呼びません）' : '同じ文章のまま、配置と色を変えてステージ全体を作り直します'}>別の配置で作る</button>
+    <button type="button" className="btn b-gray dg-variation" disabled={busy || !sentence} onClick={() => run(true)} title={aiFailed && !PROXY_STOP_KINDS.includes(aiFailed) ? '同じ文章のまま、手元の読み取りで配置と色を変えて作り直します（AIは呼びません）' : '同じ文章のまま、配置と色を変えてステージ全体を作り直します'}>別の配置で作る</button>
     {aiFailed && canReadAI && <button type="button" className="btn b-gray dg-retry-ai" disabled={busy || !sentence} onClick={() => run(true, true)} title="AIにもう一度、文章の読み取りを頼みます（AIを1〜2回呼びます。混み合っている時は別のモデルにも送るので2回です。それでも混み合っていると手元の読み取りになります）">AIでもう一度読む</button>}
   </>;
 
@@ -93,7 +95,7 @@ export function DioramaGenerator({ onGenerate, busy, status, canReadAI, aiSummar
         </span>
       </div>
       <div className="dg-row dg-main">
-        <textarea className="inp grow dg-input" value={text} rows={2} onChange={e => setText(e.target.value)}
+        <textarea className="inp grow dg-input" value={text} rows={2} maxLength={1000} onChange={e => setText(e.target.value)}
           placeholder="作りたいステージを一文で（例: 夜の港町で、灯台を目印に一周できる街）"
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run(false); } }} aria-label="作りたいステージ" />
         <div className="dg-actions">
@@ -203,7 +205,7 @@ export function DioramaReportCard({ report, recheck, onOverview, onClose, edited
     <aside className="diorama-report" aria-label="できたステージ">
       <div className="dr-head">
         <div>
-          <div className="dr-mode">{resultLine(report)}<span className={`dr-reading ${report.aiReading ? 'ai' : 'local'}`} title={report.aiReading ? 'AIが文章を読み取った設計図で作りました（「別の配置で作る」は同じ読み取りを使い、AIを呼びません）' : report.aiFailed ? (report.aiFailed === 'busy' ? 'AIが混み合っていたので' : report.aiFailed === 'timeout' ? 'AIが答えなかったので' : 'AIの読み取りに失敗したので') + '、手元の読み取り（言葉の一覧）で作りました。「別の配置で作る」も手元のまま作ります' : 'AIを使わず、手元の読み取り（言葉の一覧）で作りました'}>読み取り：{report.aiReading ? 'AI' : report.aiFailed === 'busy' ? '手元（AIが混み合っていたため）' : report.aiFailed === 'timeout' ? '手元（AIが答えなかったため）' : report.aiFailed ? '手元（AIが失敗したため）' : '手元'}</span>{Number.isFinite(report.seed) && <span className="dr-seed" title="このステージの seed（保存すると同じステージが作り直せます）">seed {report.seed}</span>}</div>
+          <div className="dr-mode">{resultLine(report)}<span className={`dr-reading ${report.aiReading ? 'ai' : 'local'}`} title={report.aiReading ? 'AIが文章を読み取った設計図で作りました（「別の配置で作る」は同じ読み取りを使い、AIを呼びません）' : PROXY_STOP_KINDS.includes(report.aiFailed) ? `${proxyReason(report.aiFailed)}。手元の読み取り（言葉の一覧）で作りました` : report.aiFailed ? (report.aiFailed === 'busy' ? 'AIが混み合っていたので' : report.aiFailed === 'timeout' ? 'AIが答えなかったので' : 'AIの読み取りに失敗したので') + '、手元の読み取り（言葉の一覧）で作りました。「別の配置で作る」も手元のまま作ります' : 'AIを使わず、手元の読み取り（言葉の一覧）で作りました'}>読み取り：{report.aiReading ? 'AI' : report.aiFailed === 'busy' ? '手元（AIが混み合っていたため）' : report.aiFailed === 'timeout' ? '手元（AIが答えなかったため）' : report.aiFailed && !PROXY_STOP_KINDS.includes(report.aiFailed) ? '手元（AIが失敗したため）' : '手元'}</span>{Number.isFinite(report.seed) && <span className="dr-seed" title="このステージの seed（保存すると同じステージが作り直せます）">seed {report.seed}</span>}</div>
           <h3>{report.title}</h3>
         </div>
         <div className="dr-head-actions">

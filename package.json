@@ -18,6 +18,7 @@
     "test:spatial-matrix": "node tools/check_spatial_matrix.mjs",
     "test:terrain-matrix": "node tools/check_terrain_layouts.mjs",
     "test:nowrite": "node tools/test_nowrite.mjs",
+    "prompt-pack": "node tools/build_ai_prompt_pack.mjs",
     "dev:server": "vite build && wrangler d1 migrations apply level-studio --local && wrangler pages dev --port 8788"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-// (2026-12-12, ch.77) The only bridge from the page to the desktop main process: four account calls and the five stage calls.
+// (2026-12-12, ch.77) The only bridge from the page to the desktop main process: four account calls, the five stage calls and the two AI calls.
 // The sign-in token never crosses it; the page receives the user only.
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -16,5 +16,10 @@ contextBridge.exposeInMainWorld('levelStudioDesktop', {
     open: id => ipcRenderer.invoke('stages:open', id),
     rename: (id, title) => ipcRenderer.invoke('stages:rename', id, title),
     remove: id => ipcRenderer.invoke('stages:remove', id),
+  },
+  // (2026-12-14, ch.79) AI proxy: the page passes only data; the main process holds the token and the deadline.
+  ai: {
+    ask: request => ipcRenderer.invoke('ai:ask', request),
+    usage: () => ipcRenderer.invoke('ai:usage'),
   },
 });

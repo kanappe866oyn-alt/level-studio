@@ -3,7 +3,7 @@ import { checkAIConnection, listGenerationModels, explainAIError, normalizeLocal
 
 import { MODEL_PROFILES, modelProfile, modelProfileKey, generationModelChoices } from '../core/modelProfiles';
 
-export default function AISettings({ mode, setMode, model, setModel, apiKey, setApiKey, environmentKey, localUrl, setLocalUrl, connection, setConnection, onClose }) {
+export default function AISettings({ mode, setMode, model, setModel, apiKey, setApiKey, environmentKey, localUrl, setLocalUrl, connection, setConnection, proxyLine = '', onClose }) {
   const [visibleKey, setVisibleKey] = useState(false);
   const [remember, setRemember] = useState(() => {
     try { return !!sessionStorage.getItem('world-studio-api-key'); } catch { return false; }
@@ -84,6 +84,8 @@ export default function AISettings({ mode, setMode, model, setModel, apiKey, set
           {modelMessage && <p role="status">{modelMessage}</p>}
           </details>
           <label>Gemini APIキー<input className="inp" type={visibleKey ? 'text' : 'password'} value={apiKey} autoComplete="off" spellCheck={false} onChange={e => updateKey(e.target.value)} placeholder="自分のAPIキーを貼り付け" /></label>
+          {/* (2026-12-14, ch.79) the AI proxy: calls left when signed in, how to use it when not */}
+          {proxyLine && <p className="model-note" role="note">{proxyLine}</p>}
           <div className="ai-settings-actions"><button className="tbtn" onClick={() => setVisibleKey(v => !v)}>{visibleKey ? 'キーを隠す' : 'キーを表示'}</button><button className="tbtn" onClick={() => { updateKey(''); setVisibleKey(false); }}>キーを削除</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">APIキーを取得する ↗</a></div>
           <label className="checkline"><input type="checkbox" checked={remember} onChange={e => { setRemember(e.target.checked); setStorageMessage(saveSessionKey(getSessionStorage(), apiKey, e.target.checked) ? '' : 'このブラウザでは保存できません。'); }} />このタブでキーを一時保存する</label>
           <p>保存しない場合、再読み込みでキーは消えます。一時保存はこのブラウザのタブ内だけで、プロジェクトファイルには含めません。共有PCでは保存を解除し、キーを削除してください。</p>
