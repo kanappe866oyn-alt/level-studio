@@ -35,8 +35,11 @@ const release = (db, table, key, name, day) => db
   .prepare(`UPDATE ${table} SET calls = calls - 1 WHERE day = ? AND ${key} = ? AND calls > 0`)
   .bind(day, name).run().then(() => undefined);
 
-/** New count for the user on `day`, or null when the limit is already reached. */
-export const reserveUser = (db, userId, day, limit) => reserve(db, 'ai_user_usage', 'user_id', userId, day, limit);
+/** New count for the user on `day`, or null when the limit is already reached (or the user no longer exists).
+ *  (2026-12-15, ch.80) only while the user still exists, so a call running across an account delete leaves no row. */
+export const reserveUser = (db, userId, day, limit) => db
+  .prepare('INSERT INTO ai_user_usage (day, user_id, calls) SELECT ?, ?, 1 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?) ON CONFLICT(day, user_id) DO UPDATE SET calls = calls + 1 WHERE calls < ? RETURNING calls')
+  .bind(day, userId, userId, limit).first().then(row => (row ? row.calls : null));
 export const releaseUser = (db, userId, day) => release(db, 'ai_user_usage', 'user_id', userId, day);
 /** New count for the model on `day`, or null when the limit is already reached. */
 export const reserveModel = (db, model, day, limit) => reserve(db, 'ai_model_usage', 'model', model, day, limit);

@@ -160,7 +160,7 @@ function PlayMark() { return <span className="lp-play" aria-hidden="true" />; }
 // (2026-12-13, ch.78) account / onAccountChange / accountRefreshKey come from App; cloudStages is the stage client and
 // onOpenCloudStage(stage) opens one in the editor. The saved-stages section shows only for a signed-in account.
 export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = [], storageWarning = '', onRestoreDraft, hasCurrentWork = false,
-  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut }) {
+  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange }) {
   const desktop = isDesktopApp();
   const download = desktopDownload({ url: import.meta.env.VITE_DESKTOP_DOWNLOAD_URL || '', hostname: globalThis.location?.hostname || '' });
   const page = useRef(null);
@@ -176,7 +176,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <nav aria-label="トップページ">
             <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#lp-starters">サンプル</a>{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
-          <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} />
+          <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} onAIKeyChange={onAIKeyChange} />
           <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>
         </div>
       </header>
@@ -293,7 +293,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <details><summary>作業は自動保存されますか？</summary><p>{desktop ? 'このアプリ内に最近の作業を最大5件保存します。終了して開き直した後も「保存した作業を再開」から戻れます。ブラウザ版との保存領域は別です。作品の移動や長期保管には「保存」でJSONファイルを残してください。ログインすれば、アカウントに保存して別の端末やブラウザ版でも開けます。APIキー・参考画像・Undoの履歴は自動保存に含みません。' : 'このブラウザ内に最近の作業を最大5件保存します。再読み込み後はページ上部の「保存した作業を再開」から戻れます。タブやブラウザを閉じても残ります。同じブラウザ・同じURLで再開してください。サイトデータの削除やシークレットモードの終了時には消えます。別の端末への移動や長期保管には、エディタの「保存」でJSONファイルを残してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。APIキー・参考画像・Undoの履歴は自動保存に含みません。'}</p></details>
           <details><summary>他の人の作品が表示されることはありますか？</summary><p>{desktop ? '作品は、このWindowsユーザーのアプリ内に保存されます。ブラウザ版や別の端末との自動同期はありません。同じWindowsユーザーを共有する場合は保存履歴も共有されます。' : '別のPCの作品は表示されません。作品は各自のブラウザに保存され、端末間の自動同期はありません。同じPC・同じブラウザの同じプロフィールを共有する場合は、保存履歴も共有されます。'}</p></details>
           <details><summary>操作方法はどこで確認できますか？</summary><p>エディタ上部の「その他の操作」にある「操作ガイド」で、視点の動かし方・編集・テストプレイ・保存の手順を確認できます。PCとマウスでの操作をおすすめします。</p></details>
-          <details><summary>AIを使うには何が必要ですか？</summary><p>ログインすれば、キーなしでGeminiを1日{AI_CALLS_PER_DAY}回まで使えます（アメリカ西海岸の0時に戻ります）。もっと使う時や自分のキーで使いたい時は、エディタ内の「AI設定」でGeminiのAPIキーを入れてください。ローカルAIには対応サーバーの起動が必要です。</p></details>
+          <details><summary>AIを使うには何が必要ですか？</summary><p>ログインすれば、キーなしでGeminiを1日{AI_CALLS_PER_DAY}回まで使えます（アメリカ西海岸の0時に戻ります）。もっと使う時や自分のキーで使いたい時は、エディタ内の「AI設定」でGeminiのAPIキーを入れてください（ログインして、マイページで登録しておく方法もあります）。ローカルAIには対応サーバーの起動が必要です。</p></details>
           <details><summary>どのような3D空間を作れますか？</summary><p>FPS・自由・アスレチックの3つの遊び方で、地形・道・建物・仕掛けの入ったジオラマを作れます。町や島をまるごと、建物の中の部屋まで組み立てます。できたステージは、選んだ所だけ1文で作り直したり、部品を手で直したりして仕上げます。</p></details>
         </section>
 

@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { requestReadingViaProxy, blueprintFailure, reusableBlueprint, pressKeepsLocal, PROXY_NOT_ASKED } from '../src/diorama/ai.js';
-import { chooseAIRoute, proxyCanRead, proxyBlockKind, PROXY_STOP_KINDS } from '../src/core/aiRoute.js';
-import { failureNote, proxyReason, reviewFailureNote } from '../src/core/aiUsageText.js';
+import { chooseAIRoute, proxyCanRead, proxyBlockKind, PROXY_STOP_KINDS, usageFrom, ownKeyOutcome } from '../src/core/aiRoute.js';
+import { failureNote, proxyReason, reviewFailureNote, ownKeyNote, withOwnKeyFailNote } from '../src/core/aiUsageText.js';
 
 const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const noop = () => {};
@@ -22,7 +22,7 @@ const fakeProxy = (answer, usage = { ok: true, ...usedUp }) => {
   return { seen, ask: async () => { seen.asks++; return answer; }, usage: async () => { seen.usages++; return usage; } };
 };
 const usageFor = (proxy, proxyUsage) => {
-  const context = { aiProxy: proxy, proxyUsage, proxyCanRead, refreshAccount: noop, setAiUsage: noop };
+  const context = { aiProxy: proxy, proxyUsage, proxyCanRead, usageFrom, refreshAccount: noop, setAiUsage: noop };
   context.askProxyUsage = handler('askProxyUsage', '  // before a reading through the proxy', context);
   return handler('proxyUsageFor', '\n  const [cloudSave', context);
 };
@@ -84,7 +84,7 @@ const editContext = (proxy, usage) => {
     dioramaSession: {}, dioramaBusy: false, readShelfWords: () => null, selectedDioramaPiece: { id: 'test', name: '小屋' },
     dioramaPickRef: { current: null }, readEditLocal: () => ({ action: 'local-edit' }), userApiKey: '', API_KEY: '',
     aiMode: 'gemini', signedIn: true, window: {}, countAiCall: noop, unitWords: () => '',
-    chooseAIRoute, proxyCanRead, proxyBlockKind, proxyReason, requestReadingViaProxy, blueprintFailure,
+    chooseAIRoute, proxyCanRead, proxyBlockKind, proxyReason, requestReadingViaProxy, blueprintFailure, ownKeyNote, withOwnKeyFailNote,
     aiProxy: proxy, proxyUsageFor: async () => usage, takeAIUsage: noop, noteProxyFailure: noop,
     currentChecks: () => null, setDioramaBusy: noop, setDioramaEditNote: note => notes.push(note), setTimeout: cb => cb(),
     objects: [], dioramaSerialRef: { current: 0 }, applyEdit: () => ({ ok: false, reason: '空きがありません' }),
@@ -144,7 +144,7 @@ test('useAI false from elsewhere (a catalog stage, a card switch) still reads lo
 });
 
 test('App drops the kept usage at its reset time and marks sentence-box presses', () => {
-  assert.match(app, /React\.useEffect\(\(\) => expireUsageAtReset\(aiUsage, setAiUsage\), \[aiUsage\]\)/);
+  assert.match(app, /React\.useEffect\(\(\) => expireUsageAtReset\(aiUsage, setAiUsage, \{ onExpire: refreshAIUsage \}\), \[aiUsage, refreshAIUsage\]\)/);
   assert.match(app, /<DioramaGenerator onGenerate=\{request => handleDioramaGenerate\(\{ \.\.\.request, fromPanel: true \}\)\}/);
 });
 
@@ -174,10 +174,163 @@ test('scoring counts an AI call only when the server may have asked Google', asy
     const context = {
       objects: [{ id: 'a' }], alert: text => alerts.push(text), chooseAIRoute, aiMode: 'gemini', userApiKey: '', API_KEY: '', signedIn: true,
       setIsEvaluating: noop, aiProxy: fakeProxy(answer), generationMode: 'free', designRationale: {}, serializeSceneForAI: () => '[]',
-      PROXY_NOT_ASKED, countAiCall: () => calls++, takeAIUsage: noop, setAiReview: noop, blueprintFailure, noteProxyFailure: noop, reviewFailureNote,
+      PROXY_NOT_ASKED, countAiCall: () => calls++, takeAIUsage: noop, setAiReview: noop, blueprintFailure, noteProxyFailure: noop, reviewFailureNote, ownKeyNote, withOwnKeyFailNote,
+      ownKeyOutcome, proxyUsage: null,
     };
     await handler('handleAIEvaluation', '  // One sentence -> whole diorama stage', context)();
     assert.equal(calls, counted, answer.code || 'ok');
     if (answer.code === 'too_big') assert.equal(alerts[0], 'ステージが大きすぎて採点できませんでした');
   }
+});
+
+// (2026-12-15, ch.80) the registered key: the page never blocks on the owner-key count when it is registered, and the
+// notices say when the owner key made the answer (ownKeyNote) or when the registered key failed too (ownKeyFailNote)
+const ownUsage = { ready: true, used: 6, limit: 20, resetAt: now + 3600e3 };
+
+test('a registered key is used whatever the owner-key count says', () => {
+  assert.equal(proxyBlockKind({ ...usedUp, ownKey: { last4: 'a1B2' } }), null);
+  assert.equal(proxyBlockKind({ ...usedUp, ready: false, ownKey: { last4: 'a1B2' } }), null);
+  assert.equal(proxyBlockKind({ ...usedUp, ownKey: null }), 'limit');
+});
+
+test('the usage asked again keeps the registered key', async () => {
+  const fresh = { ok: true, ready: true, used: 0, limit: 20, resetAt: now + 86400e3, ownKey: { last4: 'a1B2' } };
+  const got = await usageFor(fakeProxy(null, fresh), usedUp)('proxy');
+  assert.deepEqual(got.ownKey, { last4: 'a1B2' });
+  assert.match(app, /aiProxy\.usage\(\)\.then\(result => \{ if \(live && result\.ok\) setAiUsage\(usageFrom\(result\)\); \}\)/);
+  assert.match(app, /const fresh = usageFrom\(result\);/);
+});
+
+test('withOwnKeyFailNote puts the note before the closing 。', () => {
+  assert.equal(withOwnKeyFailNote('混み合っていました。', 'limit'), '混み合っていました（登録したキーも使えませんでした）。');
+  assert.equal(withOwnKeyFailNote('混み合っていました', 'invalid'), '混み合っていました（登録したキーも使えませんでした）');
+  assert.equal(withOwnKeyFailNote('混み合っていました。', undefined), '混み合っていました。');
+  assert.equal(withOwnKeyFailNote('', 'limit'), '');
+});
+
+const editAnswer = { action: 'remove', unit: 'auto', value: 'none', amount: 'none', dir: 'none', look: 'none' };
+test('a rebuild made with the owner key says so; one where both keys failed says that too', async () => {
+  let { notes, context } = editContext(fakeProxy({ ok: true, text: JSON.stringify(editAnswer), model: 'm', usage: ownUsage, via: 'owner', ownKey: 'limit' }), null);
+  Object.assign(context, { ownKeyNote, withOwnKeyFailNote });
+  await edit(context);
+  assert.ok(notes.at(-1).message.includes(`AIの読み取り。${ownKeyNote('limit', ownUsage)}`), notes.at(-1).message);
+  ({ notes, context } = editContext(fakeProxy({ ok: false, code: 'ai_busy', usage: ownUsage, ownKey: 'invalid' }), null));
+  Object.assign(context, { ownKeyNote, withOwnKeyFailNote });
+  await edit(context);
+  assert.match(notes.at(-1).message, /AIが混み合っていました（登録したキーも使えませんでした）/);
+});
+
+test('a stage made with the owner key says so in the notice that stays', async () => {
+  const proxy = fakeProxy({ ...blueprintAnswer, usage: ownUsage, via: 'owner', ownKey: 'invalid' });
+  const { captured, context } = generateContext(proxy, null, ['森']);
+  context.ownKeyNote = ownKeyNote;
+  context.aiFailedNotice = () => '';
+  context.applyDioramaResult = (result, request, text, started, controller, notice) => { captured.notice = notice; };
+  await runFrom(context, { useAI: true });
+  assert.equal(captured.notice, `${ownKeyNote('invalid', ownUsage)}。`);
+  const joined = generateContext(fakeProxy({ ...blueprintAnswer, usage: ownUsage, via: 'owner', ownKey: 'limit' }), null, ['森', '町']);
+  Object.assign(joined.context, { ownKeyNote, aiFailedNotice: () => '', applyDioramaResult: (r, q, t, s, c, notice) => { joined.captured.notice = notice; } });
+  await runFrom(joined.context, { useAI: true });
+  assert.equal(joined.captured.notice, `${ownKeyNote('limit', ownUsage)}。`);
+});
+
+test('the stage notice adds 「登録したキーも使えませんでした」 when both keys failed', () => {
+  const notice = handler('aiFailedNotice', '  // a built stage (one', { failureNote, explainAIError: () => 'x', withOwnKeyFailNote });
+  assert.equal(notice('busy', { code: 'AI_PROXY', ownKey: 'limit' }, false), 'AIが混み合っているので、手元の読み取りで作りました（「AIでもう一度読む」で読み直せます）（登録したキーも使えませんでした）。');
+  assert.match(notice('not_ready', { code: 'AI_PROXY', usage: ownUsage, ownKey: 'invalid' }, false), /AIの中継は準備中です（手元の読み取りで作ります）（登録したキーも使えませんでした）。$/);
+  assert.equal(notice('busy', { code: 'AI_PROXY' }, false), 'AIが混み合っているので、手元の読み取りで作りました（「AIでもう一度読む」で読み直せます）。');
+  assert.equal(notice(null, null, false), '');
+});
+
+test('scoring with the owner key says so; scoring that failed with both keys says that too', async () => {
+  for (const [answer, expected] of [
+    [{ ok: true, text: '{"score":1}', model: 'm', usage: ownUsage, via: 'owner', ownKey: 'limit' }, ownKeyNote('limit', ownUsage)],
+    [{ ok: true, text: '{"score":1}', model: 'm', usage: ownUsage, via: 'own' }, undefined],
+    [{ ok: false, code: 'ai_busy', usage: ownUsage, ownKey: 'invalid' }, withOwnKeyFailNote(reviewFailureNote('busy', ownUsage), 'invalid')],
+  ]) {
+    const alerts = [];
+    const context = {
+      objects: [{ id: 'a' }], alert: text => alerts.push(text), chooseAIRoute, aiMode: 'gemini', userApiKey: '', API_KEY: '', signedIn: true,
+      setIsEvaluating: noop, aiProxy: fakeProxy(answer), generationMode: 'free', designRationale: {}, serializeSceneForAI: () => '[]',
+      PROXY_NOT_ASKED, countAiCall: noop, takeAIUsage: noop, setAiReview: noop, blueprintFailure, noteProxyFailure: noop, reviewFailureNote,
+      ownKeyNote, withOwnKeyFailNote, ownKeyOutcome, proxyUsage: null,
+    };
+    await handler('handleAIEvaluation', '  // One sentence -> whole diorama stage', context)();
+    assert.equal(alerts[0], expected);
+    if (!answer.ok) assert.ok(alerts[0].includes('（登録したキーも使えませんでした）'));
+  }
+});
+
+// fix round 1: an owner-key call is counted, so its note is never dropped
+test('a rebuild whose owner-key reading was not kept (unknown) still says the owner key was used', async () => {
+  const unknown = { action: 'unknown', unit: 'auto', value: 'none', amount: 'none', dir: 'none', look: 'none' };
+  const { notes, context } = editContext(fakeProxy({ ok: true, text: JSON.stringify(unknown), model: 'm', usage: ownUsage, via: 'owner', ownKey: 'limit' }), null);
+  await edit(context);
+  assert.ok(notes.at(-1).message.includes(`（手元の読み取り。${ownKeyNote('limit', ownUsage)}）`), notes.at(-1).message);
+});
+
+test('several areas: area 1 by the owner key and area 2 failed shows both notices', async () => {
+  const answers = [{ ...blueprintAnswer, usage: ownUsage, via: 'owner', ownKey: 'limit' }, { ok: false, code: 'ai_busy', usage: ownUsage }];
+  const proxy = { seen: { asks: 0 }, ask: async () => answers[proxy.seen.asks++], usage: async () => ({ ok: false }) };
+  const { captured, context } = generateContext(proxy, null, ['森', '町']);
+  const realNotice = handler('aiFailedNotice', '  // a built stage (one', { failureNote, explainAIError: () => 'x', withOwnKeyFailNote });
+  Object.assign(context, { ownKeyNote, aiFailedNotice: realNotice, applyDioramaResult: (r, q, t, s, c, notice) => { captured.notice = notice; } });
+  await runFrom(context, { useAI: true });
+  assert.equal(proxy.seen.asks, 2);
+  const failed = realNotice('busy', { code: 'AI_PROXY' }, false);
+  assert.ok(failed);
+  assert.equal(captured.notice, `${failed}${ownKeyNote('limit', ownUsage)}。`);
+});
+
+// (2026-12-15, ch.80 final fixes) a registered key the server no longer has: the kept usage drops it, and the owner-key
+// call made instead says so; an owner-key answer that cannot be read still says the owner key was used
+const keptOwn = { ...ownUsage, ownKey: { last4: 'a1B2' } };
+const reviewContext = (answer, proxyUsage, alerts, took = []) => ({
+  objects: [{ id: 'a' }], alert: text => alerts.push(text), chooseAIRoute, aiMode: 'gemini', userApiKey: '', API_KEY: '', signedIn: true,
+  setIsEvaluating: noop, aiProxy: fakeProxy(answer), generationMode: 'free', designRationale: {}, serializeSceneForAI: () => '[]',
+  PROXY_NOT_ASKED, countAiCall: noop, takeAIUsage: (...args) => took.push(args), setAiReview: noop, blueprintFailure, noteProxyFailure: noop, reviewFailureNote,
+  ownKeyNote, withOwnKeyFailNote, ownKeyOutcome, proxyUsage,
+});
+const review = context => handler('handleAIEvaluation', '  // One sentence -> whole diorama stage', context)();
+
+test('App keeps the registered key in its usage only while answers come via own', () => {
+  assert.match(app, /const takeAIUsage = useCallback\(\(usage, via\) => setAiUsage\(prev => usageAfterAsk\(prev, usage, via\)\), \[\]\);/);
+  assert.equal((app.match(/ownKeyExpected: !!(usageNow|editUsage)\?\.ownKey/g) || []).length, 2);
+});
+
+test('a rebuild where the page showed a registered key but the owner key read it says the key was not found', async () => {
+  const { notes, context } = editContext(fakeProxy({ ok: true, text: JSON.stringify(editAnswer), model: 'm', usage: ownUsage, via: 'owner' }), keptOwn);
+  await edit(context);
+  assert.ok(notes.at(-1).message.includes(ownKeyNote('missing', ownUsage)), notes.at(-1).message);
+});
+
+test('a rebuild whose owner-key answer could not be read still says the owner key was used', async () => {
+  const { notes, context } = editContext(fakeProxy({ ok: true, text: 'not json', model: 'm', usage: ownUsage, via: 'owner', ownKey: 'limit' }), null);
+  await edit(context);
+  assert.ok(notes.at(-1).message.includes(ownKeyNote('limit', ownUsage)), notes.at(-1).message);
+  assert.ok(!notes.at(-1).message.includes('登録したキーも使えませんでした'));
+});
+
+test('a stage where the page showed a registered key but the owner key read it says the key was not found', async () => {
+  const { captured, context } = generateContext(fakeProxy({ ...blueprintAnswer, usage: ownUsage, via: 'owner' }), keptOwn, ['森']);
+  Object.assign(context, { ownKeyNote, aiFailedNotice: () => '', applyDioramaResult: (r, q, t, st, c, notice) => { captured.notice = notice; } });
+  await runFrom(context, { useAI: true });
+  assert.equal(captured.notice, `${ownKeyNote('missing', ownUsage)}。`);
+});
+
+test('scoring: an unreadable owner-key answer says the owner key was used (never 「登録したキーも」); a missing key is said; usage gets via', async () => {
+  let alerts = [];
+  await review(reviewContext({ ok: true, text: 'not json', model: 'm', usage: ownUsage, via: 'owner', ownKey: 'limit' }, null, alerts));
+  assert.equal(alerts.length, 1);
+  assert.ok(alerts[0].includes(reviewFailureNote('other', ownUsage)), alerts[0]);
+  assert.ok(alerts[0].includes(ownKeyNote('limit', ownUsage)), alerts[0]);
+  assert.ok(!alerts[0].includes('登録したキーも使えませんでした'));
+  alerts = [];
+  const took = [];
+  await review(reviewContext({ ok: true, text: '{"score":1}', model: 'm', usage: ownUsage, via: 'owner' }, keptOwn, alerts, took));
+  assert.deepEqual(alerts, [ownKeyNote('missing', ownUsage)]);
+  assert.deepEqual(took, [[ownUsage, 'owner']]);
+  alerts = [];
+  await review(reviewContext({ ok: false, code: 'ai_busy', usage: ownUsage, via: 'owner' }, keptOwn, alerts));
+  assert.equal(alerts[0], withOwnKeyFailNote(reviewFailureNote('busy', ownUsage), 'missing'));
 });

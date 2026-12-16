@@ -1,7 +1,7 @@
 // (2026-12-14, ch.79) which way a reading goes: own key, the proxy (signed in, no key) or the local reading
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseAIRoute, proxyCanRead, proxyBlockKind, currentUsage, expireUsageAtReset } from '../src/core/aiRoute.js';
+import { chooseAIRoute, proxyCanRead, proxyBlockKind, currentUsage, expireUsageAtReset, usageAfterAsk, ownKeyOutcome } from '../src/core/aiRoute.js';
 
 test('own key wins even when signed in', () => {
   assert.equal(chooseAIRoute({ aiMode: 'gemini', apiKey: 'k', signedIn: true }), 'own');
@@ -82,4 +82,48 @@ test('kept usage is dropped when its day ends (a timer at resetAt, cleared on ch
   assert.equal(expireUsageAtReset(null, setUsage, clock), undefined);
   assert.equal(expireUsageAtReset({ used: 1 }, setUsage, clock), undefined);
   assert.equal(timers.length, 1);
+});
+
+test('a pasted tab key still wins over the registered key (signed in stays on the own route)', () => {
+  assert.equal(chooseAIRoute({ aiMode: 'gemini', apiKey: 'x', signedIn: true }), 'own');
+});
+
+// (2026-12-15, ch.80 final fixes) a registered key the server no longer uses is dropped from the kept usage
+test('usageAfterAsk: the numbers merged; the registered key kept only while answers come via own', () => {
+  const kept = { ready: true, used: 3, limit: 20, resetAt: 9, ownKey: { last4: 'a1B2' } };
+  const usage = { used: 4, limit: 20, resetAt: 9 };
+  assert.deepEqual(usageAfterAsk(kept, usage, 'own'), { ...kept, used: 4 });
+  assert.deepEqual(usageAfterAsk(kept, usage, 'owner'), { ...kept, used: 4, ownKey: null });
+  assert.deepEqual(usageAfterAsk(kept, usage, undefined), { ...kept, used: 4 }, 'no via (a bad request, the network): nothing known');
+  assert.deepEqual(usageAfterAsk(null, usage, 'owner'), { ...usage, ownKey: null });
+  assert.equal(proxyBlockKind(usageAfterAsk({ ...kept, used: 20 }, { used: 20, limit: 20, resetAt: Date.now() + 1e6 }, 'owner')), 'limit');
+});
+
+test('ownKeyOutcome: the server\'s reason, or missing when a kept registered key was not used', () => {
+  assert.equal(ownKeyOutcome({ ok: true, via: 'owner', ownKey: 'limit' }, true), 'limit');
+  assert.equal(ownKeyOutcome({ ok: false, via: 'owner', ownKey: 'invalid' }, false), 'invalid');
+  assert.equal(ownKeyOutcome({ ok: true, via: 'owner' }, true), 'missing');
+  assert.equal(ownKeyOutcome({ ok: false, code: 'ai_busy', via: 'owner' }, true), 'missing');
+  assert.equal(ownKeyOutcome({ ok: true, via: 'owner' }, false), null);
+  assert.equal(ownKeyOutcome({ ok: true, via: 'own' }, true), null);
+  assert.equal(ownKeyOutcome({ ok: false, code: 'bad_request' }, true), null);
+  assert.equal(ownKeyOutcome(null, true), null);
+});
+
+test('the kept usage asks again when its day ends on the timer (not when it is already stale: no loop on a wrong clock)', () => {
+  const now = Date.UTC(2026, 11, 14, 1, 0);
+  const usage = { ready: true, used: 20, limit: 20, resetAt: now + 5000 };
+  let state = usage, asked = 0;
+  const setUsage = f => { state = f(state); };
+  const timers = [];
+  const clock = { now, setTimer: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimer: () => {}, onExpire: () => asked++ };
+  expireUsageAtReset(usage, setUsage, clock);
+  assert.equal(asked, 0);
+  timers[0].fn();
+  assert.equal(state, null);
+  assert.equal(asked, 1);
+  state = { ...usage, resetAt: now - 1 };
+  expireUsageAtReset(state, setUsage, clock);
+  assert.equal(state, null);
+  assert.equal(asked, 1);
 });

@@ -89,3 +89,40 @@ test('the top page number is the server limit', async () => {
   const { AI_LIMITS } = await import('../functions/_lib/aiUsage.js');
   assert.equal(AI_CALLS_PER_DAY, AI_LIMITS.perUser);
 });
+
+test('ownKeyNote: limit and invalid, numbers from usage', async () => {
+  const { ownKeyNote } = await import('../src/core/aiUsageText.js');
+  const limit = ownKeyNote('limit', { used: 6, limit: 20 });
+  assert.match(limit, /登録したキーが今日の上限に来たので、持ち主のキーで作りました/);
+  assert.match(limit, /1日20回/);
+  assert.match(limit, /残り14回/);
+  const invalid = ownKeyNote('invalid', { used: 6, limit: 20 });
+  assert.match(invalid, /登録したキーが使えなかったので/);
+  assert.match(invalid, /マイページでキーを確かめてください$/);
+  assert.match(ownKeyNote('limit', { used: 6, limit: 30 }), /1日30回/);
+  assert.match(ownKeyNote('limit', { used: 6, limit: 30 }), /残り24回/);
+});
+
+test('ownKeyNote: empty without usage numbers or for other values; the limit is never written in the source text', async () => {
+  const { ownKeyNote } = await import('../src/core/aiUsageText.js');
+  assert.equal(ownKeyNote('limit', undefined), '');
+  assert.equal(ownKeyNote('limit', { ready: true }), '');
+  assert.equal(ownKeyNote(undefined, { used: 1, limit: 20 }), '');
+  assert.equal(ownKeyNote('other', { used: 1, limit: 20 }), '');
+  assert.match(ownKeyNote('limit', { used: 25, limit: 20 }), /残り0回/);
+});
+
+test('ownKeyFailNote', async () => {
+  const { ownKeyFailNote } = await import('../src/core/aiUsageText.js');
+  assert.equal(ownKeyFailNote('limit'), '（登録したキーも使えませんでした）');
+  assert.equal(ownKeyFailNote('invalid'), '（登録したキーも使えませんでした）');
+  assert.equal(ownKeyFailNote(undefined), '');
+});
+
+// (2026-12-15, ch.80 final fixes) the registered key was gone (deleted elsewhere, secret changed): the owner key made it
+test('ownKeyNote: missing, numbers from usage', async () => {
+  const { ownKeyNote } = await import('../src/core/aiUsageText.js');
+  assert.equal(ownKeyNote('missing', { used: 6, limit: 20 }), '登録したキーが見つからないので、持ち主のキーで作りました（1日20回の中から使います。今日は残り14回まで）');
+  assert.match(ownKeyNote('missing', { used: 1, limit: 30 }), /1日30回.*残り29回/);
+  assert.equal(ownKeyNote('missing', undefined), '');
+});

@@ -11,7 +11,7 @@ import { TOWN_SCHEMA, townPrompt, readTown } from './town.js';
 import { FLOW_SCHEMA, flowPrompt, readFlow } from './flow.js';
 import { VERTICAL_SCHEMA, verticalPrompt, readVertical } from './vertical.js';
 import { EDIT_SCHEMA, editPrompt, readEditAI } from './editWords.js';
-import { PROXY_STOP_KINDS } from '../core/aiRoute.js';
+import { PROXY_STOP_KINDS, ownKeyOutcome } from '../core/aiRoute.js';
 
 // (2026-11-18) the assembled skeleton is not a type the AI picks: it answers the skeleton field instead
 const LAYOUT_IDS = [...new Set(Object.values(LAYOUTS).flatMap(l => Object.keys(l).filter(id => !l[id].assembled)))];
@@ -249,6 +249,10 @@ export function requestEditReading({ text, selected = '', unitHint = '', ...rest
 // reading (no hedge: the server asks the other model). Any failure throws an AI_PROXY error (the caller reads locally);
 // `onUsage` gets the server's usage whenever it comes back, with an answer or with a failure. `onCall` counts a request
 // unless the server says it never asked Google (signed out, not ready, a limit, too big, a bad request).
+// (2026-12-15, ch.80) `onOwnKey(ownKey, usage)` hears when the registered key was skipped and the owner's key answered,
+// before the answer is read (that call is counted even when its text cannot be read); a failure after the registered
+// key was tried keeps `ownKey` on the thrown error. `ownKeyExpected`: the page's kept usage shows a registered key, so
+// an owner-key path without a reason is 'missing'. `onUsage(usage, via)` also hears which key's path was taken.
 // (2026-12-14, ch.79) exported for scoring through the proxy, which counts its call the same way
 export const PROXY_NOT_ASKED = ['signed_out', 'not_ready', 'user_limit', 'site_limit', 'too_big', 'bad_request', 'bad_origin'];
 const PROXY_FAILURES = { user_limit: 'limit', site_limit: 'site_limit', not_ready: 'not_ready', signed_out: 'signed_out', ai_timeout: 'timeout', timeout: 'timeout', ai_busy: 'busy', too_big: 'too_big' };
@@ -256,17 +260,19 @@ const PROXY_FAILURES = { user_limit: 'limit', site_limit: 'site_limit', not_read
 // or unit hint is cut here (by code points) so it never makes the whole edit fail as too big
 const PROXY_EDIT_CAPS = { selected: 60, unitHint: 40 };
 const cutCodePoints = (s, max) => [...String(s ?? '')].slice(0, max).join('');
-export async function requestReadingViaProxy({ proxy, kind, text, mode, selected = '', unitHint = '', signal, onCall = null, onUsage = null }) {
+export async function requestReadingViaProxy({ proxy, kind, text, mode, selected = '', unitHint = '', signal, onCall = null, onUsage = null, onOwnKey = null, ownKeyExpected = false }) {
   const request = kind === 'edit'
     ? { kind, text, selected: cutCodePoints(selected, PROXY_EDIT_CAPS.selected), unitHint: cutCodePoints(unitHint, PROXY_EDIT_CAPS.unitHint) }
     : { kind: 'blueprint', text, mode };
   const result = await proxy.ask(request, { signal });
   if (!PROXY_NOT_ASKED.includes(result?.code)) onCall?.();
-  if (result?.usage) onUsage?.(result.usage);
+  if (result?.usage) onUsage?.(result.usage, result.via);
+  const ownKey = ownKeyOutcome(result, ownKeyExpected);
   if (!result?.ok) {
     const code = result?.code || 'bad_response';
-    throw Object.assign(new Error(code), { code: 'AI_PROXY', proxyCode: code, usage: result?.usage });
+    throw Object.assign(new Error(code), { code: 'AI_PROXY', proxyCode: code, usage: result?.usage, ...(ownKey ? { ownKey } : {}) });
   }
+  if (ownKey) onOwnKey?.(ownKey, result.usage);
   const raw = JSON.parse(result.text);
   return { ...(kind === 'edit' ? readEditAI(raw, text) : readBlueprint(raw)), readBy: result.model };
 }

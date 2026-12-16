@@ -4717,3 +4717,45 @@ FPSの仕上げはseedだけで無作為に選ぶと、別配置を5回作った
 
 - 手元の本物の確かめで、1文の読み取りが Google に 400（"too much branching"）で断られた。答えの形のうち `layout` の候補（約98個の enum）が原因で、外すと通った。自分のキーの読み取りも同じ形を使うので、公開版でも起きていたと思われる。
 - `layout` は enum をやめてただの文字にした。候補は今までどおり指示の文に並べ、`readBlueprint` が知っている id だけを残す（知らなければ auto）。読み取り・作り直し・採点の3つの形とも、本物の Google で 200 を確かめた。
+
+## 80. マイページ（Web版・exe版）（2026-12-15）
+
+利用者の願い：自分の Gemini キーを持っている人が、一度登録すれば回数を気にせず、どのタブ・exe でも AI を使えるようにする。あわせて、自分のアカウントを自分で消せるようにする（アカウント機能 4回のうち 4回目）。設計は `docs/superpowers/specs/2026-12-15-my-page-design.md`、手順は `docs/superpowers/plans/2026-12-15-my-page.md`。
+
+- 持ち主の選び：貼る欄（AI設定）は残す（A）。順番は「貼ったキー（ページから直接）→ 登録したキー（サーバー経由、数えない）→ 持ち主のキー（1日20回）」。
+- 持ち主の決めたこと：
+  - A：貼る欄（AI設定）は残す。
+  - 追加 1：AI設定の文で、どちらのキーを使っているか分かるようにする。
+  - 追加 2：持ち主のキーに切り替わった時の知らせに、1日20回の中から「今日は残り○回まで」と出す。
+  - 追加 3：暗号化の合言葉は、持ち主が Cloudflare のシークレットに入れる（`wrangler.toml` には書かない）。
+  - 追加 4：アカウント削除でキーと AI の回数の記録が消えることを、試験で確かめる。
+- 進行役の判断（`.superpowers/sdd/2026-12-15-my-page/progress.md`）：
+  - 判断 1：`MY_PAGE_TEXT` と `keyMessage` は `src/core/accountPage.js` に置く（AI の回数の文ではなく、マイページの文のため）。
+  - 判断 2：ch.80 は ch.77〜79 と同じ `docs/diorama-engine-2026-11-12.md` に書く。
+  - 判断 3：`USER_KEY_SECRET` が無い・壊れている時は、登録したキーの道を丸ごと飛ばす（`ownKey` は付けない）。
+  - 判断 4：`usage.ownKey` は、合言葉があり復号もできる時だけ `{ last4 }`（「使われる」という意味にする）。
+  - 判断 5：`GET /api/account` の `key` に `usable` を足し、復号できない行は「登録し直してください」と出せるようにする。
+  - 判断 6：画面の確認（ブラウザ）は、サブエージェントにブラウザが無いので、進行役が試験の後にする。
+- キーの置き場（`migrations/0004_user_keys.sql`、`functions/_lib/userKeys.js`）：1人1行（登録し直すと上書き）。AES-GCM 256、iv 12 バイト、追加の確かめに `user_id`（ほかの人の行に写しても復号できない）。合言葉は Pages のシークレット `USER_KEY_SECRET`（32 バイトの base64url、43 文字、本番だけ）。D1 には暗号文と末尾4文字（`last4`）だけで、キーそのものは応答・ログ・画面のどこにも出ない。
+- 入口（`functions/api/account/`、中身は `functions/_lib/account.js`）：`GET /api/account`（名前・メール・写真・`key: { last4, createdAt, usable }`・`keyReady`・`stages`）、`POST` / `DELETE /api/account/key`、`DELETE /api/account`（本文 `{ "confirm": "削除" }`。違えば 400 `bad_request`）。キーの形は前後の空白を取って 20〜200 文字・英数字と `-` `_` `.`。登録の前に Google へ `GET …/models/gemini-3.5-flash-lite`（`x-goog-api-key`、5秒）で確かめる：200 のみ保存、400/401/403 は `key_rejected`、429/503・時間切れは `check_failed`（保存しない）。
+- 登録したキーでの呼び出し（`handleAsk`）：3.5 → 3.1 の順に聞き、`ai_user_usage` / `ai_model_usage` には何も書かない（`via: 'own'`）。両方 429/503 → `ownKey: 'limit'`、400/401/403・復号できない → `ownKey: 'invalid'` を覚えて、持ち主のキー（20回の中）で続け、答えに `via: 'owner'` と `ownKey` をつける。時間切れは 504、その他は 502 で持ち主のキーに行かない（締め切りは延ばさない）。合言葉が無い・壊れている時は登録したキーの道を飛ばす。`GET /api/ai/usage` の `ownKey: { last4 }` は、合言葉があり復号もできる時だけ。
+- アカウント削除：1つの `db.batch` で `user_keys`・`ai_user_usage`（全部の日）・`stage_chunks`・`stages`・`desktop_codes`・`sessions`・`users` の順に消し、cookie を消す。`ai_user_usage` は `users` とつながっていないので明示的に消す。`ai_model_usage`（サイト全体）は残す。
+- 画面（`src/components/MyPage.jsx`、文は `src/core/accountPage.js`）：アカウントのメニューの「マイページ」（トップページ・エディタ共通）。写真・名前・メール、今日のAIの残り、キーの登録/削除（準備中・「登録し直してください」の状態つき）、「削除」と入力した時だけ押せるアカウント削除。AI設定は貼る欄の見出しを「このタブの中だけで使うキー（見た目の確認にはこちらが必要）」にし、登録済みなら「マイページで登録したキーを使っています（末尾 …）」。生成の欄は「マイページで登録したキーで作ります」。持ち主のキーに切り替わった時は、`usage.limit - usage.used` から作った「今日は残り○回まで」つきの知らせ（文に 20 を直接書かない）。
+- exe：`desktop/accountPageFlow.mjs`、preload の `levelStudioDesktop.account.{ get, setKey, deleteKey, deleteAccount }`。アカウント削除が成功したら保存している合言葉（`accountStore`）も消し、アプリはログアウトの状態になる。`tools/package_desktop.mjs` は `accountPageFlow.mjs` も同梱する。
+- プライバシー（`public/privacy.html`）：登録したキーの暗号化と画面に返さないこと、登録したキーでの呼び出しはサーバーを通って Google に送られ数えないこと、マイページの「アカウントを消す」ですぐに全部消えること、連絡先は残す。ch.79 の「回数の記録は30日で消えます」は、1つ上の「30日より古いものを順に消す」と強さが違っていたので、そろえた（アカウントを消した時はすぐ消える）。
+- 持ち主の手順書：`docs/マイページの準備手順_2026-12-15.md`（`RandomNumberGenerator` で作った base64url の合言葉を画面に出すだけ → `npx wrangler pages secret put USER_KEY_SECRET --project-name level-studio` → `… secret list` で名前を確かめる → 書き残さない）。`tools/check_sign_in_ready.mjs` は、`wrangler.toml` に `USER_KEY_SECRET` がある時・`migrations/0004_user_keys.sql` が無い時・プライバシーに「マイページ」が無い時に止め、合言葉を入れたかは見えないので毎回「入れたか確かめる」と知らせる。
+- 罠：
+  - `USER_KEY_SECRET` を変えると、登録済みのキーが全部復号できなくなる（`usable: false`、登録し直しになる）。入れ直す前に、そうなることを知っておく。
+  - push（＝公開）の前に `migrations/0004_user_keys.sql` を本物の D1 に入れる（`npx wrangler d1 migrations apply level-studio --remote`）。入れないとマイページの登録・表示が失敗する。さらに、表が無いまま合言葉を入れると、レビュー前はログインした人の AI の呼び出しが全部 500 になっていた（`loadKey` が投げる）。最終の修正で、`handleAsk` / `handleUsage` は登録したキーを探せない時に決まった短い一行だけを記録して持ち主のキーの道へ進むようにした（`ownKey` はつかない）。
+  - 貼ったキー（タブの中）は、登録したキーより先に使われる（`chooseAIRoute` は変えていない）。
+  - アカウント削除は、`users` を消す前に `ai_user_usage` を消す（つながっていないため。CASCADE に頼らない）。
+- 最終レビューの修正（ch.80 の終わり）：
+  - エラーの答えにも `via`（登録したキーの道で失敗＝`'own'`、持ち主のキーの道＝`'owner'`、どちらにも行く前の `bad_request` などは無し）をつけ、web と exe の窓口はそれを通す。ページは `usageAfterAsk`（`src/core/aiRoute.js`）で、`via` が `'own'` 以外なら覚えている `usage.ownKey` を消す（別の所でキーが消された・合言葉が変わった・`invalid`・`limit` の後は「登録したキーで作ります」と言い続けない）。
+  - 覚えている `usage` に登録したキーがあるのに持ち主のキーが答えた時は `ownKeyOutcome` が `'missing'` を返し、「登録したキーが見つからないので、持ち主のキーで作りました（1日○回の中から…残り○回まで）」（`ownKeyNote('missing', usage)`）。失敗なら「（登録したキーも使えませんでした）」。
+  - `requestReadingViaProxy` は答えを読む前に `onOwnKey` を呼ぶ（読めない答えでも数えた呼び出しは知らせる）。採点は、持ち主のキーの答えが読めなかった時に「採点できませんでした」と持ち主のキーの知らせを出し、「登録したキーも使えませんでした」は出さない。場所の作り直しも、読めなかった時に知らせを残す。
+  - 覚えている `usage` が日の変わり目（タイマー）で消えた時は聞き直す（`expireUsageAtReset` の `onExpire`。届いた時点で古い `usage` では聞き直さないので、時計がずれていても繰り返さない）。
+  - `reserveUser` は `users` に本人がいる時だけ数える（`INSERT … SELECT … WHERE EXISTS`）。アカウント削除と同時に走った呼び出しが行を残さない。
+  - exe のマイページの写真は、アカウントのボタンが持っている写真（exe では data URL）を渡す（CSP の `img-src` のため）。
+  - AI設定：見出しは「AIはログインしなくても、キーを貼れば使えます。」、登録したキーを使う時の下の状態は「マイページで登録したキーで読み取ります（キーの入力は不要です）」、「貼ると、マイページで…」はログインしている人だけ。
+- 残したこと（小さな既知）：`readBody` が本文を読み切ってから大きさを確かめること、`handleUsage` が SELECT を2回すること、`error` の補助関数が `handlers.js` と二重なこと。
+- 確かめ：tests/userKeys・accountApi・aiProxyApi・accountPageClient・myPageUi・desktopAccountPageFlow・signInReady・privacyText。本物の Cloudflare・本物の Google での確かめ（登録・登録したキーでの読み取り・削除・試しのアカウントの削除）は、持ち主の OK の後に1回ずつ。

@@ -70,3 +70,19 @@ test('usage is a GET with the Bearer token and returns plain data without the to
 test('a 200 without text is bad_response', async () => {
   assert.deepEqual(await flowWith(async () => jsonResponse({ model: 'm' })).ask({ kind: 'blueprint', text: 'x' }), { ok: false, code: 'bad_response' });
 });
+
+test('keeps via and ownKey on answers, ownKey on errors, ownKey on usage', async () => {
+  const ok = await flowWith(async () => jsonResponse({ text: 't', model: 'm', via: 'owner', ownKey: 'limit', usage: USAGE })).ask({ kind: 'blueprint', text: 'x' });
+  assert.deepEqual(ok, { ok: true, text: 't', model: 'm', usage: USAGE, via: 'owner', ownKey: 'limit' });
+  const own = await flowWith(async () => jsonResponse({ text: 't', model: 'm', via: 'own', usage: USAGE })).ask({ kind: 'blueprint', text: 'x' });
+  assert.deepEqual(own, { ok: true, text: 't', model: 'm', usage: USAGE, via: 'own' });
+  const err = await flowWith(async () => jsonResponse({ error: 'user_limit', via: 'owner', ownKey: 'invalid', usage: USAGE }, 429)).ask({ kind: 'edit', text: 'x' });
+  assert.deepEqual(err, { ok: false, code: 'user_limit', usage: USAGE, via: 'owner', ownKey: 'invalid' });
+  // (ch.80 final fixes) via on errors too; a bad via is dropped
+  const ownErr = await flowWith(async () => jsonResponse({ error: 'ai_timeout', via: 'own', usage: USAGE }, 504)).ask({ kind: 'edit', text: 'x' });
+  assert.deepEqual(ownErr, { ok: false, code: 'ai_timeout', usage: USAGE, via: 'own' });
+  const odd = await flowWith(async () => jsonResponse({ error: 'ai_timeout', via: 5 }, 504)).ask({ kind: 'edit', text: 'x' });
+  assert.deepEqual(odd, { ok: false, code: 'ai_timeout' });
+  const usage = await flowWith(async () => jsonResponse({ ready: true, used: 1, limit: 20, resetAt: 5, ownKey: { last4: 'a1B2' } })).usage();
+  assert.deepEqual(usage, { ok: true, ready: true, used: 1, limit: 20, resetAt: 5, ownKey: { last4: 'a1B2' } });
+});

@@ -5,6 +5,7 @@ import { APP_URL, CONTENT_POLICY, isAppURL, resolveBundleFile, safeExternalURL }
 import { createAccountFlow, isAllowedPictureUrl } from './accountFlow.mjs';
 import { createStageFlow } from './stageFlow.mjs';
 import { createAIFlow } from './aiFlow.mjs';
+import { createAccountPageFlow } from './accountPageFlow.mjs';
 import { createAccountStore } from './accountStore.mjs';
 
 // (2026-12-12, ch.77) Google sign-in server; LEVEL_STUDIO_SERVER points a dev build at wrangler pages dev.
@@ -47,6 +48,12 @@ function registerAccount(getWindow) {
   const ai = createAIFlow({ server: ACCOUNT_SERVER, fetch: (url, init) => net.fetch(url, init), token: flow.token });
   handleWith('ai:ask', request => ai.ask(request));
   handleWith('ai:usage', () => ai.usage());
+  // (2026-12-15, ch.80) my page: a deleted account also drops the stored sign-in token, so the app shows signed out
+  const accountPage = createAccountPageFlow({ server: ACCOUNT_SERVER, fetch: (url, init) => net.fetch(url, init), token: flow.token, onDeleted: () => flow.forget() });
+  handleWith('account-page:get', () => accountPage.get());
+  handleWith('account-page:set-key', key => accountPage.setKey(key));
+  handleWith('account-page:delete-key', () => accountPage.deleteKey());
+  handleWith('account-page:delete-account', confirm => accountPage.deleteAccount(confirm));
 }
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'levelstudio', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);

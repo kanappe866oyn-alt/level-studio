@@ -20,3 +20,6 @@
 /* (ch.78) the toolbar (z-index 10) is its own layer, under the play-buttons row (.scene-review-row, 32): while the
    account panel or the options menu is open, lift the toolbar so the panel is not drawn under those buttons */
 .app .toolbar:has(.account-panel, .toolbar-options-panel) { z-index: 40; }
+/* (2026-12-15, ch.80) 「アカウントを削除しました」 under the button after the account was deleted on the my page */
+.account-notice { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; margin: 0; padding: 8px 12px; white-space: nowrap; border-radius: 8px;
+  background: var(--bg-panel, #1e2025); color: var(--text, #e6e8ec); border: 1px solid var(--border, #363941); font-size: 12px; }

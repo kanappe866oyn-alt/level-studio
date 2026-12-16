@@ -283,3 +283,16 @@ test('isAllowedPictureUrl', () => {
   assert.equal(isAllowedPictureUrl('https://lh3.googleusercontent.com/a/x=s96'), true);
   for (const url of ['https://evil.com/a.png', 'http://lh3.googleusercontent.com/a', 'https://googleusercontent.com.evil.com/a', 'javascript:alert(1)', '', 'not a url']) assert.equal(isAllowedPictureUrl(url), false, url);
 });
+
+test('forget clears the stored token without calling the server (account delete)', async () => {
+  const { f, store, server } = flow(); store.token = 'tok';
+  await f.forget();
+  assert.equal(store.token, null);
+  assert.equal(await f.token(), null);
+  assert.equal(server.calls.length, 0);
+  const kept = flow({ store: memoryStore(false) });
+  await kept.f.signIn();
+  assert.ok(await kept.f.token());
+  await kept.f.forget();
+  assert.equal(await kept.f.token(), null);
+});

@@ -126,3 +126,62 @@ test('a server error names the HTTP status when the provider gave one, so repeat
   assert.match(explainAIError({ message: '[GoogleGenerativeAI Error]: Error fetching: [500 ] overloaded' }), /（500）/);
   assert.match(explainAIError({ status: 502, message: 'x' }), /HTTP 502/);
 });
+
+// (2026-12-15, ch.80) spec 5-4: the AI settings wording around the key registered on the my page
+test('AI settings: the registered key line on top, the pasted-key heading and what pasting does', async () => {
+  const { loadComponents } = await import('./helpers/renderJsx.mjs');
+  const { AI_SETTINGS_TEXT, ownKeyInUseLine } = await import('../src/core/aiUsageText.js');
+  const render = await loadComponents('src/components/AISettings.jsx');
+  const props = { mode: 'gemini', setMode: () => {}, model: 'gemini-3.5-flash-lite', setModel: () => {}, apiKey: '', setApiKey: () => {}, environmentKey: '',
+    localUrl: 'http://127.0.0.1:5000', setLocalUrl: () => {}, connection: { status: 'idle', message: '' }, setConnection: () => {}, onClose: () => {} };
+  assert.equal(ownKeyInUseLine('a1B2'), 'マイページで登録したキーを使っています（末尾 …a1B2）');
+  assert.equal(AI_SETTINGS_TEXT.pastedHeading, 'このタブの中だけで使うキー（見た目の確認にはこちらが必要）');
+  assert.equal(AI_SETTINGS_TEXT.pastedFirst, '貼ると、マイページで登録したキーより先にこちらを使います');
+  const withKey = render('default', { ...props, ownKeyLast4: 'a1B2', signedIn: true });
+  assert.ok(withKey.includes('マイページで登録したキーを使っています（末尾 …a1B2）'));
+  assert.ok(withKey.indexOf('マイページで登録したキーを使っています') < withKey.indexOf('>利用するAI<select'), 'the line is on top');
+  assert.ok(withKey.includes('このタブの中だけで使うキー（見た目の確認にはこちらが必要）<input'));
+  assert.ok(withKey.includes(AI_SETTINGS_TEXT.pastedFirst));
+  assert.ok(!withKey.includes('>Gemini APIキー<'));
+  const without = render('default', props);
+  assert.ok(!without.includes('マイページで登録したキーを使っています'));
+  assert.ok(without.includes(AI_SETTINGS_TEXT.pastedHeading));
+});
+
+test('AI settings / sentence box lines from App: registered key summary, and the register hint for a signed-in person without one', async () => {
+  const fs = await import('node:fs');
+  const { AI_SETTINGS_TEXT, OWN_KEY_SUMMARY, withRegisterHint } = await import('../src/core/aiUsageText.js');
+  assert.equal(OWN_KEY_SUMMARY, 'マイページで登録したキーで作ります');
+  assert.equal(AI_SETTINGS_TEXT.registerHint, 'マイページでキーを登録すると、回数を気にせず使えます');
+  assert.equal(withRegisterHint('AIの呼び出し 残り14回'), 'AIの呼び出し 残り14回。マイページでキーを登録すると、回数を気にせず使えます');
+  const app = fs.readFileSync('src/App.jsx', 'utf8');
+  assert.match(app, /panelAIRoute === 'proxy' \? \(proxyUsage\?\.ownKey \? OWN_KEY_SUMMARY : proxyUsageLine\)/);
+  assert.match(app, /const aiSettingsProxyLine = panelAIRoute === 'proxy' \? \(proxyUsage\?\.ownKey \? '' : withRegisterHint\(proxyUsageLine\)\)/);
+  assert.match(app, /ownKeyLast4=\{proxyUsage\?\.ownKey\?\.last4 \|\| ''\}/);
+});
+
+// (2026-12-15, ch.80 final fixes) the wording never contradicts the my page: no 「アカウント登録は不要です」, no
+// 「APIキーを入力してください。」 while a registered key is used, and 「貼ると、マイページで…」 only for signed-in people
+test('AI settings: header, status with a registered key, and the pasted-first line only when signed in', async () => {
+  const { loadComponents } = await import('./helpers/renderJsx.mjs');
+  const { AI_SETTINGS_TEXT } = await import('../src/core/aiUsageText.js');
+  const render = await loadComponents('src/components/AISettings.jsx');
+  const props = { mode: 'gemini', setMode: () => {}, model: 'gemini-3.5-flash-lite', setModel: () => {}, apiKey: '', setApiKey: () => {}, environmentKey: '',
+    localUrl: 'http://127.0.0.1:5000', setLocalUrl: () => {}, connection: { status: 'idle', message: '' }, setConnection: () => {}, onClose: () => {} };
+  assert.equal(AI_SETTINGS_TEXT.header, '利用するAIと接続方法を設定します。AIはログインしなくても、キーを貼れば使えます。');
+  assert.equal(AI_SETTINGS_TEXT.ownKeyStatus, 'マイページで登録したキーで読み取ります（キーの入力は不要です）');
+  const signedOut = render('default', props);
+  assert.ok(signedOut.includes(AI_SETTINGS_TEXT.header));
+  assert.ok(!signedOut.includes('アカウント登録は不要です'));
+  assert.ok(!signedOut.includes(AI_SETTINGS_TEXT.pastedFirst), 'signed out: no my page to compare with');
+  assert.ok(signedOut.includes('APIキーを入力してください。'));
+  const signedIn = render('default', { ...props, signedIn: true });
+  assert.ok(signedIn.includes(AI_SETTINGS_TEXT.pastedFirst));
+  const withKey = render('default', { ...props, signedIn: true, ownKeyLast4: 'a1B2' });
+  assert.ok(withKey.includes(AI_SETTINGS_TEXT.ownKeyStatus));
+  assert.ok(!withKey.includes('APIキーを入力してください。'));
+  const pasted = render('default', { ...props, signedIn: true, ownKeyLast4: 'a1B2', apiKey: 'k' });
+  assert.ok(pasted.includes('接続はまだ確認していません。'));
+  const fs = await import('node:fs');
+  assert.match(fs.readFileSync('src/App.jsx', 'utf8'), /<AISettings [^>]*signedIn=\{signedIn\}/);
+});

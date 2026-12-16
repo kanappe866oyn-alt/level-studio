@@ -7,7 +7,7 @@ export default function TopToolbar({
   onOpenSizePreview, onOpenGuide, autosaveStatus, autosaveFailed,
   canvasFocused, onToggleCanvasFocus, showGrid, onToggleGrid, gridDisabled,
   renderQuality, onRenderQualityChange, measuringPerformance, onTogglePerformance,
-  glbCover = false, onToggleGlbCover, cloud, onAccountChange, accountRefreshKey
+  glbCover = false, onToggleGlbCover, cloud, onAccountChange, accountRefreshKey, onAIKeyChange
 }) {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsId = useId(), wrapper = useRef(null), toggle = useRef(null);
@@ -49,6 +49,6 @@ export default function TopToolbar({
     </div>
     <input type="file" ref={fileInputRef} accept=".json" onChange={handleLoadProject} style={{ display: 'none' }} />
     <div className={`autosave-status ${autosaveFailed ? 'failed' : ''}`} role="status" aria-live="polite">{autosaveStatus}</div>
-    <AccountButton variant="editor" cloud={cloud} onAccountChange={onAccountChange} refreshKey={accountRefreshKey} />
+    <AccountButton variant="editor" cloud={cloud} onAccountChange={onAccountChange} refreshKey={accountRefreshKey} onAIKeyChange={onAIKeyChange} />
   </div>;
 }

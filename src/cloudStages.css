@@ -45,3 +45,27 @@
 .cloud-landing .tbtn:hover { background: #ffffff14; color: #fff; }
 .cloud-landing .tbtn:disabled { opacity: .5; cursor: default; }
 .cloud-landing .tbtn.cloud-open { color: var(--cyan, #2ce6f2); border-color: #2ce6f266; }
+
+/* (2026-12-15, ch.80) the my page window (src/components/MyPage.jsx), in the same window style */
+.my-page h3 { margin: 0 0 6px; font-size: 14px; }
+.my-page-who { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.my-page-who p { display: grid; gap: 2px; min-width: 0; }
+.my-page-who span { color: var(--text-dim, #9aa0aa); font-size: 12px; overflow-wrap: anywhere; }
+.my-page-picture { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.my-page-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border, #363941); display: grid; gap: 8px; }
+.my-page-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.my-page-register, .my-page-danger form { display: grid; gap: 8px; }
+.my-page-register input, .my-page-danger input { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border, #363941); background: #0006; color: inherit; font: inherit; }
+.my-page-register .cloud-buttons { align-items: center; justify-content: space-between; }
+.my-page-register a { color: var(--accent, #4f8cff); font-size: 12px; }
+.my-page-danger h3 { color: #ff6b6b; }
+.my-page-danger label { font-size: 12px; }
+.my-page .my-page-delete, .my-page .my-page-open-danger { color: #fff; background: #c0392b; border-color: #c0392b; }
+.my-page .my-page-delete:disabled { opacity: .45; cursor: default; }
+/* the top page has not loaded the editor's theme.css: the window's buttons are styled here, as the saved-stages section */
+.account-landing .my-page .tbtn { background: transparent; color: var(--ink-2, #9aa0aa); border: 1px solid #ffffff26; border-radius: 8px; padding: 6px 12px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.account-landing .my-page .tbtn:disabled { opacity: .5; cursor: default; }
+.account-landing .my-page .tbtn.on { color: var(--cyan, #2ce6f2); border-color: #2ce6f266; }
+.account-landing .my-page .my-page-delete, .account-landing .my-page .my-page-open-danger { color: #fff; background: #c0392b; border-color: #c0392b; }

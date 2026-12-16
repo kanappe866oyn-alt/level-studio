@@ -4,6 +4,8 @@
 // Desktop: the panel's button opens the default browser; the desktop main process finishes the sign-in.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createAccountClient, initials, loadGis } from '../core/account.js';
+import { MY_PAGE_TEXT } from '../core/accountPage.js';
+import { MyPageDialog } from './MyPage.jsx';
 import '../account.css';
 
 const PRIVACY_URL = 'https://level-studio.pages.dev/privacy';
@@ -20,12 +22,15 @@ function Badge({ user }) {
 
 // (2026-12-13, ch.78) `cloud` = { save(asNew), openList() } adds the stage-saving items for a signed-in person (editor only).
 // `onAccountChange` reports the state upward; a new `refreshKey` asks the server again (a stage call said signed_out).
-export default function AccountButton({ variant = 'editor', cloud, onAccountChange, refreshKey = 0 }) {
+// (2026-12-15, ch.80) 「マイページ」 opens MyPageDialog; `onAIKeyChange` is told when a key was registered or deleted.
+export default function AccountButton({ variant = 'editor', cloud, onAccountChange, refreshKey = 0, onAIKeyChange }) {
   const client = useMemo(() => createAccountClient(), []);
   const [account, setAccount] = useState(null);
   const [open, setOpen] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [message, setMessage] = useState('');
+  const [myPage, setMyPage] = useState(false);
+  const [notice, setNotice] = useState(''); // said next to the button after the account was deleted
   const wrapper = useRef(null), toggle = useRef(null), googleSlot = useRef(null);
   const panelId = useId();
 
@@ -82,11 +87,12 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
     else if (state.status !== 'cancelled') setMessage(MESSAGES.unavailable);
   };
   const signOut = async () => { setAccount(await client.signOut()); setOpen(false); };
+  const recheck = async () => setAccount(await client.me());
   const buttonClass = variant === 'landing' ? 'lp-button lp-button-small lp-button-ghost account-toggle' : 'tbtn account-toggle';
   const signedIn = account.status === 'signed_in';
 
   return <div className={`account account-${variant}`} ref={wrapper}>
-    <button type="button" ref={toggle} className={buttonClass} aria-expanded={open} aria-controls={panelId} onClick={() => (open ? close() : setOpen(true))}
+    <button type="button" ref={toggle} className={buttonClass} aria-expanded={open} aria-controls={panelId} onClick={() => { setNotice(''); if (open) close(); else setOpen(true); }}
       aria-label={signedIn ? `アカウント: ${account.user.name || account.user.email}` : undefined}>
       {signedIn ? <><Badge user={account.user} /><span className="account-name">{account.user.name || account.user.email}</span></> : 'ログイン'}
     </button>
@@ -99,6 +105,7 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
           <button type="button" className="account-link" onClick={() => { setOpen(false); cloud.save(true); }}>別の作品として保存</button>
           <button type="button" className="tbtn account-action" onClick={() => { setOpen(false); cloud.openList(); }}>保存した作品</button>
         </div>}
+        <button type="button" className="tbtn account-action" onClick={() => { setOpen(false); setMyPage(true); }}>{MY_PAGE_TEXT.open}</button>
         <button type="button" className="tbtn account-action" onClick={signOut}>ログアウト</button>
       </> : <>
         <p>Googleアカウントでログインすると、次の回から作品の保存やAIキーの登録が使えます。</p>
@@ -111,5 +118,8 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
         <a className="account-privacy" href={client.isDesktop ? PRIVACY_URL : '/privacy'} target="_blank" rel="noopener noreferrer">保存する情報について</a>
       </>}
     </div>}
+    {notice && <p className="account-notice" role="status">{notice}</p>}
+    {myPage && signedIn && <MyPageDialog picture={account.user.picture} onClose={() => { setMyPage(false); toggle.current?.focus(); }} onKeyChange={onAIKeyChange} onSignedOut={recheck}
+      onDeleted={() => { setMyPage(false); setAccount({ status: 'signed_out' }); setNotice(MY_PAGE_TEXT.deleteDone); }} />}
   </div>;
 }

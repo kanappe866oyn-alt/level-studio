@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { checkAIConnection, listGenerationModels, explainAIError, normalizeLocalUrl, saveSessionKey, getSessionStorage } from '../core/aiSettings';
 
 import { MODEL_PROFILES, modelProfile, modelProfileKey, generationModelChoices } from '../core/modelProfiles';
+import { AI_SETTINGS_TEXT, ownKeyInUseLine } from '../core/aiUsageText.js';
 
-export default function AISettings({ mode, setMode, model, setModel, apiKey, setApiKey, environmentKey, localUrl, setLocalUrl, connection, setConnection, proxyLine = '', onClose }) {
+export default function AISettings({ mode, setMode, model, setModel, apiKey, setApiKey, environmentKey, localUrl, setLocalUrl, connection, setConnection, proxyLine = '', ownKeyLast4 = '', signedIn = false, onClose }) {
   const [visibleKey, setVisibleKey] = useState(false);
   const [remember, setRemember] = useState(() => {
     try { return !!sessionStorage.getItem('world-studio-api-key'); } catch { return false; }
@@ -72,8 +73,10 @@ export default function AISettings({ mode, setMode, model, setModel, apiKey, set
     }
   }}>
     <section ref={dialog} className="size-preview-dialog ai-settings" role="dialog" aria-modal="true" aria-labelledby="ai-settings-title">
-      <header><div><h2 id="ai-settings-title">AI設定</h2><p>利用するAIと接続方法を設定します。アカウント登録は不要です。</p></div><button className="tbtn" onClick={close}>閉じる</button></header>
+      <header><div><h2 id="ai-settings-title">AI設定</h2><p>{AI_SETTINGS_TEXT.header}</p></div><button className="tbtn" onClick={close}>閉じる</button></header>
       <div className="ai-settings-body">
+        {/* (2026-12-15, ch.80) the key registered on the my page, when the proxy will use it */}
+        {ownKeyLast4 && <p className="model-note" role="note">{ownKeyInUseLine(ownKeyLast4)}</p>}
         <label>利用するAI<select className="sel" value={mode} autoFocus onChange={e => { invalidate(); setMode(e.target.value); }}><option value="gemini">Gemini（クラウド）</option><option value="local">自作AI（ローカル）</option></select></label>
         {mode === 'gemini' ? <>
           <label>生成モデル<select aria-label="生成モデル" className="sel" value={modelProfileKey(model)} onChange={e => { const chosen = MODEL_PROFILES.find(profile => profile.key === e.target.value); if (chosen) { invalidate(); setModel(chosen.id); } }}>{MODEL_PROFILES.map(profile => <option key={profile.key} value={profile.key}>{profile.label}</option>)}{!modelProfile(model) && <option value="custom">{model}（個別指定）</option>}</select></label>
@@ -83,7 +86,9 @@ export default function AISettings({ mode, setMode, model, setModel, apiKey, set
           <button type="button" className="tbtn" disabled={checking || listing || !(apiKey.trim() || environmentKey)} onClick={loadModels}>{listing ? 'モデル候補を確認中…' : '利用できるモデルを確認'}</button>
           {modelMessage && <p role="status">{modelMessage}</p>}
           </details>
-          <label>Gemini APIキー<input className="inp" type={visibleKey ? 'text' : 'password'} value={apiKey} autoComplete="off" spellCheck={false} onChange={e => updateKey(e.target.value)} placeholder="自分のAPIキーを貼り付け" /></label>
+          <label>{AI_SETTINGS_TEXT.pastedHeading}<input className="inp" type={visibleKey ? 'text' : 'password'} value={apiKey} autoComplete="off" spellCheck={false} onChange={e => updateKey(e.target.value)} placeholder="自分のAPIキーを貼り付け" /></label>
+          {/* (ch.80) only a signed-in person has a my page to compare with */}
+          {signedIn && <p>{AI_SETTINGS_TEXT.pastedFirst}</p>}
           {/* (2026-12-14, ch.79) the AI proxy: calls left when signed in, how to use it when not */}
           {proxyLine && <p className="model-note" role="note">{proxyLine}</p>}
           <div className="ai-settings-actions"><button className="tbtn" onClick={() => setVisibleKey(v => !v)}>{visibleKey ? 'キーを隠す' : 'キーを表示'}</button><button className="tbtn" onClick={() => { updateKey(''); setVisibleKey(false); }}>キーを削除</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">APIキーを取得する ↗</a></div>
@@ -100,7 +105,7 @@ export default function AISettings({ mode, setMode, model, setModel, apiKey, set
         </>}
         {storageMessage && <p role="alert">{storageMessage}</p>}
         <div className="ai-settings-actions"><button className="btn b-blue" disabled={checking || listing || (mode === 'gemini' && !(apiKey.trim() || environmentKey))} onClick={check}>{checking ? '確認中…' : '接続を確認する'}</button><span>{mode === 'gemini' ? '文章生成をせず、モデル情報だけ確認します。' : 'サーバーの状態を確認します。'}</span></div>
-        <p role={connection.status === 'error' ? 'alert' : 'status'} aria-live="polite" className={`ai-connection ${connection.status}`}>{connection.message || (mode === 'gemini' && !(apiKey.trim() || environmentKey) ? 'APIキーを入力してください。' : '接続はまだ確認していません。')}</p>
+        <p role={connection.status === 'error' ? 'alert' : 'status'} aria-live="polite" className={`ai-connection ${connection.status}`}>{connection.message || (mode === 'gemini' && !(apiKey.trim() || environmentKey) ? (ownKeyLast4 ? AI_SETTINGS_TEXT.ownKeyStatus : 'APIキーを入力してください。') : '接続はまだ確認していません。')}</p>
       </div>
     </section>
   </div>;

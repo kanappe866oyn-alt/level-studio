@@ -17,7 +17,13 @@ export function createAIFlow({ server, fetch: rawFetch, token, waitMs = { bluepr
       const body = await response.json().catch(() => null);
       if (!response.ok) {
         const code = typeof body?.error === 'string' ? body.error : `http_${response.status}`;
-        return body?.usage && typeof body.usage === 'object' ? { ok: false, code, usage: body.usage } : { ok: false, code };
+        return {
+          ok: false, code,
+          ...(body?.usage && typeof body.usage === 'object' ? { usage: body.usage } : {}),
+          // (ch.80) which key's path the error came from, and why the registered key was skipped
+          ...(typeof body?.via === 'string' ? { via: body.via } : {}),
+          ...(typeof body?.ownKey === 'string' ? { ownKey: body.ownKey } : {}),
+        };
       }
       return body ? read(body) : { ok: false, code: 'bad_response' };
     };
@@ -36,9 +42,11 @@ export function createAIFlow({ server, fetch: rawFetch, token, waitMs = { bluepr
       const clean = {};
       for (const field of FIELDS) if (request[field] !== undefined) clean[field] = request[field];
       return call('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(clean) }, waitMs[kind],
-        body => (typeof body.text === 'string' ? { ok: true, text: body.text, model: body.model, usage: body.usage } : { ok: false, code: 'bad_response' }));
+        body => (typeof body.text === 'string'
+          ? { ok: true, text: body.text, model: body.model, usage: body.usage, ...(typeof body.via === 'string' ? { via: body.via } : {}), ...(typeof body.ownKey === 'string' ? { ownKey: body.ownKey } : {}) }
+          : { ok: false, code: 'bad_response' }));
     },
     usage: () => call('/usage', { method: 'GET', headers: {} }, waitMs.usage,
-      body => ({ ok: true, ready: body.ready, used: body.used, limit: body.limit, resetAt: body.resetAt })),
+      body => ({ ok: true, ready: body.ready, used: body.used, limit: body.limit, resetAt: body.resetAt, ...(body.ownKey !== undefined ? { ownKey: body.ownKey } : {}) })),
   };
 }

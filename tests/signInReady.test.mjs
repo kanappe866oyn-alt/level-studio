@@ -1,11 +1,11 @@
 // (2026-12-13, ch.77) tools/check_sign_in_ready.mjs must refuse to let placeholder settings be published.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readinessProblems } from '../tools/check_sign_in_ready.mjs';
+import { readinessProblems, SECRET_REMINDER } from '../tools/check_sign_in_ready.mjs';
 
 const TOML = id => `[[d1_databases]]\nbinding = "DB"\ndatabase_id = "${id}"\n\n[vars]\nGOOGLE_CLIENT_ID = "CID"\n`;
 const PAGE = mail => `<a id="contact" data-contact="${mail}" href="mailto:${mail}">${mail}</a>`;
-const ok = { toml: TOML('1b2c3d4e-0000-4000-8000-123456789abc').replace('CID', 'x.apps.googleusercontent.com'), code: "export const CONTACT_EMAIL = 'studio@example.com';", page: PAGE('studio@example.com'), personal: ['me@example.com'] };
+const ok = { toml: TOML('1b2c3d4e-0000-4000-8000-123456789abc').replace('CID', 'x.apps.googleusercontent.com'), code: "export const CONTACT_EMAIL = 'studio@example.com';", page: `${PAGE('studio@example.com')}マイページ`, personal: ['me@example.com'] };
 
 test('ready when every value is real', () => assert.deepEqual(readinessProblems(ok), []));
 test('placeholder D1 id', () => assert.ok(readinessProblems({ ...ok, toml: ok.toml.replace(/database_id = "[^"]*"/, 'database_id = "00000000-0000-0000-0000-000000000000"') }).some(p => p.includes('database_id'))));
@@ -33,4 +33,19 @@ test('the proxy key must never be in wrangler.toml (ch.79)', () => {
 });
 test('the privacy page must not still say the key is never sent (ch.79)', () => {
   assert.ok(readinessProblems({ ...ok, page: `${ok.page}AIのキーは、今もサーバーに送っていません` }).some(p => p.includes('never sent')));
+});
+test('the my page secret must never be in wrangler.toml (ch.80)', () => {
+  assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}USER_KEY_SECRET = "x"
+` }).some(p => p.includes('USER_KEY_SECRET')));
+  assert.deepEqual(readinessProblems(ok), []);
+});
+test('missing user keys migration (ch.80)', () => {
+  assert.ok(readinessProblems({ ...ok, userKeysMigration: false }).some(p => p.includes('0004_user_keys.sql')));
+  assert.deepEqual(readinessProblems({ ...ok, userKeysMigration: true }), []);
+});
+test('the privacy page must tell about the my page (ch.80)', () => {
+  assert.ok(readinessProblems({ ...ok, page: PAGE('studio@example.com') }).some(p => p.includes('my page')));
+});
+test('a reminder to set the secret is printed (ch.80)', () => {
+  assert.ok(SECRET_REMINDER.includes('USER_KEY_SECRET') && SECRET_REMINDER.includes('wrangler pages secret list'));
 });

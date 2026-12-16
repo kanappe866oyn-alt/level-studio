@@ -56,3 +56,51 @@ export function reviewFailureNote(kind, usage, options = {}) {
   if (kind === 'busy' || kind === 'timeout') return 'AIが混み合っているか答えなかったため、採点できませんでした。時間をおいて試してください。';
   return 'AIで採点できませんでした。時間をおいて試してください。';
 }
+
+const leftSentence = usage => (Number.isFinite(usage?.used) && Number.isFinite(usage?.limit)
+  ? `（1日${usage.limit}回の中から使います。今日は残り${Math.max(0, usage.limit - usage.used)}回まで）`
+  : '');
+
+/** The notice when the registered key was skipped and the owner's key made the answer (ch.80; 'limit' | 'invalid' | 'missing';
+ *  '' without usage numbers or for other values). */
+export function ownKeyNote(ownKey, usage) {
+  const left = leftSentence(usage);
+  if (!left) return '';
+  if (ownKey === 'limit') return `登録したキーが今日の上限に来たので、持ち主のキーで作りました${left}`;
+  if (ownKey === 'invalid') return `登録したキーが使えなかったので、持ち主のキーで作りました${left}。マイページでキーを確かめてください`;
+  // (ch.80 final fixes) the page showed a registered key but the server had none it could use (deleted elsewhere, ...)
+  if (ownKey === 'missing') return `登録したキーが見つからないので、持ち主のキーで作りました${left}`;
+  return '';
+}
+
+/** Added to a failure notice when the registered key was tried first and the owner's key failed too. */
+export function ownKeyFailNote(ownKey) {
+  return ownKey ? '（登録したキーも使えませんでした）' : '';
+}
+
+/** A notice with 「（登録したキーも使えませんでした）」 put before its closing 。 when the registered key was tried first. */
+export function withOwnKeyFailNote(text, ownKey) {
+  const note = ownKeyFailNote(ownKey);
+  if (!text || !note) return text;
+  return text.endsWith('。') ? `${text.slice(0, -1)}${note}。` : `${text}${note}`;
+}
+
+/** (ch.80, spec 5-4) AI settings and the sentence box around the key registered on the my page. */
+export const AI_SETTINGS_TEXT = {
+  pastedHeading: 'このタブの中だけで使うキー（見た目の確認にはこちらが必要）',
+  pastedFirst: '貼ると、マイページで登録したキーより先にこちらを使います',
+  registerHint: 'マイページでキーを登録すると、回数を気にせず使えます',
+  // (ch.80 final fixes) true for everyone, and no contradiction with the my page (signing in is not needed for AI)
+  header: '利用するAIと接続方法を設定します。AIはログインしなくても、キーを貼れば使えます。',
+  // the status at the bottom when the registered key will be used (nothing to type)
+  ownKeyStatus: 'マイページで登録したキーで読み取ります（キーの入力は不要です）',
+};
+
+/** The sentence box's AI line when the registered key will be used. */
+export const OWN_KEY_SUMMARY = 'マイページで登録したキーで作ります';
+
+/** 「マイページで登録したキーを使っています（末尾 …a1B2）」 */
+export const ownKeyInUseLine = last4 => `マイページで登録したキーを使っています（末尾 …${last4}）`;
+
+/** The calls-left line in AI settings for a signed-in person without a registered key. */
+export const withRegisterHint = line => (line ? `${line}。${AI_SETTINGS_TEXT.registerHint}` : AI_SETTINGS_TEXT.registerHint);

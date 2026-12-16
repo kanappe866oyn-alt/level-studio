@@ -6,11 +6,18 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export function readinessProblems({ toml, code, page, personal = [], stagesMigration = true, aiMigration = true }) {
+// The check cannot see Cloudflare's secrets, so it only reminds.
+export const SECRET_REMINDER = 'reminder: set USER_KEY_SECRET (Production) before publishing the my page, then check with: npx wrangler pages secret list --project-name level-studio (steps: docs/マイページの準備手順_2026-12-15.md)';
+
+export function readinessProblems({ toml, code, page, personal = [], stagesMigration = true, aiMigration = true, userKeysMigration = true }) {
   const problems = [];
   if (!stagesMigration) problems.push('migrations/0002_stages.sql is missing (account stage saving needs it)');
   // (2026-12-14, ch.79) The AI proxy counts calls in D1, keeps its key only as a Pages secret, and the privacy page must tell people their text goes to Google.
   if (!aiMigration) problems.push('migrations/0003_ai_usage.sql is missing (the AI proxy counts calls in it; apply it to the remote D1 before publishing)');
+  // (2026-12-15, ch.80) The my page keeps each person's Gemini key encrypted in D1; the encryption secret is a Pages secret only.
+  if (!userKeysMigration) problems.push('migrations/0004_user_keys.sql is missing (the my page stores registered keys in it; apply it to the remote D1 before publishing)');
+  if (toml.includes('USER_KEY_SECRET')) problems.push('wrangler.toml: USER_KEY_SECRET must not be here; it is a Pages secret (Production only)');
+  if (!page.includes('マイページ')) problems.push('public/privacy.html does not mention the my page (registered key, account deletion); rewrite it for ch.80');
   if (toml.includes('GEMINI_PROXY_KEY')) problems.push('wrangler.toml: GEMINI_PROXY_KEY must not be here; it is a Pages secret (Production only)');
   if (page.includes('AIのキーは、今もサーバーに送っていません')) problems.push('public/privacy.html still says the AI key is never sent to the server; rewrite it for the AI proxy');
   const databaseId = /database_id\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
@@ -39,7 +46,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     personal: gitEmails(),
     stagesMigration: fs.existsSync('migrations/0002_stages.sql'),
     aiMigration: fs.existsSync('migrations/0003_ai_usage.sql'),
+    userKeysMigration: fs.existsSync('migrations/0004_user_keys.sql'),
   });
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log('sign-in settings ok');
+  console.log(SECRET_REMINDER);
 }

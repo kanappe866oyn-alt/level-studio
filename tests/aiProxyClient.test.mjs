@@ -78,3 +78,26 @@ test('desktop: goes through the bridge; no fetch; bad answers become bad_respons
   controller.abort();
   assert.deepEqual(await hanging, { ok: false, code: 'aborted' });
 });
+
+test('web: via and ownKey pass through on success; ownKey passes on errors and usage', async () => {
+  const ok = await web(async () => jsonResponse({ text: 't', model: 'm', via: 'owner', ownKey: 'limit', usage: USAGE })).ask({ kind: 'blueprint', text: 'x' });
+  assert.deepEqual(ok, { ok: true, text: 't', model: 'm', usage: USAGE, via: 'owner', ownKey: 'limit' });
+  const own = await web(async () => jsonResponse({ text: 't', model: 'm', via: 'own', usage: USAGE })).ask({ kind: 'blueprint', text: 'x' });
+  assert.deepEqual(own, { ok: true, text: 't', model: 'm', usage: USAGE, via: 'own' });
+  const err = await web(async () => jsonResponse({ error: 'ai_failed', via: 'owner', ownKey: 'invalid', usage: USAGE }, 502)).ask({ kind: 'edit', text: 'x' });
+  assert.deepEqual(err, { ok: false, code: 'ai_failed', usage: USAGE, via: 'owner', ownKey: 'invalid' });
+  // (ch.80 final fixes) via on errors too; a bad via is dropped
+  const ownErr = await web(async () => jsonResponse({ error: 'ai_timeout', via: 'own', usage: USAGE }, 504)).ask({ kind: 'edit', text: 'x' });
+  assert.deepEqual(ownErr, { ok: false, code: 'ai_timeout', usage: USAGE, via: 'own' });
+  const odd = await web(async () => jsonResponse({ error: 'ai_timeout', via: 5 }, 504)).ask({ kind: 'edit', text: 'x' });
+  assert.deepEqual(odd, { ok: false, code: 'ai_timeout' });
+  const usage = await web(async () => jsonResponse({ ready: true, used: 1, limit: 20, resetAt: 5, ownKey: { last4: 'a1B2' } })).usage();
+  assert.deepEqual(usage, { ok: true, ready: true, used: 1, limit: 20, resetAt: 5, ownKey: { last4: 'a1B2' } });
+  const none = await web(async () => jsonResponse({ ready: true, used: 1, limit: 20, resetAt: 5, ownKey: null })).usage();
+  assert.equal(none.ownKey, null);
+});
+
+test('desktop bridge results keep via and ownKey as given', async () => {
+  const result = { ok: true, text: 't', model: 'm', usage: USAGE, via: 'owner', ownKey: 'invalid' };
+  assert.deepEqual(await createAIProxy({ desktop: { ask: async () => result, usage: async () => ({ ok: true, ownKey: null }) } }).ask({ kind: 'edit', text: 'x' }), result);
+});

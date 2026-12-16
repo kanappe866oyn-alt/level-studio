@@ -148,5 +148,11 @@ export function createAccountFlow({ server, openExternal, fetch: rawFetch, store
     return { status: 'signed_out' };
   }
 
-  return { me, signIn, cancel, signOut, token: currentToken };
+  // (ch.80) The account is gone on the server: drop the token here without calling the server.
+  async function forget() {
+    memoryToken = null;
+    await store.clear().catch(() => {});
+  }
+
+  return { me, signIn, cancel, signOut, forget, token: currentToken };
 }

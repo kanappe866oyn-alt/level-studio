@@ -101,3 +101,53 @@ test('the edit path cuts the piece name to 60 and the unit hint to 40 code point
   assert.equal(proxy.asked[1].request.selected, '小屋');
   assert.equal(proxy.asked[1].request.unitHint, '');
 });
+
+// (2026-12-15, ch.80) which key answered: the registered key skipped for the owner's key is told to onOwnKey; a failure keeps it
+test('an answer made with the owner key after the registered key was skipped calls onOwnKey with its usage', async () => {
+  const proxy = fakeProxy({ ok: true, text: JSON.stringify(sampleBlueprint), model: 'm', usage, via: 'owner', ownKey: 'limit' });
+  const seen = [];
+  const result = await requestReadingViaProxy({ proxy, kind: 'blueprint', text: '森', mode: 'auto', onOwnKey: (ownKey, u) => seen.push([ownKey, u]) });
+  assert.deepEqual(result, { ...readBlueprint(sampleBlueprint), readBy: 'm' }, 'the reading itself carries nothing new');
+  assert.deepEqual(seen, [['limit', usage]]);
+  const plain = [];
+  await requestReadingViaProxy({ proxy: fakeProxy({ ok: true, text: JSON.stringify(sampleBlueprint), model: 'm', usage, via: 'own' }), kind: 'blueprint', text: '森', mode: 'auto', onOwnKey: (...a) => plain.push(a) });
+  assert.deepEqual(plain, []);
+});
+
+test('a failure after the registered key was tried keeps ownKey on the error', async () => {
+  const error = await requestReadingViaProxy({ proxy: fakeProxy({ ok: false, code: 'ai_busy', usage, ownKey: 'invalid' }), kind: 'blueprint', text: 'a', mode: 'auto' }).then(() => null, e => e);
+  assert.equal(error.ownKey, 'invalid');
+  const plain = await requestReadingViaProxy({ proxy: fakeProxy({ ok: false, code: 'ai_busy' }), kind: 'blueprint', text: 'a', mode: 'auto' }).then(() => null, e => e);
+  assert.equal('ownKey' in plain, false);
+});
+
+// (2026-12-15, ch.80 final fixes) the owner key answered: its notice is told before the answer is read, so an
+// unreadable answer (a counted call) still says so; a kept registered key the server did not use is 'missing'
+test('onOwnKey hears before the answer is read, even when the answer cannot be read', async () => {
+  for (const text of ['not json', '{"mode":']) {
+    const seen = [];
+    const error = await requestReadingViaProxy({ proxy: fakeProxy({ ok: true, text, model: 'm', usage, via: 'owner', ownKey: 'limit' }), kind: 'blueprint', text: '森', mode: 'auto', onOwnKey: (ownKey, u) => seen.push([ownKey, u]) }).then(() => null, e => e);
+    assert.ok(error, text);
+    assert.notEqual(error.code, 'AI_PROXY');
+    assert.equal('ownKey' in error, false, 'not 「登録したキーも使えませんでした」: the owner key did answer');
+    assert.deepEqual(seen, [['limit', usage]], text);
+  }
+});
+
+test('a kept registered key the owner key replaced: onOwnKey missing; a failure carries missing', async () => {
+  const seen = [];
+  await requestReadingViaProxy({ proxy: fakeProxy({ ok: true, text: JSON.stringify(sampleBlueprint), model: 'm', usage, via: 'owner' }), kind: 'blueprint', text: '森', mode: 'auto', ownKeyExpected: true, onOwnKey: (ownKey, u) => seen.push([ownKey, u]) });
+  assert.deepEqual(seen, [['missing', usage]]);
+  await requestReadingViaProxy({ proxy: fakeProxy({ ok: true, text: JSON.stringify(sampleBlueprint), model: 'm', usage, via: 'owner' }), kind: 'blueprint', text: '森', mode: 'auto', onOwnKey: (ownKey, u) => seen.push([ownKey, u]) });
+  await requestReadingViaProxy({ proxy: fakeProxy({ ok: true, text: JSON.stringify(sampleBlueprint), model: 'm', usage, via: 'own' }), kind: 'blueprint', text: '森', mode: 'auto', ownKeyExpected: true, onOwnKey: (ownKey, u) => seen.push([ownKey, u]) });
+  assert.equal(seen.length, 1);
+  const error = await requestReadingViaProxy({ proxy: fakeProxy({ ok: false, code: 'user_limit', usage, via: 'owner' }), kind: 'blueprint', text: 'a', mode: 'auto', ownKeyExpected: true }).then(() => null, e => e);
+  assert.equal(error.ownKey, 'missing');
+});
+
+test('onUsage hears which key path the usage came from', async () => {
+  const seen = [];
+  await requestReadingViaProxy({ proxy: fakeProxy({ ok: true, text: JSON.stringify(sampleBlueprint), model: 'm', usage, via: 'owner' }), kind: 'blueprint', text: '森', mode: 'auto', onUsage: (u, via) => seen.push([u, via]) });
+  await requestReadingViaProxy({ proxy: fakeProxy({ ok: false, code: 'ai_timeout', usage, via: 'own' }), kind: 'blueprint', text: '森', mode: 'auto', onUsage: (u, via) => seen.push([u, via]) }).catch(() => {});
+  assert.deepEqual(seen, [[usage, 'owner'], [usage, 'own']]);
+});

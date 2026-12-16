@@ -64,8 +64,8 @@ import { vehicleSpots } from './diorama/vehicles.js';
 import { joinedAreas } from './diorama/areas.js';
 import { requestBlueprint, reusableBlueprint, pressKeepsLocal, blueprintFailure, failingAI, requestEditReading, requestReadingViaProxy, PROXY_NOT_ASKED } from './diorama/ai.js';
 import { createAIProxy } from './core/aiProxy.js';
-import { chooseAIRoute, proxyCanRead, proxyBlockKind, PROXY_STOP_KINDS, expireUsageAtReset } from './core/aiRoute.js';
-import { usageLine, failureNote, signInHint, reviewFailureNote, proxyReason } from './core/aiUsageText.js';
+import { chooseAIRoute, proxyCanRead, proxyBlockKind, PROXY_STOP_KINDS, expireUsageAtReset, usageFrom, usageAfterAsk, ownKeyOutcome } from './core/aiRoute.js';
+import { usageLine, failureNote, signInHint, reviewFailureNote, proxyReason, ownKeyNote, withOwnKeyFailNote, OWN_KEY_SUMMARY, withRegisterHint } from './core/aiUsageText.js';
 import { applyEdit } from './diorama/regenerate.js';
 import { effectivePlan } from './diorama/planPatch.js';
 import { readEditLocal, unitWords } from './diorama/editWords.js';
@@ -184,7 +184,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const aiProxy = useMemo(() => createAIProxy(), []);
   const [aiUsage, setAiUsage] = useState(null);
   const proxyUsage = signedIn ? aiUsage : null;
-  const takeAIUsage = useCallback(usage => setAiUsage(prev => ({ ...prev, ...usage })), []);
+  // (2026-12-15, ch.80) `via`: which key's path the server took; any other than 'own' drops the kept registered key
+  // (deleted elsewhere, unusable, at its limit), so the lines stop saying it is used
+  const takeAIUsage = useCallback((usage, via) => setAiUsage(prev => usageAfterAsk(prev, usage, via)), []);
   // a proxy answer that says the session ended asks the account corner again (as ch.78 does); not ready stops asking
   // (until its resetAt passes or the usage is asked again)
   const noteProxyFailure = error => {
@@ -196,7 +198,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const askProxyUsage = async () => {
     const result = await aiProxy.usage();
     if (!result.ok) { if (result.code === 'signed_out') refreshAccount(); return proxyUsage; }
-    const fresh = { ready: result.ready, used: result.used, limit: result.limit, resetAt: result.resetAt };
+    const fresh = usageFrom(result);
     setAiUsage(fresh);
     return fresh;
   };
@@ -249,15 +251,19 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   // (2026-12-14, ch.79) the calls left are asked only when readings would go through the proxy (signed in, Gemini, no own
   // key), again for another person; the last person's usage is dropped first
   const proxyUserId = aiMode === 'gemini' && !(userApiKey.trim() || API_KEY) ? signedInUserId : null;
+  // (2026-12-15, ch.80) asked again when a key was registered or deleted on the my page (the lines then follow it)
+  const [aiUsageRefreshKey, setAiUsageRefreshKey] = useState(0);
+  const refreshAIUsage = useCallback(() => setAiUsageRefreshKey(key => key + 1), []);
   React.useEffect(() => {
     setAiUsage(null);
     if (!proxyUserId) return undefined;
     let live = true;
-    aiProxy.usage().then(result => { if (live && result.ok) setAiUsage({ ready: result.ready, used: result.used, limit: result.limit, resetAt: result.resetAt }); });
+    aiProxy.usage().then(result => { if (live && result.ok) setAiUsage(usageFrom(result)); });
     return () => { live = false; };
-  }, [aiProxy, proxyUserId]);
-  // (2026-12-14, ch.79) when the kept usage's day ends (resetAt) it is dropped, so the sentence box shows the AI on again
-  React.useEffect(() => expireUsageAtReset(aiUsage, setAiUsage), [aiUsage]);
+  }, [aiProxy, proxyUserId, aiUsageRefreshKey]);
+  // (2026-12-14, ch.79) when the kept usage's day ends (resetAt) it is dropped, so the sentence box shows the AI on again;
+  // (2026-12-15, ch.80) and asked again (when readings go through the proxy), so a registered key's lines come back
+  React.useEffect(() => expireUsageAtReset(aiUsage, setAiUsage, { onExpire: refreshAIUsage }), [aiUsage, refreshAIUsage]);
 
   const [objects, setObjects] = useState(initialWorkspace?.project.objects || []);
   // (2026-12-01, docs chapter 59) the indoor types' ceiling, worked out from the stage's parts (render/ceiling.js)
@@ -1256,14 +1262,23 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         const result = await aiProxy.ask({ kind: 'review', mode: generationMode, rationale: designRationale, scene: serializeSceneForAI(objects) });
         // (counted unless the server says it never asked Google, as readings are: requestReadingViaProxy)
         if (!PROXY_NOT_ASKED.includes(result.code)) countAiCall();
-        if (result.usage) takeAIUsage(result.usage);
+        if (result.usage) takeAIUsage(result.usage, result.via);
+        // (2026-12-15, ch.80) why the registered key was not used ('limit' | 'invalid' | 'missing' | null)
+        const ownKey = ownKeyOutcome(result, !!proxyUsage?.ownKey);
         let reviewData = null;
         if (result.ok) { try { reviewData = JSON.parse(result.text); } catch { reviewData = null; } }
-        if (reviewData && typeof reviewData === 'object') setAiReview(reviewData);
-        else {
-          const kind = result.ok ? 'other' : blueprintFailure(Object.assign(new Error(result.code), { code: 'AI_PROXY', proxyCode: result.code }));
+        // the registered key was skipped and the owner's key answered (a counted call): said, with the calls left,
+        // also when its answer could not be read
+        const ownNote = result.ok ? ownKeyNote(ownKey, result.usage) : '';
+        if (reviewData && typeof reviewData === 'object') {
+          setAiReview(reviewData);
+          if (ownNote) alert(ownNote);
+        } else if (result.ok) {
+          alert([reviewFailureNote('other', result.usage), ownNote].filter(Boolean).join('\n'));
+        } else {
+          const kind = blueprintFailure(Object.assign(new Error(result.code), { code: 'AI_PROXY', proxyCode: result.code }));
           noteProxyFailure({ code: 'AI_PROXY', proxyCode: result.code });
-          alert(reviewFailureNote(kind, result.usage));
+          alert(withOwnKeyFailNote(reviewFailureNote(kind, result.usage), ownKey));
         }
       } finally { setIsEvaluating(false); }
       return;
@@ -1384,8 +1399,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     const canReadAI = aiRoute === 'own' || (aiRoute === 'proxy' && proxyCanRead(usageNow));
     // the proxy's usage already says no (used up / not ready): built locally, and the notice says why
     const proxyBlocked = aiRoute === 'proxy' ? proxyBlockKind(usageNow) : null;
+    // (2026-12-15, ch.80) the owner's key read it after the registered key was skipped: said in the notice that stays
+    let ownNote = '';
     const readSentence = (sentence, signal) => aiRoute === 'proxy'
-      ? requestReadingViaProxy({ proxy: aiProxy, kind: 'blueprint', text: sentence, mode, signal, onCall: countAiCall, onUsage: takeAIUsage })
+      ? requestReadingViaProxy({ proxy: aiProxy, kind: 'blueprint', text: sentence, mode, signal, onCall: countAiCall, onUsage: takeAIUsage, ownKeyExpected: !!usageNow?.ownKey, onOwnKey: (ownKey, usage) => { ownNote = ownKeyNote(ownKey, usage); } })
       : requestBlueprint({ aiMode, GoogleGenerativeAI: window.levelStudioDev?.aiFail ? failingAI(window.levelStudioDev.aiFail) : GoogleGenerativeAI, apiKey: userApiKey.trim() || API_KEY, model: cloudModel, text: sentence, mode, signal, temperature: window.levelStudioDev?.temperature, onCall: countAiCall });
     try {
       // (2026-11-18, docs chapter 43) a request that names several areas in order is built as one stage per area,
@@ -1422,7 +1439,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         const joinStarted = Date.now();
         const result = generateJoined(request);
         window.__dioramaTimes = { joined: true, buildMs: Date.now() - joinStarted };
-        if (result && !result.report.joined?.failed) { applyDioramaResult(result, request, text, started, controller, aiFailedNotice(aiFailed, proxyError, sameAreas)); return; }
+        if (result && !result.report.joined?.failed) { applyDioramaResult(result, request, text, started, controller, `${aiFailedNotice(aiFailed, proxyError, sameAreas)}${ownNote && `${ownNote}。`}`); return; }
       }
       let blueprint = aiMode === 'local' ? null : givenBlueprint || (!retryAI && reusableBlueprint(dioramaSession, { text, mode, variation })) || null;
       // (2026-11-24, docs chapter 48) after the AI failed on this sentence a press stays with the local reading
@@ -1475,7 +1492,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       const made = novel?.made?.vary && novel.made.vary !== request.vary ? { vary: novel.made.vary, novelFirst: !request.vary } : {};
       // (2026-11-24, docs chapter 49) where the time went: the AI, the wait before the build, the build, the drawing
       window.__dioramaTimes = { aiMs, beforeBuildMs: buildStarted - started - aiMs, buildMs: Date.now() - buildStarted, timings: result.report.timings || null, pressKept: result.report.pressKept || null };
-      applyDioramaResult(result, { ...request, ...made }, text, started, controller, aiFailedNotice(aiFailed, aiError, keepLocal));
+      applyDioramaResult(result, { ...request, ...made }, text, started, controller, `${aiFailedNotice(aiFailed, aiError, keepLocal)}${ownNote && `${ownNote}。`}`);
     } catch (error) {
       setDioramaStatus(`生成できませんでした: ${error.message}`);
     } finally {
@@ -1483,14 +1500,15 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     }
   };
   // (2026-11-24, docs chapter 48) the AI did not answer: said in the status that stays after the build
-  const aiFailedNotice = (aiFailed, error, kept) => !aiFailed ? '' : kept
+  // (2026-12-15, ch.80) 「（登録したキーも使えませんでした）」 when the registered key was tried first
+  const aiFailedNotice = (aiFailed, error, kept) => withOwnKeyFailNote(!aiFailed ? '' : kept
     ? 'AIが読めなかった文なので、「別の配置で作る」も手元の読み取りで作りました（AIは呼んでいません。AIで読み直すときは「AIでもう一度読む」）。'
     : aiFailed === 'busy' ? 'AIが混み合っているので、手元の読み取りで作りました（「AIでもう一度読む」で読み直せます）。'
       : aiFailed === 'timeout' ? 'AIが答えなかったので、手元の読み取りで作りました（「AIでもう一度読む」で読み直せます）。'
       // (2026-12-14, ch.79) the proxy's own reasons (used up, not ready, signed out), and a plain line for its other failures
       : failureNote(aiFailed, error?.usage) ? `${failureNote(aiFailed, error?.usage)}。`
       : error?.code === 'AI_PROXY' ? 'AIの読み取りに失敗したので、手元の読み取りで作りました（「AIでもう一度読む」で読み直せます）。'
-      : `AIの読み取りに失敗したので、手元の読み取りで作りました（${error ? explainAIError(error) : ''}）。`;
+      : `AIの読み取りに失敗したので、手元の読み取りで作りました（${error ? explainAIError(error) : ''}）。`, error?.ownKey);
   // a built stage (one, or several joined) into the editor
   const applyDioramaResult = (result, request, text, started, controller, notice = '') => {
       if (dioramaControllerRef.current !== controller) return;
@@ -1813,7 +1831,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     const piece = selectedDioramaPiece;
     if (!piece) { setDioramaEditNote({ action: '作り直せませんでした', failed: true, message: '直したい所をクリックで選んでから、1文を書いてください。' }); return; }
     const pick = dioramaPickRef.current?.id === piece.id ? dioramaPickRef.current : null;
-    let reading = readEditLocal(text), by = '手元の読み取り';
+    let reading = readEditLocal(text), by = '手元の読み取り', ownNote = '';
     const apiKey = userApiKey.trim() || API_KEY;
     // (2026-12-14, ch.79) the own key as before, else the proxy when signed in; any failure keeps the words here
     const editRoute = chooseAIRoute({ aiMode, apiKey, signedIn, localReading: window.levelStudioDev?.localReading });
@@ -1826,15 +1844,17 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       setDioramaEditNote({ action: 'AIが頼みを読み取っています…', message: '（置く場所・大きさはプログラムが決めます）' });
       try {
         const ai = editRoute === 'proxy'
-          ? await requestReadingViaProxy({ proxy: aiProxy, kind: 'edit', text, selected: piece.diorama?.title || piece.name, unitHint: unitWords(text) || '', onCall: countAiCall, onUsage: takeAIUsage })
+          ? await requestReadingViaProxy({ proxy: aiProxy, kind: 'edit', text, selected: piece.diorama?.title || piece.name, unitHint: unitWords(text) || '', onCall: countAiCall, onUsage: takeAIUsage, ownKeyExpected: !!editUsage?.ownKey, onOwnKey: (ownKey, usage) => { ownNote = ownKeyNote(ownKey, usage); } })
           : await requestEditReading({ aiMode, GoogleGenerativeAI: window.levelStudioDev?.aiFail ? failingAI(window.levelStudioDev.aiFail) : GoogleGenerativeAI, apiKey, model: cloudModel, text, selected: piece.diorama?.title || piece.name, unitHint: unitWords(text) || '', temperature: window.levelStudioDev?.temperature, onCall: countAiCall });
         if (ai.action !== 'unknown' || reading.action === 'unknown') { reading = ai; by = 'AIの読み取り'; }
       } catch (error) {
         // the words here
         noteProxyFailure(error);
-        if (error?.code === 'AI_PROXY') by = `手元の読み取り。${proxyReason(blueprintFailure(error), error.usage)}`;
+        if (error?.code === 'AI_PROXY') by = `手元の読み取り。${withOwnKeyFailNote(proxyReason(blueprintFailure(error), error.usage), error.ownKey)}`;
       }
       finally { setDioramaBusy(false); }
+      // (an owner-key call is counted: said whichever reading is kept, also when its answer could not be read)
+      if (ownNote) by = `${by}。${ownNote}`;
     }
     const before = currentChecks();
     // (after the merge with docs chapter 62) a big town takes a few seconds to check: say so before the work starts
@@ -2010,7 +2030,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         hasCurrentWork={true}
         onRestoreDraft={handleRestoreDraft}
         account={account} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey}
-        cloudStages={stageCloud} onOpenCloudStage={openCloudStage} onRenamedCloudStage={renamedCloudStage} onDeletedCloudStage={deletedCloudStage} onSignedOut={refreshAccount}
+        cloudStages={stageCloud} onOpenCloudStage={openCloudStage} onRenamedCloudStage={renamedCloudStage} onDeletedCloudStage={deletedCloudStage} onSignedOut={refreshAccount} onAIKeyChange={refreshAIUsage}
         onLaunch={() => setIsEditorStarted(true)}
         onSelectScene={scene => { setIsEditorStarted(true); handleDioramaGenerate({ ...catalogRequest(scene.entry), useAI: false, catalogName: scene.title }); }}
       /><SampleGenerationOverlay job={sampleJob} onCancel={() => sampleControllerRef.current?.abort()} /></>
@@ -2022,10 +2042,11 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const panelCanReadAI = panelAIRoute === 'own' || (panelAIRoute === 'proxy' && proxyCanRead(proxyUsage));
   const proxyUsageLine = usageLine(proxyUsage) || 'ログイン中 ／ AIの中継で読み取ります';
   const aiSummary = aiMode !== 'gemini' ? 'ローカル選択 ／ 一文は手元で読み取り（AIの呼び出し0回）'
-    : panelAIRoute === 'proxy' ? proxyUsageLine
+    : panelAIRoute === 'proxy' ? (proxyUsage?.ownKey ? OWN_KEY_SUMMARY : proxyUsageLine)
     : `${cloudModel} ／ ${ownAIKey ? (aiConnection.status === 'success' ? '接続確認済み' : 'キー設定済み') : 'キー未設定（手元の読み取りで作ります）'}${!ownAIKey && account?.status === 'signed_out' ? ` ／ ${signInHint()}` : ''}`;
   // (own-key people see nothing new: the line is only for the proxy, or for signing in to use it)
-  const aiSettingsProxyLine = panelAIRoute === 'proxy' ? proxyUsageLine : !ownAIKey && account?.status === 'signed_out' ? signInHint() : '';
+  // (2026-12-15, ch.80) with a registered key AI settings says so on top (ownKeyLast4); without one the line adds how to get one
+  const aiSettingsProxyLine = panelAIRoute === 'proxy' ? (proxyUsage?.ownKey ? '' : withRegisterHint(proxyUsageLine)) : !ownAIKey && account?.status === 'signed_out' ? signInHint() : '';
 
   return (
 
@@ -2033,7 +2054,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       if (event.key === 'Escape' && compactEditor && !isPlaying && !event.target.closest('dialog')) closeCompactPanels();
     }}>
       {compactEditor && !canvasFocused && (isLeftSidebarOpen || isRightSidebarOpen) && <button type="button" className="compact-panel-backdrop" aria-label="パネルを閉じて地図に戻る" onClick={closeCompactPanels} />}
-      {showAISettings && <AISettings mode={aiMode} setMode={setAiMode} model={cloudModel} setModel={setCloudModel} apiKey={userApiKey} setApiKey={setUserApiKey} environmentKey={API_KEY} localUrl={localAIUrl} setLocalUrl={setLocalAIUrl} connection={aiConnection} setConnection={setAIConnection} proxyLine={aiSettingsProxyLine} onClose={() => setShowAISettings(false)} />}
+      {showAISettings && <AISettings mode={aiMode} setMode={setAiMode} model={cloudModel} setModel={setCloudModel} apiKey={userApiKey} setApiKey={setUserApiKey} environmentKey={API_KEY} localUrl={localAIUrl} setLocalUrl={setLocalAIUrl} connection={aiConnection} setConnection={setAIConnection} proxyLine={aiSettingsProxyLine} ownKeyLast4={proxyUsage?.ownKey?.last4 || ''} signedIn={signedIn} onClose={() => setShowAISettings(false)} />}
       {showSizePreview && <SizePreview onClose={() => setShowSizePreview(false)} />}
       {showGuide && <QuickGuide onClose={() => setShowGuide(false)} />}
       {cloudSave && <CloudSaveDialog initialTitle={cloudSave.target?.title || defaultTitle(inputText || logs.promptHistory?.[0])} overwriting={cloudSave.target?.title || null}
@@ -2134,7 +2155,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
           setIsEditorStarted={(started) => { if (!started) { handleCancelGeneration(); autosave.flush(); } setIsEditorStarted(started); }}
           autosaveStatus={autosave.status} autosaveFailed={autosave.failed}
-          cloud={cloudActions} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey}
+          cloud={cloudActions} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey} onAIKeyChange={refreshAIUsage}
           onOpenGuide={() => { setIsPlaying(false); setShowGuide(true); }}
           onOpenSizePreview={() => { setIsPlaying(false); setShowSizePreview(true); }}
 
