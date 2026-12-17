@@ -106,7 +106,7 @@ test('no key → 503 not_ready and Google not called', async () => {
   delete s.env.GEMINI_PROXY_KEY;
   const google = fakeGoogle();
   const body = await expectError(await ask(s, BLUEPRINT, { google }), 503, 'not_ready');
-  assert.deepEqual(body.usage, { used: 0, limit: 20, resetAt: nextResetAt(NOW) });
+  assert.deepEqual(body.usage, { used: 0, limit: AI_LIMITS.perUser, resetAt: nextResetAt(NOW) });
   assert.equal(google.calls.length, 0);
   assert.equal(userCount(s), 0);
 });
@@ -187,7 +187,7 @@ test('blueprint call', async () => {
   const res = await ask(s, BLUEPRINT, { google });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await res.json(), { text: ANSWER, model: M35, via: 'owner', usage: { used: 1, limit: 20, resetAt: nextResetAt(NOW) } });
+  assert.deepEqual(await res.json(), { text: ANSWER, model: M35, via: 'owner', usage: { used: 1, limit: AI_LIMITS.perUser, resetAt: nextResetAt(NOW) } });
   assert.equal(google.calls.length, 1);
   const [call] = google.calls;
   assert.equal(call.url, `https://generativelanguage.googleapis.com/v1beta/models/${M35}:generateContent`);
@@ -221,28 +221,29 @@ test('review call', async () => {
   assert.deepEqual(google.calls[0].body.generationConfig, { ...generationThinking(M35), temperature: 0.2, responseMimeType: 'application/json', responseSchema: PACK_SCHEMAS.review });
 });
 
-test('20 then user_limit', async () => {
+test('perUser (10 since 2026-12-17) then user_limit', async () => {
+  assert.equal(AI_LIMITS.perUser, 10);
   const s = await setup();
   const google = fakeGoogle();
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= AI_LIMITS.perUser; i++) {
     const res = await ask(s, BLUEPRINT, { google });
     assert.equal(res.status, 200);
     assert.equal((await res.json()).usage.used, i);
   }
   const body = await expectError(await ask(s, BLUEPRINT, { google }), 429, 'user_limit');
-  assert.deepEqual(body.usage, { used: 20, limit: AI_LIMITS.perUser, resetAt: nextResetAt(NOW) });
-  assert.equal(google.calls.length, 20);
+  assert.deepEqual(body.usage, { used: AI_LIMITS.perUser, limit: AI_LIMITS.perUser, resetAt: nextResetAt(NOW) });
+  assert.equal(google.calls.length, AI_LIMITS.perUser);
 });
 
 test('parallel asks stay within the limit', async () => {
   const s = await setup();
-  setUser(s, 18);
+  setUser(s, AI_LIMITS.perUser - 2);
   const google = fakeGoogle();
   const results = await Promise.all(Array.from({ length: 5 }, () => ask(s, BLUEPRINT, { google })));
   assert.equal(results.filter(r => r.status === 200).length, 2);
   assert.equal(results.filter(r => r.status === 429).length, 3);
   assert.equal(google.calls.length, 2);
-  assert.equal(userCount(s), 20);
+  assert.equal(userCount(s), AI_LIMITS.perUser);
 });
 
 test('3.5 refuses → 3.1 answers', async () => {
@@ -456,7 +457,7 @@ test('usage endpoint', async () => {
   const res = await get({ cookie: s.cookie });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await res.json(), { ready: true, used: 4, limit: 20, resetAt: nextResetAt(NOW), ownKey: null });
+  assert.deepEqual(await res.json(), { ready: true, used: 4, limit: AI_LIMITS.perUser, resetAt: nextResetAt(NOW), ownKey: null });
   assert.equal((await (await get({ bearer: s.bearer })).json()).used, 4);
   delete s.env.GEMINI_PROXY_KEY;
   assert.equal((await (await get({ cookie: s.cookie })).json()).ready, false);
@@ -492,7 +493,7 @@ test('registered key answers → via own, not counted', async () => {
   const google = fakeGoogle();
   const res = await ask(s, BLUEPRINT, { google });
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { text: ANSWER, model: M35, via: 'own', usage: { used: 0, limit: 20, resetAt: nextResetAt(NOW) } });
+  assert.deepEqual(await res.json(), { text: ANSWER, model: M35, via: 'own', usage: { used: 0, limit: AI_LIMITS.perUser, resetAt: nextResetAt(NOW) } });
   assert.equal(google.calls.length, 1);
   assert.equal(new Headers(google.calls[0].init.headers).get('x-goog-api-key'), OWN);
   noCounts(s);
@@ -590,7 +591,7 @@ test('registered key works without GEMINI_PROXY_KEY; only the fallback is not_re
 
 test('owner errors carry ownKey', async () => {
   const s = await setupOwn();
-  setUser(s, 20);
+  setUser(s, AI_LIMITS.perUser);
   const google = fakeGoogle((model, n, init) => (isOwn(init) ? reply(403, {}) : reply(200)));
   const body = await expectError(await ask(s, BLUEPRINT, { google }), 429, 'user_limit');
   assert.equal(body.ownKey, 'invalid');
@@ -611,15 +612,15 @@ test('no secret but a row exists → owner path, no ownKey', async () => {
   }
 });
 
-test('at 20 calls a working registered key still answers', async () => {
+test('at the daily limit a working registered key still answers', async () => {
   const s = await setupOwn();
-  setUser(s, 20);
+  setUser(s, AI_LIMITS.perUser);
   const res = await ask(s, BLUEPRINT);
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.via, 'own');
-  assert.equal(body.usage.used, 20);
-  assert.equal(userCount(s), 20);
+  assert.equal(body.usage.used, AI_LIMITS.perUser);
+  assert.equal(userCount(s), AI_LIMITS.perUser);
 });
 
 test('usage shows the registered key by last4 only', async () => {
@@ -679,12 +680,12 @@ test('errors carry via: own after the registered key failed, owner on the owner 
   body = await expectError(await ask(s, BLUEPRINT, { google: fakeGoogle(() => reply(500, {})) }), 502, 'ai_failed');
   assert.equal(body.via, 'own');
   s = await setupOwn();
-  setUser(s, 20);
+  setUser(s, AI_LIMITS.perUser);
   body = await expectError(await ask(s, BLUEPRINT, { google: fakeGoogle((model, n, init) => (isOwn(init) ? reply(403, {}) : reply(200))) }), 429, 'user_limit');
   assert.equal(body.via, 'owner');
   assert.equal(body.ownKey, 'invalid');
   s = await setup();
-  setUser(s, 20);
+  setUser(s, AI_LIMITS.perUser);
   body = await expectError(await ask(s, BLUEPRINT), 429, 'user_limit');
   assert.equal(body.via, 'owner');
   assert.equal('ownKey' in body, false);

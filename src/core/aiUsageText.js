@@ -4,7 +4,7 @@ import { currentUsage } from './aiRoute.js';
 
 /** For the top page only (before any usage is fetched). Same number as AI_LIMITS.perUser in functions/_lib/aiUsage.js
  *  (the browser bundle cannot import functions/); tests/aiUsageText.test.mjs keeps the two equal. */
-export const AI_CALLS_PER_DAY = 20;
+export const AI_CALLS_PER_DAY = 10;
 
 /** resetAt (ms) → '午後5時' in the given (or the page's) time zone. */
 export function resetClock(resetAt, { timeZone } = {}) {

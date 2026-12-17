@@ -3,7 +3,7 @@
 
 /** The one place for the limits. UI text uses the `limit` the server sends, never a number of its own. */
 export const AI_LIMITS = {
-  perUser: 20,
+  perUser: 10,
   perModel: { 'gemini-3.5-flash-lite': 450, 'gemini-3.1-flash-lite': 450 },
   models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
   keepDays: 30,
