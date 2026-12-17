@@ -9,6 +9,8 @@ import { WALKING } from '../core/spatialGeometry.js';
 import { TAGS, stageTags } from './tags.js';
 import { INDOOR_ROOMS, INDOOR_BUILDINGS, indoorBuildingRequest } from './indoorCatalog.js';
 import { THEMES } from './themes.js';
+import { interpretRequest } from './interpret.js';
+import { LAYOUTS } from './layouts.js';
 import { PLAY_MECHANICS, readPlayWords } from './mechanics.js';
 import { MODULES } from './plans/course.js';
 import { FINAL_MODULES } from './plans/courseFinal.js';
@@ -243,6 +245,7 @@ function judgeOne(req, ctx) {
       return r('unknown', `${MODE_NAMES[mode]}モードには人数の決まりがありません`);
     }
     case 'place': case 'object': {
+      if (typeof v === 'string' && v.startsWith(WORLD_WORD)) return judgeWorldWord(req, ctx, r);
       if (v === 'none') return r('missed', 'この部品はまだありません');
       if(typeof v==='string'&&v.startsWith('shape:')&&OUTDOOR_SHAPES[v.slice(6)]){
         const id=v.slice(6),ok=(report.assembly?.shape||ctx.plan?.variant?.shape)===id&&report.checks?.every(c=>c.ok)===true;
@@ -267,6 +270,9 @@ function judgeOne(req, ctx) {
       const named = q.length >= 2 && (ctx.names || []).find(n => n.includes(q));
       const covered = q.length >= 2 && ((TAGS[v] || '').includes(q) || (q === 'お城' && v === 'keep'));
       if (named) return r('met', `「${named}」を置きました`);
+      // (2026-12-17, after publishing) a place the built world is named by (「渓谷」 in 紅葉の渓谷の宿場): the world is it
+      const world = THEMES[ctx.report.themeId];
+      if (req.kind === 'place' && q.length >= 2 && world && [world.name, ...(world.names || [])].some(n => n && n.includes(q))) return r('met', `「${q}」の世界（${world.name}）で作りました`);
       // (2026-12-17, final check) the AI may give an older near id (「温泉旅館の中」 as onsen, similar) for a building the
       // catalog now builds inside: the asked building's name in the quote and the floor plan built for it count as met
       const askedBuilding = q.length >= 2 ? indoorBuildingRequest(q) : null, builtBuilding = ctx.plan?.floorGraph?.building || ctx.plan?.indoorBuilding;
@@ -399,6 +405,40 @@ export function isWorldItself(r, text = '', themeId = null) {
   const rest = names.reduce((s, n) => s.split(n).join('＿'), t);
   return !rest.includes(q);
 }
+// (2026-12-17, after publishing) the place and world words the local reading chose the world from (「渓谷」 -> the
+// canyon world) that the AI's requirements do not name: the AI may read the sentence as another world (「ロープの橋と
+// 落ちる床を越えて渓谷を進むアスレチック」 built the toy factory) and the card listed nothing about the canyon. Each such
+// word is added as a place item `world:<word>` and judged against the built world (judgeWorldWord). Not when the person
+// chose the world themself, and not a word inside a longer one or one an AI item already quotes.
+export const WORLD_WORD = 'world:';
+function droppedWorldWords(request, list) {
+  const text = String(request.text || '');
+  if (!text || (request.themeId && request.themeId !== 'auto' && THEMES[request.themeId])) return [];
+  const local = interpretRequest(text, { mode: request.mode }), th = THEMES[local.themeId];
+  if (!th || local.reading?.noCue) return [];
+  // the world's own name and words only (not the loose hints: 「橋」 of 「ロープの橋」 points at the canal town), and no
+  // word of a way of playing (「探検」)
+  const words = [...new Set([...[th.name, ...(th.names || [])].filter(n => n && text.includes(n)), ...(local.reading?.themeWords || []).filter(w => (th.keywords || []).includes(w))])]
+    .filter(w => w.length >= 2 && /[぀-ヿ一-鿿]/.test(w) && !MODE_ITSELF.test(w));
+  const quoted = list.map(r => String(r.quote || '')).filter(q => q.length >= 2);
+  return words
+    .filter(w => !words.some(o => o !== w && o.includes(w)))
+    .filter(w => !quoted.some(q => q.includes(w) || w.includes(q)))
+    .map(w => ({ kind: 'place', value: `${WORLD_WORD}${w}`, quote: w, match: 'same', source: 'local' }));
+}
+// met: the built world is named by the word (its name, other names or own words) or a built piece is; partly: only the
+// type's shape is (the valley type of a 「渓谷」 built in another world); missed: the world is another one
+function judgeWorldWord(req, ctx, r) {
+  const w = req.value.slice(WORLD_WORD.length), theme = THEMES[ctx.report.themeId];
+  const own = theme && [theme.name, ...(theme.names || []), ...(theme.keywords || [])].some(n => n && String(n).includes(w));
+  if (own) return r('met', `「${w}」の世界（${theme.name}）で作りました`);
+  const named = (ctx.names || []).find(n => n.includes(w));
+  if (named) return r('met', `「${named}」を置きました`);
+  const layout = LAYOUTS[ctx.mode]?.[ctx.report.layout];
+  const built = theme ? `${theme.name}の世界観で作りました` : '別の世界観で作りました';
+  if (layout?.words?.includes(w)) return r('partial', `地形の型は「${layout.name}」ですが、${built}`);
+  return r('missed', `「${w}」の世界観になっていません（${built}）`);
+}
 export function requirementsFor(request = {}) {
   const world=outdoorWorld(request.text);
   const shape=outdoorShape(request.text);
@@ -431,6 +471,7 @@ export function requirementsFor(request = {}) {
       if (!list.some(r => r.kind === 'play' && r.value === 'none' && (String(r.quote || '').includes(q) || q.includes(String(r.quote || '')) && r.quote))) list.push({ kind: 'play', value: 'none', quote: q, source: 'local' });
     }
     for (const r of extra) if (!list.some(q => q.kind === r.kind && q.value === r.value)) list.push(r);
+    for (const r of droppedWorldWords(request, list)) list.push(r);
     return { list, source: 'ai', ...(modeItself.length ? { modeItself: modeItself.map(r => r.quote) } : {}), ...(worldItself.length ? { worldItself: worldItself.map(r => r.quote) } : {}) };
   }
   return { list: [...extractRequirementsLocal(request.text || ''), ...extractLayoutLocal(request.text || ''), ...extra], source: 'local' };
@@ -442,7 +483,10 @@ export function judgeFidelity({ requirements, source, objects, report, analysis,
   const tags = stageTags(objects, report.layout, report.themeId);
   const footprint = stageFootprint(objects);
   const names = objects.map(o => String(o.name || '')).filter(Boolean);
-  const items = requirements.map(req => judgeOne(req, { mode: report.mode, report, metrics, tags, playTime, footprint, names, plan }));
+  // a world word the AI dropped (droppedWorldWords) is listed only when the built world does not carry it: a world that
+  // is the asked one is not a request item of its own (chapter 50: 「お菓子の国」 adds nothing to the card)
+  const items = requirements.map(req => judgeOne(req, { mode: report.mode, report, metrics, tags, playTime, footprint, names, plan }))
+    .filter(i => !(String(i.value).startsWith(WORLD_WORD) && i.status === 'met'));
   const count = s => items.filter(i => i.status === s).length;
   return {
     source,

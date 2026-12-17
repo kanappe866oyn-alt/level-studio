@@ -22,3 +22,12 @@ test('the logo button looks like the logo, shows it can be pressed, and stays on
   // under 1100px only the words hide; the mark stays so the way back is always visible
   assert.match(theme, /@media \(max-width: 1100px\) \{ \.studio-brand \.studio-word \{ display: none; \}/);
 });
+
+// (2026-12-17, after publishing) the play keys line is capped at 360px but kept the old one-line rule (nowrap): with the
+// shooting, target and car keys it ran out of its box to the right in a wide window. The capped box wraps its words.
+test('play keys line wraps inside its capped box', () => {
+  const theme = read('src/theme.css');
+  const rule = theme.match(/\.app \.play-hint \{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /max-width:/);
+  assert.match(rule, /white-space: normal;/);
+});

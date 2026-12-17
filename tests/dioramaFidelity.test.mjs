@@ -175,3 +175,38 @@ test('size ranges cover every mode and are ordered', () => {
     assert.ok(r.min <= r.low && r.low <= r.median && r.median <= r.high && r.high <= r.max, `${mode} ${key}`);
   }
 });
+
+// (2026-12-17, after publishing) the AI read 「渓谷」 as nothing and built the toy factory: the place word the local
+// reading picked the world from is listed and judged, so the card says the world was not kept
+const CANYON = 'ロープの橋と落ちる床を越えて渓谷を進むアスレチック';
+const CANYON_AI = [{ kind: 'play', value: 'rope_bridge', quote: 'ロープの橋', source: 'ai' }, { kind: 'play', value: 'falling_floor', quote: '落ちる床', source: 'ai' }];
+test('AI reading: a place word the AI dropped is listed and judged against the built world', () => {
+  for (const seed of [1, 2, 3, 7, 11]) {
+    const toy = generateDiorama({ text: CANYON, blueprint: { mode: 'athletic', theme: 'toy_factory', requirements: CANYON_AI }, seed });
+    const item = toy.report.fidelity.items.find(i => i.quote === '渓谷');
+    assert.ok(item, `seed ${seed}: 渓谷 is listed`);
+    assert.equal(item.status, 'missed', `seed ${seed}: ${item.reason}`);
+    assert.match(item.reason, /おもちゃ/);
+    const canyon = generateDiorama({ text: CANYON, blueprint: { mode: 'athletic', theme: 'canyon_dam', requirements: CANYON_AI }, seed });
+    // the canyon world is the asked one: nothing to add (the world's own word is not an item of its own)
+    assert.equal(canyon.report.fidelity.items.some(i => i.quote === '渓谷'), false, `seed ${seed}: canyon world keeps 渓谷`);
+  }
+  // a word the AI already listed is not listed twice, and words inside the mode's own words are not added
+  const listed = requirementsFor({ text: CANYON, blueprint: { theme: 'toy_factory', requirements: [...CANYON_AI, { kind: 'place', value: 'none', quote: '渓谷', source: 'ai' }] } }).list;
+  assert.equal(listed.filter(r => String(r.quote).includes('渓谷')).length, 1);
+  // the local reading (no AI) builds the world from the same word: nothing is added there
+  assert.equal(requirementsFor({ text: CANYON }).list.some(r => r.quote === '渓谷'), false);
+});
+
+// (real AI, 2026-12-17) the AI listed 「渓谷」 as the valley tag and chose 紅葉の渓谷の宿場: the world's own name carries the
+// word, yet the card said 「谷」 was not placed. A place asked by the world's name is kept by building that world.
+test('AI reading: a place item named by the built world counts as kept', () => {
+  const req = [...CANYON_AI, { kind: 'place', value: 'valley', quote: '渓谷', match: 'same', source: 'ai' }];
+  for (const seed of [1, 3, 8]) {
+    const g = generateDiorama({ text: CANYON, blueprint: { mode: 'athletic', theme: 'autumn_valley', requirements: req }, seed });
+    const item = g.report.fidelity.items.find(i => i.quote === '渓谷');
+    assert.equal(item?.status, 'met', `seed ${seed}: ${item?.reason}`);
+  }
+  const toy = generateDiorama({ text: CANYON, blueprint: { mode: 'athletic', theme: 'toy_factory', requirements: req }, seed: 1 });
+  assert.notEqual(toy.report.fidelity.items.find(i => i.quote === '渓谷')?.status, 'met');
+});

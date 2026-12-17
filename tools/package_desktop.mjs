@@ -5,7 +5,7 @@ import os from 'node:os';
 import { statSync } from 'node:fs';
 import { shipInDesktop } from './desktop_assets.mjs';
 
-const root = process.cwd(), version = '0.1.97';
+const root = process.cwd(), version = '0.1.98';
 const bundleIndex = process.argv.indexOf('--bundle');
 if (bundleIndex >= 0 && !process.argv[bundleIndex + 1]) throw new Error('--bundle requires a built application directory');
 const zipIndex = process.argv.indexOf('--electron-zip-dir');

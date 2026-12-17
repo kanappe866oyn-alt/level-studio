@@ -1132,7 +1132,7 @@ button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 
 .app .glb-btn-inline:hover { color: #fff; background: #31445f; border-color: #8099bc; filter: none; }
 .app .scene-action:active { transform: translateY(1px); box-shadow: inset 0 2px 5px #0003; }
 .app .scene-action:focus-visible { outline: 2px solid #b6d3ff; outline-offset: 3px; }
-.app .play-hint { position: absolute; top: calc(100% + 8px); right: 0; width: max-content; max-width: min(360px, calc(100vw - 32px)); padding: 9px 12px; border: 1px solid #53678366; border-radius: 8px; font-size: 11px; line-height: 1.6; color: #c2cfe1; background: #141d2bea; box-shadow: 0 4px 12px #0003; }
+.app .play-hint { position: absolute; top: calc(100% + 8px); right: 0; width: max-content; max-width: min(360px, calc(100vw - 32px)); white-space: normal; overflow-wrap: anywhere; padding: 9px 12px; border: 1px solid #53678366; border-radius: 8px; font-size: 11px; line-height: 1.6; color: #c2cfe1; background: #141d2bea; box-shadow: 0 4px 12px #0003; }
 .play-progress { position: absolute; bottom: 24px; left: 20px; z-index: 10; display: grid; gap: 5px; max-width: calc(100% - 40px); padding: 12px 16px; border: 1px solid #53678366; border-radius: 10px; background: #141d2bea; color: #c2cfe1; font-size: 12px; line-height: 1.5; pointer-events: none; }
 .play-progress strong { color: #e2f3e8; font-size: 14px; }
 /* (2026-12-12, docs chapter 76) practice targets in an FPS test play */
