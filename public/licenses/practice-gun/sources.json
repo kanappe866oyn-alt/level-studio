@@ -1,0 +1,11 @@
+{
+  "practice-carbine": {
+    "created": "2026-12-16",
+    "source": "src/components/PracticeGun.jsx",
+    "description": "LEVEL STUDIO用に基本図形だけで自作した練習用カービンと手袋。外部の銃モデル・画像・音素材は使用していません。",
+    "license": "Third-party assets: none. Project source terms apply.",
+    "pack": null,
+    "download": null,
+    "desktop": "ReactのコードとしてWeb版・exe版に共通で含まれます。GLBファイルがないためMODEL_PATHSへの追加は不要です。"
+  }
+}

@@ -34,14 +34,14 @@ function useMergedPiece(diorama, boost, swapped, hide) {
   }, [diorama, boost, swapped, hide]);
 }
 
-function AnimatedGroup({ group }) {
+function AnimatedGroup({ group, ownerId }) {
   const outer = useRef();
   const inner = useRef();
   const { anim } = group;
   useFrame(({ clock }) => {
     if (!inner.current) return;
     const t = clock.elapsedTime;
-    const s = animState(anim, t);
+    const s = animState(anim.type==='collapse'?{...anim,contactId:`${ownerId}|${anim.contactId}`}:anim, t);
     inner.current.rotation.set(0, 0, 0);
     inner.current.position.set(0, 0, 0);
     inner.current.scale.set(1, 1, 1);
@@ -54,7 +54,7 @@ function AnimatedGroup({ group }) {
       // rising lava / water only exists during test play
       inner.current.visible = playClock.start !== null;
       inner.current.position.y = s.dy;
-    } else if (anim.type === 'lift') {
+    } else if (anim.type === 'lift' || anim.type === 'collapse') {
       inner.current.position.y = s.dy;
     } else if (anim.type === 'flow') {
       // (2026-12-09, docs chapter 68) keys, doors, switches and bridges of the flow of play (flowPlay.js)
@@ -216,7 +216,7 @@ function DioramaObject({ obj, transformType, selectedIds, onSelect, onTransformE
           <mesh key={m.key} geometry={m.geometry} material={materialFor(m.key, lampBoost)} castShadow={castsShadow(m.key)} receiveShadow
             visible={!(hideRoomLights && ROOM_LIGHT_KEY(m.key))} userData={ROOM_LIGHT_KEY(m.key) ? { roomLight: true } : undefined} />
         ))}
-        {merged.animated.map(g => <AnimatedGroup key={g.index} group={g} />)}
+        {merged.animated.map(g => <AnimatedGroup key={g.index} group={g} ownerId={obj.id} />)}
         {models?.length > 0 && <ModelBoundary onReady={setSwapped}><Suspense fallback={null}><PieceModels models={models} onReady={setSwapped} toy={toyPiece} /></Suspense></ModelBoundary>}
         {isSelected && (
           <lineSegments geometry={outline} raycast={() => null}>

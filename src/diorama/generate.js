@@ -27,16 +27,19 @@ import { stageFloor, skeletonSignature, skeletonSimilarity, SAME_SKELETON } from
 import { effectivePlan, registerPlanBuilder } from './planPatch.js';
 import { flowAsked, buildFlow } from './flow.js';
 import { verticalView, verticalAsked } from './vertical.js';
+import { dressOutdoor } from './outdoorScenery.js';
+import { addPlayAreas } from './playAreas.js';
+import {outdoorOrder} from './outdoorOrder.js';
 
 for(const [mode,layouts] of Object.entries(LAYOUTS))for(const [id,d] of Object.entries(layouts))if(d.variety)TYPE_SKELETONS[mode][id]={shapes:[d.shape],areas:d.roles.map(role=>({role,size:'medium',height:'level',at:'any'}))};
 
 // the types made of rooms, per mode: rooms asked for with no type chosen pick this one
 const ROOM_TYPES = { fps: 'indoor', free: 'mansion', athletic: 'rooms' };
-const ROOM_LAYOUTS = new Set(Object.values(ROOM_TYPES));
+const ROOM_LAYOUTS = new Set([...Object.values(ROOM_TYPES),'indoor_stairs']);
 // (2026-11-24, docs chapter 49) the outside of one building (its roof, its garden, in by the front door): presses keep
 // the type (another width, storeys and door: planGrounds vary), never a town round it
 const OUTSIDE_LAYOUTS = new Set(['manor', 'campus', 'town']);
-const HOUSE_LAYOUTS = new Set(['manor', 'mansion', 'indoor', 'rooms', 'tower']);
+const HOUSE_LAYOUTS = new Set(['manor', 'mansion', 'indoor', 'rooms', 'indoor_stairs', 'tower']);
 // what the request puts in the stage (contents.js): given directly, the AI's field, else the plain words. A saved AI
 // reading from before the field existed (no `contents` key) is read with the plain words too.
 export function contentsFor(request) {
@@ -237,6 +240,10 @@ function generateOnce(request = {}) {
   // type would only have been drawn at random); otherwise the type as before. The choice is kept in the report.
   let skeleton = skeletonFor(request, reading.mode);
   let build = chooseBuild({ request, reading, layoutId, skeleton, aiPicked, roomType, playType, play, contents, askedModules, wantsEscape, askedTuning });
+  // A school requested with an automatic door needs its real corridors. The
+  // bare word 学校 can otherwise choose an open field with no doorway to use.
+  if(reading.mode==='fps'&&!request.layout&&!aiPicked&&/学校|校舎/.test(request.text||'')&&flowAsked(request,'fps').some(k=>['sequence','timed','pressure'].includes(k))){layoutId='indoor';build={kind:'type',why:'inside'};}
+  if(reading.mode==='fps'&&!request.layout&&!aiPicked&&!roomType&&(!reading.layout||['assembled','threelane'].includes(reading.layout))&&flowAsked(request,'fps').includes('bridge')){layoutId='river';build={kind:'type',why:'bridge'};}
   // (2026-11-21, choice B) a request a type fits: the first build is the type; presses 1-4 of 「別の配置で作る」 build an
   // assembled skeleton carrying the type's character, press 5 the type again (requests carried by a type's own features
   // stay types, see chooseBuild). (2026-11-21, docs chapter 45) courses too, now that assembled courses carry the types'
@@ -248,7 +255,8 @@ function generateOnce(request = {}) {
   // its preferred sections; rising lava, or obstacles an assembled course does not have, take the next fitting type.
   const typeNow = build.layout || layoutId;
   const carriable = new Set(Object.values(SECTION_KINDS).flat());
-  if (pressed && build.kind === 'type' && (ROOM_LAYOUTS.has(typeNow) || OUTSIDE_LAYOUTS.has(typeNow))) build = { ...build, why: build.why, stayInside: true };
+  if(pressed&&LAYOUTS[reading.mode][typeNow]?.final)build={kind:'type',why:'namedCourse',layout:typeNow};
+  else if (pressed && build.kind === 'type' && (ROOM_LAYOUTS.has(typeNow) || OUTSIDE_LAYOUTS.has(typeNow))) build = { ...build, why: build.why, stayInside: true };
   // (2026-11-24, docs chapter 48) a climb asked for climbs on every press: the next climbing types in turn, then an
   // assembled course that rises
   else if (pressed && climbList.length && !LAYOUTS[reading.mode][request.layout] && (build.kind === 'type' || skeleton?.shape !== 'rise')) {
@@ -302,8 +310,12 @@ function generateOnce(request = {}) {
   // every press (OUTSIDE_LAYOUTS keeps it), unless the user picked a type
   const townAsked = !LAYOUTS[reading.mode][request.layout] && !!(request.blueprint?.town?.whole || townWanted(request.text || ''));
   if (townAsked) { layoutId = 'town'; build = { kind: 'type', why: 'town', layout: 'town', ...(pressed ? { stayInside: true } : {}) }; }
+  if(reading.mode!=='athletic'&&!request.layout&&!request.blueprint?.layout&&outdoorOrder(request.text)){
+    const explicit=Object.entries(LAYOUTS[reading.mode]).filter(([,d])=>d.outdoor&&d.words.some(w=>request.text.includes(w))).sort((a,b)=>Math.max(...b[1].words.filter(w=>request.text.includes(w)).map(w=>w.length))-Math.max(...a[1].words.filter(w=>request.text.includes(w)).map(w=>w.length)))[0]||Object.entries(LAYOUTS[reading.mode]).find(([id,d])=>d.outdoor&&THEMES[reading.themeId]?.prefer?.[reading.mode]?.includes(id));
+    if(explicit){layoutId=explicit[0];build={kind:'type',why:'orderedPlaces',layout:layoutId};}
+  }
   // the request-only course sections (falling chandeliers, ice, snowballs) asked for in the AI's requirements
-  const playModules = reading.mode === 'athletic' ? (request.blueprint?.requirements || []).filter(r => r.kind === 'play' && MODULES[r.value]?.askOnly).map(r => r.value) : [];
+  const playModules = (request.blueprint?.requirements || []).filter(r => r.kind === 'play' && MODULES[r.value]?.askOnly).map(r => r.value);
   const courseModules = playModules.length ? [...new Set([...(request.modules || reading.modules || []), ...playModules])] : request.modules || reading.modules;
   const layout = LAYOUTS[reading.mode][layoutId];
   const stageId = (hashString(`${seed}|${reading.mode}|${layoutId}|${reading.themeId}|${request.text || ''}`) % 1e8).toString(36);
@@ -353,6 +365,7 @@ function generateOnce(request = {}) {
     const sided = layoutId === 'assembled' && skeleton?.source !== 'type' && (skeleton?.areas || []).some(a => a.at === 'left' || a.at === 'right');
     const variant = { mirror: request.variant?.mirror ?? (reading.mode !== 'fps' && layoutRng.chance(0.5) !== MIRROR_STEPS[vary % MIRROR_STEPS.length] && !sided), ...(request.variant || {}) };
     let plan = layout.plan(stage, { features: reading.features, variant, vary, attempt, rng: layoutRng, contents: planContents, play, text: request.text || '', ...(request.firstStage?.plan?.variant ? { first: request.firstStage.plan.variant } : {}), ...(request.classic ? { classic: true } : {}), ...(layoutId === 'assembled' ? { skeleton } : {}), ...(layoutId === 'town' ? { town: request.blueprint?.town || null } : {}), ...(verticalKinds.length ? { vertical: verticalKinds } : {}), course: { modules: courseModules, escape: request.escape ?? reading.escape, ...tuning.course, ...(climbAsked ? { minRise: CLIMB_MIN_SIDE } : {}), ...(play.includes('variety') ? { variety: true } : {}) } });
+    dressOutdoor(stage,plan);
     if (variant.mirror) plan = mirrorStage(stage, plan);
     if (vary && TURN_STEPS[layoutId]?.[vary % 5] && !request.variant?.noTurn) { plan = turnStage(stage, plan); variant.turn = true; }
     if (tuning.spread !== 1) plan = spreadStage(stage, plan, tuning.spread, { lift: reading.mode === 'free' });
@@ -385,7 +398,8 @@ function generateOnce(request = {}) {
   if (centreBig && !best.analysis.ok) return generateDiorama({ ...request, centreScale: CENTRE_SCALES[CENTRE_SCALES.findIndex(c => c.h === centreScale.h && c.v === centreScale.v) + 1] || CENTRE_SCALES[CENTRE_SCALES.length - 1] });
   if (overrode && !best.analysis.ok) return generateDiorama({ ...request, keepLandmark: true });
   tick('build');
-  const { plan, repairs, variant, attempt } = best;
+  const { repairs, variant, attempt } = best;
+  let {plan}=best;
   let { objects, analysis } = best;
   // the asked centre piece (when the type had no spot for one) and scenery, on clear floor, kept only when every check
   // that passed still passes
@@ -487,7 +501,9 @@ function generateOnce(request = {}) {
         // one piece per wall, named in order
         const pieces = proposal.pieces.map((p, i) => ({ ...p, id: `dio_${stageId}_cover${i}`, name: `射線を切る壁${i + 1}`, diorama: { ...p.diorama, stage: stageId, title: `射線を切る壁${i + 1}（自動）` } }));
         objects = [...objects, ...pieces];
-        analysis = analyzeStage(objects, plan);
+        // Renaming the accepted cover pieces changes no collider, anchor or
+        // plan. Reuse the complete check the proposal has just performed.
+        analysis = proposal.analysis || analyzeStage(objects, plan);
         const after = analyzeSightlines(objects, sightPlan);
         autoCover = { placed: proposal.placed.length, exposedBefore: before.summary.exposedShare, exposedAfter: after.summary.exposedShare, gapsBefore: before.summary.gaps, gapsAfter: after.summary.gaps };
       }
@@ -498,6 +514,16 @@ function generateOnce(request = {}) {
   // keys, doors, switches and bridges on the graph of the stage's places and checks every state of play. A sentence
   // with no flow words skips this (the stage is the same as before).
   tick('cover');
+  let playAreas=null;
+  if(reading.mode!=='athletic'&&courseModules?.length){
+    // Old athletic AI readings of a tower used steps/climb to describe its
+    // own stairs. Once read as an indoor walk, those are already in the plan.
+    // A separately requested obstacle (words or an explicit play item) stays.
+    const annexModules=request.blueprint&&plan.floorGraph?courseModules.filter(id=>!['steps','climb'].includes(id)||MODULES[id].words.some(w=>String(request.text||'').includes(w))||request.blueprint.requirements?.some(r=>r.kind==='play'&&r.value===id)):courseModules;
+    const added=addPlayAreas({objects,plan,analysis,ids:annexModules,theme,seed,stageId});
+    objects=added.objects;plan=added.plan;analysis=added.analysis;playAreas={placed:added.placed,missing:added.missing};
+    if(added.placed.length)plan.story+=` ${added.placed.map(id=>MODULES[id].name).join('・')}の遊び場へは階段で上がれます。横の通路から出口へ回ることもできます。`;
+  }
   // (a tool may ask for the stage without it, request.noFlow, for before / after pictures)
   const flowKinds = request.noFlow ? [] : flowAsked(request, reading.mode);
   let flowReport = null;
@@ -556,6 +582,7 @@ function generateOnce(request = {}) {
     ...(backdrops.length ? { backdrops } : {}),
     tuning: { asked: tuning.asked, applied: tuning.applied, limits: tuning.limits, ...(tuning.targetSeconds ? { targetSeconds: tuning.targetSeconds } : {}) },
     course: plan.course || null,
+    playAreas,
     tactical: plan.tactical || null,
     themeId: reading.themeId,
     themeName: theme.name,
@@ -568,7 +595,7 @@ function generateOnce(request = {}) {
     // (2026-11-24, docs chapter 48) the AI did not answer and the local reading built it ('busy' | 'other')
     ...(request.aiFailed && !request.blueprint ? { aiFailed: request.aiFailed } : {}),
     offTopic: request.blueprint ? request.blueprint.onTopic === false : !!reading.reading.noCue,
-    aiReading: request.blueprint ? { concept: request.blueprint.concept || '', title: request.blueprint.title || '', layout: request.blueprint.layout && LAYOUTS[reading.mode][request.blueprint.layout] ? LAYOUTS[reading.mode][request.blueprint.layout].name : null, modules: reading.mode === 'athletic' ? (request.blueprint.modules || []) : [], escape: reading.mode === 'athletic' ? !!request.blueprint.escape : false } : null,
+    aiReading: request.blueprint ? { concept: request.blueprint.concept || '', title: request.blueprint.title || '', layout: request.blueprint.layout && LAYOUTS[reading.mode][request.blueprint.layout] ? LAYOUTS[reading.mode][request.blueprint.layout].name : null, modules: request.blueprint.modules || [], escape: reading.mode === 'athletic' ? !!request.blueprint.escape : false } : null,
     districts: (plan.districts || []).map(d => d.name),
     checks: analysis.checks,
     metrics: analysis.metrics,
@@ -618,7 +645,7 @@ function generateOnce(request = {}) {
     report.fidelity = { source: 'error', error: String(error?.message || error), items: [], total: 0, met: 0, partial: 0, missed: 0, unknown: 0 };
   }
   tick('fidelity'); report.timings = timings;
-  const result = { objects, report, plan: { mode: reading.mode, variant: plan.variant || null, anchors: plan.anchors, districts: plan.districts, bridges: plan.bridges, routes: plan.routes, neutral: plan.neutral, customChecks: plan.customChecks, minLevels: plan.minLevels, alternatives: plan.alternatives, altTargets: plan.altTargets, altLabel: plan.altLabel, ...(plan.floorGraph ? { floorGraph: plan.floorGraph } : {}), ...(plan.flow ? { flow: plan.flow } : {}), ...(plan.sectionLines ? { sectionLines: plan.sectionLines } : {}), ...(plan.town ? { town: plan.town, floorGraphs: plan.floorGraphs, ...(plan.jumpZone ? { jumpZone: plan.jumpZone } : {}) } : {}) } };
+  const result = { objects, report, plan: { mode: reading.mode, ...(plan.indoorBuilding ? {indoorBuilding:plan.indoorBuilding} : {}), variant: plan.variant || null, anchors: plan.anchors, districts: plan.districts, bridges: plan.bridges, routes: plan.routes, neutral: plan.neutral, customChecks: plan.customChecks, minLevels: plan.minLevels, alternatives: plan.alternatives, altTargets: plan.altTargets, altLabel: plan.altLabel, ...(plan.floorGraph ? { floorGraph: plan.floorGraph } : {}), ...(plan.flow ? { flow: plan.flow } : {}), ...(plan.sectionLines ? { sectionLines: plan.sectionLines } : {}), ...(plan.town ? { town: plan.town, floorGraphs: plan.floorGraphs, ...(plan.jumpZone ? { jumpZone: plan.jumpZone } : {}) } : {}) } };
   if (objects === checkedObjects && analysis?.nav && !plan.jumpZone) Object.defineProperty(result, 'nav', { value: analysis.nav, enumerable: false });
   return result;
 }
@@ -642,14 +669,19 @@ function chooseBuild({ request, reading, layoutId, skeleton, aiPicked, roomType,
   // them, an assembled course has only jump stones), even when a layout is asked
   // (2026-12-04, docs chapter 61 stage 5) a fight inside a building (「病院の中で撃ち合う」) keeps the rooms and corridors
   if ((reading.mode === 'fps' && layoutId === 'indoor' && buildingInsideFps(request.text || '', 'fps', null) === 'indoor') || (reading.mode === 'free' && layoutId === 'mansion' && buildingInsideFps(request.text || '', 'free', null) === 'mansion')) return { kind: 'type', why: 'inside' };
+  if(reading.mode==='athletic' && layoutId==='rooms' && buildingInsideFps(request.text||'','athletic',null)==='rooms') return {kind:'type',why:'inside'};
+  if(reading.mode==='athletic'&&layoutId==='indoor_stairs')return {kind:'type',why:'inside'};
   // (2026-12-09, docs chapter 69) a cave, a tower climbed inside, a cliff path or a valley's two levels named by the
   // words (vertical.js) is its type
   if (reading.mode === 'free' && ['cave', 'mansion', 'valley'].includes(layoutId) && verticalView(request.text || '', 'free', null) === layoutId) return { kind: 'type', why: 'vertical' };
   if (reading.mode === 'athletic' && layoutId === 'tower' && skeleton?.shape === 'fall' && flowAsked(request,'athletic').includes('topdown') && /登|上っ|のぼ/.test(request.text || '')) return {kind:'type',why:'vertical'};
   if (playType && layoutId === playType) return { kind: 'type', why: 'play' };
   if (play?.length) return { kind: 'type', why: 'play' };
+  // A complete named course takes precedence over incidental U字 / 中庭
+  // fragments inside that name, on the local and saved-AI paths alike.
+  if(reading.mode==='athletic'&&L[layoutId]?.final&&(reading.layout===layoutId||aiPicked))return {kind:'type',why:aiPicked?'ai':'words'};
   // (jump steps are what an assembled course is made of: they do not need a type)
-  if (askedModules.some(m => m !== 'steps') || wantsEscape) return { kind: 'type', why: 'modules' };
+  if (reading.mode==='athletic'&&askedModules.some(m => m !== 'steps') || wantsEscape) return { kind: 'type', why: 'modules' };
   if (roomType && layoutId === roomType) return { kind: 'type', why: 'rooms' };
   // the type the request's own words name (a loose word alone does not; a type named by a place word is looked for)
   let named = null;
@@ -657,7 +689,7 @@ function chooseBuild({ request, reading, layoutId, skeleton, aiPicked, roomType,
   // by another word to stand for the asked layout
   const shapeWords = layoutAsked(skeleton) ? skeleton.words || [] : [];
   // (a type that already is the asked layout may be named by the same words: 「島から島」 names the sky islands)
-  const loose = (w, id) => LOOSE_WORDS.has(w) || (!(TYPE_SHAPES[id] || []).includes(skeleton?.shape) && shapeWords.some(x => x.includes(w) || w.includes(x)));
+  const loose = (w, id) => LOOSE_WORDS.has(w) || (!([L[id]?.shape,...(TYPE_SHAPES[id] || [])]).includes(skeleton?.shape) && shapeWords.some(x => x.includes(w) || w.includes(x)));
   const words = (reading.reading.layoutWords || []).filter(w => !loose(w, reading.layout));
   if (reading.layout && words.length) named = { layout: reading.layout, words };
   else {
@@ -923,14 +955,14 @@ function mergeBlueprint(reading, bp) {
   const out = { ...reading };
   if (bp.mode && MODE_LABELS[bp.mode] && !reading.reading.modeForced) out.mode = bp.mode;
   if (!reading.reading.modeForced && reading.mode === 'free' && /塔の(中|なか|内部)|タワーの(中|なか)/.test(reading.text) && !/アスレチック|コース|パルクール|ジャンプ|撃|銃|対戦/.test(reading.text)) out.mode = 'free';
-  if (bp.theme && THEMES[bp.theme] && !reading.reading.themeForced) out.themeId = bp.theme;
+  if (bp.theme && THEMES[bp.theme] && !reading.reading.themeForced && !(THEMES[reading.themeId]?.outdoor && reading.reading.themeWords.length && !THEMES[bp.theme].outdoor)) out.themeId = bp.theme;
   if (bp.mood && ['sunset', 'night', 'morning', 'day'].includes(bp.mood)) out.mood = bp.mood === 'day' ? null : bp.mood;
   // the AI's 'day' is its default: a stage-2 world keeps its own time of day unless the words name one
   if (!out.mood && THEMES[out.themeId]?.defaultMood && !reading.reading.moodWords?.length) out.mood = THEMES[out.themeId].defaultMood;
   if (typeof bp.water === 'boolean') out.features = { ...out.features, water: bp.water };
   // map type: the AI's pick when it fits the final mode (it reads paraphrases the word list misses)
   // (2026-11-24, docs chapter 49) the AI's inside of a house is the outside when the sentence does not say the inside
-  if (bp.layout && LAYOUTS[out.mode]?.[bp.layout]) out.layout = houseView(reading.text, out.mode, bp.layout);
+  if (bp.layout && LAYOUTS[out.mode]?.[bp.layout] && !(LAYOUTS[out.mode]?.[reading.layout]?.outdoor && reading.reading.layoutWords.length && !LAYOUTS[out.mode][bp.layout].outdoor)) out.layout = houseView(reading.text, out.mode, bp.layout);
   else if (out.mode !== reading.mode) out.layout = null;
   out.layout = verticalView(reading.text, out.mode, buildingInsideFps(reading.text, out.mode, out.layout));
   if (out.mode === 'athletic') {
@@ -942,7 +974,7 @@ function mergeBlueprint(reading, bp) {
       // AI answers used escape as a substitute for that return flow.
       out.escape = localEscape || (bp.escape && !returning);
     }
-  } else { out.modules = []; out.escape = false; }
+  } else { out.modules = [...new Set([...(reading.modules||[]),...(bp.modules||[])])].filter(id=>MODULES[id]); out.escape = false; }
   out.reading = { ...out.reading, ai: { layout: bp.layout || null, modules: bp.modules || [], escape: bp.escape ?? null } };
   return out;
 }

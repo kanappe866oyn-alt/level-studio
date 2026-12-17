@@ -3,7 +3,7 @@
 // Wraps the static walking world so the existing walker (advanceWalker) sees everything where it is now.
 import { WALKING } from '../core/spatialGeometry.js';
 import { dioramaDynamicColliders, dioramaActors } from './collision.js';
-import { animState, playClock } from './render/geometry.js';
+import { animState, playClock, touchedFloors } from './render/geometry.js';
 import { SLIP } from './mechanics.js';
 
 const rot = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
@@ -21,7 +21,7 @@ export function placeAt(d, t) {
   const s = animState(d.anim, t);
   const c = { ...d, pos: [...d.pos], active: true };
   const a = d.anim;
-  if (a.type === 'lift' || a.type === 'rise') c.pos[1] += s.dy;
+  if (a.type === 'lift' || a.type === 'rise' || a.type === 'collapse') { c.pos[1] += s.dy; if(a.type==='collapse')c.active=s.active; }
   else if (a.type === 'blink') c.active = s.visible && s.scale > 0.5;
   // (2026-12-09, docs chapter 68) a door stops the body until opened, a bridge holds it once out (flowPlay.js)
   else if (a.type === 'flow') c.active = !!s.active;
@@ -97,6 +97,10 @@ export function createDioramaDynamics(objects) {
     if (standing) {
       current.forEach((c, i) => {
         if (!c.active || !c.walk || Math.abs(top(c) - y) > 0.08 || !contains(c, x, z)) return;
+        if(c.anim.type==='collapse'){
+          const at=touchedFloors.get(c.anim.contactId);
+          if(at===undefined||t-at>=c.anim.recover)touchedFloors.set(c.anim.contactId,t);
+        }
         if (c.anim.type === 'spin' && c.anim.center) {
           const [nx, nz] = rot(x - c.anim.center[0], z - c.anim.center[2], c.anim.speed * dt);
           x = c.anim.center[0] + nx; z = c.anim.center[2] + nz;
@@ -137,8 +141,8 @@ export function createDioramaDynamics(objects) {
   }
 
   // rising lava / water restarts from the bottom when play starts and after each respawn
-  const restart = t => { playClock.start = t; lastT = null; slide = [0, 0]; last = null; };
-  const stop = () => { playClock.start = null; };
+  const restart = t => { playClock.start = t; touchedFloors.clear(); lastT = null; slide = [0, 0]; last = null; };
+  const stop = () => { playClock.start = null; touchedFloors.clear(); };
   const rising = dynamic.find(d => d.anim.type === 'rise');
   return { update, wrap, sample: (t, world) => wrap(world, dynamic.map(d => placeAt(d, t))), act, restart, stop, rising: rising ? rising.anim : null, current: () => current, hasMechanisms: dynamic.length > 0 || actors.length > 0 };
 }

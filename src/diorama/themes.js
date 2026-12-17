@@ -1,6 +1,7 @@
 // Visual themes for the diorama engine. A theme is only colours, materials and a choice of kit shapes;
 // the layout (routes, heights, districts) comes from the mode plan, so any theme works with any mode.
 import { addVarietyThemes } from './themeVariety.js';
+import { addOutdoorThemes } from './outdoorCatalog.js';
 
 export const THEMES = {
   canyon_dam: {
@@ -316,6 +317,7 @@ export const THEMES = {
 };
 
 addVarietyThemes(THEMES);
+addOutdoorThemes(THEMES);
 export const THEME_IDS = Object.keys(THEMES);
 // the worlds a request with no cue may land on (the twelve of 2026-11-12; the stage-2 worlds are askOnly)
 export const PICKABLE_THEME_IDS = THEME_IDS.filter(id => !THEMES[id].askOnly);

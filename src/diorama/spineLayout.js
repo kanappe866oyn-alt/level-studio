@@ -13,13 +13,19 @@
 import { createRng, hashString } from './rng.js';
 import { BUILDING_RULES } from './buildingRules.js';
 import { GRID_COLS, GRID_ROWS } from './floorGraph.js';
+import { HALL_KINDS } from './contents.js';
+
+const rulesFor = (building,contents) => {
+  const base=BUILDING_RULES[building],kind=contents?.hall;
+  return base&&HALL_KINDS[kind]?{...base,hall:{...base.hall,kind,name:HALL_KINDS[kind]}}:base;
+};
 
 const key = (c, r) => `${c},${r}`;
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // the rooms of one build (no places yet)
 export function spineRooms({ building, contents = null, rng }) {
-  const R = BUILDING_RULES[building];
+  const R = rulesFor(building,contents);
   const list = [];
   const push = (t, asked = false) => list.push({ name: t.name, kind: t.kind, w: t.w, next: t.next || null, dead: !!t.dead, asked, must: true });
   const askedRooms = (contents?.floorplan?.rooms?.length >= 2 ? contents.floorplan.rooms.slice(1).filter(x => x.kind !== 'corridor' && x.kind !== 'hall').map(x => ({ name: x.name, kind: x.kind, count: 1, dead: !!x.dead })) : [])
@@ -28,13 +34,14 @@ export function spineRooms({ building, contents = null, rng }) {
   for (const t of R.must) {
     // (a number asked wins; a room named without a number still comes as many as the kind has: 「病室と待合室」)
     const n = askedCount(t) > 1 ? askedCount(t) : rng.int(...(t.n || [1, 1]));
-    for (let i = 0; i < n; i++) push(t, askedCount(t) > 0);
+    const named=askedRooms.find(a=>a.name===t.name);
+    for (let i = 0; i < n; i++) push(named?{...t,kind:named.kind}:t, askedCount(t) > 0);
   }
   // asked rooms the kind does not know (「美術室」 asked in a school that drew no art room ...)
   for (const a of askedRooms) {
     if (R.must.some(t => t.name === a.name || (!a.name && t.kind === a.kind)) || a.name === R.entrance.name || a.name === R.hall.name) continue;
     const own = R.rooms.find(t => t.name === a.name);
-    for (let i = 0; i < Math.max(1, Math.min(6, a.count)); i++) push(own || { name: a.name || '部屋', kind: a.kind, w: 2, dead: a.dead }, true);
+    for (let i = 0; i < Math.max(1, Math.min(6, a.count)); i++) push(own ? {...own,kind:a.kind} : { name: a.name || '部屋', kind: a.kind, w: 2, dead: a.dead }, true);
   }
   for (const t of R.rooms) {
     if (list.some(x => x.name === t.name)) continue;
@@ -186,7 +193,7 @@ function tryShape(R, rooms, shape, rng, entrancePos, wide, stairsN = 0, fixed = 
 }
 
 export function layoutSpine({ building, contents = null, rng, vary = 0, first = null, floors = 1, basement = 0, roof = false }) {
-  const R = BUILDING_RULES[building];
+  const R = rulesFor(building,contents);
   const rooms = spineRooms({ building, contents, rng });
   // the knobs: the first build draws them; each press of 「別の配置で作る」 takes the first build's + the press number
   // (the corridor's shape goes round the kind's shapes, the entrance and the room width alternate)
@@ -378,7 +385,7 @@ function fillLeft(out, owner, cells, take) {
 // `entrance` the cells behind its front door, `outDoor` that door's edge. The rooms, the stairs, the floors above and the
 // doors as layoutSpine; the rooms that did not fit downstairs go first in the names upstairs.
 export function layoutSpineIn({ building, contents = null, rng, floors = 1, cells, arms, entrance, outDoor, mustFirst = false, basement = 0 }) {
-  const R = BUILDING_RULES[building];
+  const R = rulesFor(building,contents);
   // (2026-12-07, docs chapter 62) mustFirst: downstairs only the rooms every build of the kind has (a small station in a
   // town keeps its ticket office and waiting room by the gate); the others go upstairs
   const all = spineRooms({ building, contents, rng });

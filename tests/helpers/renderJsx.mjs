@@ -1,7 +1,7 @@
 // (2026-12-15, ch.80) Renders a component file to HTML in node --test: esbuild bundles the .jsx together with React and
 // react-dom/server (one React, so hooks work), CSS imports are dropped, and the bundle is loaded from a temp file.
 // Effects do not run in a server render, so a component is rendered in the state its props give it.
-import { build } from 'esbuild';
+import { build } from './buildReadable.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

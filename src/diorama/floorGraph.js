@@ -22,8 +22,13 @@ const SIZES = { small: [2, 2], medium: [3, 4], large: [5, 7], hall: [8, 12], hal
 // ---- the building kinds and their rooms (the local reading) ----
 // r(name, kind, size, attach, { n: [min, max] count, p: chance it comes, dead: a dead end })
 // (2026-12-04, docs chapter 61 stage 1) must: the room always comes and its link to `attach` must hold (buildingRules.js)
+import { INDOOR_BUILDINGS, indoorBuildingWord } from './indoorCatalog.js';
 const r = (name, kind, size, attach = 'hub', o = {}) => ({ name, kind, size, attach, n: o.n || [1, 1], p: o.p ?? 1, dead: !!o.dead, must: !!o.must });
 export const BUILDINGS = {
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b => [b.id, {
+    name:b.name, entrance:['玄関','room'], hubs:b.layout==='spine'?[['廊下','corridor'],['ホールと廊下','both']]:[[ROOM_KINDS[b.hall].name,'hall']],
+    hall:[ROOM_KINDS[b.hall].name,b.hall], rooms:b.rooms.map(id=>r(ROOM_KINDS[id].name,id,'medium','hub',{must:true})),
+  }])),
   house: {
     name: '屋敷', entrance: ['玄関ホール', 'room'], hubs: [['廊下', 'corridor'], ['大広間', 'hall'], ['広間と廊下', 'both']], hall: ['大広間', 'hall'],
     rooms: [r('食堂', 'dining', 'large', 'hub', { must: true }), r('台所', 'kitchen', 'medium', '食堂', { must: true }), r('居間', 'lounge', 'medium', 'hub', { p: 0.85 }),
@@ -126,6 +131,8 @@ export function buildingOf(text = '', contents = null, free = true) {
   // (2026-12-09, docs chapter 69) a basement named (「地下室のあるお屋敷」「学校の地下1階」) is a floor under the building,
   // not the facility kind of 「地下施設」: those words are left out when the kind is read
   const t = String(text || '').replace(BASEMENT_WORDS, '');
+  const indoor = indoorBuildingWord(t);
+  if (indoor) return indoor;
   const w = BUILDING_WORDS.find(([, re]) => re.test(t));
   if (w) return w[0];
   if (contents?.building && BUILDINGS[contents.building]) return contents.building;
@@ -181,7 +188,9 @@ export function roomGraph({ contents = null, text = '', free = true, rng, half =
   const hallName = contents?.hall && HALL_KINDS[contents.hall] ? HALL_KINDS[contents.hall] : B.hall[0];
   const root = add(fps ? { name: '西の出撃室', kind: 'room', role: 'spawn', size: 3, dead: false } : { name: B.entrance[0], kind: B.entrance[1], role: 'entrance', size: slimAsked && building === 'tower' && !fps ? 2 : sizeOf(rng, 'entrance'), dead: false });
   // the hub: a corridor, the big room, or both (the big room first, a corridor beyond it); an FPS always has the hall
-  const hubKind = fps ? rng.pick(['hall', 'both', 'both']) : rng.pick(B.hubs)[1];
+  const drawnHub = fps ? rng.pick(['hall', 'both', 'both']) : rng.pick(B.hubs)[1];
+  // A named central room must exist even when this seed drew a corridor hub.
+  const hubKind = contents?.hall && HALL_KINDS[contents.hall] && !['hall','both'].includes(drawnHub) ? 'both' : drawnHub;
   const hubs = [];
   let hall = -1;
   // (2026-12-10, docs chapter 71) a slim tower (TOWER_SIDE, the user chose both shapes: slim or wide by the seed) has

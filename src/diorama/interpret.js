@@ -3,9 +3,13 @@
 import { verticalView } from './vertical.js';
 import { THEMES, MODE_DEFAULT_THEME, MOODS, PICKABLE_THEME_IDS } from './themes.js';
 import { extractContentsLocal } from './contents.js';
+import { INDOOR_BUILDINGS, indoorBuildingWord, indoorBuildingRequest } from './indoorCatalog.js';
 import { hashString } from './rng.js';
 import { LAYOUTS } from './layouts.js';
 import { MODULES } from './plans/course.js';
+import { outdoorShapeRemainder } from './outdoorShapes.js';
+import { askedFloors } from './floors.js';
+import { readVerticalWords } from './vertical.js';
 
 export const MODE_WORDS = {
   fps: ['攻める側', '守る側', 'FPS', 'fps', 'TPS', '対戦', '2対2', '3対3', '4対4', '5対5', '6対6', '5v5', '3v3', 'シューター', 'シューティング', '撃ち合い', '撃ち合う', '撃ち合って', '撃ち合える', '銃', '拠点', '陣地', 'チーム戦', '3ルート', '三ルート', '射線', 'バトル', 'PvP', 'pvp', '制圧', 'arena', 'アリーナ', 'shooter', 'deathmatch', 'capture', 'competitive', '爆破', 'サイト', '攻防', '攻め', '守り', '陣取り', '占領', 'VALORANT', 'ヴァロ', 'CS', 'ドミネーション', '爆弾', '狙撃', 'スナイパー', '戦える', '戦う', '戦い', '市街戦', 'team', 'teams', 'lanes', 'bomb', 'defusal', 'sniper', 'king of the hill', 'fight', 'shootout', 'gunfight', 'firefight'],
@@ -80,7 +84,7 @@ export function interpretRequest(text = '', { mode: forcedMode, themeId: forcedT
   // no cue at all (vague or unrelated text): the text itself picks mode and world, so different vague
   // requests do not all land on the same stage; a mode asked for without a world keeps its reference world
   // a request that names rooms (「病室と待合室」) is about the inside of a building: no random world or mode for it
-  if (!noCue && !themeId && !insideTower && !escaping && !Object.values(scores).some(Boolean) && !(forcedMode && forcedMode !== 'auto') && !extractContentsLocal(t)?.rooms?.length && !houseWords(t)) {
+  if (!noCue && !themeId && !insideTower && !escaping && !Object.values(scores).some(Boolean) && !(forcedMode && forcedMode !== 'auto') && !extractContentsLocal(t)?.rooms?.length && !indoorBuildingWord(t) && !houseWords(t)) {
     const h = hashString(`cue|${t}`);
     const pickedMode = ['free', 'fps', 'athletic'][h % 3];
     // (2026-11-24, docs chapter 49) with no cue the world is a bright one (「楽しいステージ」 drew the volcano forge: a dark
@@ -98,7 +102,7 @@ export function interpretRequest(text = '', { mode: forcedMode, themeId: forcedT
   let layout = null, bestLayout = 0;
   for (const [id, def] of Object.entries(LAYOUTS[mode] || {})) {
     const hits = found(t, def.words);
-    const score = hits.reduce((s, w) => s + w.length, 0) + hits.length * 3;
+    const score = hits.reduce((s, w) => s + w.length, 0) + hits.length * 3 + (def.outdoor&&hits.length?80:0);
     if (score > bestLayout) { bestLayout = score; layout = id; }
   }
   // Climbing around a tower and then returning is an ascent course with a
@@ -107,7 +111,11 @@ export function interpretRequest(text = '', { mode: forcedMode, themeId: forcedT
   // (2026-12-09, docs chapter 69) a cave, a tower climbed inside, a cliff path (vertical.js)
   layout = verticalView(t, mode, buildingInsideFps(t, mode, schoolView(t, mode, houseView(t, mode, layout))));
   const escape = mode === 'athletic' && /(迫る|迫って|せり上が|上昇して|逃げ|追われ|追いかけ|脱出|マグマが上|水が上|上がってくる|上がって来る|洪水|満ちて|rising|escape|flood)/i.test(t);
-  const modules = mode === 'athletic' ? Object.entries(MODULES).filter(([, m]) => found(t, m.words).length).map(([id]) => id) : [];
+  // A named land plan's 輪 or 風車 is its outline, not a request for rings
+  // or a wind obstacle. Read any explicit obstacle words outside that name.
+  const moduleText=outdoorShapeRemainder(t).replace(/ボウリング|カーリング|サイクリング/g,'');
+  const sceneryAliases=new Set(['見張り','兵士','警備','雪だるま','凍った湖','凍った床','シャンデリア','タイミング','コイン','リング']);
+  const modules = Object.entries(MODULES).filter(([, m]) => found(moduleText, mode==='athletic'?m.words:m.words.filter(w=>(w.length>=3||m.final)&&!sceneryAliases.has(w))).length).map(([id]) => id);
   const features = {
     water: !/(水なし|水のない|no water|without water)/i.test(t),
   };
@@ -200,11 +208,20 @@ export function schoolView(text = '', mode = 'free', layout = null) {
 // (2026-12-04, docs chapter 61 stage 5) a fight inside a building: 「学校の中で撃ち合う」「病院の中で」「お城の中で」「駅の中で」
 // 「館内で」「校舎内で」 are the rooms and corridors (indoor), not the outside three lanes the match words drew. A type
 // named by its own words (爆破・陣取り …) is kept, as for a house.
-export const BUILDING_WORD_RE = /(お屋敷|屋敷|洋館|小学校|中学校|高校|学校|校舎|学園|病院|診療所|医院|お城|城|宮殿|王宮|旅館|宿屋|ホテル|オフィスビル|オフィス|会社|水族館|美術館|博物館|図書館|宇宙ステーション|駅|研究所|工場|基地|施設|ビル|大聖堂|聖堂|教会|礼拝堂|神社|お寺|寺院|本堂|商店|パン屋|カフェ|喫茶店|レストラン|倉庫|灯台|見張りの塔|見張り塔|タワー|建物)/; // (2026-12-07, docs chapter 62, B: from 大聖堂 on)
+export const BUILDING_WORD_RE = new RegExp('('+Object.values(INDOOR_BUILDINGS).flatMap(b=>b.words).sort((a,b)=>b.length-a.length).join('|')+'|お屋敷|屋敷|洋館|小学校|中学校|高校|学校|校舎|学園|病院|診療所|医院|お城|城|宮殿|王宮|旅館|宿屋|ホテル|オフィスビル|オフィス|会社|水族館|美術館|博物館|図書館|宇宙ステーション|駅|研究所|工場|基地|施設|ビル|大聖堂|聖堂|教会|礼拝堂|神社|お寺|寺院|本堂|商店|パン屋|カフェ|喫茶店|レストラン|倉庫|灯台|見張りの塔|見張り塔|タワー|建物)');
 const NEW_INSIDE_RE = /(大聖堂|聖堂|教会|礼拝堂|神社|お寺|寺院|本堂|商店|パン屋|カフェ|喫茶店|レストラン|倉庫|灯台|見張りの塔|見張り塔|タワー|宇宙ステーション)の?(中(?!庭)|なか|内部|内側)/;
 const INSIDE_OF_RE = new RegExp(BUILDING_WORD_RE.source + 'の?(中(?!庭)|なか|内部|内側|地下)|館内|校舎内|校内|院内|城内|構内|社内|屋内|室内');
 // (the free walk too: 「オフィスビルの中を見て回る」 is the inside of the building, not an assembled town)
 export function buildingInsideFps(text = '', mode = 'free', layout = null) {
+  const indoor=indoorBuildingRequest(text);
+  // A ride in a park, or cabins mentioned as part of a deck course, does not
+  // replace the surrounding stage with a walk through one building.
+  if(!indoor&&indoorBuildingWord(text)&&['mansion','indoor','rooms'].includes(layout))return null;
+  if(indoor && (/の?(中(?!庭)|なか|内部)|船内|館内/.test(text) || mode==='fps' || mode==='athletic'&&indoor==='production_plant' || !layout || layout==='assembled')) {
+    if(mode==='athletic') return askedFloors(text)>1||readVerticalWords(text).some(k=>['basement','basement2','roof'].includes(k))?'indoor_stairs':'rooms';
+    if(mode==='fps') return 'indoor';
+    if(mode==='free') return 'mansion';
+  }
   if (!INSIDE_OF_RE.test(String(text || ''))) return layout;
   // (2026-12-07, docs chapter 62) the inside of one of the buildings added in chapter 62 (「灯台の中」「教会の中」) is the
   // building even when its word also names an outdoor type (灯台 -> the harbour)
@@ -218,6 +235,8 @@ export function buildingInsideFps(text = '', mode = 'free', layout = null) {
 // world's name (密林の古代遺跡・城塞と城下の丘). `inside` adds 「の中」 when the words end with the building.
 export function buildingTitle(text = '', inside = false) {
   const t = String(text || '').trim().replace(/^(まず|最初に|はじめに|初めに)[、\s]*/, '');
+  const indoor=indoorBuildingWord(t);
+  if(indoor) return INDOOR_BUILDINGS[indoor].name+(inside?'の中':'');
   const m = BUILDING_WORD_RE.exec(t.replace(/武家屋敷|忍者屋敷|からくり屋敷|お化け屋敷|おばけ屋敷|屋敷町|城下町|城下/g, s => '＿'.repeat(s.length)));
   if (!m) return null;
   const endWord = m.index + m[0].length;

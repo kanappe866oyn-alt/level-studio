@@ -16,6 +16,10 @@ import { spineKind, BUILDING_RULES, BUILDING_LOOKS } from '../buildingRules.js';
 import { FLOOR_H, SLAB, floorsOf, floorName, askedFloors } from '../floors.js';
 import { layoutSpine, addUpperFloors } from '../spineLayout.js';
 import { readVerticalWords, basementOf } from '../vertical.js';
+import { drawIndoorFinish, drawBuildingProfile } from '../indoorArchitecture.js';
+import { INDOOR_ROOMS } from '../indoorCatalog.js';
+import { stageToObjects } from '../stage.js';
+import { buildNavigation } from '../validate.js';
 
 const IG = 4;
 const WH = 3.2, WT = 0.4, DOOR = 1.8;
@@ -29,6 +33,7 @@ const key = (c, r) => `${c},${r}`;
 // origin: [x, z] of cell 0,0, start: where one walks in from (the gate) }. Only the building is drawn (no ground, no
 // things round it); the roof is the grounds' own, so every floor's walls go up to the slab above and every light hangs.
 export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free = false, vary = 0, play = [], text = '', first = null, inside = null, vertical = null } = {}) {
+  if(!free&&!inside&&(askedFloors(text)>1||readVerticalWords(text).some(k=>['basement','basement2','roof'].includes(k))))return planFpsFloors(stage,{rng:layoutRng,contents,vary,play,text,first,vertical});
   const { rng } = stage;
   const OX = inside ? inside.origin[0] : -GRID_COLS * IG / 2, OZ = inside ? inside.origin[1] : -GRID_ROWS * IG / 2;
   const icx = c => OX + c * IG, icz = r => OZ + r * IG;
@@ -221,6 +226,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
           const from = axis === 'z' ? icz(part[0].t) : icx(part[0].t), to = axis === 'z' ? icz(part[part.length - 1].t + 1) : icx(part[part.length - 1].t + 1);
           const doors = part.filter(e => e.door).map(e => (axis === 'z' ? icz(e.t) : icx(e.t)) + IG / 2);
           wallLine(k, { axis, at: at0, from, to, h: H, t: WT, doors, door: DOOR, color: wallCol, y, o: wallO });
+          if(pal?.motif) drawIndoorFinish(k,contents.interior,axis,at0,from,to,y);
           for (const d of doors) k.box(axis === 'z' ? [at0, y + WH - 0.35, d] : [d, y + WH - 0.35, at0], axis === 'z' ? [WT + 0.1, 0.5, DOOR + 0.3] : [DOOR + 0.3, 0.5, WT + 0.1], shade(wallCol, 0.8));
           // (under a floor above: the wall over the door, up to the slab)
           if (H > WH) for (const d of doors) k.box(axis === 'z' ? [at0, y + (WH - 0.1 + H) / 2, d] : [d, y + (WH - 0.1 + H) / 2, at0], axis === 'z' ? [WT, H - WH + 0.1, DOOR + 0.02] : [DOOR + 0.02, H - WH + 0.1, WT], wallCol);
@@ -236,6 +242,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
       if (!(fps && m.role === 'spawn') && !noWin) for (const [c, r] of m.cells) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         if (solid(own(c + dc, r + dr))) continue;
         const mx = icx(c) + IG / 2 + dc * IG / 2, mz = icz(r) + IG / 2 + dr * IG / 2;
+        if(look?.profile) drawBuildingProfile(k,look.profile,mx,mz,dc,dr,y,H,roofDeck);
         const along = dc ? 'z' : 'x';
         // (chapter 72) a tower: every other stretch has a narrow window (0.7 x 1.5 m, deep set), the rest is plain stone
         if (towerLook) {
@@ -496,6 +503,15 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
     if (w >= 12 && d >= 12) for (const [x, z] of [[hxc - 4.5, hz0 + 3.5], [hxc + 4.5, hz0 + 3.5], [hxc - 4.5, hz1 - 3.5], [hxc + 4.5, hz1 - 3.5]]) if (okHall(x, z)) k.solid([x, WH / 2, z], [1.0, WH, 1.0], shade(wallCol, 0.9));
     for (const [x, z, ry] of [[hxc - 3, hzc, Math.PI / 2], [hxc + 3, hzc, Math.PI / 2], [hxc, hz0 + 2.4, 0], [hxc, hz1 - 2.4, 0]]) if (okHall(x, z)) k.at(x, 0, z, ry, kk => lowWall(kk, theme, 2.4));
     for (const [x, z] of [[hxc - 6, hzc - 4], [hxc + 6, hzc + 4]]) if (okHall(x, z)) k.at(x, 0, z, 0, kk => crate(kk, theme, rng, 1.1));
+    if(INDOOR_ROOMS[ownKind]) {
+      // Keep the fight's centre, cover and all doorway approaches clear. The
+      // hall still has its own equipment (screen, stage, radar, bowling pins…).
+      const keepOut=[[hxc,hzc,3],...[[hxc-3,hzc],[hxc+3,hzc],[hxc,hz0+2.4],[hxc,hz1-2.4],[hxc-6,hzc-4],[hxc+6,hzc+4]].map(([x,z])=>[x,z,2.3])];
+      if(w>=12&&d>=12) for(const [x,z] of [[hxc-4.5,hz0+3.5],[hxc+4.5,hz0+3.5],[hxc-4.5,hz1-3.5],[hxc+4.5,hz1-3.5]])keepOut.push([x,z,1.6]);
+      const fr=createRng(hashString(`fps-hall|${gr.int(0,1e9)}|${ownKind}`));
+      const res=furnishRoom({room:hall,doors:hallDoors,cellBox,rng:fr,kind:ownKind,full:false,keepOut,mark:ROOM_KINDS[ownKind].mark});
+      for(const o of res.items)k.at(o.x,0,o.z,o.ry,kk=>furnishItem(kk,o,theme,rng));
+    }
     const n = Math.max(1, Math.round(hall.cells.length / 4));
     const cells = [...hall.cells].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
     for (let i = 0; i < n; i++) { const [c, r] = n === 1 ? hc : cells[Math.floor((i + 0.5) * cells.length / n)]; light(k, icx(c) + 2, 0, icz(r) + 2, 1.4, under0); }
@@ -885,4 +901,33 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
       };
     },
   };
+}
+
+// Reuse the proven multi-storey room/stair builder, then choose two clear
+// indoor spawn points by their actual walking distance to the central room.
+// This avoids mirrored stair rooms growing an extra cell and losing floors.
+function planFpsFloors(stage,options){
+ const p=planIndoorGraph(stage,{...options,free:true}),centre=p.anchors.goal;
+ const nav=buildNavigation(stageToObjects(stage,{stageId:'fps-floor-selection'})),at=q=>nav.nearest(q[0],q[2],q[1]),from=at(centre),search=nav.search(from);
+ const inside=n=>p.floorGraph.rooms.some(r=>(r.floor||0)===0&&r.rects.some(([x0,z0,x1,z1])=>n.x>x0+.5&&n.x<x1-.5&&n.z>z0+.5&&n.z<z1-.5));
+ const candidates=nav.nodes.flatMap((n,i)=>{
+  if(Math.abs(n.h)>.05||n.ix%4||n.iz%4||!search.reached(i)||!inside(n))return [];
+  const path=nav.pathTo(search.prev,i);let d=0;for(let k=1;k<path.length;k++)d+=Math.hypot(path[k].x-path[k-1].x,path[k].z-path[k-1].z);
+  return d>=6?[{p:[n.x,n.h,n.z],d}]:[];
+ });
+ let best=null;
+ for(let i=0;i<candidates.length;i++)for(let j=0;j<i;j++){
+  const a=candidates[i],b=candidates[j],separation=Math.hypot(a.p[0]-b.p[0],a.p[2]-b.p[2]);if(separation<10)continue;
+  const ratio=Math.min(a.d,b.d)/Math.max(a.d,b.d),score=ratio*100+Math.min(separation,30)/30;
+  if(!best||score>best.score)best={a,b,score};
+ }
+ const pair=best?[best.a.p,best.b.p]:[p.anchors.spawn,p.districts.find(d=>Math.hypot(d.p[0]-p.anchors.spawn[0],d.p[2]-p.anchors.spawn[2])>10)?.p||centre];
+ const [a,b]=pair.sort((a,b)=>a[0]-b[0]);
+ for(const piece of stage.pieces)for(const m of piece.markers)if(m.role==='spawn')m.role='checkpoint';
+ spawnPiece(stage,'西チームの出撃地点',a,stage.theme.teamA,true);spawnPiece(stage,'東チームの出撃地点',b,stage.theme.teamB,false);
+ const original=p.customChecks;
+ return {...p,anchors:{...p.anchors,spawn:a,defender:b},districts:[...p.districts,{id:'spawn_a',name:'西の出撃地点',p:a},{id:'spawn_b',name:'東の出撃地点',p:b}],tactical:{type:'indoor',typeName:'各階を巡る屋内戦',teams:TEAMS,floors:p.floors},story:`各階を巡る屋内戦。${p.story} 二つの出撃地点から中央の部屋を取り合います。`,customChecks:ctx=>{
+  const extra=original(ctx),da=ctx.path(ctx.at(a),ctx.at(centre)),db=ctx.path(ctx.at(b),ctx.at(centre)),balance=da&&db?Math.min(da,db)/Math.max(da,db):0;
+  return {checks:[...extra.checks,{id:'balance',ok:balance>=.85,label:'両チームから中央の部屋までの距離がつり合う',detail:`西${Math.round(da)}m・東${Math.round(db)}m`}],metrics:{...extra.metrics,balance}};
+ }};
 }

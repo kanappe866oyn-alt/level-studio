@@ -62,7 +62,8 @@ export async function walkFlow(result) {
   let at = result.report.playStart;
   const goalP = flow.target || plan.anchors.goal;
   // required steps first (keys and switches before doors), then the ways back
-  const ordered = [...flow.steps.filter(s => s.kind === 'key' || s.kind === 'gate'), ...flow.steps.filter(s => s.kind !== 'key' && s.kind !== 'gate')];
+  const main=s=>['key','gate','sequence','timed','pressure'].includes(s.kind);
+  const ordered = [...flow.steps.filter(main), ...flow.steps.filter(s=>!main(s))];
   for (const s of ordered) {
     const opener = piece(`${s.id}:${s.opener.role}`);
     const target = s.door ? piece(`${s.id}:door`) : piece(`${s.id}:bridge`);
@@ -72,9 +73,11 @@ export async function walkFlow(result) {
       const r = walkLeg(stateObjects(), at, behind, `${s.id} 閉じた扉の向こう`);
       holds.push({ step: s.id, held: !r.ok || !!r.jump, ...r });
     }
-    legs.push(walkLeg(stateObjects(), at, opener.p, `${s.id} ${s.opener.role === 'key' ? '鍵' : 'スイッチ'}（${s.opener.place}）`));
-    at = opener.p;
-    open.add(opener.id); open.add(target.id);
+    for(const op of s.controls?.map(c=>piece(c.id))||[opener]){
+      legs.push(walkLeg(stateObjects(), at, op.p, `${s.id} ${op.name||op.role}（${s.opener.place}）`));
+      at=op.p;open.add(op.id);
+    }
+    open.add(target.id);
     if (s.door && !s.oneWay && plan.mode !== 'fps') {
       legs.push(walkLeg(stateObjects(), at, s.target?.p || goalP, `${s.id} 開いた扉を通って${s.target ? '宝箱' : 'ゴール'}へ`));
       at = s.target?.p || goalP;

@@ -9,6 +9,8 @@
 // Pure data: plans/indoorGraph.js draws the items (furnishItem) in a room piece.
 import { furnish } from './plans/fpsMore.js';
 import { shade } from './kit.js';
+import { INDOOR_ROOMS } from './indoorCatalog.js';
+import { drawFixture, fixtureFoot, FIXTURE_RECIPES } from './indoorFixtures.js';
 
 const G = 0.25;          // the free-floor grid (m)
 // kept free round furniture so a person passes: the walk check stands on a 0.5 m grid with a 0.35 m body (validate.js), so
@@ -18,6 +20,7 @@ const WALL = 0.2;        // half a wall's thickness: the room's floor starts thi
 
 // footprints [w along the item's own x, d along its z, z offset of the footprint's middle]; `d` is the depth asked
 export const FOOT = {
+  ...Object.fromEntries([...Object.keys(INDOOR_ROOMS).map(id=>`indoor:${id}`),...Object.keys(FIXTURE_RECIPES)].map(id=>[id,()=>fixtureFoot(id)])),
   desk: d => [1.6, d], table: d => [1.8, d], table24: () => [2.4, 0.9], table32: () => [3.2, 1.2], lowtable: () => [1.2, 0.6],
   chair: () => [0.45, 0.45], stool: () => [0.45, 0.45], studentdesk: () => [0.7, 0.5], nightstand: () => [0.45, 0.4],
   shelf: d => [1.8, d * 0.7], bookshelf: d => [1.8, d * 0.7], wardrobe: d => [1.4, d * 0.8], drawers: d => [1.6, d * 0.75],
@@ -42,6 +45,7 @@ function chairsRound(len, dep, ends) {
 // ---- the groups. Each returns items in the group's own frame: a centre group round (0, 0); a wall group with the
 // wall along z = 0 behind it and the room towards +z. `W` x `D` is the room's free floor (for rows that fill it).
 const CENTRE = {
+  ...Object.fromEntries(Object.entries(INDOOR_ROOMS).map(([id])=>[id,[()=>[it(`indoor:${id}`,0,0)]]])),
   dining: [
     rng => { const big = rng.chance(0.5); const [l, d] = big ? [3.2, 1.2] : [2.4, 0.9]; return [it(big ? 'table32' : 'table24', 0, 0), ...chairsRound(l, d, rng.chance(0.6)), it('rug', 0, 0, 0, 0, { w: l + 1.8, dd: d + 1.8 })]; },
     () => [it('table', -1.3, 0, 0, 0.9), it('table', 1.3, 0, 0, 0.9), ...chairsRound(1.8, 0.9, false).map(c => ({ ...c, x: c.x - 1.3 })), ...chairsRound(1.8, 0.9, false).map(c => ({ ...c, x: c.x + 1.3 }))],
@@ -141,6 +145,7 @@ const WALLG = {
 };
 // single pieces that belong on a wall, per kind (drawn in turn)
 const WALLP = {
+  ...Object.fromEntries(Object.entries(INDOOR_ROOMS).map(([id,r])=>[id,[r.mark,r.support]])),
   room: ['shelf', 'drawers', 'locker'], office: ['cabinet', 'shelf', 'locker'], meeting_room: ['shelf'], classroom: ['locker', 'shelf'],
   ward: ['locker', 'cabinet'], bedroom: ['wardrobe', 'drawers'], kitchen: ['shelf', 'counter'], study: ['bookshelf', 'bookshelf', 'drawers'],
   library: ['bookshelf', 'bookshelf', 'bookshelf'], lab: ['shelf', 'locker'], storeroom: ['shelf', 'crate', 'pallet'], machine_room: ['pipes', 'locker', 'pipes'],
@@ -329,6 +334,7 @@ export function furnishRoom({ room, doors, cellBox, rng, kind, full = true, star
 
 // draw one item (in a kit frame turned to the item): the type's own pieces (plans/fpsMore.js furnish) and the new ones
 export function furnishItem(kk, o, theme, rng) {
+  if(drawFixture(kk,o.k,theme)) return;
   const wood = theme.wood;
   switch (o.k) {
     // (2026-12-07, docs chapter 62) a pew, an altar with its cloth and candles, a glass shop case

@@ -8,6 +8,7 @@ import { envOf } from './fps.js';
 import { createTown, scatterProps } from './townFill.js';
 import { EXTRA_MODULES } from './courseVariety.js';
 import { EXTRA_COURSE_SHAPES } from './courseShapesVariety.js';
+import { FINAL_MODULES } from './courseFinal.js';
 
 export const COURSE_SIZE = { width: 76, depth: 60 };
 
@@ -47,6 +48,7 @@ function enemy(k, theme, color) {
 
 // ---- the module library ----------------------------------------------------------------------------------
 export const MODULES = {
+  ...FINAL_MODULES,
   ...EXTRA_MODULES,
   steps: { name: '踏み石', words: ['踏み石', '飛び石', 'ジャンプ'], len: 12, rise: 0.9, level: 1, build(k, ctx) {
     pad(k, ctx);
@@ -426,7 +428,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
       rest -= MODULES[id].len;
     }
     const filler = chosen.length ? Math.max(0, rest) / (chosen.length + 1) : rest;
-    const bridge = (from, to) => {
+    const bridgeFlat = (from, to) => {
       if (to - from < 0.2) return;
       const inset=Math.min(.6,(to-from)/3);
       if(to-from>=1.5)connectorLines.push({id:'walkway',connect:true,p0:[seg.ax+seg.dx*(from+inset),seg.az+seg.dz*(from+inset)],p1:[seg.ax+seg.dx*(to-inset),seg.az+seg.dz*(to-inset)],h0:h,h1:h});
@@ -441,14 +443,26 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
     };
     // courses that go down: step off a ledge onto the next part (never more than 3 m)
     let dropNo = 0;
-    const dropHere = () => {
+    const dropHere = (at = x) => {
       if (!shape.drop || !placed.length) return;
-      const d = shape.drop(h, totalLen ? (walked + x) / totalLen : 0);
+      const d = shape.drop(h, totalLen ? (walked + at) / totalLen : 0);
       if (d <= 0.05) return;
-      const from = [seg.ax + seg.dx * x, seg.az + seg.dz * x];
+      const from = [seg.ax + seg.dx * at, seg.az + seg.dz * at];
       h = Math.round((h - d) * 10) / 10;
       // a glowing arrow on the lower floor shows the way down
       stage.piece(`下りの段差${si + 1}_${++dropNo}`, 'dressing', k => k.at(from[0], h, from[1], ry, kk => { kk.box([0.9, 0.04, 0], [1.2, 0.05, 0.3], theme.glow, { m: 'glow' }); kk.box([1.4, 0.04, 0], [0.5, 0.05, 1.0], theme.glow, { m: 'glow', ry: Math.PI / 4 }); }), { label: '下りの段差' });
+    };
+    // Modules may run out well before the descending route ends. Keep long
+    // connecting floors on its height profile too, with at least 6 m of
+    // landing between drops and the same 3 m drop limit as the sections.
+    const bridge = (from, to) => {
+      if (shapeId !== 'descent') return bridgeFlat(from, to);
+      const count = Math.max(1, Math.floor((to - from) / 6));
+      for (let i = 0; i < count; i++) {
+        const a = from + (to - from) * i / count;
+        if (i) dropHere(a);
+        bridgeFlat(a, from + (to - from) * (i + 1) / count);
+      }
     };
     for (const id of chosen) {
       dropHere();
@@ -596,7 +610,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   // A wider course needs a taller real beacon: the old fixed 14 m light
   // disappeared behind the central scenery on the new long paths. Keep the
   // stacked tower's calibrated sight angle, where a higher light hits a lap.
-  const beaconHeight = shape.tower ? (shapeId === 'stack_run' ? 22 : 14.2)
+  const beaconHeight = shape.tower ? (shapeId === 'stack_run' ? 22 : 14.2) + (wanted.some(id=>MODULES[id]?.final)?12:0)
     : 14.2 * Math.max(1,Math.sqrt(W*D/(COURSE_SIZE.width*COURSE_SIZE.depth)));
   stage.piece('ゴールの台', 'landmark', k => {
     k.floor([gx, h - 0.4, gz], [8, 0.8, 8], theme.plaza);

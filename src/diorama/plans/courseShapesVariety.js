@@ -1,5 +1,7 @@
 // Additional paths made with the existing course builder.
+import { FINAL_COURSE_SHAPES } from './courseFinalShapes.js';
 export const EXTRA_COURSE_SHAPES = {
+  ...FINAL_COURSE_SHAPES,
   inward_run:{name:'外周から内庭へ巻くコース',words:['内庭へ','外周から内側','内巻き','温室庭園'],size:[116,92],points:[[-46,34],[44,34],[44,-34],[-44,-34],[-44,10],[18,10],[18,-10],[-12,-10]]},
   courtyard_run:{name:'大小の中庭を巡るコース',words:['連なる中庭','中庭を連ね','修道院','お菓子の家'],size:[116,92],points:[[-46,34],[-46,-30],[-14,-30],[-14,10],[14,10],[14,-30],[44,-30],[44,34],[12,34]]},
   pinwheel_run:{name:'風車状に回るコース',words:['風車状','風車形','キノコの森','竹林'],size:[116,92],points:[[-46,30],[-18,30],[-18,6],[-44,6],[-44,-30],[18,-30],[18,-6],[44,-6],[44,30],[14,30]]},

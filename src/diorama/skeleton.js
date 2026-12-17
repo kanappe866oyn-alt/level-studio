@@ -21,7 +21,7 @@ const SIZES = ['small', 'medium', 'large'], HEIGHTS = ['low', 'level', 'high'], 
 export const SKELETON_SCHEMA = {
   type: 'object',
   properties: {
-    shape: { type: 'string', enum: SHAPES },
+    shape: { type: 'string' },
     count: { type: 'integer' },
     areas: { type: 'array', items: { type: 'object', properties: { role: { type: 'string' }, size: { type: 'string', enum: SIZES }, height: { type: 'string', enum: HEIGHTS }, at: { type: 'string', enum: PLACES } }, required: ['role'] } },
   },
@@ -29,13 +29,14 @@ export const SKELETON_SCHEMA = {
 };
 
 export function skeletonPrompt() {
-  return Object.entries(VARIETY_SHAPES).map(([id,d])=>id+'='+d.name).join(' / ')+'. '+ 'skeleton: 依頼が間取り・位置関係を言うときだけ shape を選ぶ（L字=L、U字・コの字・折り返して戻る=U、中庭を囲む=enclose、池や広場のまわりをぐるっと一周・外周を回る=ring、十字・四方へ道=cross、いくつかの島を行き来=islands、川などで二つに分かれた=split、谷底から崖の上へ・段々に高く・丘の上と下=rise、高い所から下へ降りる・下っていく=fall、細長い・長い一本道=line、真ん中の〜を目指す・取り合う=center）。言わなければ auto。'
+  return Object.entries(VARIETY_SHAPES).filter(([,d])=>!d.outdoor).map(([id,d])=>id+'='+d.name).join(' / ')+'. '+ 'skeleton: 依頼が間取り・位置関係を言うときだけ shape を選ぶ（L字=L、U字・コの字・折り返して戻る=U、中庭を囲む=enclose、池や広場のまわりをぐるっと一周・外周を回る=ring、十字・四方へ道=cross、いくつかの島を行き来=islands、川などで二つに分かれた=split、谷底から崖の上へ・段々に高く・丘の上と下=rise、高い所から下へ降りる・下っていく=fall、細長い・長い一本道=line、真ん中の〜を目指す・取り合う=center）。言わなければ auto。'
     + 'count は依頼が言う数（島の数・高さの段の数・エリアの数、なければ 0）。areas は依頼に出てくる場所を順に最大6つ（role は「市場」「森」「港」「広場」「高台」「基地」などの短い日本語、size は small/medium/large、height は low/level/high、at は位置 left/right/front/back/center/top/bottom、決まらなければ any）。場所を言わなければ空配列。座標は書かない。';
 }
 
 export function readSkeleton(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const out = { shape: SHAPES.includes(raw.shape) ? raw.shape : 'auto' };
+  const named=typeof raw.shape==='string'?Object.entries(VARIETY_SHAPES).find(([,d])=>d.words.some(w=>raw.shape.includes(w))):null;
+  const out = { shape: SHAPES.includes(raw.shape) ? raw.shape : named?.[0]||'auto' };
   if (Number.isInteger(raw.count) && raw.count > 0 && raw.count <= 8) out.count = raw.count;
   out.areas = (Array.isArray(raw.areas) ? raw.areas : []).filter(a => a && typeof a.role === 'string' && a.role.trim()).slice(0, 6).map(a => ({
     role: a.role.trim().slice(0, 12), size: SIZES.includes(a.size) ? a.size : 'medium', height: HEIGHTS.includes(a.height) ? a.height : 'level', at: PLACES.includes(a.at) ? a.at : 'any',

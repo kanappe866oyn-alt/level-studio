@@ -343,7 +343,10 @@ export function planOldTown(stage, { rng: layoutRng } = {}) {
   }
   let lmTop = 20;
   const pedestal = theme.landmark === 'dome' ? 4 : 2;
-  stage.piece('大広場の主役', 'landmark', k => k.at(main.x, 0, main.z, 0, kk => { kk.solid([0, pedestal/2, 0], [10, pedestal, 10], shade(theme.trim, 0.9)); kk.box([0, pedestal+.05, 0], [10.4, 0.12, 10.4], theme.trim); kk.at(0, pedestal, 0, 0, k3 => { lmTop = pedestal + landmark(k3, theme, rng, theme.landmark, 6.5).top; }); }), { label: '大広場の主役' });
+  // New outdoor worlds may inherit a low turbine or another broad landmark.
+  // Keep it above the old town's upper rows, without changing its footprint.
+  const landmarkTheme=theme.outdoor?{...theme,landmarkScaleKind:theme.landmark,landmarkScale:{h:theme.landmarkScale?.h||1,v:Math.max(2.4,theme.landmarkScale?.v||1)}}:theme;
+  stage.piece('大広場の主役', 'landmark', k => k.at(main.x, 0, main.z, 0, kk => { kk.solid([0, pedestal/2, 0], [10, pedestal, 10], shade(theme.trim, 0.9)); kk.box([0, pedestal+.05, 0], [10.4, 0.12, 10.4], theme.trim); kk.at(0, pedestal, 0, 0, k3 => { lmTop = pedestal + landmark(k3, landmarkTheme, rng, theme.landmark, 6.5).top; }); }), { label: '大広場の主役' });
   stage.piece('広場の噴水と市', 'plaza', k => {
     k.cyl([main.x, 0.03, main.z], [main.r * 2 - 1, 0.04, main.r * 2 - 1], theme.trim, { seg: 40 });
     smalls.forEach((p, i) => k.at(p.x, 0, p.z, 0, kk => {

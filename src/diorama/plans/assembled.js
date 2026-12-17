@@ -28,7 +28,7 @@ import { VARIETY_SHAPES, varietyLattice } from '../varietyShapes.js';
 
 // the role of an area decides how it is filled
 const TOWN = /市場|商店|屋台|町|村|家|漁村|温泉|学校|校舎|修道院|宿/;
-const NATURE = /森|林|竹|公園|庭|花|畑|丘|谷|草|木/;
+const NATURE = /森|林|竹|公園|庭|花|畑|丘|谷|草|木|湿地/;
 const HARBOR = /港|桟橋|岸|漁村|波止場|埠頭/; // (ch.46: a fishing village's area is its harbour too)
 const LANDMARK_ROLE = /城|寺|神社|塔|見張り|高台|遺跡|闘技場/;
 const surfaceFor = (role, mode) => (mode === 'fps' ? 'plaza' : TOWN.test(role) || /広場|中庭|基地|闘技場/.test(role) ? 'plaza' : NATURE.test(role) ? 'grass' : HARBOR.test(role) ? 'path' : 'ground');
@@ -168,7 +168,7 @@ export function planAssembled(stage, opts = {}) {
   const lr = opts.rng || rng;
   let shape = sk.shape === 'enclose' && athletic ? 'ring' : sk.shape || 'auto';
   const automaticAreas = mode === 'free' && shape === 'auto' && !sk.count && !sk.placed;
-  if(shape==='auto'&&!sk.count&&!sk.placed)shape=lr.pick(['auto','auto',...Object.keys(VARIETY_SHAPES)]);
+  if(shape==='auto'&&!sk.count&&!sk.placed)shape=lr.pick(['auto','auto',...Object.keys(VARIETY_SHAPES).filter(id=>!VARIETY_SHAPES[id].outdoor)]);
   if (shape === 'enclose') return planEnclosed(stage, { ...opts, mode });
   // An unspecified town should vary in the number of districts as well as
   // their arrangement. Named shapes and explicit area counts stay complete.
@@ -370,6 +370,15 @@ export function planAssembled(stage, opts = {}) {
   // the terrain's name says what it is (the request check reads islands, a valley, a town from it)
   const terrainName = shape === 'islands' ? (athletic ? '浮かぶ小島の地形' : '小島と海の地形') : athletic ? '台地と谷の地形' : '組み立てた町の地形';
   stage.piece(terrainName, 'terrain', k => { emitTerrain(k, map, theme, { baseY: athletic ? -4 : -2.6 }); emitSkirt(k, map, theme, rng, { baseY: athletic ? -4 : -2.6, openRim: true, fitFloor: athletic }); }, { label: terrainName, env: envOf(theme, mode) });
+  if(L.wetGaps)stage.piece('入り江と土手道の間の水面','backdrop',k=>{
+    // Water fills the gaps below the causeways. It must not generate the
+    // automatic bank rails that would seal a stair's lower landing.
+    for(let j=0;j<map.D;j++)for(let i=0;i<map.W;){
+      if(map.get(i,j)){i++;continue;}
+      const start=i;while(i<map.W&&!map.get(i,j))i++;
+      k.box([map.cx(start)+(i-start-1),-1,map.cz(j)],[(i-start)*2,.12,2],theme.water,{m:'water'});
+    }
+  },{label:'入り江の水面（土手道の下）'});
   if (stairsAt.length) stage.piece('台地をつなぐ階段', 'route', k => { for (const s of stairsAt) stairTo(k, theme, s.tx, s.tz, s.ux, s.uz, s.h0, s.rise, 3.4); }, { label: '台地をつなぐ階段' });
   bridges.forEach((B, i) => stage.piece(`橋${i + 1}`, 'bridge', k => k.at(B.mid[0], 0, B.mid[1], B.ry, kk => {
     if (Math.abs(B.A.h - B.B.h) < 0.05) archBridge(kk, theme, { len: B.len + 0.6, width: 3.2, deckY: B.A.h + 0.05 });
@@ -424,7 +433,7 @@ export function planAssembled(stage, opts = {}) {
     if (seaA) return seaIdx;
     // On terraced layouts the landmark belongs above the lower districts.
     // A low ruin chosen by role was hidden behind the higher plateaus.
-    if (L.climb) return heights.indexOf(Math.max(...heights));
+    if (L.climb || VARIETY_SHAPES[shape]?.outdoor) return heights.indexOf(Math.max(...heights));
     const byRole = areas.findIndex(a => LANDMARK_ROLE.test(a.role));
     if (byRole >= 0) return byRole;
     if (L.hub !== undefined) return L.hub;
@@ -459,9 +468,18 @@ export function planAssembled(stage, opts = {}) {
     // (ch.46) a town's centre piece is the place's own when the request names one (a harbour's lighthouse...)
     const lmKind = (!opts.contents?.centerpiece && placeIds.map(id => PLACE_LANDMARKS[id]).find(Boolean)) || theme.landmark;
     centreKind = lmKind;
-    const minLandmarkHeight = L.climb && lmKind === 'clocktower' ? 1.6 : n >= 10 && lmKind === 'lighthouse' ? 1.5 : ['dome', 'temple'].includes(lmKind) ? 1.35 : 1;
+    const minLandmarkHeight = VARIETY_SHAPES[shape]?.outdoor ? 2.4 : L.climb && lmKind === 'clocktower' ? 1.6 : n >= 10 && lmKind === 'lighthouse' ? 1.5 : ['dome', 'temple'].includes(lmKind) ? 1.35 : 1;
     const lmTheme = minLandmarkHeight > 1 ? { ...theme, landmarkScaleKind: lmKind, landmarkScale: { h: theme.landmarkScale?.h || 1, v: Math.max(minLandmarkHeight, theme.landmarkScale?.v || 1) } } : theme;
-    stage.piece(`${M.name}の主役`, 'landmark', k => k.at(mx, M.h, mz, lr.range(0, Math.PI * 2), kk => { lmTop = M.h + landmark(kk, lmTheme, rng, lmKind, 6).top; }), { label: `${M.name}の主役` });
+    const mainPiece=stage.piece(`${M.name}の主役`, 'landmark', k => k.at(mx, M.h, mz, lr.range(0, Math.PI * 2), kk => { lmTop = M.h + landmark(kk, lmTheme, rng, lmKind, 6).top; }), { label: `${M.name}の主役` });
+    if(VARIETY_SHAPES[shape]?.outdoor&&mainPiece){
+      // A six-column land plan has narrower districts. Fit the real rotated
+      // footprint, keeping a 2.8m circulation strip on all four sides. Raising
+      // a temple alone made it visible but still sealed its own destination.
+      const footprint=mainPiece.parts.concat(mainPiece.colliders);
+      const extent=axis=>Math.max(...footprint.map(p=>Math.abs(p.p[axis]-(axis===0?mx:mz))+(Math.abs(Math.cos(p.ry||p.r?.[1]||0))*p.s[axis]+Math.abs(Math.sin(p.ry||p.r?.[1]||0))*p.s[2-axis])/2));
+      const factor=Math.min(1,Math.max(1,(M.x1-M.x0)/2-2.8)/extent(0),Math.max(1,(M.z1-M.z0)/2-2.8)/extent(2));
+      if(factor<1)for(const p of footprint){p.p[0]=mx+(p.p[0]-mx)*factor;p.p[2]=mz+(p.p[2]-mz)*factor;p.s[0]*=factor;p.s[2]*=factor;}
+    }
     goalP = M === seaA ? (M.sea[0] === 'x' ? [mx + (M.sea === 'x0' ? 1 : -1) * Math.min(6, (M.x1 - M.x0) - 5), M.h, mz] : [mx + Math.min(6, (M.x1 - M.x0) / 2 - 1.5), M.h, mz]) : [mx + Math.min(6, (M.x1 - M.x0) / 2 - 1.5), M.h, mz];
   }
   // fill each area by its role
@@ -470,7 +488,7 @@ export function planAssembled(stage, opts = {}) {
     // off it, including the terminal villages on the new branching layouts.
     keep.push(...areas.map(A => [...centreOf(A), 3.2]));
     const town = createTown(stage, map, { keep, views: [{ ax: spawnP[0], az: spawnP[2], bx: mx, bz: mz, t: 0.75, r: 3.2 }] });
-    const floors = ['dome','temple','candy_house'].includes(centreKind) ? [1] : [2,2,3];
+    const floors = VARIETY_SHAPES[shape]?.outdoor || ['dome','temple','candy_house'].includes(centreKind) ? [1] : [2,2,3];
     for (const A of areas) {
       if (A === M) continue;
       if (TOWN.test(A.role) || (!NATURE.test(A.role) && !HARBOR.test(A.role))) {

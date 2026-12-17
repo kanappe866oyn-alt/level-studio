@@ -141,7 +141,7 @@ export async function handleReplace(context, { now = Date.now() } = {}) {
   return json({ stage });
 }
 
-export async function handleRename(context, { now = Date.now() } = {}) {
+export async function handleRename(context) {
   const auth = await authorize(context, true);
   if (auth.response) return auth.response;
   const db = context.env.DB;

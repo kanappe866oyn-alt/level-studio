@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { build } from 'esbuild';
+import { build } from './helpers/buildReadable.mjs';
 import { createTestDB } from './helpers/d1Stub.mjs';
 import { upsertUser, createSession } from '../functions/_lib/session.js';
 import { handleAsk, handleUsage, AI_LIMITS } from '../functions/_lib/aiProxy.js';

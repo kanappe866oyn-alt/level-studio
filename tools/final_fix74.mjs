@@ -35,7 +35,8 @@ export function problems74(row, request) {
   const def = LAYOUTS[request.mode][request.layout];
   if (def?.variety) {
     if (row.layoutName !== def.name) errors.push('型の見出し');
-    if (!row.story.includes(VARIETY_SHAPES[def.shape].name)) errors.push('型の説明');
+    const actualShape=def.outdoor?row.assembly?.shape||def.shape:def.shape;
+    if (!row.story.includes(VARIETY_SHAPES[actualShape].name)) errors.push('型の説明');
   }
   if (EXTRA_COURSE_SHAPES[request.layout] && !row.story.includes(EXTRA_COURSE_SHAPES[request.layout].name)) errors.push('コースの説明');
   if (request.id?.startsWith('ai')) {

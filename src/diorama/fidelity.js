@@ -1,3 +1,5 @@
+import { OUTDOOR_WORLDS, outdoorWorld } from './outdoorCatalog.js';
+import { OUTDOOR_SHAPES, outdoorShape } from './outdoorShapes.js';
 // Did the stage keep what the request asked for? Each requirement (requirements.js) is judged from the built stage
 // and its report, by code, as one of:
 //   met      反映できた        partial  一部だけ        missed   反映できなかった        unknown  確かめられない
@@ -5,9 +7,12 @@
 // The play-time estimate and every threshold are explained in docs/diorama-fidelity-2026-11-14.md.
 import { WALKING } from '../core/spatialGeometry.js';
 import { TAGS, stageTags } from './tags.js';
+import { INDOOR_ROOMS, INDOOR_BUILDINGS, indoorBuildingRequest } from './indoorCatalog.js';
 import { THEMES } from './themes.js';
 import { PLAY_MECHANICS, readPlayWords } from './mechanics.js';
 import { MODULES } from './plans/course.js';
+import { FINAL_MODULES } from './plans/courseFinal.js';
+import { FINAL_COURSE_SHAPES } from './plans/courseFinalShapes.js';
 import { FLOW_KINDS, flowAsked, readFlowWords } from './flow.js';
 import { VERTICAL_KINDS, verticalAsked, readVerticalWords } from './vertical.js';
 import { SIZE_RANGES } from './sizeRanges.js';
@@ -112,6 +117,10 @@ const POSITION_TEXT = { small: '小さい方', smallish: 'やや小さい方', m
 // (2026-11-23, docs chapter 47) the layout words of the local reading (requirements.js extractLayoutLocal)
 function judgeLayoutItem(req, { report, plan }) {
   const r = (status, reason) => ({ ...req, label: LAYOUT_LABEL, status, reason });
+  if(req.value.startsWith('course:')){
+    const id=req.value.slice(7),ok=report.course?.shape===id&&report.checks.every(c=>c.ok);
+    return r(ok?'met':'missed',ok?'頼まれた全体の道順を作り、検査が通りました':'頼まれた全体の道順は作れていません');
+  }
   if (req.value === 'unread') return r('unknown', '位置の言葉を読み取れませんでした（手元の読み取り。AIの読み取りなら読めることがあります）');
   if (req.value === 'rise' || req.value === 'fall') {
     const s = plan?.anchors?.spawn, g = plan?.anchors?.goal;
@@ -121,6 +130,7 @@ function judgeLayoutItem(req, { report, plan }) {
     return r(ok ? 'met' : d === 0 || Math.abs(d) < 2 ? 'partial' : 'missed', `ゴールはスタートより${d >= 0 ? `${d}m 高い` : `${-d}m 低い`}（依頼 ${req.value === 'rise' ? '登る' : '下る'}）`);
   }
   if (req.value === 'order') {
+    if(plan?.requestOrder?.length)return r(report.checks.some(c=>c.id==='requestedOrder'&&c.ok)?'met':'missed',`${plan.requestOrder.join(' → ')} の各区間を歩行検査`);
     if (report.joined?.stages?.length > 1) return r('met', `${report.joined.stages.map(s => s.title).join(' → ')} の順につないだ`);
     if (report.mode === 'athletic') return r('met', 'コースは台地を順に渡ります');
     return r('unknown', '場所の順番は読み取りましたが、1つのステージで作ったため順番は確かめられません');
@@ -234,6 +244,22 @@ function judgeOne(req, ctx) {
     }
     case 'place': case 'object': {
       if (v === 'none') return r('missed', 'この部品はまだありません');
+      if(typeof v==='string'&&v.startsWith('shape:')&&OUTDOOR_SHAPES[v.slice(6)]){
+        const id=v.slice(6),ok=(report.assembly?.shape||ctx.plan?.variant?.shape)===id&&report.checks?.every(c=>c.ok)===true;
+        return r(ok?'met':'missed',ok?`${OUTDOOR_SHAPES[id].name}の地形を作り、到達を検査しました`:'指定された地形の形がありません');
+      }
+      if(OUTDOOR_WORLDS[v]){
+        const w=OUTDOOR_WORLDS[v],ok=report.themeId===v&&tags.has(`outdoor:${v}`)&&w.motifs.every(m=>tags.has(`landscape:${m}`));
+        return r(ok?'met':'missed',ok?`${w.name}の地形と景観を作りました`:`${w.name}の景観が不足しています`);
+      }
+      if(INDOOR_ROOMS[v]) {
+        const room=INDOOR_ROOMS[v];
+        return r(tags.has(v)&&tags.has(`equipment:${room.equipment}`)?'met':'missed',tags.has(v)&&tags.has(`equipment:${room.equipment}`)?`${room.name}と専用の設備を作りました`:`${room.name}の部屋または専用の設備が足りません`);
+      }
+      if(INDOOR_BUILDINGS[v]) {
+        const b=INDOOR_BUILDINGS[v],actual=ctx.plan?.floorGraph?.building||ctx.plan?.indoorBuilding;
+        return r(actual===v?'met':'missed',actual===v?`${b.name}の用途に合わせた部屋を作りました`:`${b.name}の間取りは作られていません`);
+      }
       const name = TAGS[v] || v;
       // (2026-11-17, docs chapter 42) the asked word is the tag's own name (「要塞」 in 「城・要塞」, 「旅館」 in 「温泉旅館」)
       // or a built piece is named by it (「古城」「校庭」): the thing itself is there, whatever the reading said
@@ -241,6 +267,10 @@ function judgeOne(req, ctx) {
       const named = q.length >= 2 && (ctx.names || []).find(n => n.includes(q));
       const covered = q.length >= 2 && ((TAGS[v] || '').includes(q) || (q === 'お城' && v === 'keep'));
       if (named) return r('met', `「${named}」を置きました`);
+      // (2026-12-17, final check) the AI may give an older near id (「温泉旅館の中」 as onsen, similar) for a building the
+      // catalog now builds inside: the asked building's name in the quote and the floor plan built for it count as met
+      const askedBuilding = q.length >= 2 ? indoorBuildingRequest(q) : null, builtBuilding = ctx.plan?.floorGraph?.building || ctx.plan?.indoorBuilding;
+      if (askedBuilding && INDOOR_BUILDINGS[askedBuilding] && askedBuilding === builtBuilding) return r('met', `${INDOOR_BUILDINGS[askedBuilding].name}の用途に合わせた部屋を作りました`);
       if (v === 'harbor' && /港の倉庫街|倉庫街|コンテナヤード/.test(q) && tags.has('harbor') && (tags.has('warehouse') || tags.has('container'))) return r('met', '岸壁と倉庫・コンテナのある港を作りました');
       if (v === 'indoor' && ctx.plan?.floorGraph?.building === 'hospital' && /病院/.test(q) && tags.has('ward')) return r('met', '病室と診察室を持つ病院の内部を作りました');
       // a stand-in: the thing itself is not made yet; the near one counts as part of it when it is there
@@ -264,11 +294,12 @@ function judgeOne(req, ctx) {
         const m = report.mechanics?.[v];
         const name = PLAY_MECHANICS[v]?.name || MODULES[v].name;
         if (m) return r(m.ok ? 'met' : 'partial', m.ok ? `「${name}」があり、検査を通りました（${m.detail}）` : `「${name}」はありますが、検査を通りません（${m.detail}）`);
-        if (MODULES[v] && (report.course?.modules || []).includes(v)) return r('met', `「${name}」の区間があります`);
+        if (MODULES[v] && ([...(report.course?.modules || []),...(report.playAreas?.placed||[])]).includes(v)) return r('met', `「${name}」の区間があります`);
         const where = { vehicle: 'FPS の「乗り物で走り回る撃ち合い」', defend: 'FPS の「宝を守る側と奪う側」', hide: 'FPS と自由モード', variety: 'アスレチックのコース' }[v] || 'アスレチックのコース';
         return r('missed', `「${name}」はこの型にはありません（${where}で作れます）`);
       }
-      if (mode !== 'athletic') return r('missed', 'アスレチックの仕掛けはこのモードにはありません');
+      if(report.playAreas?.placed?.includes(v))return r('met',`「${MODULES[v]?.name||v}」の遊び場があります`);
+      if (mode !== 'athletic') return r('missed', 'このステージには頼まれた仕掛けを置けませんでした');
       if (v === 'escape') return r(report.course?.escape ? 'met' : 'missed', report.course?.escape ? `${report.course.escape.name}が下から迫ります` : '迫ってくるマグマや水はありません');
       // the sections listed by the course, and what a type is made of by itself (the sky course is jumping from
       // island to island, i.e. stepping stones all the way)
@@ -342,6 +373,8 @@ export function isModeItself(r) {
 // asked-only type is built of. Anything else stays none.
 const TYPE_THINGS = [[/ジェットコースター|コースターのレール|レールの上を走|レールを伝/, 'object', 'coaster'], [/港の倉庫|倉庫街|コンテナヤード/, 'place', 'harbor']];
 function rereadNone(r) {
+  const shape=outdoorShape(r?.quote);
+  if(shape&&r?.value==='none'&&['place','object'].includes(r.kind))return {...r,value:`shape:${shape}`,match:'same'};
   const flow = readFlowWords(r?.quote || '')[0];
   if (flow && (r?.kind === 'play' || r?.kind === 'other' || (r?.kind === 'object' && flow === 'key'))) return { ...r, kind: 'flow', value: flow };
   if (r?.kind === 'place' && r.value === 'none' && r.quote === '岬') return { ...r, value: 'cliff', match: 'same' };
@@ -367,7 +400,13 @@ export function isWorldItself(r, text = '', themeId = null) {
   return !rest.includes(q);
 }
 export function requirementsFor(request = {}) {
+  const world=outdoorWorld(request.text);
+  const shape=outdoorShape(request.text);
   const extra = [
+    ...Object.entries(FINAL_MODULES).filter(([,m])=>m.words.some(w=>String(request.text||'').includes(w))).map(([value,m])=>({kind:'play',value,quote:m.name,source:'local'})),
+    ...Object.entries(FINAL_COURSE_SHAPES).filter(([,s])=>s.words.some(w=>String(request.text||'').includes(w))).map(([id,s])=>({kind:LAYOUT_KIND,value:`course:${id}`,quote:s.name,source:'local'})),
+    ...(shape?[{kind:'place',value:`shape:${shape}`,quote:OUTDOOR_SHAPES[shape].name,source:'local'}]:[]),
+    ...(world?[{kind:'place',value:world,quote:OUTDOOR_WORLDS[world].name,source:'local'}]:[]),
     ...flowAsked(request).map(value => ({ kind: 'flow', value, quote: FLOW_KINDS[value].word, source: 'local' })),
     ...verticalAsked(request).map(value => ({ kind: 'vertical', value, quote: VERTICAL_KINDS[value].name, source: 'local' })),
   ];

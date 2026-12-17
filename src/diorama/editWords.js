@@ -3,6 +3,7 @@
 // how much / which way (amount, dir) and a look. Never a position or a size: where things go, how big they are and how
 // they join stay with the code (regenerate.js). The same reading comes from the AI (EDIT_SCHEMA) or from the words here.
 import { ROOM_KINDS } from './contents.js';
+import { INDOOR_BUILDINGS, INDOOR_ROOMS, indoorBuildingKind, indoorRoomKind } from './indoorCatalog.js';
 import { BUILDINGS } from './floorGraph.js';
 
 export const EDIT_ACTIONS = ['kind', 'add', 'remove', 'thin', 'resize', 'floors', 'move', 'turn', 'look', 'unknown'];
@@ -13,6 +14,7 @@ export const EDIT_LOOKS = ['brick', 'wood', 'stone', 'white', 'red', 'blue', 'ye
 // ---- the vocabulary ----
 // building kinds: the big buildings one walks into (floorGraph.js BUILDINGS) and the small ones a town house can become
 export const BUILDING_KINDS = {
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b=>[b.id,{name:b.name,words:b.words,indoor:b.id}])),
   school: { name: '学校', words: ['学校', '校舎', '小学校', '中学校', '高校'], indoor: 'school' },
   hospital: { name: '病院', words: ['病院', '診療所', '医院', 'クリニック'], indoor: 'hospital' },
   library: { name: '図書館', words: ['図書館'], indoor: 'library' },
@@ -34,7 +36,7 @@ const ROOM_ALIASES = { 職員室: 'office', 校長室: 'office', 社長室: 'off
   ベッドルーム: 'bedroom', 子ども部屋: 'bedroom', 子供部屋: 'bedroom', 物置: 'storeroom', 書庫: 'archive', ボイラー室: 'machine_room', 診察室: 'ward', 病室: 'ward',
   音楽室: 'classroom', 美術室: 'gallery', 図工室: 'classroom', 食堂: 'dining', ダイニング: 'dining', 宴会場: 'dining', 牢屋: 'cell', 謁見の間: 'throne_room' };
 export const ROOM_WORDS = (() => {
-  const out = Object.entries(ROOM_ALIASES).map(([w, k]) => [w, k]);
+  const out = Object.entries(ROOM_ALIASES).filter(([w])=>!Object.values(INDOOR_ROOMS).some(r=>r.name===w)).map(([w, k]) => [w, k]);
   for (const [k, v] of Object.entries(ROOM_KINDS)) if (v.name) out.push([v.name, k]);
   return out.sort((a, b) => b[0].length - a[0].length);
 })();
@@ -156,7 +158,7 @@ export const EDIT_SCHEMA = {
   properties: {
     action: { type: 'string', enum: EDIT_ACTIONS },
     unit: { type: 'string', enum: EDIT_UNITS },
-    value: { type: 'string', enum: ['none', ...new Set([...KIND_IDS, ...ADD_IDS, 'tree', 'empty'])] },
+    value: { type: 'string' },
     amount: { type: 'string', enum: ['none', 'more', 'less', '+1', '-1', '1', '2', '3', '4', '5', '6', '8', '10'] },
     dir: { type: 'string', enum: ['none', ...EDIT_DIRS] },
     look: { type: 'string', enum: ['none', ...EDIT_LOOKS] },
@@ -170,19 +172,27 @@ export function editPrompt(text, { selected = '', unitHint = '' } = {}) {
     `頼み: 「${text}」`,
     'action: kind=種類を変える（学校に・図書室に・森に） / add=足す（噴水を・橋をかけて・木を3本） / remove=消す / thin=減らす・間引く / resize=広げる(amount more)・狭める(amount less) / floors=階数（amount は 3 などの階数、または +1・-1） / move=動かす（dir） / turn=向きを変える（dir path=入口を道の方へ, start=スタートの方へ, turn=90度） / look=見た目（look） / unknown=読めない',
     'unit: 頼みが指す範囲。piece=その部品 / building=建物 / room=部屋 / area=そのあたり一帯 / auto=文に書いていない',
-    `value: kind なら種類（建物: ${Object.entries(BUILDING_KINDS).map(([id, v]) => `${id}=${v.name}`).join(' ')} / 部屋: ${Object.entries(ROOM_KINDS).map(([id, v]) => `${id}=${v.name}`).join(' ')} / 場所: ${Object.entries(AREA_KINDS).map(([id, v]) => `${id}=${v.name}`).join(' ')}）、add なら足す物（${ADD_WORDS.map(([id, ws]) => `${id}=${ws[0]}`).join(' ')}）、thin で木なら tree、remove で空き地にするなら empty、ほかは none`,
+    'value: kindなら日本語の建物・部屋・場所の名前か既知の英語ID（例 手術室、ホテル、forest）。addなら既知の物のID（例 tree、fountain）。thinで木ならtree、removeで空き地ならempty、ほかはnone。種類の一覧は不要。',
     'dir: move なら back=奥 front=手前 left=左 right=右。look: brick=レンガ wood=木 stone=石 concrete=コンクリート glass=ガラス 色(white red blue yellow green black pink) 時間(night sunset morning day) old=古く new=新しく',
     '当てはまらない欄は none。',
   ].join('\n');
 }
 // The AI's answer into the same reading as readEditLocal (unknown values dropped; never trusted for anything else)
 export function readEditAI(raw, text = '') {
-  const a = raw && typeof raw === 'object' ? raw : {};
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const namedRoom=Object.entries(ROOM_KINDS).find(([,r])=>r.name===source.value)?.[0];
+  const namedBuilding=Object.entries(BUILDING_KINDS).find(([,b])=>b.name===source.value||b.words.includes(source.value))?.[0];
+  const namedArea=Object.entries(AREA_KINDS).find(([,a])=>a.name===source.value||a.words.includes(source.value))?.[0];
+  const namedAddition=ADD_WORDS.find(([,words])=>words.includes(source.value))?.[0];
+  const roomValue=indoorRoomKind(source.value)||namedRoom;
+  const buildingValue=indoorBuildingKind(source.value)||namedBuilding;
+  const named=source.unit==='building'?buildingValue||roomValue:source.unit==='area'?namedArea||roomValue||buildingValue:roomValue||buildingValue||namedArea;
+  const a = {...source,value:named||namedAddition||source.value};
   const pick = (v, list) => (list.includes(v) ? v : null);
   const action = pick(a.action, EDIT_ACTIONS) || 'unknown';
   const value = a.value && a.value !== 'none' && (KIND_IDS.includes(a.value) || ADD_IDS.includes(a.value) || ['tree', 'empty'].includes(a.value)) ? a.value : null;
   const amount = a.amount && a.amount !== 'none' ? (/^\d+$/.test(a.amount) ? Number(a.amount) : a.amount) : null;
-  const kindOf = action === 'kind' && value ? (ROOM_KINDS[value] ? 'room' : AREA_KINDS[value] ? 'area' : BUILDING_KINDS[value] ? 'building' : null) : null;
+  const kindOf = action === 'kind' && value ? (a.unit==='building'&&BUILDING_KINDS[value]?'building':a.unit==='area'&&AREA_KINDS[value]?'area':ROOM_KINDS[value] ? 'room' : AREA_KINDS[value] ? 'area' : BUILDING_KINDS[value] ? 'building' : null) : null;
   return { action, unit: pick(a.unit, EDIT_UNITS) || 'auto', value, amount, dir: pick(a.dir, EDIT_DIRS), look: pick(a.look, EDIT_LOOKS), ...(kindOf ? { kindOf } : {}), text, ai: true };
 }
 // the building kinds a big building (one walked into) can be rebuilt as

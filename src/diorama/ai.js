@@ -1,8 +1,12 @@
 // The AI's job is the high-level design only (mode, world, mood, naming, colour accents) — never coordinates.
 // Geometry, routes and playability stay with the deterministic builder and the checker.
 import { THEMES } from './themes.js';
+import { outdoorWorld, outdoorType } from './outdoorCatalog.js';
 import { LAYOUTS } from './layouts.js';
 import { MODULES } from './plans/course.js';
+import { resolveCourseModule } from './plans/courseFinal.js';
+import { resolveCourseShape } from './plans/courseFinalShapes.js';
+import { COURSE_SHAPES } from './plans/course.js';
 import { REQUIREMENTS_SCHEMA, requirementsPrompt, readRequirements } from './requirements.js';
 import { TUNING_SCHEMA, tuningPrompt, readTuning } from './tuning.js';
 import { CONTENTS_SCHEMA, contentsPrompt, readContents } from './contents.js';
@@ -15,19 +19,18 @@ import { PROXY_STOP_KINDS, ownKeyOutcome } from '../core/aiRoute.js';
 
 // (2026-11-18) the assembled skeleton is not a type the AI picks: it answers the skeleton field instead
 const LAYOUT_IDS = [...new Set(Object.values(LAYOUTS).flatMap(l => Object.keys(l).filter(id => !l[id].assembled)))];
-const MODULE_IDS = Object.keys(MODULES);
 
 export const BLUEPRINT_SCHEMA = {
   type: 'object',
   properties: {
     mode: { type: 'string', enum: ['fps', 'free', 'athletic'] },
-    theme: { type: 'string', enum: Object.keys(THEMES) },
+    theme: { type: 'string' },
     mood: { type: 'string', enum: ['day', 'sunset', 'night', 'morning'] },
     water: { type: 'boolean' },
     // (2026-12-14, ch.79) no enum here: with ~98 layout ids Google refused the whole schema (400 "too much branching").
     // The prompt lists the ids, and readBlueprint keeps only a known id (else auto).
     layout: { type: 'string' },
-    modules: { type: 'array', items: { type: 'string', enum: MODULE_IDS } },
+    modules: { type: 'array', items: { type: 'string' } },
     escape: { type: 'boolean' },
     on_topic: { type: 'boolean' },
     title: { type: 'string' },
@@ -55,7 +58,7 @@ export const BLUEPRINT_SCHEMA = {
 };
 
 export function blueprintPrompt(text, { mode } = {}) {
-  const themes = Object.entries(THEMES).map(([id, t]) => `- ${id}: ${t.name}`).join('\n');
+  const themes = Object.entries(THEMES).filter(([,t])=>!t.outdoor).map(([id, t]) => `- ${id}: ${t.name}`).join('\n');
   return [
     'あなたはゲームのレベルデザイナーです。次の依頼文を読み、ステージの設計図をJSONで返してください。座標や個数は書きません（形と配置はプログラムが作ります）。',
     `依頼文: 「${text}」`,
@@ -63,14 +66,16 @@ export function blueprintPrompt(text, { mode } = {}) {
     '世界観 theme は次から最も近いものを1つ選ぶ:',
     themes,
     'layout: マップの型（骨格）。依頼に合うものを選び、決め手がなければ auto。モードごとの候補:',
-    ...Object.entries(LAYOUTS).map(([m, l]) => `  ${m}: ` + Object.entries(l).filter(([, d]) => !d.assembled).map(([id, d]) => `${id}=${d.name}`).join(' / ')),
+    ...Object.entries(LAYOUTS).map(([m, l]) => `  ${m}: ` + Object.entries(l).filter(([, d]) => !d.assembled&&!d.outdoor&&!d.final).map(([id, d]) => `${id}=${d.name}`).join(' / ')),
+    '一覧にないコースの全体形も、短い日本語の呼び名で返してよい（例：馬蹄形のコース）。既知の形へ手元で照合する。',
+    '追加の屋外世界・型・骨格は一覧にないものも、theme/layout/skeleton.shape に依頼の場所や大きな形を短い日本語で書いてよい。湿地の木道、北欧の漁港、三日月の湾など。既知の名前を手元で照合する。合わなければ auto。座標は書かない。',
     '  （fps の bomb2/bomb3 は攻撃側と防衛側に分かれてサイトに爆弾を設置する型、control は中央を奪い合う型、threelane は拠点どうしを3ルートで結ぶ型。athletic の factory はベルトコンベア→回る歯車→バネと吊り足場→時計塔のリフトと開閉足場、の4区画に隠しスターの寄り道がある型、tower は塔の周りを登る型、loop/serpentine/spiral/zigzag は通り道の形。free の canal は運河と2本の橋で一周、hill は段々の丘、lake は湖と島、oldtown は路地と広場）',
     '  （追加の型：fps の vertical は2階建てと屋上のある建物の吹き抜けを上下から取り合う縦の戦い、indoor は部屋と廊下が扉でつながる屋内中心の近距離戦、push は1本の長い道で中央の貨車を相手の陣地へ押し合う型。free の harbor は海に面した港町（岸壁・桟橋・防波堤の灯台が主題のとき。港町でも坂道・石段・斜面が主題なら hill）、valley は両側が崖の谷間の村（川と滝と橋）、walled は城壁と堀に囲まれ門から入る町、terraces は段々畑・棚田の山村。athletic の side は横に進む一本道（横スクロール風）、descent は高い岩山の頂上から段差を降りて下っていくコース（マグマや水が迫ってきて逃げる依頼には使わない）、fork は途中で難しい道とやさしい道に分かれて合流するコース。上と下の両方に当てはまるなら依頼の主題に近い方を選ぶ）',
     '  （さらに追加の型：fps の river は川を挟んで撃ち合い、橋2本と浅瀬でしか渡れない型、sniper は長い谷と両側の尾根の狙撃台で遠くまで見通す狙撃の谷、crossing は大通りが十字に交わる十字路を4方向から取り合う市街戦。free の islands は海に浮かぶ小島を橋と舟橋でつなぐ島めぐり（湖を囲む町で真ん中の島が1つなら lake）、forest は深い森の中を曲がりくねる小道で遺跡や泉を巡る型、stacked は店の屋根が上の通りになり、下の路地と上下に重なる市場の路地。athletic の race は同じ仕掛けが並ぶ2本の道で競争するコース、sky は通路がなく空に浮かぶ小島を跳び移っていくコース、tiers は3段の甲板が重なり、落ちても下の段からやり直せる多段コース。sky と tiers はマグマや水が迫る依頼には使わない）',
     '  （迷いやすい例：「狙撃」があっても谷・尾根・見通しが主題でなく撃ち合いの場所だけなら他の型でもよい。「島」でも小島がいくつも並び島から島へ渡るなら free は islands、athletic で跳び移るなら sky。「段」でも落ちても下の段・重なった段なら tiers、往復しながら三段に登るなら zigzag。「市場の路地」でも上と下の通りが重なるなら stacked、平らな路地と広場なら oldtown。「遺跡」でも森の小道を巡るなら forest、湖に浮かぶ神殿なら lake）',
     '  （迷いやすい例：「港町」でも坂道・石段・斜面に家が張りつく町なら hill、灯台・桟橋・岸壁・漁船が出てくれば harbor。「段々」でも田んぼ・棚田・茶畑なら terraces、家並みの段なら hill。「城」があっても城壁や堀に囲まれた町なら walled。「谷」「崖に挟まれた」なら valley）',
     '  （遊び方の型：fps の rally は車・バギーで走り回る広い場所の撃ち合い、heist は宝の部屋の宝を守る側と奪う側に分かれる型。free の maze は生け垣の迷路でかくれんぼ・鬼ごっこ、meadow は広い草原を歩く型。athletic の部屋の中で落ちてくるシャンデリアをよけるなら rooms と modules の chandelier）',
-    'modules: athletic のときだけ、依頼に出てくる仕掛けを次から選ぶ（言い換えも拾う。なければ空配列）: ' + Object.entries(MODULES).map(([id, m]) => `${id}=${m.name}`).join(' / '),
+    'modules: 依頼に出てくる仕掛けを普通の日本語の短い名前で返す（例：動く足場、ベルトコンベア、落ちる床、つり橋）。なければ空配列。種類は手元で照合する。',
     'escape: athletic で、マグマや水が下から迫ってきて逃げるような依頼なら true。それ以外は false。',
     'on_topic: 依頼がゲームのステージや場所の話なら true。料理・事務・雑談・意味のない文字列など、ステージと関係がなければ false（その場合も設計図は文章の雰囲気から作る）。',
     'mood: 時間帯（指定がなければ day）。water: 水辺を作るか（「水なし」等がなければ true）。',
@@ -96,10 +101,14 @@ export function readBlueprint(raw) {
   const out = {};
   if (['fps', 'free', 'athletic'].includes(bp.mode)) out.mode = bp.mode;
   if (THEMES[bp.theme]) out.theme = bp.theme;
+  else if(outdoorWorld(bp.theme))out.theme=outdoorWorld(bp.theme);
   if (['day', 'sunset', 'night', 'morning'].includes(bp.mood)) out.mood = bp.mood;
   if (typeof bp.water === 'boolean') out.water = bp.water;
   if (typeof bp.layout === 'string' && LAYOUT_IDS.includes(bp.layout)) out.layout = bp.layout;
-  if (Array.isArray(bp.modules)) out.modules = [...new Set(bp.modules.filter(m => MODULE_IDS.includes(m)))].slice(0, 6);
+  else if(outdoorType(bp.layout,out.mode))out.layout=outdoorType(bp.layout,out.mode);
+  else if(typeof bp.layout==='string'&&Object.entries(LAYOUTS[out.mode]||{}).some(([,d])=>d.name===bp.layout))out.layout=Object.entries(LAYOUTS[out.mode]).find(([,d])=>d.name===bp.layout)[0];
+  else if(resolveCourseShape(bp.layout,COURSE_SHAPES)&&out.mode==='athletic')out.layout=resolveCourseShape(bp.layout,COURSE_SHAPES);
+  if (Array.isArray(bp.modules)) out.modules = [...new Set(bp.modules.map(m=>resolveCourseModule(m,MODULES)).filter(Boolean))].slice(0, 6);
   if (typeof bp.escape === 'boolean') out.escape = bp.escape;
   if (typeof bp.on_topic === 'boolean') out.onTopic = bp.on_topic;
   if (typeof bp.title === 'string' && bp.title.trim()) out.title = bp.title.trim().slice(0, 30);

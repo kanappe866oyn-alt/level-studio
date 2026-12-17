@@ -14,7 +14,7 @@
 import { buildNavigation } from './validate.js';
 import { createStage, stageToObjects } from './stage.js';
 import { createRng, hashString } from './rng.js';
-import { WALKING } from '../core/spatialGeometry.js';
+import { WALKING, createSpatialWorld } from '../core/spatialGeometry.js';
 
 export const FLOW_KINDS = {
   key: { name: '鍵を取って扉を開ける', word: '鍵と扉' },
@@ -22,6 +22,9 @@ export const FLOW_KINDS = {
   shortcut: { name: '奥まで行くと、スタートへの近道が開く', word: '近道' },
   bridge: { name: 'スイッチで橋を出す', word: 'スイッチで橋' },
   topdown: { name: '上から下へ降りて戻る', word: '上から下へ' },
+  sequence: { name: '番号順に三つのスイッチを押す', word: '順番スイッチ' },
+  timed: { name: '周期的に開く扉を通る', word: '時間で開く扉' },
+  pressure: { name: '圧力板を踏んでいる間と猶予時間だけ扉が開く', word: '圧力板の扉' },
 };
 export const FLOW_IDS = Object.keys(FLOW_KINDS);
 // each mode's own flow when only 「遊びの流れ」「謎解き」 is said: exploring (free), a course's shortcut back (athletic),
@@ -31,17 +34,21 @@ export const MODE_FLOWS = { free: ['key', 'shortcut'], athletic: ['shortcut'], f
 // plain words (no AI): only phrases that can only mean a flow
 const SWITCH = '(スイッチ|レバー|ボタン|仕掛け)';
 const WORDS = {
-  key: /鍵(?!盤)|カギ|キーを(探|取|拾|見つけ|集め)|錠前/,
+  key: /鍵(?!盤|穴)|カギ|キーを(探|取|拾|見つけ|集め)|錠前/,
   gate: new RegExp(`${SWITCH}[^。]{0,14}(開く|開け|ひらく|ひらけ|開いて)|(扉|門|ドア|シャッター|通路)が開く|開く(扉|門|ドア|通路)`),
   shortcut: /近道|ショートカット|抜け道|近回り|戻り道/,
   bridge: new RegExp(`${SWITCH}[^。]{0,14}橋|橋[^。]{0,8}(出る|出す|出て|出現|現れ|かか|架か|伸び)`),
   topdown: /上から下[へにまで]|上の階から|上(の方)?から(降|下)り|(降|下)りて(戻|帰)|(登|上|のぼ)って(から)?(降|下)り|(てっぺん|頂上|屋上|最上階)から(降|下)り/,
+  sequence: /順番に押す|順番に.{0,8}スイッチ|番号順|順序スイッチ/,
+  timed: /時間で開|一定時間ごと|周期的に開|時限扉/,
+  pressure: /圧力板|感圧板|踏むと開/,
 };
 const GENERIC = /遊びの流れ|遊び方の流れ|謎解き|仕掛けを解|ギミックを解/;
 
 export function readFlowWords(text = '', mode = null) {
   const t = String(text || '');
   const out = new Set(FLOW_IDS.filter(id => WORDS[id].test(t)));
+  if(['sequence','timed','pressure'].some(id=>out.has(id)))out.delete('gate');
   // 「鍵で扉を開ける」 is the key's door, not a switch's: the switch door needs the switch itself named
   if (out.has('gate') && out.has('key') && !new RegExp(SWITCH).test(t)) out.delete('gate');
   // a switch that brings out a bridge is the bridge, not a door
@@ -57,7 +64,7 @@ export function flowAsked(request = {}, mode = null) {
   return FLOW_IDS.filter(id => out.has(id));
 }
 
-export const FLOW_SCHEMA = { type: 'array', items: { type: 'string', enum: FLOW_IDS } };
+export const FLOW_SCHEMA = { type: 'array', items: { type: 'string' } };
 export function flowPrompt() {
   return 'flow: 依頼が遊びの流れ（順番に解いて進む遊び方）を言っているときだけ、次から選ぶ（なければ空配列）: '
     + FLOW_IDS.map(id => `${id}=${FLOW_KINDS[id].name}`).join(' / ')
@@ -84,6 +91,9 @@ function walkFrom(nav, sources, skip = null) {
       if (dist[j] !== Infinity) continue;
       const b = nav.nodes[j];
       if (skip && skip(b)) continue;
+      // A jump edge must not tunnel through a closed door. Checking only its
+      // destination accepted hops from one side of a thin leaf to the other.
+      if(skip&&Math.hypot(b.x-a.x,b.z-a.z)>.75){let blocked=false;const steps=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4);for(let k=1;k<steps;k++){const u=k/steps;if(skip({x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,h:a.h+(b.h-a.h)*u})){blocked=true;break;}}if(blocked)continue;}
       dist[j] = dist[i] + Math.hypot(a.x - b.x, a.z - b.z, a.h - b.h);
       prev[j] = i;
       queue.push(j);
@@ -230,8 +240,9 @@ const DOOR_H = 2.5;
 // ---- building the flow ------------------------------------------------------------------------------------------
 // `kinds`: the flows asked for (flowAsked). Returns the pieces added, the plan's flow (steps with where each piece is,
 // the graph of places for the picture) and the kinds that found no place.
-export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, vary = 0 }) {
+export function buildFlow({ objects, plan, analysis, kinds, theme, stageId, seed = 0, vary = 0 }) {
   const nav = analysis.nav;
+  const stableWorld=objects?createSpatialWorld(objects):nav.world;
   const mode = plan.mode;
   const fps = mode === 'fps';
   const rng = createRng(hashString(`${seed}|flow|${vary}|${kinds.join(',')}`));
@@ -270,22 +281,32 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
     // Room-region boundaries can run beside the real doorway in a small house.
     // Also try the builder's authored door centres; closing and walking still
     // decide whether each actually locks a room with space for the chest.
-    const authored=kind==='lock'?(plan.floorGraph?.doors||[]).flatMap(([x,z])=>{
+    const authored=kind==='route'?(plan.sectionLines||[]).filter(l=>l.id==='walkway'&&Math.hypot(l.p1[0]-l.p0[0],l.p1[1]-l.p0[1])>4).flatMap(l=>{
+      const L=Math.hypot(l.p1[0]-l.p0[0],l.p1[1]-l.p0[1]);
+      return [.3,.6].map(u=>{const x=l.p0[0]+(l.p1[0]-l.p0[0])*u,z=l.p0[1]+(l.p1[1]-l.p0[1])*u,node=nav.nearest(x,z,l.h0,1,.2);return node<0?null:{a:region[node],b:region[node],node,dir:[(l.p1[0]-l.p0[0])/L,(l.p1[1]-l.p0[1])/L],authored:true};}).filter(Boolean);
+    }).concat(route.flatMap((node,k)=>{
+      if(k%8||!k||k>=route.length-1)return [];
+      const a=nav.nodes[route[k-1]],b=nav.nodes[route[k+1]],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);
+      return L?[{a:region[node],b:region[node],node,dir:[dx/L,dz/L],authored:true}]:[];
+    })):kind==='lock'?(plan.floorGraph?.doors||[]).flatMap(([x,z])=>{
       const node=nav.nearest(x,z,0,1,.35);if(node<0)return [];
       return [[1,0],[0,1]].map(dir=>({a:region[node],b:region[node],node,dir}));
     }):[];
     for (const p of [...authored,...graph.passages]) {
       const key = `${Math.min(p.a, p.b)},${Math.max(p.a, p.b)}`;
       const frac = kind === 'lock' ? base.dist[p.node] / depthRef : crossing.get(key) ?? base.dist[p.node] / goalDist;
-      if (kind === 'route' && !crossing.has(key)) continue;
+      if (kind === 'route' && !crossing.has(key)&&!p.authored) continue;
       // (FPS: not in a team's own start area: the door is on a way between them)
       if (fps && [p.a, p.b].some(r => places[r]?.id === 'start' || places[r]?.id === 'goal')) continue;
       if (frac < minFrac || frac > maxFrac) continue;
       const n = nav.nodes[p.node];
-      if (!free(n, fps ? 7 : 2.5)) continue;
+      if (!free(n, fps && kind === 'loop' ? 7 : 2.5)) continue;
       const o = openingAt(nav.world, n, p.dir);
       if (!o || o.span + 2 * WALKING.radius > DOOR_MAX) continue;
-      near.push({ p, n, o, frac, on: crossing.has(key) });
+      // The navigation grid freezes moving platforms at usable poses. A door
+      // needs a permanent landing on both sides, never a frozen lift or gear.
+      if(['sequence','timed','pressure'].some(k=>kinds.includes(k))&&[-1.25,0,1.25].some(d=>Math.abs(stableWorld.floor(o.cx+p.dir[0]*d,o.cz+p.dir[1]*d,n.h+.05,.05)-n.h)>.2))continue;
+      near.push({ p, n, o, frac, on: p.authored||crossing.has(key) });
     }
     // (a town has hundreds of passages: the ones on the way first, then a draw, and at most 24 walked on the grid)
     const tried = [...near.filter(c => c.on), ...rng.shuffle(near.filter(c => !c.on))].slice(0, 24);
@@ -299,6 +320,9 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
       if (kind === 'loop' && (!shut.reached(goal) || (shut.dist[goal] < goalDist * (fps ? 1.0 : 1.04) && !deepSide))) continue;
       let target = -1, lost = 0;
       if (kind === 'lock') {
+        // An optional locked room in FPS must leave both bases and the
+        // objective connected. It is a reward room, never a closed team exit.
+        if (fps && (!shut.reached(goal) || (plan.anchors.defender && !shut.reached(nav.nearest(plan.anchors.defender[0],plan.anchors.defender[2],plan.anchors.defender[1],2.5,1.2))))) continue;
         // the place shut away: at least 40 standing spots (10 m²), none of them the start; the chest at its deepest open spot
         let deepest = -1;
         for (const i of base.order) if (!shut.reached(i) && !stop(nav.nodes[i])) { lost++; if (openSpot(nav, i) && (deepest < 0 || base.dist[i] > base.dist[deepest])) deepest = i; }
@@ -313,12 +337,19 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
   };
   // the key's (or the switch's) spot before a door: a place off the way to the goal, far into the stage (the highest
   // one for 上から下へ), one node per place, then a draw among the best
-  const keySpot = (shut, { high = false, way = null, away = null } = {}) => {
+  const keySpot = (shut, { high = false, way = null, away = null, avoidDoor = null } = {}) => {
     const best = new Map();
     const off = way ? walkFrom(nav, way) : fromRoute;
     const wayOf = way ? new Set(way) : null;
     const score = i => (high ? (nav.nodes[i].h - nav.nodes[spawn].h) * 6 : 0) + Math.min(off.dist[i], 30) * 1.2 + shut.dist[i] * 0.4;
-    const fits = i => shut.reached(i) && !(wayOf ? wayOf.has(i) : onRoute[i]) && free(nav.nodes[i], 4);
+    const clearDoor = i => {
+      if(!avoidDoor)return true;
+      const n=nav.nodes[i],ox=n.x-avoidDoor.cx,oz=n.z-avoidDoor.cz,[dx,dz]=avoidDoor.d;
+      // Flow pieces may shift the final navigation grid's origin by a few cm.
+      // Keep the opener well off the closed door, including its long side.
+      return Math.abs(ox*dx+oz*dz)>1.5 || Math.abs(-ox*dz+oz*dx)>avoidDoor.width/2+1.5;
+    };
+    const fits = i => shut.reached(i) && clearDoor(i) && !(wayOf ? wayOf.has(i) : onRoute[i]) && free(nav.nodes[i], 4);
     // each place's own point first (the spots the walk checks already reach), then any open spot of the place
     for (const i of placeSpot) if (i >= 0 && fits(i)) best.set(region[i], { i, score: score(i) });
     if (best.size < 2) for (const i of shut.order) {
@@ -425,13 +456,16 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
 
   // 1. the required doors: a key (key) or a switch (gate) before a door the way to the goal must cross
   //    (FPS: no door may cut the bases apart; the door shuts one way between them and the key lies in the middle)
-  for (const kind of ['key', 'gate']) {
+  for (const kind of ['key', 'gate', 'sequence', 'timed', 'pressure']) {
     if (!kinds.includes(kind)) continue;
     const athletic = mode === 'athletic';
     const list = fps ? doorSpots({ kind: 'loop', minFrac: 0.2, maxFrac: 0.8 }) : doorSpots({ kind: athletic ? 'route' : 'lock', minFrac: athletic ? 0.35 : kind === 'key' ? 0.05 : 0.2, maxFrac: 1.01 });
     // (FPS: the longest way round first; a course: about two thirds along; free: the deepest place shut away; then a
     // draw among the best few)
     list.sort((x, y) => (fps ? (y.shut.dist[goal] - x.shut.dist[goal]) : athletic ? Math.abs(x.frac - 0.7) - Math.abs(y.frac - 0.7) : base.dist[y.target] - base.dist[x.target]));
+    // A building can have several stairs to the roof but single-entry side
+    // rooms. Put the chest in such a room when there is no suitable route gate.
+    if (fps || plan.course?.shape === 'indoor_stairs') list.push(...doorSpots({kind:'lock',minFrac:.03,maxFrac:1.01}).sort((a,b)=>base.dist[b.target]-base.dist[a.target]));
     let done = false;
     if(globalThis.process?.env?.DIO_DEBUG)console.log('flow doors',kind,list.length);
     for (const c of top(list, 3).concat(list.slice(3, 8))) {
@@ -445,10 +479,19 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
       } else {
         // (off the way to the door: the key is looked for, not passed on the way)
         const way = c.target >= 0 ? pathOf(nav, base.prev, c.door.node) : null;
-        opener = fps ? (switchNear(c.door, -1, c.shut) >= 0 ? switchNear(c.door, -1, c.shut) : switchNear(c.door, 1, c.shut)) : keySpot(c.shut, { high: topOk, way, away: c.door.node });
+        opener = fps ? (switchNear(c.door, -1, c.shut) >= 0 ? switchNear(c.door, -1, c.shut) : switchNear(c.door, 1, c.shut)) : keySpot(c.shut, { high: topOk, way, away: c.door.node, avoidDoor:c.door });
       }
+      if(kind==='pressure'){const near=switchNear(c.door,-1,c.shut);if(near>=0)opener=near;}
       if (opener < 0) {if(globalThis.process?.env?.DIO_DEBUG)console.log('no opener',kind,c.frac);continue;}
       const step = { id: `f${steps.length + 1}`, kind, door: c.door, opener: { role: kind === 'key' ? 'key' : 'switch', p: nodeP(nav, opener), node: opener, place: placeName(opener) } };
+      if(kind==='sequence'){
+        const chosen=[opener];
+        const choices=c.shut.order.filter(i=>openSpot(nav,i)&&free(nav.nodes[i],2.5)&&flat(nav.nodes[i],nav.nodes[opener])<=12).sort((a,b)=>flat(nav.nodes[a],nav.nodes[opener])-flat(nav.nodes[b],nav.nodes[opener]));
+        for(const i of choices)if(chosen.every(j=>flat(nav.nodes[i],nav.nodes[j])>=3)){chosen.push(i);if(chosen.length===3)break;}
+        if(chosen.length<3)continue;
+        step.controls=chosen.map((i,n)=>({role:'switch',id:`${step.id}:switch${n||''}`,order:n,p:nodeP(nav,i),node:i,place:placeName(i)}));
+      }
+      if(kind==='pressure')step.holdSeconds=Math.max(12,Math.ceil((c.shut.dist[opener]+base.dist[c.door.node])/WALKING.speed)+8);
       step.door.place = placeName(c.door.node);
       if (fps && kind === 'gate') { const other = switchNear(c.door, 1, c.shut); if (other >= 0) step.opener2 = { role: 'switch', p: nodeP(nav, other), place: placeName(other) }; }
       if (topOk && kind === 'key') step.top = r2(nav.nodes[opener].h - nav.nodes[spawn].h);
@@ -466,6 +509,13 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
         const opener = keySpot(base, { high: topOk, way: pathOf(nav, base.prev, yard.node), away: yard.node });
         if (opener >= 0) {
           const step = { id: `f${steps.length + 1}`, kind, door: yard.door, fence: yard.fence, opener: { role: kind === 'key' ? 'key' : 'switch', p: nodeP(nav, opener), node: opener, place: placeName(opener) }, target: { p: nodeP(nav, yard.node), place: placeName(yard.node) } };
+          if(kind==='sequence'){
+            const choices=base.order.filter(i=>openSpot(nav,i)&&free(nav.nodes[i],2.5)&&flat(nav.nodes[i],nav.nodes[opener])<=12).sort((a,b)=>flat(nav.nodes[a],nav.nodes[opener])-flat(nav.nodes[b],nav.nodes[opener]));
+            const chosen=[opener];for(const i of choices)if(chosen.every(j=>flat(nav.nodes[i],nav.nodes[j])>=3)){chosen.push(i);if(chosen.length===3)break;}
+            if(chosen.length<3)continue;
+            step.controls=chosen.map((i,n)=>({role:'switch',id:`${step.id}:switch${n||''}`,order:n,p:nodeP(nav,i),node:i,place:placeName(i)}));
+          }
+          if(kind==='pressure')step.holdSeconds=Math.max(12,Math.ceil(base.dist[opener]/WALKING.speed*2)+8);
           step.door.place = placeName(yard.node);
           if (topOk && kind === 'key') step.top = r2(nav.nodes[opener].h - nav.nodes[spawn].h);
           steps.push(step);
@@ -639,7 +689,7 @@ export function buildFlow({ plan, analysis, kinds, theme, stageId, seed = 0, var
   const flow = {
     kinds, steps, missing,
     // the flow's own goal: free has no finish to lock away, so the chest in the place the key's door shuts away
-    target: steps.find(s => s.target)?.target.p || null,
+    target: fps ? null : steps.find(s => s.target)?.target.p || null,
     line: flowLine(steps, mode),
     graph: {
       places: places.map(q => ({ name: q.name, p: q.p.map(r2) })),
@@ -681,7 +731,7 @@ function flowPieces(steps, theme, stageId, seed) {
     const keyed = s.kind === 'key';
     if (s.door) {
       const d = s.door;
-      const name = keyed ? '鍵の扉' : s.oneWay ? '近道の扉' : 'スイッチの扉';
+      const name = keyed ? '鍵の扉' : s.kind==='timed'?'時間で開く扉':s.kind==='sequence'?'順番スイッチの扉':s.kind==='pressure'?'圧力板の扉':s.oneWay ? '近道の扉' : 'スイッチの扉';
       stage.piece(name, 'flow', k => k.at(d.cx, d.h, d.cz, yawAcross(d.d), k => {
         const a = k.anim({ type: 'flow', role: 'door', id: `${s.id}:door` });
         const w = d.width;
@@ -695,7 +745,7 @@ function flowPieces(steps, theme, stageId, seed) {
         for (const sx of [-1, 1]) k.box([sx * (w / 2 + 0.1), (DOOR_H + 0.3) / 2, 0], [0.2, DOOR_H + 0.3, DOOR_T + 0.16], '#3a3029');
         k.box([0, DOOR_H + 0.22, 0], [w + 0.4, 0.2, DOOR_T + 0.16], '#3a3029');
       }));
-      meta.push({ name, flow: { step: s.id, kind: s.kind, role: 'door', id: `${s.id}:door`, p: [d.cx, d.h, d.cz], needs: keyed ? `${s.id}:key` : `${s.id}:switch`, oneWay: !!s.oneWay } });
+      meta.push({ name, flow: { step: s.id, kind: s.kind, role: 'door', id: `${s.id}:door`, p: [d.cx, d.h, d.cz], needs: keyed ? `${s.id}:key` : `${s.id}:switch`, oneWay: !!s.oneWay, ...(s.kind==='timed'?{period:10,openSeconds:6}:{}),...(s.kind==='pressure'?{holdSeconds:s.holdSeconds,direction:d.d}:{}),...(s.controls?{controls:s.controls.map(c=>c.id)}:{}) } });
     }
     if (s.bridge) {
       const { a, b } = s.bridge;
@@ -752,9 +802,10 @@ function flowPieces(steps, theme, stageId, seed) {
       }));
       meta.push({ name: '宝箱', flow: { step: s.id, kind: s.kind, role: 'chest', id: `${s.id}:chest`, p: [x, y, z] } });
     }
-    for (const op of [s.opener, s.opener2].filter(Boolean)) {
+    for (const op of s.controls || [s.opener, s.opener2].filter(Boolean)) {
       const [x, y, z] = op.p;
       const opens = s.door ? `${s.id}:door` : `${s.id}:bridge`;
+      const controlId=op.id||`${s.id}:switch`;
       if (op.role === 'key') {
         stage.piece('鍵', 'flow', k => k.at(x, y, z, 0, k => {
           k.cyl([0, 0.35, 0], [0.55, 0.7, 0.55], '#8d8577');
@@ -768,16 +819,18 @@ function flowPieces(steps, theme, stageId, seed) {
         meta.push({ name: '鍵', flow: { step: s.id, kind: s.kind, role: 'key', id: `${s.id}:key`, p: [x, y, z], opens } });
       } else {
         stage.piece('スイッチ', 'flow', k => k.at(x, y, z, 0, k => {
-          const off = k.anim({ type: 'flow', role: 'switch', id: `${s.id}:switch`, show: 'off' });
-          const on = k.anim({ type: 'flow', role: 'switch', id: `${s.id}:switch`, show: 'on' });
+          const off = k.anim({ type: 'flow', role: 'switch', id: controlId, show: 'off' });
+          const on = k.anim({ type: 'flow', role: 'switch', id: controlId, show: 'on' });
           k.box([0, 0.03, 0], [1.5, 0.06, 1.5], '#3b3f46');
+          if(s.controls)for(let n=0;n<=op.order;n++)k.box([-.35+n*.35,.17,0],[.16,.05,.4],GOLD);
+          if(s.kind==='timed')for(let n=0;n<8;n++){const a=n/8*Math.PI*2;k.box([Math.cos(a)*.55,.18,Math.sin(a)*.55],[.1,.12,.1],GOLD);}
           k.box([0, 0.1, 0], [1.1, 0.1, 1.1], '#d8573f', { a: off });
           k.box([0, 0.05, 0], [1.1, 0.05, 1.1], '#5fc46a', { a: on });
           k.cyl([0.95, 0.6, 0.95], [0.14, 1.2, 0.14], '#4b4f57');
           k.part('sphere', [0.95, 1.3, 0.95], [0.3, 0.3, 0.3], '#ff5a3c', { a: off, m: 'glow' });
           k.part('sphere', [0.95, 1.3, 0.95], [0.3, 0.3, 0.3], '#6dff7a', { a: on, m: 'glow' });
         }));
-        meta.push({ name: 'スイッチ', flow: { step: s.id, kind: s.kind, role: 'switch', id: `${s.id}:switch`, p: [x, y, z], opens } });
+        meta.push({ name: s.kind==='sequence'?`${op.order+1}番スイッチ`:s.kind==='pressure'?'圧力板':s.kind==='timed'?'扉の時計':'スイッチ', flow: { step: s.id, kind: s.kind, role: 'switch', id: controlId, p: [x, y, z], opens, ...(s.controls?{order:op.order,controls:s.controls.map(c=>c.id)}:{}) } });
       }
     }
   }
@@ -797,6 +850,9 @@ export function flowLine(steps, mode) {
     else if (s.kind === 'key') main.push(`${s.top ? '上の' : ''}鍵${where(s.opener.place)} → 鍵の扉${where(s.door.place)}${chest}`);
     else if (s.kind === 'gate' && mode === 'fps') main.push(`スイッチで扉${where(s.door.place)}が開く`);
     else if (s.kind === 'gate') main.push(`スイッチ${where(s.opener.place)} → 扉${where(s.door.place)}${chest}`);
+    else if(s.kind==='sequence')main.push(`1→2→3の順にスイッチ → 扉${where(s.door.place)}${chest}`);
+    else if(s.kind==='timed')main.push(`時計を見て待つ → 10秒ごとに6秒開く扉${where(s.door.place)}${chest}`);
+    else if(s.kind==='pressure')main.push(`圧力板 → ${s.holdSeconds}秒以内に扉${where(s.door.place)}${chest}（内側からは戻れます）`);
     else if (s.kind === 'bridge') extra.push(`スイッチ${where(s.opener.place)}で橋が出る`);
     else if (s.kind === 'topdown' && s.up) extra.push(`下りきった所${where(s.opener.place)}のスイッチで、上のスタートへの戻り道${s.bridge ? '（橋）' : '（扉）'}`);
     else if (s.kind === 'topdown') extra.push(`上${where(s.opener.place)}のスイッチで、下への戻り道${s.bridge ? '（橋）' : '（扉）'}`);
@@ -839,10 +895,10 @@ export function playThrough(objects, plan, nav, { navWithBridges = null } = {}) 
     const skip = m => doors.some(d => !open.has(d.id) && d.stop(m)) || (n === navWithBridges && bridges.some(b => !open.has(b.id) && onDeck(b, m)));
     const at = p => n.nearest(p[0], p[2], p[1], 2.5, 1.2);
     const reach = walkFrom(n, [at(plan.anchors.spawn)], skip);
-    const got = openers.filter(o => !open.has(o.id) && reach.reached(at(o.p)));
+    const got = openers.filter(o => !open.has(o.id) && reach.reached(at(o.p))&&(!o.controls||o.controls.slice(0,o.order).every(id=>open.has(id))));
     states.push({ open: new Set(open), nav: n, reach, skip, got: got.map(o => o.id) });
     if (!got.length) break;
-    for (const o of got) { open.add(o.id); open.add(o.opens); }
+    for (const o of got) { open.add(o.id); if(!o.controls||o.controls.every(id=>open.has(id)))open.add(o.opens); }
   }
   return { states, open, doors, bridges, openers, flow };
 }
@@ -850,7 +906,7 @@ const doorOf = o => { const f = o.diorama.flow; const c = o.diorama.colliders.fi
 
 // the three checks of a stage with a flow (validate.js runs them with the others)
 export function flowChecks(objects, plan, nav) {
-  const athletic = plan.mode === 'athletic';
+  const athletic = plan.mode === 'athletic' && plan.course?.shape !== 'indoor_stairs';
   const fps = plan.mode === 'fps';
   const hasBridge = objects.some(o => o.diorama?.flow?.role === 'bridge');
   const navWithBridges = hasBridge ? buildNavigation(flowStateObjects(objects, { doors: false, bridges: true }), { athletic, jumpZone: plan.jumpZone || null }) : null;
@@ -862,7 +918,7 @@ export function flowChecks(objects, plan, nav) {
   const goalIn = s => s.reach.reached(s.nav.nearest(goalP[0], goalP[2], goalP[1], 2.5, 1.2));
   // 1. every key and switch is reached before the door or bridge it opens (with them all still shut), and every one
   //    is reached in the end; a key's door (not FPS) is needed: with it shut the goal is out of reach
-  const needed = steps.filter(s => !fps && (s.kind === 'key' || s.kind === 'gate'));
+  const needed = steps.filter(s => !fps && ['key','gate','sequence','timed','pressure'].includes(s.kind));
   const reachedAll = openers.every(o => open.has(o.id));
   const doorMatters = needed.every(s => { const st = states.find(x => !x.open.has(`${s.id}:door`)); return st && !goalIn({ ...st, reach: walkFrom(st.nav, [st.nav.nearest(plan.anchors.spawn[0], plan.anchors.spawn[2], plan.anchors.spawn[1], 2.5, 1.2)], m => doors.some(d => d.id === `${s.id}:door` && d.stop(m))) }); });
   const order = steps.map(s => { const k = states.findIndex(x => x.got.includes(`${s.id}:${s.opener.role}`)); return { s, k }; });

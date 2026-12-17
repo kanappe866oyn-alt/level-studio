@@ -67,14 +67,14 @@ export function planAssembledFps(stage, opts) {
   const { theme, rng } = stage;
   const lr = opts.rng || rng;
   let requestedShape=sk.shape||'auto';
-  if(requestedShape==='auto'&&!sk.count&&!sk.placed)requestedShape=lr.pick(['auto','auto',...Object.keys(VARIETY_SHAPES)]);
-  const baseProfile=VARIETY_SHAPES[requestedShape]?.fps;
+  if(requestedShape==='auto'&&!sk.count&&!sk.placed)requestedShape=lr.pick(['auto','auto',...Object.keys(VARIETY_SHAPES).filter(id=>!VARIETY_SHAPES[id].outdoor)]);
+  const baseProfile=sk.fpsProfile||VARIETY_SHAPES[requestedShape]?.fps;
   const structure=stage.streamFor('前線の骨組み');
   // Keep the requested central structure, but vary the number of approach
   // courts, the depth of the field and the height of its flanks. A fixed
   // profile otherwise repeated the same three-lane lattice for every seed.
   const heightScale=structure.pick([.5,1,1.5]);
-  const profile=baseProfile?{...baseProfile,K:structure.pick([1,2,3]),
+  const profile=baseProfile?{...baseProfile,K:baseProfile.authored?baseProfile.K:structure.pick([1,2,3]),
     D:Math.max(40,Math.min(56,baseProfile.D+structure.pick([-8,0,8]))),
     // Four-row fields have less room for the bend into the middle. Cap the
     // flank at the height whose stair fits that band; a taller stair crossed
@@ -133,9 +133,10 @@ export function planAssembledFps(stage, opts) {
   // try after a failed check) keeps the seed's own choice, so it does not try the same lattice again
   if (shape === 'auto' && !opts.attempt) { K = [1, 2, 3][(Math.floor(textOff / 3) + press) % 3]; R = [3, 4][(Math.floor(textOff / 11) + press) % 2]; }
   if(profile){K=profile.K;R=profile.R;}
+  if(sk.orderedRoles?.length)K=Math.max(K,Math.ceil(sk.orderedRoles.length/3));
   // (a wide field is kept shallower: the sight-line analysis grows with the area)
   const D = profile?.D || (long ? lr.pick([30, 34]) : R === 4 ? (K >= 3 ? 52 : lr.pick([52, 56])) : K >= 3 || shape === 'enclose' || shape === 'ring' ? lr.pick([44, 48]) : lr.pick([44, 48, 52]));
-  const axisHalf = profile?.axis || (shape === 'enclose' ? 12 : shape === 'cross' || shape === 'center' ? 8 : shape === 'islands' ? 11 : lr.pick([5, 6, 7]));
+  const axisHalf = shape==='islands'&&baseProfile?.authored?Math.max(14,profile.axis):profile?.axis || (shape === 'enclose' ? 12 : shape === 'cross' || shape === 'center' ? 8 : shape === 'islands' ? 11 : lr.pick([5, 6, 7]));
   // the field stays within about 112 m (a wider one makes the sight-line analysis and the cover slow)
   const colW = long ? 12 : Math.max(10, Math.min(lr.pick([13, 15, 17]), K ? (56 - 17 - axisHalf) / K : 99));
   const baseW = 10;
@@ -180,7 +181,7 @@ export function planAssembledFps(stage, opts) {
   if (elevated && shape !== 'rise' && shape !== 'islands' && K >= 2 && Math.max(laneH[0], laneH[2]) < 2.4) { const j = look.pick([0, 2]); laneH[j] = look.pick([2.4, 3.6]); if (laneH[2 - j] === laneH[j]) laneH[2 - j] = 0; }
   // most builds: both outer lanes raised, at two heights (the floor reads in layers, as a type's catwalk and base do)
   if (shape !== 'rise' && shape !== 'islands' && look.chance(0.75)) for (const j of [0, 2]) if (laneH[j] === 0) laneH[j] = laneH[2 - j] === 1.2 ? look.pick([2.4, 3.6]) : 1.2;
-  const roles = [...(sk.areas || []).map(a => a.role).filter(r => !/基地|拠点/.test(r)), ...lr.shuffle(DEFAULT_ROLES.fps)];
+  const roles = [...(sk.orderedRoles?.length?sk.orderedRoles:(sk.areas || []).map(a => a.role).filter(r => !/基地|拠点/.test(r))), ...lr.shuffle(DEFAULT_ROLES.fps)];
   // areas of the west half
   const half = [];
   const base = { id: 'base', name: '西の拠点', role: '基地', h: 0, team: 'a', ...rectOf(baseX, (rowZ(startRows[0]) + rowZ(startRows[2])) / 2, baseW + (shape === 'islands' ? snap(lr.range(0, 6)) : 0), rowZ(startRows[2]) - rowZ(startRows[0]) + snap(lr.range(8, 14))) };
@@ -188,9 +189,10 @@ export function planAssembledFps(stage, opts) {
   const laneAreas = [0, 1, 2].map(i => lanes[i].map((r, c) => {
     // an open square, or only a path through the slot
     // (a raised lane keeps open squares: a 4 m path piece on a raised lane left its stairs no room)
-    const open = c === K - 1 || lr.chance(0.6) || laneH[i] > 0;
+    const open = c === K - 1 || lr.chance(0.6) || laneH[i] > 0 || !!sk.orderedRoles?.length;
     const w = open ? lr.range(colW * 0.55, colW * 0.8) : 4, d = open ? lr.range(8, Math.min(14, D / R - 2)) : 4;
-    const a = { id: `l${i}c${c}`, lane: i, open, name: `${roles[i % roles.length]}（${LANE_NAMES[i]}${K > 1 ? c + 1 : ''}）`, role: roles[i % roles.length], h: laneH[i], ...rectOf(colX(c + 1) + lr.range(-1.5, 1.5), rowZ(r), w, d) };
+    const role=roles[(sk.orderedRoles?.length>3?i*K+c:i)%roles.length];
+    const a = { id: `l${i}c${c}`, lane: i, open, name: `${role}（${LANE_NAMES[i]}${K > 1 ? c + 1 : ''}）`, role, h: laneH[i], ...rectOf(colX(c + 1) + lr.range(-1.5, 1.5), rowZ(r), w, d) };
     // a river on the middle line: the last squares run to its bank
     if (shape === 'split' && c === K - 1) a.x1 = -6;
     // the ring's pond: the middle lane's last square runs to its edge (the bridge starts there)
@@ -205,7 +207,7 @@ export function planAssembledFps(stage, opts) {
   }
   // the middle line
   const axisAreas = [];
-  if (shape === 'islands') axisAreas.push({ id: 'mid', name: '真ん中の島', role: '島', h: 0, axis: true, ...rectOf(0, 0, axisHalf * 2 * lr.range(0.6, 1), D * lr.range(0.6, 0.85)) });
+  if (shape === 'islands') axisAreas.push({ id: 'mid', name: '真ん中の島', role: '島', h: 0, axis: true, ...rectOf(0, 0, axisHalf * 2 * (baseProfile?.authored?1:lr.range(0.6, 1)), D * lr.range(0.6, 0.85)) });
   else if (shape === 'enclose') {
     // the court on the middle lane, the outer lanes' streets beyond the two building rows
     axisAreas.push({ id: 'm1', lane: 1, name: '中庭', role: '中庭', h: 0, axis: true, ...rectOf(0, 0, axisHalf * 2, 14) });

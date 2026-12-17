@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { build } from 'esbuild';
+import { build } from './helpers/buildReadable.mjs';
 import { blueprintPrompt, BLUEPRINT_SCHEMA } from '../src/diorama/ai.js';
 import { editPrompt, EDIT_SCHEMA } from '../src/diorama/editWords.js';
 import { reviewPrompt, REVIEW_SCHEMA } from '../src/core/reviewPrompt.js';

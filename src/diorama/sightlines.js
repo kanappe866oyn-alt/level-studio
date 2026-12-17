@@ -255,7 +255,7 @@ export function proposeCover(objects, plan, sight, theme, { recheck, Kit, style 
     const pieces = build(list);
     const after = recheck([...objects, ...pieces], plan);
     const broken = after.checks.filter(c => okIds.has(c.id) && !c.ok);
-    if (!broken.length) { placed.push(...list); return { pieces, placed, checks: after.checks }; }
+    if (!broken.length) { placed.push(...list); return { pieces, placed, checks: after.checks, analysis: after }; }
     list = list.slice(0, -1);
   }
   return { pieces: [], placed, checks: before.checks };

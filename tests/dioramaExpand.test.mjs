@@ -247,3 +247,14 @@ test('round 4: small things asked without a number become one place on a patch; 
   const two = generateDiorama({ text: '墓が2つある村', mode: 'free', layout: 'lake', seed: 3 });
   assert.ok(!two.report.contents.placed.some(p => p.item === 'grave' && p.how === 'set'));
 });
+
+// (2026-12-17, final check) a real AI reading gave 「温泉旅館の中」 as the older near id onsen (similar) while the
+// stage built the hot-spring inn's own floor plan: the asked building is there, so it is met, not 「代用」
+test('an AI near id for a building that is built inside counts as met', () => {
+  const blueprint = { mode: 'free', theme: 'onsen_town', mood: 'day', water: true, layout: 'mansion', modules: [], escape: false, onTopic: true, title: '大浴場を目指す温泉旅館', concept: '温泉旅館の中を歩く',
+    requirements: [{ kind: 'place', value: 'onsen', quote: '温泉旅館の中', match: 'similar', source: 'ai' }, { kind: 'place', value: 'bathhouse', quote: '大浴場', match: 'similar', source: 'ai' }],
+    tuning: {}, contents: { centerpiece: 'bathhouse', scenery: [], rooms: [{ kind: 'onsen_bath', count: 1, name: '大浴場' }], building: 'inn', floors: 2 }, skeleton: { shape: 'line', areas: [] } };
+  const r = generateDiorama({ text: '温泉旅館の中を歩いて大浴場まで行く', mode: 'free', seed: 1967967632, blueprint });
+  const inn = r.report.fidelity.items.find(q => q.quote === '温泉旅館の中');
+  assert.equal(inn.status, 'met', inn.reason);
+});

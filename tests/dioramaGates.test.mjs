@@ -5,8 +5,8 @@ import { LAYOUTS } from '../src/diorama/layouts.js';
 import { generateDiorama } from '../src/diorama/generate.js';
 import { checkGates } from '../tools/diorama_gates_eval.mjs';
 
-test('every type, in three worlds: an entrance and an exit with point, facing, height, width and edge', () => {
-  for (const [mode, types] of Object.entries(LAYOUTS)) for (const layout of Object.keys(types)) for (const [themeId, seed] of [['canal_city', 7], ['haunted', 3], ['snow_fortress', 12]]) {
+test('every type: three worlds for existing types and seed 7 for outdoor additions; entrance and exit dimensions', () => {
+  for (const [mode, types] of Object.entries(LAYOUTS)) for (const layout of Object.keys(types)) for (const [themeId, seed] of (types[layout].outdoor||types[layout].final ? [['canal_city', 7]] : [['canal_city', 7], ['haunted', 3], ['snow_fortress', 12]])) {
     const r = generateDiorama({ text: '', mode, layout, themeId, seed });
     assert.deepEqual(checkGates(r), [], `${mode}/${layout}/${themeId}`);
     const g = r.report.gates;

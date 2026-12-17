@@ -1139,8 +1139,18 @@ button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 
 .play-targets { position: absolute; bottom: 24px; right: 20px; z-index: 10; display: grid; justify-items: center; gap: 2px; padding: 8px 16px; border: 1px solid #53678366; border-radius: 10px; background: #141d2bea; color: #c2cfe1; font-size: 12px; pointer-events: none; }
 .play-targets strong { color: #ffe1d6; font-size: 16px; font-variant-numeric: tabular-nums; }
 .crosshair.shot-miss::before, .crosshair.shot-miss::after { background: #ffd27a; }
-.crosshair.shot-hit { transform: scale(1.5) rotate(45deg); transition: transform .08s ease-out; }
+.crosshair.shot-hit { transform: scale(1.15); transition: transform .08s ease-out; }
 .crosshair.shot-hit::before, .crosshair.shot-hit::after { background: #ff5a3c; }
+.target-hit-marker { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; z-index: 16; pointer-events: none; filter: drop-shadow(0 1px 2px #181b23); animation: target-hit-pop .38s ease-out both; }
+.target-hit-marker i { position: absolute; width: 12px; height: 3px; border-radius: 1px; background: #fff4cf; }
+.target-hit-marker i:nth-child(1) { left: 3px; top: 7px; transform: rotate(45deg); }
+.target-hit-marker i:nth-child(2) { right: 3px; top: 7px; transform: rotate(-45deg); }
+.target-hit-marker i:nth-child(3) { left: 3px; bottom: 7px; transform: rotate(-45deg); }
+.target-hit-marker i:nth-child(4) { right: 3px; bottom: 7px; transform: rotate(45deg); }
+.target-hit-marker span { position: absolute; top: 48px; width: 100%; text-align: center; font: 700 10px/1.3 sans-serif; letter-spacing: 2px; color: #fff4cf; }
+.target-sound-toggle { position: absolute; right: 20px; bottom: 100px; z-index: 16; padding: 6px 10px; border: 1px solid #53678399; border-radius: 7px; background: #141d2bea; color: #dae5ee; cursor: pointer; font: inherit; font-size: 11px; }
+@keyframes target-hit-pop { 0% { transform: scale(1.3); opacity: 1; } 35% { transform: scale(1); opacity: 1; } 100% { transform: scale(.95); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .target-hit-marker { animation: none; } }
 .nature-builder { width: min(620px, calc(100vw - 32px)); box-sizing: border-box; }
 .nature-builder fieldset { border: 0; padding: 0; margin: 16px 0; min-width: 0; }
 .nature-builder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

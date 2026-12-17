@@ -1137,12 +1137,19 @@ export const playClock = { start: null };
 // (2026-12-09, docs chapter 68) the flow of play during a test play (flowPlay.js): when each key was taken, each switch
 // pressed, each door or bridge opened (clock time, by the flow piece's id). Empty while editing.
 export const playFlow = { at: new Map() };
+export const touchedFloors = new Map();
 
 const DOOR_SINK = 2.6;
 // Animation state at time t (seconds). Shared by the renderer and the walking physics.
 export function animState(anim, t) {
   const frac = v => v - Math.floor(v);
   switch (anim.type) {
+    case 'collapse': {
+      const at = touchedFloors.get(anim.contactId);
+      const elapsed = at === undefined ? -1 : t - at;
+      const falling = elapsed >= anim.delay && elapsed < anim.recover;
+      return { dy: falling ? -Math.min(3, (elapsed - anim.delay) * 8) : 0, visible: true, active: !falling };
+    }
     case 'spin': return { angle: anim.speed * t };
     case 'rise': {
       if (playClock.start === null) return { dy: 0 };

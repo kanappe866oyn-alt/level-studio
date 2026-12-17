@@ -7,11 +7,15 @@
 import { star, coin, lamp, shade, mix } from '../kit.js';
 import { envOf } from './fps.js';
 import { ROOM_KINDS, ROOM_FLOORS, INTERIORS } from '../contents.js';
+import { INDOOR_ROOMS, INDOOR_BUILDINGS, indoorBuildingWord } from '../indoorCatalog.js';
+import { drawFixture, fixtureFoot } from '../indoorFixtures.js';
+import { drawIndoorFinish } from '../indoorArchitecture.js';
 
 // walls 3.5 m: above the highest foothold (2.0) plus a jump (1.25), low enough that the goal's beacon shows over them
 const RW = 16, RD = 14, COLS = 3, ROWS = 3, WALL_H = 3.5, DOOR = 2.8, T = 0.4;
 // what each room kind stands on (foothold kinds of `footholdShape`)
 const FURNITURE = {
+  ...Object.fromEntries(Object.keys(INDOOR_ROOMS).map(id=>[id,[`indoor:${id}`,'table','stool',`indoor:${id}`]])),
   bedroom: ['bed', 'chest', 'wardrobe', 'stool', 'dresser'],
   kitchen: ['table', 'counter', 'stool', 'fridge', 'chair'],
   study: ['desk', 'bookshelf', 'armchair', 'stool', 'globe_box'],
@@ -32,6 +36,13 @@ const SCHOOL = [['昇降口', 'room'], ['1年1組の教室', 'classroom'], ['音
 
 // a foothold: a piece of furniture whose top (w x d at height h) is walkable; the body under it blocks
 function footholdShape(k, theme, rng, kind, w, d, h) {
+  if(kind.startsWith('indoor:')) {
+    const [fw,fd]=fixtureFoot(kind);
+    drawFixture(k,kind,theme,{scale:[w/fw,h/3,d/fd],collider:false});
+    k.collider([0,h/2,0],[w,h,d],true);
+    k.box([0,h-.03,0],[w,.06,d],theme.metal);
+    return;
+  }
   const wood = theme.wood, acc = rng.pick(theme.accent);
   const body = (c, top = c) => { k.collider([0, h / 2, 0], [w, h, d], true); k.box([0, h / 2, 0], [w, h, d], c); if (top !== c) k.box([0, h - 0.04, 0], [w + 0.04, 0.1, d + 0.04], top); };
   const legsTop = (top, legC) => { k.collider([0, h / 2, 0], [w, h, d], true); k.box([0, h - 0.06, 0], [w, 0.12, d], top); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box([sx * (w / 2 - 0.12), (h - 0.12) / 2, sz * (d / 2 - 0.12)], [0.12, h - 0.12, 0.12], legC); };
@@ -52,7 +63,7 @@ function footholdShape(k, theme, rng, kind, w, d, h) {
 }
 
 // the plan
-export function planRooms(stage, { rng: layoutRng, contents = null, course = {} } = {}) {
+export function planRooms(stage, { rng: layoutRng, contents = null, course = {}, text = '' } = {}) {
   const { theme: base, rng } = stage;
   const lr = layoutRng || rng;
   // the inside's colours: the request's (contents.interior), else a house's (a school world keeps a school's)
@@ -67,6 +78,11 @@ export function planRooms(stage, { rng: layoutRng, contents = null, course = {} 
   // one kind asked inside a school, a hospital or an office (「教室を次々に」): every room is of that kind
   const fill = (contents?.rooms || []).length === 1 && ['school', 'hospital', 'office', 'dungeon'].includes(contents?.interior);
   const asked = (contents?.rooms || []).flatMap(rm => Array.from({ length: fill ? COLS * ROWS : Math.max(1, Math.min(rm.count || 1, 4)) }, () => ({ kind: ROOM_KINDS[rm.kind] ? rm.kind : 'room', name: rm.name || ROOM_KINDS[rm.kind]?.name || '部屋' })));
+  const indoorBuilding=indoorBuildingWord(text)|| (INDOOR_BUILDINGS[contents?.building]?contents.building:null);
+  if(indoorBuilding) {
+    const b=INDOOR_BUILDINGS[indoorBuilding];
+    for(const id of [b.hall,...b.rooms]) if(!asked.some(a=>a.kind===id)) asked.push({kind:id,name:ROOM_KINDS[id].name});
+  }
   const rooms = order.map((o, i) => {
     const a = asked[i];
     const own = base.id === 'school' || contents?.interior === 'school' ? SCHOOL : base.id === 'medieval_castle' ? CASTLE : HOUSE;
@@ -100,7 +116,7 @@ export function planRooms(stage, { rng: layoutRng, contents = null, course = {} 
       const rise = lr.pick([0.3, 0.5, 0.7, 0.4, -0.4, 0.2, -0.6, 0.6]);
       const h = Math.max(0.6, Math.min(2.0, Math.round((cur.h + rise) * 10) / 10));
       const kinds = FURNITURE[rm.kind] || FURNITURE.room;
-      const kind = opts.first && guard === 0 ? (rm.kind === 'kitchen' ? 'table' : rm.kind === 'classroom' ? 'teacher_desk' : rm.kind === 'study' || rm.kind === 'library' ? 'desk' : 'bed') : kinds[holds.length % kinds.length];
+      const kind = opts.first && guard === 0 ? (INDOOR_ROOMS[rm.kind]?`indoor:${rm.kind}`:rm.kind === 'kitchen' ? 'table' : rm.kind === 'classroom' ? 'teacher_desk' : rm.kind === 'study' || rm.kind === 'library' ? 'desk' : 'bed') : kinds[holds.length % kinds.length];
       const ry = Math.atan2(-uz, ux);
       holds.push({ x, z, h, w, d, ry, kind, room: rm.i, rest: !!(opts.first && guard === 0) });
       cur = { x, z, h, half: Math.min(w, d) / 2 };
@@ -152,6 +168,7 @@ export function planRooms(stage, { rng: layoutRng, contents = null, course = {} 
   // walls: the outside and the shared walls, with the doors cut in
   const wallC = theme.wall[0];
   const wall = (k, axis, at, from, to, gaps) => {
+    if(pal?.motif) drawIndoorFinish(k,contents.interior,axis,at,from,to,0);
     let a = from;
     const cuts = gaps.filter(g => g >= from && g <= to).sort((p, q) => p - q);
     for (const g of [...cuts, null]) {
@@ -298,6 +315,7 @@ export function planRooms(stage, { rng: layoutRng, contents = null, course = {} 
     rows.push(row);
   }
   return {
+    ...(indoorBuilding?{indoorBuilding}:{}),
     grid: rows.join(String.fromCharCode(10)),
     anchors: { spawn, goal: goalP, landmarkTop: [goal.x, goal.h + 17.5, goal.z] },
     districts: [{ id: 'start', name: 'スタートの台', p: spawn }, ...cps, { id: 'goal', name: 'ゴールの台', p: goalP }],

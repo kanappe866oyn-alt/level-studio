@@ -46,7 +46,7 @@ export function dioramaDynamicColliders(objects) {
       if (!anim) return;
       const center = anim.center ? toWorld(obj, anim.center) : null;
       const dir = anim.dir ? (() => { const [x, z] = rot(anim.dir[0], anim.dir[2], ry); return [x, anim.dir[1] || 0, z]; })() : null;
-      out.push({ id: `${obj.id}_d${i}`, pos: toWorld(obj, c.p), size: c.s, ry: ry + (c.ry || 0), walk: c.walk, shape: c.shape, tag: c.tag, hazard: !!c.hazard, spring: c.spring, push: c.push ? rotPush(c.push, ry) : null, ...(c.under !== undefined ? { clearFrom: toWorld(obj, c.p)[1] + c.under } : {}), anim: { ...anim, center, dir, ry: (anim.ry || 0) + ry } });
+      out.push({ id: `${obj.id}_d${i}`, pos: toWorld(obj, c.p), size: c.s, ry: ry + (c.ry || 0), walk: c.walk, shape: c.shape, tag: c.tag, hazard: !!c.hazard, spring: c.spring, push: c.push ? rotPush(c.push, ry) : null, ...(c.under !== undefined ? { clearFrom: toWorld(obj, c.p)[1] + c.under } : {}), anim: { ...anim, ...(anim.type==='collapse'?{contactId:`${obj.id}|${anim.contactId}`} : {}), center, dir, ry: (anim.ry || 0) + ry } });
     });
   }
   return out;

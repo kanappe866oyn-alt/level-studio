@@ -38,7 +38,7 @@ function frozenDynamicParts(objects) {
     } else if (d.shape === 'cyl') {
       // a turning disc: four crossing bars approximate the circle a player can land on
       for (let i = 0; i < 4; i++) parts.push({ ...base, id: `${d.id}_${i}`, pos: d.pos, size: [d.size[0] * 0.95, d.size[1], d.size[0] * 0.4], rot: [0, d.ry + i * Math.PI / 4, 0] });
-    } else if (d.anim.type === 'blink' || d.anim.type === 'spin') {
+    } else if (d.anim.type === 'blink' || d.anim.type === 'spin' || d.anim.type === 'collapse') {
       parts.push({ ...base, id: d.id, pos: d.pos });
     }
   }
@@ -380,7 +380,9 @@ export function routeFallSpots(world, paths) {
 
 export function analyzeStage(objects, plan) {
   const mode = plan.mode;
-  const athletic = mode === 'athletic';
+  // A stair-only indoor course uses the walking graph. Long drop links in a
+  // jumping graph cannot stand in for passages through solid floor slabs.
+  const athletic = mode === 'athletic' && plan.course?.shape !== 'indoor_stairs';
   const nav = buildNavigation(objects, { athletic, jumpZone: plan.jumpZone || null });
   const { nodes, nodeAt, search, pathTo } = nav;
   const checks = [];

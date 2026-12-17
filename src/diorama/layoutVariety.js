@@ -1,5 +1,7 @@
 import { planAssembled } from './plans/assembled.js';
 import { VARIETY_SHAPES } from './varietyShapes.js';
+import { OUTDOOR_TYPES } from './outdoorCatalog.js';
+import {outdoorOrder,addOutdoorOrder} from './outdoorOrder.js';
 
 // Types combine a structural recipe with a set of named places. They use the
 // same builders and checks as chapters 44–46, rather than duplicating geometry.
@@ -48,6 +50,25 @@ export function addVarietyLayouts(layouts) {
       skeleton: { shape, areas: roles.map(role => ({ role, size:'medium', height:'level', at:'any' })), source:'type', from:id } }) };
   }
   // Type-preserving presses retain their own structural family and places.
+  for(const mode of ['free','fps','athletic'])for(const t of OUTDOOR_TYPES.slice(0,mode==='free'?52:48)){
+    layouts[mode][t.id]={name:`${t.name}${mode==='fps'?'の三方向の攻防':mode==='athletic'?'の連続コース':'の散策路'}`,words:t.words,shape:t.shape,roles:t.roles,
+      variety:true,outdoor:true,askOnly:true,...(VARIETY_SHAPES[t.shape].fps.core==='islands'?{compatible:['islands']}:{}),...(mode==='athletic'?{noEscape:true}:{}),
+      plan:(stage,options)=>{
+        const ordered=mode!=='athletic'?outdoorOrder(options.text):null;
+        const roles=ordered?[...ordered,...t.roles.filter(r=>!ordered.some(o=>o.includes(r)))].slice(0,6):t.roles;
+        const r=stage.streamFor('外の区域の並び');
+        const namedOutline=/形|状|三日月|魚骨|渦|くびれ|環礁/.test(t.name);
+        const waterside=['meander','inletChain','headlands','necklace','oxbow','lagoonSteps','staggeredIsles','atollSpur'].includes(t.shape);
+        const alternatives=waterside?['meander','inletChain','headlands','necklace','oxbow','lagoonSteps']:['ridgeFork','saddle','buttes','zigCourts','offsetCourts','spineTurn','chevron','longSwitch'];
+        const pool=[t.shape,...alternatives].filter(s=>!(ordered&&mode==='fps'&&VARIETY_SHAPES[s].fps.core==='islands'));
+        const shape=namedOutline&&pool.includes(t.shape)?t.shape:r.pick(pool);
+        const count=mode==='fps'?null:r.int(Math.max(4,roles.length),Math.max(roles.length,Math.min(10,VARIETY_SHAPES[shape].path.length)));
+        const plan=planAssembled(stage,{...options,mode,skeleton:{shape,...(count?{count}:{}),...(ordered?{orderedRoles:ordered}:{}),
+        ...(t.count?{fpsProfile:{...VARIETY_SHAPES[t.shape].fps,K:VARIETY_SHAPES[t.shape].fps.core==='islands'?0:1,axis:6+(t.index%3)*2,D:40+(t.index%3)*4}}:{}),
+        areas:roles.map(role=>({role,size:'medium',height:'level',at:'any'})),source:'type',from:t.id}});
+        return addOutdoorOrder(stage,plan,ordered);
+      }};
+  }
   return { free, fps };
 }
 export const varietyShapeWords = () => Object.fromEntries(Object.entries(VARIETY_SHAPES).map(([id, d]) => [id, d.words]));

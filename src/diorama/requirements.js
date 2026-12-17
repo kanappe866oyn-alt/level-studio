@@ -11,11 +11,15 @@
 // The AI returns them in the same call as the blueprint (ai.js); without a key the local reading below takes only
 // what a number or a size word says, and the result card says that finer requests cannot be read without the AI.
 import { TAGS } from './tags.js';
+import { outdoorWorld } from './outdoorCatalog.js';
+import { outdoorShape, outdoorShapeRemainder } from './outdoorShapes.js';
 import { MODULES } from './plans/course.js';
+import { resolveCourseModule } from './plans/courseFinal.js';
 import { MECHANIC_IDS } from './mechanics.js';
 import { compassPlaces, AT_WORDS } from './skeleton.js';
 import { FLOW_IDS } from './flow.js';
 import { VERTICAL_IDS } from './vertical.js';
+import { INDOOR_ROOMS, INDOOR_BUILDINGS, indoorBuildingRequest, indoorBuildingWord, indoorRoomKind, indoorBuildingKind } from './indoorCatalog.js';
 
 export const REQUIREMENT_KINDS = {
   time: '遊ぶ時間', size: '大きさ・長さ', players: '人数・チーム', place: '場所・部屋', object: '主役・物',
@@ -66,8 +70,13 @@ const SIZE_WORDS = [
 export const UNBUILT_PLAY = /旗を(?:取り合う?|取る|取って)|旗取り|フラッグ(?:戦|を取)|キャプチャー・?ザ・?フラッグ|雪合戦|ドッジボール|サッカー|野球|釣り大会/g;
 export function extractRequirementsLocal(text = '') {
   const t = String(text || '');
+  const roomText=outdoorShapeRemainder(t);
   const out = [];
   const add = (kind, value, quote) => { if (!out.some(r => r.kind === kind && r.value === value)) out.push({ kind, value, quote, source: 'local' }); };
+  const building=indoorBuildingRequest(t);
+  if(building) add('place',building,INDOOR_BUILDINGS[building].words.find(w=>t.includes(w)));
+  const outdoorBuilding=!building&&!!indoorBuildingWord(t);
+  for(const [id,r] of Object.entries(INDOOR_ROOMS)) if(!outdoorBuilding&&roomText.includes(r.name)) add('place',id,r.name);
   // play time: 「30分」「1時間」「三十分くらい」
   for (const m of t.matchAll(new RegExp(`${NUM}\\s*(分|時間|minutes?|mins?|hours?)`, 'gi'))) {
     const n = toNumber(m[1]);
@@ -159,8 +168,8 @@ function normaliseValue(kind, v) {
     const m = s.match(/^(\d+)\s*v\s*(\d+)$/) || s.match(/^(\d+)\s*p$/);
     return m ? (m[2] ? `${m[1]}v${m[2]}` : `${m[1]}p`) : 'other';
   }
-  if (kind === 'place' || kind === 'object') return TAGS[s] ? s : 'none';
-  if (kind === 'play') return PLAY_VALUES.includes(v) ? v : 'none';
+  if (kind === 'place' || kind === 'object') return outdoorWorld(v)||(outdoorShape(v)?`shape:${outdoorShape(v)}`:null)||indoorRoomKind(v)||indoorBuildingKind(v)||(TAGS[s] ? s : 'none');
+  if (kind === 'play') return PLAY_VALUES.includes(v) ? v : resolveCourseModule(v,MODULES)||'none';
   if (kind === 'flow') return FLOW_IDS.includes(v) ? v : 'none';
   if (kind === 'vertical') return VERTICAL_IDS.includes(v) ? v : 'none';
   if (kind === 'difficulty') return DIFFICULTY_VALUES.includes(s) ? s : 'other';
@@ -193,7 +202,7 @@ export function requirementsPrompt() {
     '  kind=players: 人数・チーム。value は依頼に書かれた数だけ "5v5" や "8p"。数が書かれていなければ取り出さない。',
     '  kind=place: 場所・部屋・世界（教室・体育館・廊下・校庭、病院の中、空港の街など）。上の theme の一覧にない世界や場所も place として取り出す。「〜の中」と書かれていれば「中」まで quote に含め、value は建物の中の札（indoor など）を選ぶ。kind=object: 主役・物（風車・教会・電車・遊具・紅葉など）。',
     '  place / object の value は次の札の一覧から最も近い札を1つ選び、match にその札が依頼の言葉と同じ物なら same、近い物・上位の物での代用なら similar、近い札もなければ value を "none"・match を none。same は、札の物を見た人がそれを依頼の言葉の物だと思うときだけ。建物の種類（病院・神社・駅・屋敷 など）を house や room で表すときは similar。場所や物が依頼に複数あれば1つずつ:',
-    '    ' + Object.entries(TAGS).map(([id, name]) => `${id}=${name}`).join(' / '),
+    '    建物・部屋の value は日本語の呼び名でもよい（例 ホテル、手術室、音楽室）。既知の札: ' + Object.entries(TAGS).filter(([id])=>!INDOOR_ROOMS[id]&&!INDOOR_BUILDINGS[id]&&!id.includes(':')).map(([id, name]) => `${id}=${name}`).join(' / '),
     '  kind=play: 遊び方。value は仕掛けなら modules の id（落ちてくるシャンデリアや上から落ちてくる物は chandelier、つるつる滑る氷の床は ice、転がってくる雪玉は snowball）、マグマや水が迫って逃げるなら escape、2本の道で競争なら race、車・バギーなどの乗り物で走り回るなら vehicle、宝や物を守る側と奪う側に分かれるなら defend、隠れる・かくれんぼ・物陰・待ち伏せなら hide、いろいろな種類の仕掛けが次々に出てくるなら variety、動く家具は mover、それ以外（かくれんぼ・車で走る・滑る床・よける物など、ここにもない物）は "none"。モードそのものの遊び方（撃ち合い・チーム戦・対戦・近距離戦・すぐ敵に会う・ジャンプ・跳んで渡る・飛び移る・ジャンプコース・散歩）は play として取り出さない。',
     '  kind=difficulty: 難しさ。value は easy（初心者向け・やさしい）/ hard（上級者向け・難しい）/ restart（落ちたら最初から）。',
     '  kind=mood: 時間帯・天気・明るさ・怖さだけ。value は day / sunset / night / morning / snow / dark（暗い）/ other（ホラー・にぎやか など）。季節の景色（紅葉・桜）や場所の名前は mood にしない。',

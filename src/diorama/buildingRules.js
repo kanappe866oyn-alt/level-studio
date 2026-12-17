@@ -12,8 +12,16 @@
 //   floors  [min, max] storeys drawn from the seed (「3階建て」 asked wins: floors.js); upper floors keep the ground floor's
 //           corridor, stairs and room walls, their rooms named from `upper` (must ones first, a few extras, the rest fill)
 //   windows every outer wall of a room gets windows (plans/indoorGraph.js), corridors too where they meet the outside
+import { INDOOR_BUILDINGS, INDOOR_ROOMS } from './indoorCatalog.js';
 const m = (name, kind, w, o = {}) => ({ name, kind, w, ...o });
+const indoorRoom = (id, w = 2) => m(INDOOR_ROOMS[id]?.name || ({office:'事務室',classroom:'教室',ward:'病室',storeroom:'倉庫',machine_room:'機械室',locker_room:'更衣室',lab:'研究室',gallery:'展示室',shop_floor:'売り場',chapel:'礼拝堂',dining:'食堂',kitchen:'台所',meeting_room:'会議室',archive:'資料室',lounge:'休憩室'})[id], id, w);
 export const BUILDING_RULES = {
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b => [b.id, {
+    layout:b.layout, name:b.name, entrance:m('玄関','room',2), hall:indoorRoom(b.hall,3),
+    must:b.rooms.map(id=>indoorRoom(id)), rooms:[],
+    knobs:{shapes:['line2','L','T','U','line1'],entrance:['middle','end'],width:[2,3]},
+    floors:b.floors, upper:{fill:indoorRoom(b.rooms[0]),must:[indoorRoom(b.rooms[1])],extras:b.rooms.slice(2).map(id=>indoorRoom(id))},
+  }])),
   school: {
     layout: 'spine', name: '学校',
     entrance: m('昇降口', 'locker_room', 2),
@@ -105,6 +113,10 @@ export const BUILDING_RULES = {
 //   parking  a car park in front (white lines, parked cars)   schoolyard  a dirt yard with two goals
 //   lawn     a mown lawn                                     gravel      raked gravel
 export const BUILDING_LOOKS = {
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b => [b.id, {
+    wall:'#d4d4cc',trim:'#526877',yard:'plaza',plaza:'#a4a7a6',margin:6,
+    profile:b.exterior,
+  }])),
   school: { wall: '#efe6d2', trim: '#6f93c4', yard: 'ground', ground: '#c7ad84', margin: 10, grounds: 'schoolyard' },
   hospital: { wall: '#f1f3f4', trim: '#4fa3c7', yard: 'path', path: '#7b7f84', margin: 10, grounds: 'parking' },
   office: { wall: '#9fb0c0', trim: '#3d5f80', yard: 'plaza', plaza: '#b6babe', margin: 7, grounds: 'parking' },
@@ -117,6 +129,7 @@ export const spineKind = building => BUILDING_RULES[building]?.layout === 'spine
 // (2026-12-07, docs chapter 62) every kind of building a stage may have that one walks into: the order form's
 // contents.building (the AI) names one of these; the local reading uses buildingOf (floorGraph.js) and kindOfBuilding
 export const BUILDING_KIND_NAMES = {
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b => [b.id,b.name])),
   school: '学校', hospital: '病院', inn: '旅館・宿屋', office: 'オフィス', house: '家・屋敷', castle: '城', shop: '商店', bakery: 'パン屋', cafe: 'カフェ', diner: '食堂',
   station: '駅', church: '教会', shrine: '神社', temple: 'お寺', factory: '工場', warehouse: '倉庫', lighthouse: '灯台', tower: '塔', spacebase: '宇宙ステーション',
   facility: '施設', aquarium: '水族館', museum: '美術館・博物館', library: '図書館',

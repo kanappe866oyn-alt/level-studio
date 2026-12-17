@@ -67,7 +67,7 @@ export default function FPSController({ objects, startPos, startLookAt, onLock, 
     const timer = setTimeout(() => { try { controlsRef.current?.lock(); } catch { /* click to lock */ } }, 50);
     // (2026-12-09, docs chapter 68) tools/flow_play_check.mjs puts the player at a spot facing a point (a course's switch
     // is past jumps the tool does not steer); the walking itself stays real input
-    if (window.levelStudioDev) window.levelStudioDev.placePlayer = (feet, look) => { camera.position.set(feet[0], feet[1] + PLAYER_EYE_HEIGHT, feet[2]); if (look) camera.lookAt(look[0], feet[1] + PLAYER_EYE_HEIGHT, look[2]); velocityY.current = 0; return true; };
+    if (window.levelStudioDev) window.levelStudioDev.placePlayer = (feet, look, aimHeight = feet[1] + PLAYER_EYE_HEIGHT) => { camera.position.set(feet[0], feet[1] + PLAYER_EYE_HEIGHT, feet[2]); if (look) camera.lookAt(look[0], aimHeight, look[2]); velocityY.current = 0; return true; };
     return () => {
       clearTimeout(timer);
       document.removeEventListener('keydown', down);

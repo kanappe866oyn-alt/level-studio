@@ -359,6 +359,12 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   // (2026-12-12, docs chapter 76) practice targets in an FPS test play: how many are down, and a short hit / miss mark
   const [targetCount, setTargetCount] = useState(null);
   const [shotMark, setShotMark] = useState(null);
+  const [targetSound, setTargetSound] = useState(() => { try { return localStorage.getItem('level-studio-target-sound') !== '0'; } catch { return true; } });
+  const toggleTargetSound = () => setTargetSound(previous => {
+    const next = !previous;
+    try { localStorage.setItem('level-studio-target-sound', next ? '1' : '0'); } catch { /* optional preference */ }
+    return next;
+  });
   const shotTimer = useRef(null);
   const handleShot = useCallback(kind => {
     clearTimeout(shotTimer.current);
@@ -1720,6 +1726,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const ambience = useMemo(() => stageAmbience(objects, designRationale), [objects, designRationale]);
   const dioramaEnv = useMemo(() => objects.find(o => o.role === 'diorama' && o.diorama?.env)?.diorama.env || null, [objects]);
   const playTargetsOn = isPlaying && !!dioramaSession && !!dioramaEnv && dioramaSession.report.mode === 'fps';
+  React.useEffect(() => () => { clearTimeout(shotTimer.current); }, []);
   // (2026-12-04, docs chapter 61) the world the renderer's options may depend on (render/foliage.js RENDER_ENV)
   RENDER_ENV.theme = dioramaEnv?.theme || null;
   // (2026-11-18) a joined world's areas, each with its own sky and light (diorama/areas.js); none for one stage
@@ -2176,7 +2183,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
           <>
 
-            <div className={`crosshair${shotMark ? ` shot-${shotMark.kind}` : ''}`} />
+            <div className={`crosshair${playTargetsOn && shotMark ? ` shot-${shotMark.kind}` : ''}`} />
+            {playTargetsOn && shotMark?.kind === 'hit' && <div key={shotMark.at} className="target-hit-marker" aria-label="命中"><i /><i /><i /><i /><span>HIT</span></div>}
+            {playTargetsOn && <button type="button" className="target-sound-toggle" aria-pressed={targetSound} onMouseDown={event => event.stopPropagation()} onClick={toggleTargetSound}>射撃音 {targetSound ? 'ON' : 'OFF'}</button>}
             {playTargetsOn && targetCount?.total > 0 && (
               <div className="play-targets" role="status" aria-live="polite">
                 <strong>的 {targetCount.hit} / {targetCount.total}</strong>
@@ -2576,7 +2585,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
 
 
-            {playTargetsOn && <PlayTargets objects={objects} start={dioramaSession.report.playStart} seed={dioramaSession.report.seed} onCount={setTargetCount} onShot={handleShot} />}
+            {playTargetsOn && <PlayTargets objects={objects} start={dioramaSession.report.playStart} seed={dioramaSession.report.seed} onCount={setTargetCount} onShot={handleShot} sound={targetSound} postprocessed={quality.ssao} />}
             {isPlaying ? (
 
               <FPSController

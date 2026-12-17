@@ -34,7 +34,11 @@ export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onD
     if (result?.ok) setList({ stages: result.stages ?? [], usage: result.usage ?? { count: 0, bytes: 0 } });
     else fail(result);
   }, [cloud, fail]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) void load(); });
+    return () => { cancelled = true; };
+  }, [load]);
 
   const open = async stage => {
     setMessage(''); setBusy('読み込んでいます…');

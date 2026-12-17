@@ -43,7 +43,7 @@ export const TOWN_SCHEMA = {
     whole: { type: 'boolean' },
     scale: { type: 'string', enum: SCALES },
     island: { type: 'boolean' },
-    areas: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, kind: { type: 'string', enum: AREA_IDS }, size: { type: 'string', enum: SIZES }, height: { type: 'string', enum: HEIGHTS } }, required: ['name', 'kind', 'size', 'height'] } },
+    areas: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, kind: { type: 'string' }, size: { type: 'string', enum: SIZES }, height: { type: 'string', enum: HEIGHTS } }, required: ['name', 'kind', 'size', 'height'] } },
     links: { type: 'array', items: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, by: { type: 'string', enum: WAYS } }, required: ['from', 'to', 'by'] } },
   },
   required: ['whole', 'scale', 'island', 'areas', 'links'],

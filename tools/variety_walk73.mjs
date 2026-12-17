@@ -18,13 +18,18 @@ export async function evaluate73(request) {
   const objects = flowStateObjects(r.objects, { open, doors: true, bridges: false });
   const rooms = walkRooms({ ...r, objects });
   const flow = r.plan.flow ? await walkFlow(r) : null;
-  const sections=r.report.mode==='athletic'?(await import('./athletic_walk73.mjs')).walkSections73(r):[];
-  const connections=r.report.mode==='athletic'?(await import('./athletic_connections73.mjs')).walkConnections73({...r,objects},sections):null;
+  // Obstacle crossings use the reachable final flow state. The separate
+  // walkFlow run below proves how each door is unlocked from its shut state.
+  const indoor=r.report.mode==='athletic'&&['rooms','factory','indoor_stairs'].includes(r.report.layout);
+  const {walkNavSection,walkSections73}=await import('./athletic_walk73.mjs');
+  const sections=r.report.layout==='indoor_stairs'?rooms.slice(1).map((row,i)=>({id:r.plan.districts[i+1].id,...row,method:'actual walk through stair landings'})):indoor?r.plan.districts.slice(1).map(d=>({id:d.id||d.name,...walkNavSection(objects,{connect:true,indoor:true,...(r.report.layout==='factory'?{powered:true}:{}),p0:[r.report.playStart[0],r.report.playStart[2]],p1:[d.p[0],d.p[2]],h0:r.report.playStart[1],h1:d.p[1]})})):r.report.mode==='athletic'?walkSections73({...r,objects}):[];
+  if(r.report.layout==='factory')for(let pass=0;pass<2;pass++)for(let i=0;i<sections.length;i++)if(!sections[i].ok){const d=r.plan.districts[i+1];for(let j=0;j<sections.length;j++)if(sections[j].ok){const start=r.plan.districts[j+1].p,q=walkNavSection(objects,{connect:true,indoor:true,powered:true,p0:[start[0],start[2]],p1:[d.p[0],d.p[2]],h0:start[1],h1:d.p[1]});if(q.ok){sections[i]={id:d.id,...q,via:r.plan.districts[j+1].id};break;}}}
+  const connections=indoor?{ok:sections.every(s=>s.ok),places:r.plan.districts.length,reached:1+sections.filter(s=>s.ok).length,entries:sections.length,method:'actual indoor jumps from start to each checkpoint and goal'}:r.report.mode==='athletic'?(await import('./athletic_connections73.mjs')).walkConnections73({...r,objects},sections):null;
   return { ...request, blueprint: request.blueprint ? true : undefined, mode: r.report.mode, layout: r.report.layout,
     checks: r.report.checks.filter(c => !c.ok), rooms: rooms.length, reached: rooms.filter(x => x.ok).length,
     missed: rooms.filter(x => !x.ok), sections, connections, flow, flowMissing: flowAsked(request, r.report.mode).filter(k => !r.report.flow?.steps?.some(s => s.kind === k || (k === 'bridge' && s.bridge))),
     basement: r.report.metrics.basement || 0, roof: !!r.report.metrics.roofDeck,
-    title: r.report.title, story: r.report.story, layoutName: r.report.layoutName, contents: r.report.contents, course: r.report.course, assembly: r.report.assembly,
+    title: r.report.title, story: r.report.story, layoutName: r.report.layoutName, contents: r.report.contents, course: r.report.course, assembly: r.report.assembly || (r.plan.variant?.shape ? {shape:r.plan.variant.shape} : null), playAreas:r.report.playAreas,
     fidelity: r.report.fidelity, generatedMs, totalMs: performance.now() - t };
 }
 if (process.argv[2] === 'worker') {

@@ -8,7 +8,17 @@
 // The AI reading picks requirement tags only from TAGS, so this list is also what the generator can make today.
 // A request for anything not listed (a church, a windmill, a gym) is reported as 「この部品はまだありません」.
 
+import { INDOOR_ROOMS, INDOOR_BUILDINGS, INDOOR_STYLES } from './indoorCatalog.js';
+import { FIXTURE_RECIPES } from './indoorFixtures.js';
+import { OUTDOOR_WORLDS } from './outdoorCatalog.js';
 export const TAGS = {
+  ...Object.fromEntries(Object.values(OUTDOOR_WORLDS).map(w=>[`outdoor:${w.id}`,w.name])),
+  ...Object.fromEntries(Object.values(OUTDOOR_WORLDS).flatMap(w=>w.motifs.map(m=>[`landscape:${m}`,m]))),
+  ...Object.fromEntries(Object.entries(INDOOR_ROOMS).map(([id,r])=>[id,r.name])),
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b=>[b.id,b.name])),
+  ...Object.fromEntries(Object.keys(FIXTURE_RECIPES).map(id=>[`equipment:${id}`,id])),
+  ...Object.fromEntries(Object.keys(INDOOR_STYLES).map(id=>[`interior:${id}`,INDOOR_STYLES[id].name])),
+  ...Object.fromEntries(Object.values(INDOOR_BUILDINGS).map(b=>[`building-profile:${b.exterior}`,b.name+'の外観'])),
   // landmarks (kit landmark kinds) and other centre pieces
   clocktower: '時計塔', turbine: '発電タービンの塔', pagoda: '五重塔', reactor: '反応炉の塔', keep: '城・要塞（天守・城の塔）',
   pyramid: 'ピラミッド', dome: 'ドーム屋根の建物', forge: '鍛冶場の炉', cake: '大きなケーキ', giant_tree: '大樹',

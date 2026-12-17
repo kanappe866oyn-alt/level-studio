@@ -22,6 +22,7 @@ import { planRally, planMaze, planMeadow } from './plans/playTypes.js';
 import { planAssembled } from './plans/assembled.js';
 import { planTown } from './plans/town.js';
 import { addVarietyLayouts } from './layoutVariety.js';
+import { star } from './kit.js';
 
 export const LAYOUTS = {
   fps: {
@@ -72,12 +73,17 @@ export const LAYOUTS = {
   },
   athletic: {
     factory: { name: '4区画の工場（寄り道つき）', words: ['工場', '区画', '寄り道', '隠し', 'factory'], plan: planAthletic },
-    ...Object.fromEntries(Object.entries(COURSE_SHAPES).filter(([, s]) => !s.askOnly).map(([id, s]) => [id, { name: s.name, words: s.words, plan: (stage, o) => planCourse(stage, { ...o, course: { ...(o.course || {}), shape: id } }) }])),
+    ...Object.fromEntries(Object.entries(COURSE_SHAPES).filter(([, s]) => !s.askOnly || s.final).map(([id, s]) => [id, { name: s.name, words: s.words, ...(s.final?{askOnly:true,final:true}:{}), plan: (stage, o) => planCourse(stage, { ...o, course: { ...(o.course || {}), shape: id } }) }])),
     // no rising lava on these two (noEscape), and only the obstacles they can carry (modules)
     sky: { name: '空に浮かぶ小島を跳んでいく', words: ['気球から気球', '気球を渡', '浮かぶ小島', '浮き島', '浮かぶ岩', '宙に浮かぶ', '岩から岩', '小島を跳', '島から島', '島を跳', '空の島', '空中の島', '浮遊島', '雲の上', '島々を', 'floating islands', 'sky islands', 'island hopping'], plan: planSkyIslands, noEscape: true, modules: SKY_MODULES },
     tiers: { name: '落ちると下の段からやり直す多段コース', words: ['落ちても', '落ちると', '下の段', '多段', '段から', 'やり直', '何段', '三段重ね', '3段重ね', '重なった段', '甲板', 'tiers', 'tiered', 'fall to the level below', 'multi-level course'], plan: planTiers, noEscape: true, modules: TIER_MODULES },
     // stage 4 (2026-11-16): rooms crossed on furniture; only asked for (askOnly, last: random picks do not shift)
     rooms: { name: '部屋を家具で渡っていく（床に降りない）', words: ['城の中を跳', '玉座の間をめざ', '玉座の間を目指', '家具を足場', '家具の上', '家具だけ', '家具を跳', '床に降りず', '床に降りない', '床は溶岩', '部屋を順番に', '部屋を抜け', '部屋を渡', '跳び移って進む部屋', 'ベッドや', 'テーブルや棚', '机の上を', '机と椅子を足場', '動く家具', '動くタンス', '動く本棚', 'タンスが動く', '本棚が動く', '家具が動く', '地下牢から抜け出', '牢屋を抜け', 'ダンジョンを抜け', 'お屋敷を進', '屋敷の中を進', 'furniture', 'floor is lava'], plan: planRooms, askOnly: true, noEscape: true, modules: [] },
+    indoor_stairs: {name:'階を巡る屋内コース',words:['階を巡る屋内コース'],askOnly:true,final:true,noEscape:true,modules:['climb'],plan:(stage,o)=>{
+      const p=indoorPlan(stage,{...o,free:true}),goal=p.districts.find(d=>d.id==='roofdeck')?.p||p.anchors.goal;
+      stage.piece('屋内コースのゴール','marker',k=>{k.at(goal[0],goal[1]+1.4,goal[2],0,kk=>star(kk,stage.theme.glow,1));k.marker('goal',goal,'ゴール');});
+      return {...p,anchors:{...p.anchors,goal},course:{shape:'indoor_stairs',shapeName:'階を巡る屋内コース',modules:['climb'],escape:null},story:`階段を登り降りして各階の部屋を巡り、最後はスターのある場所へ進むコース。${p.story}`};
+    }},
     // (round 2 of widening, 2026-11-17) a course shape asked for only: last, so the random choice is unchanged
     coaster: { name: COURSE_SHAPES.coaster.name, words: COURSE_SHAPES.coaster.words, askOnly: true, plan: (stage, o) => planCourse(stage, { ...o, course: { ...(o.course || {}), shape: 'coaster' } }) },
     assembled: { name: '組み立てた骨格（台地を跳び石で渡る）', words: [], plan: (stage, o) => planAssembled(stage, { ...o, mode: 'athletic' }), askOnly: true, noEscape: true, modules: [], assembled: true },

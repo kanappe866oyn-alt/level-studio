@@ -6,6 +6,8 @@
 // The AI returns them in the same blueprint call (ai.js, `contents` field); without the AI the local reading below takes
 // the plain words. Never coordinates: where things go is decided here and kept only if every check still passes.
 import { TAGS } from './tags.js';
+import { outdoorShapeRemainder } from './outdoorShapes.js';
+import { INDOOR_ROOMS, INDOOR_STYLES, INDOOR_BUILDINGS, INDOOR_HALL_IDS, indoorBuildingRequest, indoorBuildingWord, indoorRoomKind, indoorBuildingKind, indoorRoomWords } from './indoorCatalog.js';
 import { BUILDING_KIND_IDS, BUILDING_KIND_NAMES } from './buildingRules.js';
 import { createStage, stageToObjects } from './stage.js';
 import { createRng, hashString } from './rng.js';
@@ -139,6 +141,7 @@ const AREA_SHARE = 0.05, MAX_AREA_N = 14;
 // room kinds for the types made of rooms (plans/fpsMore.js planIndoor); `furniture` is what stands along its walls,
 // `mark` the one piece only that kind has (placed first in a room the request named, so the kinds read apart)
 export const ROOM_KINDS = {
+  ...INDOOR_ROOMS,
   room: { name: '部屋', furniture: ['desk', 'shelf', 'crate', 'desk', 'locker'] },
   office: { name: '事務室', furniture: ['desk', 'desk', 'shelf', 'locker'], mark: 'cabinet' },
   meeting_room: { name: '会議室', furniture: ['table', 'table', 'shelf'], mark: 'meeting' },
@@ -172,6 +175,7 @@ export const ROOM_KINDS = {
 // each room kind's own floor (a rug or flooring laid over the building's floor, looks only), so rooms read apart
 // from above (prominence.js roomDistinction)
 export const ROOM_FLOORS = {
+  ...Object.fromEntries(Object.keys(INDOOR_ROOMS).map(id=>[id,'#a6aba8'])),
   room: '#b9a58a', office: '#7d8794', meeting_room: '#6f7f99', classroom: '#c79a62', ward: '#cfe3dc', bedroom: '#a8728a',
   kitchen: '#d9d2c2', study: '#7a5236', library: '#8a3f3a', lab: '#e2e7ea', storeroom: '#8f8a7c', machine_room: '#6d7468',
   archive: '#9c8a6a', lounge: '#6f8f6a', locker_room: '#9fb2c0', electric_room: '#7c7f86', cell: '#5e5a52', tank_room: '#2f5a86',
@@ -181,6 +185,7 @@ export const ROOM_FLOORS = {
 // the colours of a building's inside (屋内の内装): walls, the whole floor, the woodwork and the soft colours of the furniture.
 // Chosen from the asked rooms and the request's words (interiorFor); a request with neither keeps the world's colours.
 export const INTERIORS = {
+  ...INDOOR_STYLES,
   hospital: { name: '病院', wall: '#eef2ef', floor: '#d6e4de', trim: '#7fb3a6', wood: '#c9c2b4', metal: '#b8c4cc', accent: ['#7fb3a6', '#a9cfe0'] },
   school: { name: '学校', wall: '#efe6d2', floor: '#c49a66', trim: '#6e8f5e', wood: '#b88a58', metal: '#8c9aa6', accent: ['#4f7a5a', '#d8b25a'] },
   office: { name: 'オフィス', wall: '#e4e6e8', floor: '#8b939c', trim: '#4f6a86', wood: '#9a8268', metal: '#7f8a94', accent: ['#4f6a86', '#c8a050'] },
@@ -193,6 +198,11 @@ const INTERIOR_FROM_ROOMS = { cell: 'dungeon', ward: 'hospital', waiting_room: '
 // the inside's colours apply only to a request that names rooms (or the big room): the words then pick the kind of
 // building, else the first asked room that tells it
 export function interiorFor(contents, text = '') {
+  if(Object.hasOwn(INTERIORS,contents?.interior)) return contents.interior;
+  const building = indoorBuildingRequest(text) || indoorBuildingKind(contents?.building);
+  if (building) return INDOOR_BUILDINGS[building].style;
+  const style = Object.entries(INDOOR_STYLES).find(([,s])=>String(text).includes(s.name));
+  if(style) return style[0];
   const asked = [...(contents?.rooms || []).map(r => r.kind), ...(contents?.hall ? [contents.hall] : [])];
   if (!asked.length) return null;
   const w = INTERIOR_WORDS.find(([, re]) => re.test(String(text || '')));
@@ -201,7 +211,7 @@ export function interiorFor(contents, text = '') {
   return r ? INTERIOR_FROM_ROOMS[r] : null;
 }
 // the one big room (the indoor types' central hall) can be any room kind, or one of these
-export const HALL_KINDS = { hall: '中央ホール', gym: '体育館', waiting_room: '待合室', library: '図書室', lounge: '休憩室', meeting_room: '大会議室', classroom: '大教室', kitchen: '食堂', throne_room: '玉座の間' };
+export const HALL_KINDS = { ...Object.fromEntries(INDOOR_HALL_IDS.map(id=>[id,INDOOR_ROOMS[id].name])), hall: '中央ホール', gym: '体育館', waiting_room: '待合室', library: '図書室', lounge: '休憩室', meeting_room: '大会議室', classroom: '大教室', kitchen: '食堂', throne_room: '玉座の間' };
 
 // ---- the AI's field ----
 // the kinds a room of contents.floorplan may be: the room kinds, the big room and a corridor
@@ -209,22 +219,23 @@ const FLOOR_KINDS = [...new Set([...Object.keys(ROOM_KINDS), ...Object.keys(HALL
 export const CONTENTS_SCHEMA = {
   type: 'object',
   properties: {
-    centerpiece: { type: 'string', enum: [...CENTERPIECES, 'none'] },
-    scenery: { type: 'array', items: { type: 'object', properties: { item: { type: 'string', enum: SCENERY_IDS }, count: { type: 'integer' } }, required: ['item', 'count'] } },
-    rooms: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string', enum: Object.keys(ROOM_KINDS) }, count: { type: 'integer' }, name: { type: 'string' } }, required: ['kind', 'count', 'name'] } },
-    hall: { type: 'string', enum: [...Object.keys(HALL_KINDS), 'none'] },
+    centerpiece: { type: 'string' },
+    scenery: { type: 'array', items: { type: 'object', properties: { item: { type: 'string' }, count: { type: 'integer' } }, required: ['item', 'count'] } },
+    rooms: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, count: { type: 'integer' }, name: { type: 'string' } }, required: ['kind', 'count', 'name'] } },
+    hall: { type: 'string' },
     // (2026-12-01, docs chapter 60) the rooms of a building's inside and which connect: names and relations only
     floorplan: {
       type: 'object',
       properties: {
-        rooms: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, kind: { type: 'string', enum: FLOOR_KINDS }, size: { type: 'string', enum: ['small', 'medium', 'large'] }, dead: { type: 'boolean' } }, required: ['name', 'kind', 'size', 'dead'] } },
+        rooms: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, kind: { type: 'string' }, size: { type: 'string', enum: ['small', 'medium', 'large'] }, dead: { type: 'boolean' } }, required: ['name', 'kind', 'size', 'dead'] } },
         links: { type: 'array', items: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, required: ['from', 'to'] } },
         symmetric: { type: 'boolean' },
       },
       required: ['rooms', 'links', 'symmetric'],
     },
     // (2026-12-07, docs chapter 62) the kind of the building the request is about, and its storeys (0 = not said)
-    building: { type: 'string', enum: [...BUILDING_KIND_IDS, 'none'] },
+    building: { type: 'string' },
+    interior: { type: 'string' },
     floors: { type: 'integer' },
   },
   required: ['centerpiece', 'scenery', 'rooms', 'hall'],
@@ -235,15 +246,16 @@ export function contentsPrompt() {
     'contents: 依頼に出てくる「主役」「景色の物」「部屋」を、次の一覧の id で返す（座標は書かない。置く場所はプログラムが決める）。依頼にないものは足さない。',
     '  centerpiece: ステージの主役になる大きな建物・物が依頼にあれば1つ: ' + CENTERPIECES.map(id => `${id}=${TAGS[id]}`).join(' / ') + '。なければ "none"。',
     '  scenery: 依頼に出てくる、まわりに置く物（1つの物に1項目、最大5つ）: ' + SCENERY_IDS.map(id => `${id}=${SCENERY[id].label}`).join(' / ') + '。count は依頼に数があればその数、「並木」「たくさん」「並ぶ」なら 8、なければ 0（プログラムが決める）。',
-    '  rooms: 部屋と廊下でできた建物の中（屋内・屋敷・学校・病院・オフィスなど）のとき、依頼に出てくる部屋の種類: ' + Object.entries(ROOM_KINDS).map(([id, r]) => `${id}=${r.name}`).join(' / ') + '。count は依頼の数（「たくさん」なら 6、書かれていなければ 0）、name は依頼の言葉の部屋の名前（例 "社長室"、なければ空文字）。建物の中でなければ空配列。',
+    '  rooms: 依頼に出た部屋だけ。kind は日本語の部屋名か既知の英語ID（例 手術室、server_room）。count は指定数（たくさんなら6、指定なし0）、name は依頼の部屋名。座標は書かない。屋内でなければ空配列。',
     '  （建物の中を歩いて見て回る依頼なら layout は free の mansion（部屋と廊下の建物の中を巡る型）、建物の中で撃ち合うなら fps の indoor。部屋の依頼は rooms に入れる）',
-    '  hall: 建物の中で、真ん中の広い部屋が依頼にあれば: ' + Object.entries(HALL_KINDS).map(([id, n]) => `${id}=${n}`).join(' / ') + '。なければ "none"。',
+    '  hall: 依頼に中心の広い部屋があれば日本語の部屋名か既知の英語ID、なければ none。',
     // (2026-12-01, docs chapter 60) last, so everything above reads exactly as before
     '  floorplan: 建物の中の依頼（layout が mansion か indoor）のときだけ、部屋の一覧と、扉でつながる部屋の組を書く（座標・広さの数字・向きは書かない。間取りはプログラムが毎回組み立てる）。そのときは必ず rooms を書く（空にしない）。' +
-      'rooms の最初は入口（fps なら片方のチームの出撃室）。name は部屋の名前（依頼の言葉、なければその建物らしい名前）、kind は部屋の種類（rooms の一覧の id か hall=大広間・corridor=廊下）、size は small / medium / large、dead は奥の行き止まりの部屋なら true。' +
+      'rooms の最初は入口（fps なら片方のチームの出撃室）。name は部屋の名前（依頼の言葉、なければその建物らしい名前）、kind は日本語の部屋名か既知の英語ID（hall=大広間・corridor=廊下）、size は small / medium / large、dead は奥の行き止まりの部屋なら true。' +
       'links は {from, to}（部屋の name どうし）。依頼の部屋は全部入れ、足りなければその建物らしい部屋を足して全部で 6〜14 室にする。symmetric は左右対称が頼まれたとき（お城・宮殿、対戦で公平に、左右対称など）だけ true。建物の中でなければ rooms と links は空配列。',
     // (2026-12-07, docs chapter 62) last again
-    '  building: 依頼が1つの建物（の中や外観）の話なら、その建物の種類: ' + BUILDING_KIND_IDS.map(id => `${id}=${BUILDING_KIND_NAMES[id]}`).join(' / ') + '。建物の話でなければ "none"。floors: 依頼の言葉が言う階の数（「3階建て」なら 3、「平屋」なら 1）。言葉で言っていなければ必ず 0（建物から推して書かない）。',
+    '  building: 1つの建物の依頼なら日本語の建物名か既知の英語ID（例 ホテル、airport）。なければ none。floors は指定された地上階数だけ（3階建てなら3、平屋なら1、指定なし0）。種類の一覧は不要。',
+    '  interior: 内装の指定があれば日本語の呼び名か既知のID（例 船内式内装）、なければ none。',
   ].join('\n');
 }
 
@@ -251,6 +263,9 @@ const clampCount = n => (Number.isFinite(n) && n > 0 ? Math.min(MAX_PER_ITEM, Ma
 // rooms may be asked for in larger numbers (「教室が12個」); the plans make as many as fit
 const MAX_ROOMS = 16;
 const clampRooms = n => (Number.isFinite(n) && n > 0 ? Math.min(MAX_ROOMS, Math.round(n)) : 0);
+const roomKind = v => Object.hasOwn(ROOM_KINDS,v) ? v : indoorRoomKind(v) || Object.entries(ROOM_KINDS).find(([,r])=>r.name===v)?.[0];
+const hallKind = v => Object.hasOwn(HALL_KINDS,v) ? v : Object.entries(HALL_KINDS).find(([,n])=>n===v)?.[0];
+const buildingKind = v => BUILDING_KIND_IDS.includes(v) ? v : indoorBuildingKind(v) || Object.entries(BUILDING_KIND_NAMES).find(([,n])=>n.split('・').includes(v))?.[0];
 export function readContents(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const out = {};
@@ -262,17 +277,21 @@ export function readContents(raw) {
   }
   if (Array.isArray(raw.rooms)) {
     const list = [];
-    for (const r of raw.rooms) {
-      if (!r || !ROOM_KINDS[r.kind]) continue;
+    for (const source of raw.rooms) {
+      if (!source || typeof source !== 'object') continue;
+      const r = {...source,kind:roomKind(source.kind) || roomKind(source.name)};
+      if (!r.kind) continue;
       const name = typeof r.name === 'string' ? r.name.trim().replace(/[^\p{L}\p{N}ー]/gu, '').slice(0, 8) : '';
       if (!list.some(x => x.kind === r.kind && x.name === name)) list.push({ kind: r.kind, count: clampRooms(r.count), name });
     }
     if (list.length) out.rooms = list.slice(0, 6);
   }
-  if (HALL_KINDS[raw.hall]) out.hall = raw.hall;
+  if (hallKind(raw.hall)) out.hall = hallKind(raw.hall);
   const fp = readFloorplan(raw.floorplan);
   if (fp) out.floorplan = fp;
-  if (BUILDING_KIND_IDS.includes(raw.building)) out.building = raw.building;
+  if (buildingKind(raw.building)) out.building = buildingKind(raw.building);
+  const interior=Object.hasOwn(INTERIORS,raw.interior)?raw.interior:Object.entries(INTERIORS).find(([,s])=>s.name===raw.interior)?.[0];
+  if(interior) out.interior=interior;
   if (Number.isInteger(raw.floors) && raw.floors > 0) out.floors = Math.min(4, raw.floors);
   return Object.keys(out).length ? out : null;
 }
@@ -282,8 +301,10 @@ const cleanName = v => (typeof v === 'string' ? v.trim().replace(/[^\p{L}\p{N}�
 export function readFloorplan(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.rooms)) return null;
   const rooms = [];
-  for (const r of raw.rooms) {
-    if (!r || !FLOOR_KINDS.includes(r.kind)) continue;
+  for (const source of raw.rooms) {
+    if (!source || typeof source !== 'object') continue;
+    const r={...source,kind:source.kind==='廊下'?'corridor':roomKind(source.kind)||hallKind(source.kind)||(['hall','corridor'].includes(source.kind)?source.kind:null)};
+    if (!r.kind || !FLOOR_KINDS.includes(r.kind)) continue;
     const name = cleanName(r.name) || ROOM_KINDS[r.kind]?.name || HALL_KINDS[r.kind] || (r.kind === 'corridor' ? '廊下' : '部屋');
     if (rooms.some(x => x.name === name)) continue;
     rooms.push({ name, kind: r.kind, size: ['small', 'medium', 'large'].includes(r.size) ? r.size : 'medium', dead: r.dead === true });
@@ -316,12 +337,13 @@ const SCENERY_WORDS = [
   ['jungle_gym', /ジャングルジム/], ['seesaw', /シーソー/], ['coaster', /ジェットコースター|コースターのレール/], ['fish', /魚/], ['ruins', /沈んだ神殿|海底の遺跡|遺跡の柱|崩れた柱|神殿の跡/], ['willow', /柳/], ['tent', /テント/], ['campfire', /たき火|焚き火|焚火|キャンプファイヤー/], ['oasis', /オアシス/], ['cow', /牛|牧場|乳牛/], ['snowman', /雪だるま/], ['drawbridge', /跳ね橋/], ['construction', /工事現場|建設現場|鉄骨/], ['cave', /洞窟|洞穴|鍾乳洞/], ['wind_turbine', /風力発電|風力の|発電用の風車/], ['bamboo', /竹林|竹やぶ|竹藪|竹の林/], ['sunflower', /ひまわり|向日葵/], ['animal', /動物園|キリン|ゾウ|シマウマ|ライオン/], ['aquarium', /水族館|水槽/], ['playground', /砂場|遊び場|公園の遊具/], ['treasure', /宝箱|財宝/], ['car', /自動車|駐車場|(?<![電列汽歯貨])車が(?:たくさん|並|止ま|走)|クルマ|スポーツカー|パトカー|トラック/],
 ];
 const ROOM_WORDS = [
+  ...indoorRoomWords,
   ['classroom', /教室/], ['ward', /病室/], ['library', /図書室|図書館/], ['bedroom', /寝室|客室|子ども部屋|子供部屋/], ['kitchen', /台所|キッチン/],
   ['study', /書斎/], ['meeting_room', /会議室/], ['office', /社長室|事務室/], ['lab', /研究室|実験室/],
   ['cell', /地下牢|牢屋|牢獄/], ['tank_room', /水槽/], ['storeroom', /物置|倉庫の部屋|納戸/], ['lounge', /休憩室|控え室|展望室|ラウンジ|居間|応接間|客間/], ['locker_room', /更衣室/],
 ];
 // (2026-11-26, docs chapter 51) a house's dining room (食堂) is its big room, named 食堂 (HALL_KINDS.kitchen)
-const HALL_WORDS = [['gym', /体育館/], ['waiting_room', /待合室|待合/], ['throne_room', /玉座|王座|謁見の間/], ['kitchen', /食堂/]];
+const HALL_WORDS = [...INDOOR_HALL_IDS.map(id=>[id,new RegExp(INDOOR_ROOMS[id].name)]), ['gym', /体育館/], ['waiting_room', /待合室|待合/], ['throne_room', /玉座|王座|謁見の間/], ['kitchen', /食堂/]];
 const MANY = /たくさん|いっぱい|沢山|並木|並ぶ|並んだ|ずらり|ごろごろ|積まれ|積み上が/;
 const NUMS = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, '１': 1, '２': 2, '３': 3, '４': 4, '５': 5, '６': 6, '７': 7, '８': 8, '９': 9 };
 // 「12」「１２」「十二」 as well as one digit
@@ -342,6 +364,9 @@ function countNear(text, re) {
 export function extractContentsLocal(text = '') {
   const t = String(text || '');
   const out = {};
+  const building=indoorBuildingRequest(t);
+  if(building) out.building=building;
+  const outdoorBuilding=!building&&!!indoorBuildingWord(t);
   const c = CENTER_WORDS.find(([, re]) => re.test(t));
   if (c) out.centerpiece = c[0];
   // 「たくさん」「並ぶ」 count for the thing they follow (「ヤシの木が並ぶ」「木箱と樽が積まれた」) or precede with の
@@ -350,10 +375,11 @@ export function extractContentsLocal(text = '') {
   const scenery = SCENERY_WORDS.filter(([, re]) => re.test(t)).map(([item, re]) => ({ item, count: clampCount(countNear(t, re)) || (manyNear(re) ? 8 : 0) }));
   if (scenery.length) out.scenery = scenery.slice(0, MAX_ITEMS);
   const manyOf = re => new RegExp(`(?:${re.source})(?:が|は|も)?(?:たくさん|いっぱい|沢山|多|ずらり|いくつも|並)|(?:たくさん|いっぱい|沢山|いくつも)の(?:${re.source})`).test(t);
-  const rooms = ROOM_WORDS.filter(([, re]) => re.test(t)).map(([kind, re]) => ({ kind, count: clampRooms(countNear(t, re)) || (manyOf(re) ? 10 : 0), name: (t.match(re) || [''])[0].replace(/^倉庫の部屋$/, '倉庫') }));
+  const roomText=outdoorShapeRemainder(t);
+  const rooms = ROOM_WORDS.filter(([kind, re]) => re.test(roomText)&&(!outdoorBuilding||!INDOOR_ROOMS[kind])).map(([kind, re]) => ({ kind, count: clampRooms(countNear(t, re)) || (manyOf(re) ? 10 : 0), name: (roomText.match(re) || [''])[0].replace(/^倉庫の部屋$/, '倉庫') }));
   if (/部屋が(?:たくさん|いっぱい|沢山|多)|たくさんの部屋|部屋だらけ/.test(t)) rooms.push({ kind: 'room', count: 6, name: '' });
   if (rooms.length) out.rooms = rooms.slice(0, 6);
-  const h = HALL_WORDS.find(([, re]) => re.test(t));
+  const h = HALL_WORDS.find(([kind, re]) => re.test(roomText)&&(!outdoorBuilding||!INDOOR_ROOMS[kind]));
   if (h) out.hall = h[0];
   return Object.keys(out).length ? out : null;
 }
