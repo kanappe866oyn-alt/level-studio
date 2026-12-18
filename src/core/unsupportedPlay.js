@@ -28,13 +28,14 @@ export function unsupportedPlayFeatures(request, { mode = 'free' } = {}) {
     const quote = sentence.trim();
     if (!quote || quote.length > 300) continue;
     for (const item of FEATURES) {
+      if (item.feature === 'swim' && (mode === 'free' || mode === 'athletic')) continue;
       const words = new RegExp(item.words.source, 'g');
       for (const match of quote.matchAll(words)) {
         if (mode === 'combat' && item.feature === 'enemy' && COMBAT_OWN.test(match[0])) continue;
         if (REFUSED.test(quote.slice(match.index + match[0].length))) continue;
         const known = found.find(f => f.feature === item.feature);
         if (known) known.evidences.push(quote);
-        else found.push({ feature: item.feature, label: item.label, reason: item.reason, words: item.words, evidence: quote, evidences: [quote] });
+        else found.push({ feature: item.feature, label: item.label, reason: item.feature === 'swim' ? 'このモードの水は落下として扱うため、泳ぐことはできません' : item.reason, words: item.words, evidence: quote, evidences: [quote] });
         break;
       }
     }

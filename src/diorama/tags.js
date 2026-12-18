@@ -11,6 +11,8 @@
 import { INDOOR_ROOMS, INDOOR_BUILDINGS, INDOOR_STYLES } from './indoorCatalog.js';
 import { FIXTURE_RECIPES } from './indoorFixtures.js';
 import { OUTDOOR_WORLDS } from './outdoorCatalog.js';
+import { UNDERWATER_WORLDS } from './underwaterCatalog.js';
+const underwaterTag = tag => typeof tag === 'string' && tag.startsWith('underwater:') && Object.hasOwn(UNDERWATER_WORLDS, tag.slice(11));
 export const TAGS = {
   ...Object.fromEntries(Object.values(OUTDOOR_WORLDS).map(w=>[`outdoor:${w.id}`,w.name])),
   ...Object.fromEntries(Object.values(OUTDOOR_WORLDS).flatMap(w=>w.motifs.map(m=>[`landscape:${m}`,m]))),
@@ -146,7 +148,7 @@ export function tagsForPiece(piece, theme) {
   for (const t of KIND_TAGS[piece.kind] || []) out.add(t);
   if (piece.kind === 'terrain' && theme) for (const t of GROUND_TAGS[theme.base] || []) out.add(t);
   if (piece.kind === 'terrain' && theme) for (const t of THEME_TAGS[theme.id] || []) out.add(t);
-  return [...out].filter(t => TAGS[t]).sort();
+  return [...out].filter(t => TAGS[t] || underwaterTag(t)).sort();
 }
 
 // every tag a generated stage has: its pieces' tags, its markers (休憩地点) and its map type
@@ -158,7 +160,11 @@ export function stageTags(objects = [], layout = null, themeId = null) {
   // (round 3) the course down the snowy slopes is a ski slope
   if (layout === 'descent' && themeId === 'snow_fortress') out.add('ski_slope');
   for (const o of objects) {
-    for (const t of o.diorama?.tags || []) out.add(t);
+    for (const t of o.diorama?.tags || []) {
+      // A planned world or a retained label is not evidence after its scenery
+      // was deleted. Only the actual motif parts made by that builder count.
+      if (!underwaterTag(t) || o.diorama.parts?.some(p => p.underwaterWorld === t.slice(11))) out.add(t);
+    }
     if (o.role === 'checkpoint') out.add('checkpoint');
   }
   return out;

@@ -46,7 +46,8 @@ export function readTuning(raw) {
 // what the request asks for: the AI's tuning field, filled from its requirements (or the local reading's)
 export function tuningAsked(request = {}) {
   const ai = request.blueprint?.tuning || {};
-  const reqs = Array.isArray(request.blueprint?.requirements) ? request.blueprint.requirements : extractRequirementsLocal(request.text || '');
+  const local = extractRequirementsLocal(request.text || '');
+  const reqs = Array.isArray(request.blueprint?.requirements) ? [...request.blueprint.requirements,...local.filter(r=>r.kind==='difficulty')] : local;
   const out = { ...ai };
   for (const r of reqs) {
     if (r.kind === 'time' && !out.minutes) out.minutes = Number(r.value);

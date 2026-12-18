@@ -6,6 +6,7 @@ import { publicAssetUrl } from '../../core/publicAssetUrl.js';
 import { PATTERNS } from './finishPatterns.js';
 import { groundWear } from './groundWear.js';
 import { withDetails } from './details.js';
+import { waterKind, liquidType } from '../../core/water.js';
 
 const cache = new Map();
 const clean = g => {
@@ -424,6 +425,11 @@ export function materialKey(part) {
   const ns = part.ns || m === 'water' || m === 'goo' || m === 'falls' || m === 'foam' || m === 'cloud' ? 1 : 0;
   // 't' = stone (also what saved stages carry), 'tpanel' / 'tstrata' for the other families
   const nat = natureFamily(part);
+  if ((m === 'water' || m === 'goo' && !finishOld && !finish55) && liquidType(part) === 'water') {
+    const kind = waterKind(part.waterKind);
+    return `${part.c}|water|${ns}|w${kind}${part.shallow && kind !== 'fall' ? 'Shallow' : ''}`;
+  }
+  if (m === 'foam' && part.waterKind) return `${part.c}|${m}|${ns}|shore`;
   if (nat) return `${part.c}|${m}|${ns}|n${nat.id}`;
   // (ch.56) liquids that are not water: a pit's water gets the slow waves, lava its crust, candy syrup its glaze
   if (m === 'goo' && !finishOld && !finish55) return `${part.c}|${m}|${ns}|g${gooKind(part)}`;
@@ -464,7 +470,7 @@ export function materialFor(key, boost = 1) {
     case 'glow': mat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85 * boost, roughness: 0.5 }); break;
     // (ch.59) a room light of the indoor types: lit like 'glow', its own material key so it can be hidden under the ceiling
     case 'roomglow': mat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85 * boost, roughness: 0.5 }); break;
-    case 'water': mat = waterMaterial(c); break;
+    case 'water': mat = waterMaterial(c, tex?.startsWith('w') ? tex.slice(1) : 'legacy'); break;
     case 'goo': mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0, transparent: true, opacity: 0.93, emissive: c, emissiveIntensity: 0.3 }); animatedMaterials.add(mat); break;
     case 'falls': mat = new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color('#ffffff'), 0.35), roughness: 0.2, transparent: true, opacity: 0.78, emissive: c, emissiveIntensity: 0.35 }); animatedMaterials.add(mat); nightMaterials.add(mat); break;
     case 'foam': mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, transparent: true, opacity: 0.82, emissive: c, emissiveIntensity: 0.3 }); nightMaterials.add(mat); break;
@@ -478,6 +484,16 @@ export function materialFor(key, boost = 1) {
   }
   mat.userData.dioramaKind = m;
   mat.vertexColors = true;
+  if (m === 'foam' && tex === 'shore') {
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.uTime = liquidUniforms.uTime;
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vShore;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShore = (modelMatrix * vec4(position, 1.0)).xz;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vShore; uniform float uTime;')
+        .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\ndiffuseColor.a *= 0.45 + 0.55 * smoothstep(-0.5, 0.7, sin(vShore.x * 7.0 + sin(vShore.y * 5.0) + uTime * 1.1));');
+    };
+    mat.customProgramCacheKey = () => 'shore-foam-85';
+  }
   if (tex && tex[0] === 'n') natureFinish(mat, NATURE[tex.slice(1)]);
   if (tex && tex[0] === 'g') gooFinish(mat, tex.slice(1));
   if (tex && tex[0] === 't') {
@@ -1005,7 +1021,7 @@ function gooFinish(mat, kind) {
 // GLB export keeps the colour and the wave map (one still sample); the drift and the sky tint are renderer-only.
 // ---------------------------------------------------------------------------------------------
 export const WAVE_TILE = 5; // metres one wave tile covers
-export const liquidUniforms = { uTime: { value: 0 }, uSky: { value: new THREE.Color('#9fb4c8') }, uFresnel: { value: 0.6 } };
+export const liquidUniforms = { uTime: { value: 0 }, uSky: { value: new THREE.Color('#9fb4c8') }, uFresnel: { value: 0.6 }, uWaterDay: { value: 1 } };
 export const nightMaterials = new Set();
 
 // tileable height field from waves with whole-number frequencies (so the edges meet), and its normal map
@@ -1053,19 +1069,36 @@ function waterNormalTexture() {
 // the second, larger and slower sample of the wave map, blended with the first (whiteout blend)
 const WAVE_SAMPLE = 'texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0';
 const WAVE_BLEND = 'waveNormal()';
-function waterShader(shader) {
+function waterShader(shader, kind = 'legacy', shallow = false) {
   shader.uniforms.uTime = liquidUniforms.uTime;
   shader.uniforms.uSky = liquidUniforms.uSky;
   shader.uniforms.uFresnel = liquidUniforms.uFresnel;
+  shader.uniforms.uWaterDay = liquidUniforms.uWaterDay;
+  const fall = kind === 'fall';
+  const clear = kind === 'wade' || kind === 'dive';
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWaterUp;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWaterUp = normal.y;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
-uniform float uTime; uniform vec3 uSky; uniform float uFresnel;`)
+uniform float uTime; uniform vec3 uSky; uniform float uFresnel; uniform float uWaterDay; varying float vWaterUp;`)
     .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll(WAVE_SAMPLE, WAVE_BLEND))
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float waterFres = pow( 1.0 - clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 ), 3.0 ) * uFresnel;
 totalEmissiveRadiance = mix( totalEmissiveRadiance, uSky, waterFres );
 diffuseColor.rgb *= 1.0 - waterFres * 0.7;
-diffuseColor.a = mix( diffuseColor.a, 1.0, waterFres * 0.8 );`);
+diffuseColor.a = mix( diffuseColor.a, 1.0, waterFres * 0.8 );
+${fall ? `
+// Broken white crests; world-aligned wave UVs avoid seams between merged tiles.
+float crest = sin(vNormalMapUv.x * 33.0 + sin(vNormalMapUv.y * 21.0 + uTime * 0.7) * 1.8 - uTime * 1.4);
+float breaks = smoothstep(0.55, 0.9, sin(vNormalMapUv.y * 57.0 + vNormalMapUv.x * 9.0 + uTime * 0.4));
+float foam = smoothstep(0.94, 0.995, crest) * breaks * 0.48 * uWaterDay;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.89, 0.92), foam);
+` : ''}
+${clear ? `
+float lightWave = pow(0.5 + 0.5 * sin(vNormalMapUv.x * 28.0 + uTime + sin(vNormalMapUv.y * 32.0 - uTime)), 12.0);
+if (!gl_FrontFacing || vWaterUp < -0.5) totalEmissiveRadiance += vec3(0.08, 0.32, 0.48) * lightWave * uWaterDay;
+${shallow ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.60, 0.55), 0.28);' : ''}
+` : ''}`);
   // the blend needs normalMap declared, so it goes in after the map uniforms
   shader.fragmentShader = shader.fragmentShader.replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 #ifdef USE_NORMALMAP
@@ -1078,14 +1111,23 @@ vec3 waveNormal() {
 #endif`);
 }
 
-function waterMaterial(c) {
-  const mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.84, emissive: c, emissiveIntensity: 0.22 });
+function waterMaterial(c, style = 'legacy') {
+  const shallow = style.endsWith('Shallow'), kind = style === 'legacy' ? 'legacy' : waterKind(style.replace('Shallow', ''));
+  const tint = c.clone();
+  if (kind === 'fall') tint.multiplyScalar(0.48);
+  else if (kind !== 'legacy') tint.lerp(new THREE.Color(kind === 'dive' ? '#127bd2' : '#3bbcae'), 0.38);
+  const mat = new THREE.MeshStandardMaterial({ color: tint, roughness: kind === 'fall' ? 0.32 : 0.2, metalness: 0, transparent: true,
+    opacity: kind === 'legacy' ? 0.84 : kind === 'fall' ? 0.98 : shallow ? 0.38 : kind === 'dive' ? 0.52 : 0.62,
+    emissive: tint, emissiveIntensity: 0.22, side: kind === 'legacy' ? THREE.FrontSide : THREE.DoubleSide, depthWrite: kind === 'fall' || kind === 'legacy' });
+  mat.userData.waterKind = kind;
+  // Thin sheets need both faces, but no second transparency pass or reflection render target.
+  mat.forceSinglePass = true;
   const normal = waterNormalTexture();
   if (normal) {
     mat.normalMap = normal;
     mat.normalScale = new THREE.Vector2(0.45, 0.45);
-    mat.onBeforeCompile = waterShader;
-    mat.customProgramCacheKey = () => 'diorama-water-1';
+    mat.onBeforeCompile = shader => waterShader(shader, kind, shallow);
+    mat.customProgramCacheKey = () => `diorama-water-85-${kind}-${shallow}`;
   }
   animatedMaterials.add(mat);
   nightMaterials.add(mat);
@@ -1107,6 +1149,7 @@ export function nightDim(color, night) {
 // every frame: the wave drift, the sky tint, the gentle glow pulse, and the night dimming (eased by the caller)
 export function updateLiquids(t, night, sky) {
   liquidUniforms.uTime.value = t;
+  liquidUniforms.uWaterDay.value = 1 - night * 0.85;
   if (sky) liquidUniforms.uSky.value.copy(sky);
   for (const m of nightMaterials) {
     if (!m.userData.baseColor) m.userData.baseColor = m.color.clone();
@@ -1120,7 +1163,7 @@ export function updateLiquids(t, night, sky) {
     if (m.userData.dioramaKind === 'water' && m.normalMap) {
       if (!m.userData.baseNormal) m.userData.baseNormal = m.normalScale.x;
       const nightness = (1 - dim) / 0.75;
-      m.roughness = 0.2 + 0.32 * nightness;
+      m.roughness = (m.userData.waterKind === 'fall' ? 0.32 : 0.2) + 0.32 * nightness;
       m.normalScale.setScalar(m.userData.baseNormal * (1 - 0.4 * nightness));
     }
     m.userData.nightDim = dim;

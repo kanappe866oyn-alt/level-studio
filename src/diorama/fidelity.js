@@ -14,6 +14,7 @@ import { LAYOUTS } from './layouts.js';
 import { PLAY_MECHANICS, readPlayWords } from './mechanics.js';
 import { MODULES } from './plans/course.js';
 import { FINAL_MODULES } from './plans/courseFinal.js';
+import { wantsDive } from './plans/courseWater.js';
 import { FINAL_COURSE_SHAPES } from './plans/courseFinalShapes.js';
 import { FLOW_KINDS, flowAsked, readFlowWords } from './flow.js';
 import { VERTICAL_KINDS, verticalAsked, readVerticalWords } from './vertical.js';
@@ -41,6 +42,7 @@ export function estimatePlayTime({ mode, analysis, plan, report }) {
   const m = analysis?.metrics || report?.metrics || {};
   if (mode === 'athletic') {
     if (!m.pathLength) return null;
+    if(plan?.underwater)return finish([{label:`水中の主経路 ${m.pathLength}m`,seconds:m.pathLength/2.1}], 'athletic');
     const sections = report?.course?.modules?.length ?? (report?.layout === 'factory' ? FACTORY_MODULES.length : 0);
     const parts = [
       { label: `主経路 ${m.pathLength}m`, seconds: m.pathLength / (P.walk * P.courseFactor) },
@@ -166,6 +168,10 @@ function judgeOne(req, ctx) {
       return r(ok ? 'met' : made ? 'partial' : 'missed', ok ? `「${FLOW_KINDS[v]?.name || v}」があり、開閉の順を検査しました` : report.flow?.missing?.find(m => m.kind === v)?.why || '頼んだ流れは設置できていません');
     }
     case 'vertical': {
+      if(ctx.plan?.underwater&&['cave','tunnel'].includes(v)&&ctx.plan.underwater.world==='cave'){
+        const ok=report.checks?.find(c=>c.id==='dive')?.ok;
+        return r(ok?'met':'missed',ok?'海底洞窟の天井と道しるべがあり、水中の通り抜けを検査しました':'海底洞窟の通り抜けを確認できません');
+      }
       const yes = v === 'basement' ? metrics.basement >= 1 : v === 'basement2' ? metrics.basement >= 2
         : v === 'roof' ? !!metrics.roofDeck : v === 'tower' ? (ctx.plan?.floorGraph?.floors || 1) > 1 && !!metrics.roofDeck
           : v === 'cave' || v === 'tunnel' ? report.layout === 'cave' : (metrics.levels || 0) >= 2;
@@ -245,6 +251,12 @@ function judgeOne(req, ctx) {
       return r('unknown', `${MODE_NAMES[mode]}モードには人数の決まりがありません`);
     }
     case 'place': case 'object': {
+      if(ctx.plan?.underwater&&typeof v==='string'&&v.startsWith('underwater_')){
+        const [kind,id]=v.split(':'),data=ctx.plan.underwater;
+        const made=kind==='underwater_world'?data.world===id&&tags.has(`underwater:${id}`):kind==='underwater_shape'&&data.shape===id;
+        const ok=made&&report.checks?.find(c=>c.id==='dive')?.ok;
+        return r(ok?'met':'missed',ok?`「${req.quote}」を作り、ゲームと同じ泳ぎで確認しました`:'指定された水中の世界・形を確認できません');
+      }
       if (typeof v === 'string' && v.startsWith(WORLD_WORD)) return judgeWorldWord(req, ctx, r);
       if (v === 'none') return r('missed', 'この部品はまだありません');
       if(typeof v==='string'&&v.startsWith('shape:')&&OUTDOOR_SHAPES[v.slice(6)]){
@@ -285,6 +297,10 @@ function judgeOne(req, ctx) {
       return r('missed', `「${name}」はこの型・世界観では置かれていません`);
     }
     case 'play': {
+      if (v === 'dive') {
+        const checked = report.checks?.find(c => c.id === 'dive');
+        return r(checked?.ok ? 'met' : 'missed', checked?.ok ? `潜る水中区間があります（${checked.detail}）` : '潜る水中区間の通り抜けを確認できません');
+      }
       if (FLOW_KINDS[v]) return judgeOne({ ...req, kind: 'flow' }, ctx);
       if (v === 'defend' && ['bomb2', 'bomb3'].includes(report.layout)) {
         const n = report.layout === 'bomb2' ? 2 : 3;
@@ -439,10 +455,11 @@ function judgeWorldWord(req, ctx, r) {
   if (layout?.words?.includes(w)) return r('partial', `地形の型は「${layout.name}」ですが、${built}`);
   return r('missed', `「${w}」の世界観になっていません（${built}）`);
 }
-export function requirementsFor(request = {}) {
+export function requirementsFor(request = {}, mode = request.mode) {
   const world=outdoorWorld(request.text);
   const shape=outdoorShape(request.text);
   const extra = [
+    ...(mode === 'athletic' && wantsDive(request.text) ? [{kind:'play',value:'dive',quote:'水中区間',source:'local'}] : []),
     ...Object.entries(FINAL_MODULES).filter(([,m])=>m.words.some(w=>String(request.text||'').includes(w))).map(([value,m])=>({kind:'play',value,quote:m.name,source:'local'})),
     ...Object.entries(FINAL_COURSE_SHAPES).filter(([,s])=>s.words.some(w=>String(request.text||'').includes(w))).map(([id,s])=>({kind:LAYOUT_KIND,value:`course:${id}`,quote:s.name,source:'local'})),
     ...(shape?[{kind:'place',value:`shape:${shape}`,quote:OUTDOOR_SHAPES[shape].name,source:'local'}]:[]),

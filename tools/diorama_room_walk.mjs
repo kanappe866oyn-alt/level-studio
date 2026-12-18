@@ -19,7 +19,7 @@ const CASES = JSON.parse(process.env.CASES || JSON.stringify([
 // (2026-12-09, docs chapter 68) `downhill`: a leg that goes down on purpose (a flow's stair-bridge back to the start)
 // counts a fall only below the path itself, not 2 m under where the leg began
 export function walkRooms(result, { downhill = false } = {}) {
-  const world = createSpatialWorld(result.objects);
+  const world = createSpatialWorld(result.objects, { swimming: false });
   const nav = buildNavigation(result.objects);
   const start = resolvePlayStart(result.objects, world, result.report.playStart);
   const from = nav.nodeAt(start[0], start[2], start[1], 0.6) >= 0 ? nav.nodeAt(start[0], start[2], start[1], 0.6) : nav.nearest(start[0], start[2], start[1]);

@@ -6,7 +6,7 @@ import { tagsForPiece } from './tags.js';
 
 // Each piece draws its random choices from its own stream (seed + name + variation), so one piece can be
 // rebuilt as another variation without changing any other piece ("この部分を別案に").
-export function createStage(theme, rng, { seed = 0, variations = {} } = {}) {
+export function createStage(theme, rng, { seed = 0, variations = {}, mode = null, hazardousWater = false } = {}) {
   const pieces = [];
   let current = rng;
   const proxy = {};
@@ -23,6 +23,8 @@ export function createStage(theme, rng, { seed = 0, variations = {} } = {}) {
       const stream = meta.streamName || name;
       const own = createRng(hashString(`${seed}|${stream}|${variations[name] ?? variations[stream] ?? 0}`));
       const k = new Kit(theme, own);
+      k.mode = mode;
+      k.hazardousWater = hazardousWater;
       const previous = current;
       current = own;
       try { fn(k); } finally { current = previous; }
@@ -87,7 +89,7 @@ export function stageToObjects(stage, { stageId, title }) {
           parts: piece.parts.map(p => ({ ...p, p: shift(p.p, center), s: p.s.map(r3), r: p.r.map(r3) })),
           colliders: piece.colliders.map(c => ({ ...c, p: shift(c.p, center), s: c.s.map(r3), ry: r3(c.ry) })),
           anims: piece.anims.map(a => ({ ...a, ...(a.center ? { center: shift(a.center, center) } : {}) })),
-          hazards: piece.hazards.map(h => ({ ...h, p: shift(h.p, center), s: h.s.map(r3) })),
+          hazards: piece.hazards.map(h => ({ ...h, p: shift(h.p, center), s: h.s.map(r3), ...(Number.isFinite(h.bottomY) ? {bottomY:r3(h.bottomY-center[1])} : {}) })),
           ...(piece.models?.length ? { models: piece.models.map(m => ({ ...m, p: shift(m.p, center), ry: r3(m.ry), h: r3(m.h) })) } : {}),
           ...(piece.meta.env ? { env: piece.meta.env } : {}),
           // (2026-12-04, docs chapter 61 stage 2) the storey of a piece of a building with upper floors (1 = the first floor up)

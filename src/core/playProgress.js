@@ -4,8 +4,9 @@ import { WALKING } from './spatialGeometry.js';
 export function createPlayProgress(objects, world, startFeet) {
   const targets = objects.filter(o => o.role === 'checkpoint' || o.role === 'goal').flatMap(o => {
     const [x, y, z] = o.pos;
+    if (o.diorama?.swimTarget && world.waterAt?.(x,z,y)?.waterKind === 'dive' && !world.blocked(x,z,y,false) && !world.dangerous(x,z,y)) return [{id:o.id,role:o.role,name:o.name,feet:[x,y,z],swim:true}];
     const floor = world.floor(x, z, y - o.size[1] / 2);
-    if (!Number.isFinite(floor) || Math.abs(floor - (y - o.size[1] / 2)) > 0.12 || world.dangerous(x, z, floor)) return [];
+    if (!Number.isFinite(floor) || Math.abs(floor - (y - o.size[1] / 2)) > 0.12 || world.dangerous(x, z, floor) || world.waterAt?.(x,z,floor)) return [];
     return [{ id: o.id, role: o.role, name: o.name || (o.role === 'goal' ? 'ゴール' : '休憩地点'), feet: [x, floor, z] }];
   });
   const visited = new Set();
@@ -27,13 +28,25 @@ export function createPlayProgress(objects, world, startFeet) {
     }
     return Math.abs(y - target[1]) <= 0.12;
   };
+  const swimReachable=(feet,target)=>{
+    const distance=Math.hypot(...feet.map((v,i)=>v-target[i]));
+    if(distance>.9)return false;
+    const steps=Math.max(1,Math.ceil(distance/.08));
+    for(let i=0;i<=steps;i++){
+      const p=feet.map((v,j)=>v+(target[j]-v)*i/steps);
+      if(world.waterAt?.(p[0],p[2],p[1])?.waterKind!=='dive'||world.blocked(p[0],p[2],p[1],false)||world.dangerous(p[0],p[2],p[1]))return false;
+    }
+    return true;
+  };
   return {
     snapshot,
     arrive(feet) {
       let changed = false;
       const nextNearby = new Set();
       for (const target of targets) {
-        if (!reachable(feet, target.feet)) continue;
+        if (target.swim) {
+          if (!swimReachable(feet,target.feet)) continue;
+        } else if (!reachable(feet, target.feet)) continue;
         nextNearby.add(target.id);
         if (nearby.has(target.id) || (target.role === 'goal' ? goalReached : active?.id === target.id)) continue;
         if (target.role === 'checkpoint') {

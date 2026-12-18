@@ -26,7 +26,7 @@ function canWalkTo(nav,start,target){
 
 export function addPlayAreas({objects,plan,analysis,ids,theme,seed,stageId}){
  const placed=[],missing=[];
- for(const id of [...new Set(ids)].filter(id=>MODULES[id]).slice(0,3)){
+ for(const id of [...new Set(ids)].filter(id=>MODULES[id]&&id!=='dive').slice(0,3)){
   const m=MODULES[id],nav=analysis.nav,from=nav.nearest(...[plan.anchors.spawn[0],plan.anchors.spawn[2],plan.anchors.spawn[1]]),reach=nav.search(from),world=nav.world;
   let kept=false;
   const directions=plan.mode==='fps'?[[0,1],[0,-1],[1,0],[-1,0]]:[[1,0],[0,1],[-1,0],[0,-1]];

@@ -2591,6 +2591,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
               <FPSController
 
                 objects={objects}
+                mode={dioramaSession?.report.mode || generationMode}
 
                 startPos={dummyPos} // ★ 追加：ダミーの位置をFPSコントローラーに渡す
                 startLookAt={dioramaEnv && dioramaSession ? dioramaSession.report.playLookAt : playLookAt}

@@ -5,14 +5,17 @@ import { isWalkable, surfaceTop, WALKING,worldXZ } from './spatialGeometry.js';
 // store that same safe position as the recovery point.
 export function resolvePlayStart(objects, world, requested) {
   const [x, y, z] = requested;
+  // A deliberately placed diver starts at its requested depth. Ordinary water
+  // and FPS still use the established dry-floor search.
+  if (world.waterAt?.(x,z,y)?.waterKind === 'dive' && !world.blocked(x,z,y,false) && !world.dangerous(x,z,y)) return [...requested];
   const floor = world.floor(x, z, y);
-  if (Number.isFinite(floor) && Math.abs(floor - y) <= WALKING.stepHeight && !world.dangerous(x, z, floor)) return [x, floor, z];
+  if (Number.isFinite(floor) && Math.abs(floor - y) <= WALKING.stepHeight && !world.dangerous(x, z, floor) && !world.waterAt?.(x,z,floor)) return [x, floor, z];
   // (2026-12-10, docs chapter 72) a generated stage is one object whose floors are its collision parts: without them
   // nothing was found and a start next to a post (a pier's bollard, island seed 12 of 「島をまるごと歩きたい」) stayed in
   // the post, where the walker fell through the island at once
   const surfaces = [...objects.filter(isWalkable), ...(world.parts || []).filter(p => p.dioramaOwner && isWalkable(p))];
   const at = (px, pz) => surfaces.map(o => surfaceTop(o, px, pz)).filter(Number.isFinite)
-    .filter(h => !world.blocked(px, pz, h) && !world.dangerous(px, pz, h))
+    .filter(h => !world.blocked(px, pz, h) && !world.dangerous(px, pz, h) && !world.waterAt?.(px,pz,h))
     .sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0];
   const same = at(x, z);
   if (Number.isFinite(same)) return [x, same, z];

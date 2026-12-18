@@ -2,7 +2,7 @@
 // pistons, swinging hammers, sweeping bars, patrolling enemies, conveyors, wind and springs.
 // Wraps the static walking world so the existing walker (advanceWalker) sees everything where it is now.
 import { WALKING } from '../core/spatialGeometry.js';
-import { dioramaDynamicColliders, dioramaActors } from './collision.js';
+import { dioramaDynamicColliders, dioramaActors, dioramaSwimActors } from './collision.js';
 import { animState, playClock, touchedFloors } from './render/geometry.js';
 import { SLIP } from './mechanics.js';
 
@@ -46,7 +46,8 @@ export function placeAt(d, t) {
 export function createDioramaDynamics(objects) {
   const dynamic = dioramaDynamicColliders(objects);
   const actors = dioramaActors(objects);
-  if (!dynamic.length && !actors.length) return null;
+  const currents = dioramaSwimActors(objects).filter(a => a.swimPush);
+  if (!dynamic.length && !actors.length && !currents.length) return null;
   let current = [], previous = [], lastT = null;
   // ice (2026-11-16): the player keeps sliding the way they were going; the keys only steer a little
   let slide = [0, 0], last = null, lastV = [0, 0];
@@ -64,6 +65,11 @@ export function createDioramaDynamics(objects) {
   function wrap(world, sampled = null) {
     return {
       ...world,
+      waterFlowAt(x, z, y) {
+        const push = [0, 0, 0];
+        for (const a of currents) if (Math.abs(y - a.pos[1]) <= a.size[1] / 2 && contains(a, x, z)) a.swimPush.forEach((v, i) => { push[i] += v; });
+        return push;
+      },
       floor(x, z, footY, maxRise = WALKING.stepHeight) {
         let best = world.floor(x, z, footY, maxRise);
         for (const c of sampled || current) {
@@ -73,10 +79,10 @@ export function createDioramaDynamics(objects) {
         }
         return best;
       },
-      blocked(x, z, footY) {
-        if (world.blocked(x, z, footY)) return true;
+      blocked(x, z, footY, allowStep = true) {
+        if (world.blocked(x, z, footY, allowStep)) return true;
         for (const c of sampled || current) {
-          if (!c.active || c.walk || c.hazard) continue;
+          if (!c.active || allowStep && c.walk || c.hazard) continue;
           if (overlapsBody(c, x, z, footY, WALKING.radius * 0.8)) return true;
         }
         return false;
@@ -85,6 +91,13 @@ export function createDioramaDynamics(objects) {
         if (world.dangerous(x, z, y)) return true;
         for (const c of sampled || current) if (c.active && c.hazard && overlapsBody(c, x, z, y, WALKING.radius * 0.6)) return true;
         return false;
+      },
+      hazardAt(x, z, y) {
+        const fixed = world.hazardAt?.(x, z, y);
+        if (fixed) return fixed;
+        const c = (sampled || current).find(c => c.active && c.hazard && overlapsBody(c, x, z, y, WALKING.radius * 0.6));
+        if (!c) return undefined;
+        return c;
       },
     };
   }

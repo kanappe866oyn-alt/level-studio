@@ -40,6 +40,7 @@ export function DioramaEnvironment({ env, quality, areas = [], playing = false }
     const goal = liquidNight((area?.env || env).light);
     nightRef.current = nightRef.current === null ? goal : nightRef.current + (goal - nightRef.current) * 0.06;
     updateLiquids(t, nightRef.current, scene.fog?.color || (scene.background?.isColor ? scene.background : null));
+    scene.userData.liquidFrame = t;
   });
   return (
     <>

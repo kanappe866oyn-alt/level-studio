@@ -9,6 +9,7 @@ import { generatedPrimitiveBounds, generatedPrimitiveBlocked } from './generated
 import { isNativeModelSupport, modelSupportContains, modelSupportFraction } from './modelLibrary.js';
 import { vegetationCollisionParts } from './vegetationOverlap.js';
 import { dioramaCollisionParts, dioramaHazards } from '../diorama/collision.js';
+import { liquidType, waterKind } from './water.js';
 
 export const WALKING = { radius: 0.35, height: CHARACTER_HEIGHT, stepHeight: 0.6, gravity: 30, speed: 5 };
 const MARKERS = new Set(['spawn', 'checkpoint', 'goal', 'exit', 'objective', 'room', 'window', 'trap', 'switch', 'key', 'light']);
@@ -141,7 +142,7 @@ export function boxesOverlap(a, b) {
   return true;
 }
 
-export function createSpatialWorld(objects) {
+export function createSpatialWorld(objects, { swimming = false } = {}) {
   const grid = new Map();
   // A shipped tree or shrub is drawn in a box that is mostly leaves: a person is stopped by the trunk or the solid core, not by the whole canopy box.
   const parts = objects.flatMap(o => vegetationCollisionParts(o, getCollisionParts(o)));
@@ -150,6 +151,19 @@ export function createSpatialWorld(objects) {
   // walk net of an island asked this a million times and making a set and a list each time was a quarter of its build
   const cellKey = (x, z) => (x + 65536) * 131072 + (z + 65536);
   const NONE = [];
+  const hazardGrid = new Map();
+  for(const o of hazards) {
+    const b=getBounds(o);
+    // footprintContains accepts a small edge epsilon, including after yaw.
+    // Index that margin too: -92.00000000000001 must see the water at -92.
+    const margin=1e-5;
+    for(let x=Math.floor((b.minX-margin)/4);x<=Math.floor((b.maxX+margin)/4);x++) for(let z=Math.floor((b.minZ-margin)/4);z<=Math.floor((b.maxZ+margin)/4);z++) {
+      const key=cellKey(x,z);
+      if(!hazardGrid.has(key)) hazardGrid.set(key,[]);
+      hazardGrid.get(key).push(o);
+    }
+  }
+  const nearbyHazards = (x,z) => hazardGrid.get(cellKey(Math.floor(x/4),Math.floor(z/4))) || NONE;
   for (const part of parts) {
     const bounds = getBounds(part);
     for (let x = Math.floor(bounds.minX / 4); x <= Math.floor(bounds.maxX / 4); x++) {
@@ -190,7 +204,7 @@ export function createSpatialWorld(objects) {
     }
     return out;
   };
-  const blockedAt = (neighbours, x, z, footY) => neighbours.some(o => {
+  const blockedAt = (neighbours, x, z, footY, allowStep = true) => neighbours.some(o => {
     if (isGeneratedPrimitive(o)) return generatedPrimitiveBlocked(o, x, z, footY, WALKING);
     if (o.role === 'landform' && o.terrainProfile && !o.customModelUrl) {
       const bottom = o.pos[1] - o.size[1] / 2;
@@ -207,13 +221,13 @@ export function createSpatialWorld(objects) {
     }
     const bottom = o.pos[1] - o.size[1] / 2, top = o.pos[1] + o.size[1] / 2;
     if (top <= footY + 1e-5 || bottom >= footY + WALKING.height - 1e-5) return false;
-    if (isWalkablePart(o) && top <= footY + WALKING.stepHeight + 1e-5 && bottom <= footY + 0.05) return false;
+    if (allowStep && isWalkablePart(o) && top <= footY + WALKING.stepHeight + 1e-5 && bottom <= footY + 0.05) return false;
     const at = o.rot?.[1] ? localXZ(o, x, z) : null;
     const dx = Math.max(Math.abs(at ? at[0] : x - o.pos[0]) - o.size[0] / 2, 0);
     const dz = Math.max(Math.abs(at ? at[1] : z - o.pos[2]) - o.size[2] / 2, 0);
     return dx * dx + dz * dz < WALKING.radius * WALKING.radius - 1e-6;
   });
-  const blocked = (x, z, footY) => blockedAt(nearby(x, z), x, z, footY);
+  const blocked = (x, z, footY, allowStep = true) => blockedAt(nearby(x, z), x, z, footY, allowStep);
   const floor = (x, z, footY, maxRise = WALKING.stepHeight) => {
     // Reuse the neighbourhood and test the highest eligible floor first. Once
     // it is clear, lower floors cannot change the original Math.max result.
@@ -261,9 +275,20 @@ export function createSpatialWorld(objects) {
     }
     return best;
   };
-  const dangerous = (x, z, y) => hazards.some(o => footprintContains(o, x, z) &&
+  const hazardAt = (x, z, y) => nearbyHazards(x,z).find(o => footprintContains(o, x, z) &&
     y <= o.pos[1] + o.size[1] / 2 + 0.15 && y >= o.pos[1] - o.size[1] / 2 - 0.15);
-  return { parts, heights, blocked, floor, support, ledge, dangerous };
+  const isSwimmable = o => ['wade', 'dive'].includes(waterKind(o.waterKind)) && liquidType(o) === 'water';
+  // true: both kinds (free play); 'dive': athletic play. FPS enables neither.
+  const waters = swimming ? hazards.filter(o => isSwimmable(o) && (swimming !== 'dive' || waterKind(o.waterKind) === 'dive')) : [];
+  const swimmable = new Set(waters);
+  const surface = o => o.surfaceY ?? o.pos[1] + o.size[1] / 2;
+  // Water is a volume down to the bed, including thin editor water sheets.
+  // The standing graph deliberately uses swimming:false and retains the old danger boxes.
+  const waterAt = (x, z, y) => waters.length ? nearbyHazards(x,z).find(o => swimmable.has(o) && footprintContains(o, x, z) &&
+    y < surface(o) - 0.02 && y >= (o.bottomY ?? surface(o) - Math.max(4, o.size[1])) - 0.15) : undefined;
+  const dangerous = (x, z, y) => nearbyHazards(x,z).some(o => !swimmable.has(o) && footprintContains(o, x, z) &&
+    y <= o.pos[1] + o.size[1] / 2 + 0.15 && y >= (isSwimmable(o) ? o.bottomY ?? surface(o)-Math.max(4,o.size[1]) : o.pos[1]-o.size[1]/2) - 0.15);
+  return { parts, heights, blocked, floor, support, ledge, dangerous, hazardAt, waters, waterAt };
 }
 
 // Select a support near the requested bottom, rather than snapping every item to Y=0.

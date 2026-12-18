@@ -17,7 +17,7 @@ import { resolveTuning, tuningAsked, canTune } from './tuning.js';
 import { extractContentsLocal, placeContents, interiorFor, completeContents } from './contents.js';
 import { stageGates } from './gates.js';
 import { playAsked, playLayout, mechanicsReport } from './mechanics.js';
-import { MODULES } from './plans/course.js';
+import { MODULES, COURSE_SHAPES } from './plans/course.js';
 import { SECTION_KINDS } from './plans/assembledCourse.js';
 import { backdropsAsked, buildBackdrops } from './backdrops.js';
 import { skeletonFor, layoutAsked, shapeName, typeSkeleton, TYPE_SKELETONS } from './skeleton.js';
@@ -30,6 +30,8 @@ import { verticalView, verticalAsked } from './vertical.js';
 import { dressOutdoor } from './outdoorScenery.js';
 import { addPlayAreas } from './playAreas.js';
 import {outdoorOrder} from './outdoorOrder.js';
+import { wantsUnderwater } from './underwaterCatalog.js';
+import { generateUnderwater } from './plans/underwater.js';
 
 for(const [mode,layouts] of Object.entries(LAYOUTS))for(const [id,d] of Object.entries(layouts))if(d.variety)TYPE_SKELETONS[mode][id]={shapes:[d.shape],areas:d.roles.map(role=>({role,size:'medium',height:'level',at:'any'}))};
 
@@ -170,6 +172,14 @@ export function generateDiorama(request = {}) {
 function generateOnce(request = {}) {
   const started = Date.now();
   const reading = request.blueprint ? mergeBlueprint(interpretRequest(request.text, request), request.blueprint) : interpretRequest(request.text, request);
+  if (reading.mode === 'athletic' && (wantsUnderwater(request.text) || String(request.layout||'').startsWith('underwater') || request.blueprint?.layout === 'underwater')) {
+    const r = generateUnderwater(request, reading);
+    const {list,source}=requirementsFor(request,reading.mode);
+    if(!list.some(q=>q.kind==='play'&&q.value==='dive'))list.push({kind:'play',value:'dive',quote:'全体を泳ぐ水中ステージ',source:'local'});
+    list.push({kind:'place',value:`underwater_world:${r.report.underwater.world}`,quote:r.report.themeName,source:'local'}, {kind:'place',value:`underwater_shape:${r.report.underwater.shape}`,quote:r.report.layoutName,source:'local'});
+    r.report.fidelity=judgeFidelity({requirements:list,source,objects:r.objects,report:r.report,analysis:{checks:r.report.checks},plan:r.plan});
+    return r;
+  }
   const seed = Number.isFinite(request.seed) ? request.seed : reading.seed;
   const theme = resolveTheme(reading.themeId, reading.mood, request.blueprint?.palette);
   // (2026-11-26, docs chapter 51) a house in a course is the course's subject: the house (the manor piece) stands at its
@@ -317,6 +327,14 @@ function generateOnce(request = {}) {
   // the request-only course sections (falling chandeliers, ice, snowballs) asked for in the AI's requirements
   const playModules = (request.blueprint?.requirements || []).filter(r => r.kind === 'play' && MODULES[r.value]?.askOnly).map(r => r.value);
   const courseModules = playModules.length ? [...new Set([...(request.modules || reading.modules || []), ...playModules])] : request.modules || reading.modules;
+  if (reading.mode === 'athletic' && courseModules?.includes('dive')) {
+    // A stacked tower has other laps above its water, and non-course types do
+    // not host sections. Retain compatible course outlines; otherwise use the
+    // existing zigzag builder, with real land links and room for the tank.
+    const shape = COURSE_SHAPES[layoutId];
+    if (!shape || shape.tower || shape.race || shape.fork || shape.points.every((p, i) => !i || Math.hypot(p[0]-shape.points[i-1][0],p[1]-shape.points[i-1][1]) < 29)) layoutId = 'zigzag';
+    build = { kind: 'type', why: 'modules', layout: layoutId };
+  }
   const layout = LAYOUTS[reading.mode][layoutId];
   const stageId = (hashString(`${seed}|${reading.mode}|${layoutId}|${reading.themeId}|${request.text || ''}`) % 1e8).toString(36);
   // (2026-11-24, docs chapter 48) the world's name is the headline only when it fits the request: the inside of a
@@ -354,7 +372,8 @@ function generateOnce(request = {}) {
   // a larger centre piece gets one try per size (a redesign is for the old size only)
   // (an assembled skeleton gets two more layouts to try: each try is a new layout of the same skeleton)
   for (let attempt = 0; attempt < (centreBig ? 1 : request.maxAttempts || (layoutId === 'assembled' ? 6 : layoutId === 'town' ? 2 : 4)); attempt++) {
-    const stage = createStage(theme, createRng(seed), { seed, variations: request.pieceVariation || {} });
+    const hazardousWater = /毒の沼|毒沼|毒液|毒性|汚染水|汚染された(?:池|川|湖|水)|酸の(?:池|川|湖)|強酸|toxic|poison|acid/i.test(request.text || '');
+    const stage = createStage(theme, createRng(seed), { seed, variations: request.pieceVariation || {}, mode: reading.mode, hazardousWater });
     const layoutRng = createRng((seed ^ 0x9e3779b9 ^ Math.imul(attempt, 0x2545f491)) >>> 0);
     // (stage 6) `request.vary`: the press of 「別の配置で作る」 (App.jsx); the mirror alternates with it and the plans step
     // their layout choices by it (rng.js pickVary). 0 or missing: exactly the old choices.
@@ -639,7 +658,7 @@ function generateOnce(request = {}) {
   // what the request asked for beyond the menu (requirements.js) and whether the stage kept it (fidelity.js):
   // reported only, the stage is not changed by it
   try {
-    const { list, source } = requirementsFor(request);
+    const { list, source } = requirementsFor(request, reading.mode);
     report.fidelity = judgeFidelity({ requirements: list, source, objects, report, analysis, plan });
   } catch (error) {
     report.fidelity = { source: 'error', error: String(error?.message || error), items: [], total: 0, met: 0, partial: 0, missed: 0, unknown: 0 };
@@ -744,7 +763,7 @@ export function mirrorStage(stage, plan) {
   const mx = p => [-p[0], p[1], p[2]];
   for (const piece of stage.pieces) {
     for (const part of piece.parts) { part.p = mx(part.p); part.r = [part.r[0], -part.r[1], -part.r[2]]; }
-    for (const c of piece.colliders) { c.p = mx(c.p); c.ry = -c.ry; if (c.push) c.push = [-c.push[0], c.push[1]]; }
+    for (const c of piece.colliders) { c.p = mx(c.p); c.ry = -c.ry; if (c.push) c.push = [-c.push[0], c.push[1]]; if(c.swimPush)c.swimPush=mx(c.swimPush); }
     for (const h of piece.hazards) { h.p = mx(h.p); h.ry = -(h.ry || 0); }
     for (const m of piece.markers) m.p = mx(m.p);
     for (const m of piece.models || []) { m.p = mx(m.p); m.ry = -m.ry; }
@@ -787,7 +806,7 @@ export function turnStage(stage, plan) {
   const t = p => [-p[0], p[1], -p[2]];
   for (const piece of stage.pieces) {
     for (const part of piece.parts) { part.p = t(part.p); part.r = [part.r[0], part.r[1] + Math.PI, part.r[2]]; }
-    for (const c of piece.colliders) { c.p = t(c.p); c.ry = (c.ry || 0) + Math.PI; if (c.push) c.push = [-c.push[0], -c.push[1]]; }
+    for (const c of piece.colliders) { c.p = t(c.p); c.ry = (c.ry || 0) + Math.PI; if (c.push) c.push = [-c.push[0], -c.push[1]]; if(c.swimPush)c.swimPush=t(c.swimPush); }
     for (const h of piece.hazards) { h.p = t(h.p); h.ry = (h.ry || 0) + Math.PI; }
     for (const m of piece.markers) m.p = t(m.p);
     for (const m of piece.models || []) { m.p = t(m.p); m.ry = (m.ry || 0) + Math.PI; }

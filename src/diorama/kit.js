@@ -6,6 +6,7 @@
 // shapes:   box cyl cone sphere dome wedge gable pyr torus gear star arch rock hex oct
 import { windmill, church, ferrisWheel, school } from './kitMore.js';
 import { VEGETATION_PATHS } from './vegetationPaths.js';
+import { waterKind } from '../core/water.js';
 import { shrine, station, carousel } from './kitParts.js';
 import { temple, lighthouseTower, candyHouse, pirateShip, linerShip, rocketPad, dinosaurFossil } from './kitExpand.js';
 
@@ -44,6 +45,8 @@ export class Kit {
   part(g, p, s, c, o = {}) {
     const part = { g, p: this.world(p), s: s.map(v => Math.max(0.001, v)), r: [o.rx || 0, this.t.ry + (o.ry || 0), o.rz || 0], c: c || '#cccccc' };
     if (o.m) part.m = o.m;
+    if (o.m === 'water' || o.waterKind !== undefined) part.waterKind = waterKind(o.waterKind);
+    if (o.shallow) part.shallow = true;
     if (o.a !== undefined) part.a = o.a;
     if (o.seg) part.seg = o.seg;
     if (o.taper !== undefined) part.taper = o.taper;
@@ -70,6 +73,8 @@ export class Kit {
     const c = { p: this.world(p), s: [...s], ry: this.t.ry + (o.ry || 0), walk: !!walk };
     if (o.a !== undefined) c.a = o.a;
     if (o.push) { const [vx, vz] = rot(o.push[0], o.push[1], this.t.ry); c.push = [vx, vz]; }
+    if (o.swimPush) { const [vx, vz] = rot(o.swimPush[0], o.swimPush[2], this.t.ry); c.swimPush = [vx, o.swimPush[1], vz]; }
+    if (o.swimRing) c.swimRing = true;
     if (o.spring) c.spring = o.spring;
     if (o.tag) c.tag = o.tag;
     if (o.shape) c.shape = o.shape;
@@ -83,7 +88,9 @@ export class Kit {
   // A visible box that can be stood on (top) and blocks from the side when taller than a step.
   floor(p, s, c, o = {}) { this.box(p, s, c, o); this.collider(p, s, true, o); }
   solid(p, s, c, o = {}) { this.box(p, s, c, o); this.collider(p, s, false, o); }
-  hazard(p, s) { this.hazards.push({ p: this.world(p), s: [...s], ry: this.t.ry }); }
+  hazard(p, s, options = {}) { this.hazards.push({ p: this.world(p), s: [...s], ry: this.t.ry,
+    ...(Number.isFinite(options.bottomY) ? { bottomY: this.world([0, options.bottomY, 0])[1] } : {}),
+    ...(options.liquidType ? { liquidType: options.liquidType, waterKind: waterKind(options.waterKind), surfaceOffset: options.surfaceOffset ?? 0 } : {}) }); }
   marker(role, p, name) { this.markers.push({ role, p: this.world(p), name }); }
   // Build `fn` as kit shapes (used for collisions, tests and as the fallback look) and record a GLB model
   // that the editor shows in their place: base at the current origin, scaled to height h, turned with the

@@ -5,6 +5,8 @@ import {createDioramaDynamics} from '../src/diorama/dynamics.js';
 import {buildNavigation} from '../src/diorama/validate.js';
 import {FINAL_MODULES} from '../src/diorama/plans/courseFinal.js';
 import {surfacePath} from './surface_walk84.mjs';
+import {checkDiveRoutes} from '../src/core/diveNavigation.js';
+import {inspectUnderwaterStage} from '../src/core/underwaterNavigation.js';
 const JUMP=9.2,DT=1/60;
 function poweredPath(nav,from,to){
  const dist=new Float64Array(nav.nodes.length).fill(Infinity),prev=new Int32Array(nav.nodes.length).fill(-2),heap=[];
@@ -164,8 +166,14 @@ function walkTwoLifts(objects,line,t0=0){
  dyn.stop();return {ok:false,why:'two lift timeout',phase,a:along(),y:s.y};
 }
 export function walkSections73(result) {
+ if(result.plan.underwater){const r=inspectUnderwaterStage(result.objects,result.plan,{audit:false});return r.routes.map((s,i)=>({id:`underwater_${i}`,...s,method:'actual underwater route'}));}
  const world=createSpatialWorld(result.objects),dyn=createDioramaDynamics(result.objects);
+ const dives=checkDiveRoutes(result.objects);
  return (result.plan.sectionLines||[]).map(line=>{
+  if(line.id==='dive') {
+   const r=dives.find(r=>Math.hypot(r.at.x-line.p1[0],r.at.z-line.p1[1])<1);
+   return {id:line.id,...(r||{ok:false,why:'no swimming route'}),method:'actual underwater route'};
+  }
   if(line.id==='stepped_lift')return {id:line.id,...walkTwoLifts(result.objects,line)};
   // A static curved path needs its bends, rather than repeated straight runs
   // aimed through the gap inside it. Its full traversal still uses the game.

@@ -6,6 +6,8 @@ import { advanceWalker } from '../core/walkingPhysics.js';
 import { isDiorama, dioramaDynamicColliders } from './collision.js';
 import { mechanicChecks } from './mechanics.js';
 import { flowChecks } from './flow.js';
+import { checkDiveRoutes } from '../core/diveNavigation.js';
+import { inspectUnderwaterStage } from '../core/underwaterNavigation.js';
 
 const STEP = 0.5;
 const CLIMB_SIDE = 0.2;
@@ -83,7 +85,7 @@ function dropEdgeSpots(world, nodes, cols) {
 
 export function buildNavigation(objects, { athletic = false, jumpZone = null, rims = true } = {}) {
   const frozen = athletic ? frozenDynamicParts(objects) : [];
-  const world = createSpatialWorld([...objects, ...frozen]);
+  const world = createSpatialWorld([...objects, ...frozen], { swimming: false });
   const parts = world.parts;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const o of objects) {
@@ -379,6 +381,11 @@ export function routeFallSpots(world, paths) {
 }
 
 export function analyzeStage(objects, plan) {
+  if(plan.underwater){
+    const r=inspectUnderwaterStage(objects,plan,{audit:false});
+    const checks=[{id:'dive',ok:r.ok,label:'水中の全経路と桟橋への脱出',detail:`${r.routes.filter(x=>x.ok).length}/${r.routes.length}経路`}];
+    return {ok:r.ok,checks,metrics:{},unreachable:[],mainPath:[]};
+  }
   const mode = plan.mode;
   // A stair-only indoor course uses the walking graph. Long drop links in a
   // jumping graph cannot stand in for passages through solid floor slabs.
@@ -386,6 +393,10 @@ export function analyzeStage(objects, plan) {
   const nav = buildNavigation(objects, { athletic, jumpZone: plan.jumpZone || null });
   const { nodes, nodeAt, search, pathTo } = nav;
   const checks = [];
+  if (plan.course?.modules?.includes('dive')) {
+    const routes = checkDiveRoutes(objects);
+    checks.push({id:'dive',ok:routes.length>0&&routes.every(r=>r.ok&&r.submerged>0),label:'水中区間の入口から潜り、出口の岸へ上がれる',detail:`${routes.filter(r=>r.ok).length}/${routes.length}区間をゲームと同じ泳ぎで確認`});
+  }
   const at = p => nav.nearest(p[0], p[2], p[1]);
   const spawn = at(plan.anchors.spawn), goal = at(plan.anchors.goal);
   const fromSpawn = search(spawn);

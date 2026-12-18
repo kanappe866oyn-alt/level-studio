@@ -19,6 +19,7 @@ export const TEXTS82 = [
 ];
 const load = (root, p) => import(pathToFileURL(path.resolve(root, p)).href);
 export async function inventory82(root = '.') {
+ const underwater=await load(root,'src/diorama/underwaterCatalog.js').catch(()=>null);
  const [themes, layouts, skeleton, course, rules, contents, flow, mechanics] = await Promise.all([
   'themes','layouts','skeleton','plans/course','buildingRules','contents','flow','mechanics',
  ].map(p => load(root, `src/diorama/${p}.js`)));
@@ -31,7 +32,8 @@ export async function inventory82(root = '.') {
   skeletons: skeleton.SHAPES.filter(x => x !== 'auto').length, modules: Object.keys(course.MODULES).length,
   courseShapes: Object.keys(course.COURSE_SHAPES).length, buildings: rules.BUILDING_KIND_IDS.length,
   rooms: Object.keys(contents.ROOM_KINDS).length, interiors: Object.keys(contents.INTERIORS).length,
-  halls: Object.keys(contents.HALL_KINDS).length, looks: Object.keys(rules.BUILDING_LOOKS).length, mechanics: ids.length };
+  halls: Object.keys(contents.HALL_KINDS).length, looks: Object.keys(rules.BUILDING_LOOKS).length, mechanics: ids.length,
+  ...(underwater?{underwaterWorlds:Object.keys(underwater.UNDERWATER_WORLDS).length,underwaterShapes:Object.keys(underwater.UNDERWATER_SHAPES).length}:{}) };
  return { counts, total: Object.values(counts).reduce((a,b) => a+b,0), mechanicIds: ids,
   buildings: rules.BUILDING_KIND_IDS, rooms: Object.keys(contents.ROOM_KINDS), interiors: Object.keys(contents.INTERIORS), halls: Object.keys(contents.HALL_KINDS), looks: Object.keys(rules.BUILDING_LOOKS) };
 }

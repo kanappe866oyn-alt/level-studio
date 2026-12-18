@@ -6,6 +6,7 @@ import { vegetationCollisionParts, vegetationMayOverlap } from './vegetationOver
 import { snapToSupports, getBounds, boxesOverlap, getCollisionParts, surfaceTop, worldXZ, isUpright } from './spatialGeometry.js';
 import { validateTerrainProfile } from './terrainSurface.js';
 import { validateRiverProfile } from './riverSurface.js';
+import { waterKind } from './water.js';
 import { validateSpatialAppearance } from './spatialAppearance.js';
 import { validateModelGrounding } from './modelGrounding.js';
 import { validateBuildingPlacement } from './buildingKit.js';
@@ -183,7 +184,7 @@ export const validateObjects = (data) => {
     // Which connection (a stair joining two floors) this part belongs to: kept so the parts can be found, replaced or removed together.
     const connection = obj.connection && typeof obj.connection.id === 'string' && /^[\w-]{1,40}$/.test(obj.connection.id) ? { id: obj.connection.id, kind: 'stairs', part: obj.connection.part === 'landing' ? 'landing' : 'flight', shape: obj.connection.shape === 'switchback' ? 'switchback' : 'straight', ...(typeof obj.connection.fromId === 'string' ? { fromId: obj.connection.fromId } : {}), ...(typeof obj.connection.toId === 'string' ? { toId: obj.connection.toId } : {}) } : undefined;
     const dioramaMarker = obj.diorama?.kind === 'marker' ? { diorama: { stage: String(obj.diorama.stage || ''), kind: 'marker', title: String(obj.diorama.title || '') } } : {};
-    return { ...dioramaMarker, id, type, role, variant, material, customModelUrl, prefab_name: prefab.name, pos, size, rot, color: finalColor, ...extraColors, name, points, ...(profile ? { profile } : {}), ...(terrainProfile ? { terrainProfile } : {}), ...(riverProfile ? { riverProfile } : {}), ...(modelDimensions ? { modelDimensions } : {}), ...(modelGrounding ? { modelGrounding } : {}), ...(buildingPlacement ? { buildingPlacement } : {}), ...(spatialAppearance ? { spatialAppearance } : {}), ...(bridgeStyle ? { bridgeStyle } : {}), ...(connection ? { connection } : {}), ...(role === 'climb' && Number.isFinite(obj.stepRise) && obj.stepRise >= 0.1 && obj.stepRise <= 0.5 ? { stepRise: +obj.stepRise.toFixed(3) } : {}) };
+    return { ...dioramaMarker, id, type, role, variant, material, customModelUrl, prefab_name: prefab.name, pos, size, rot, color: finalColor, ...extraColors, name, points, ...(role === 'water' && obj.waterKind !== undefined ? { waterKind:waterKind(obj.waterKind) } : {}), ...(profile ? { profile } : {}), ...(terrainProfile ? { terrainProfile } : {}), ...(riverProfile ? { riverProfile } : {}), ...(modelDimensions ? { modelDimensions } : {}), ...(modelGrounding ? { modelGrounding } : {}), ...(buildingPlacement ? { buildingPlacement } : {}), ...(spatialAppearance ? { spatialAppearance } : {}), ...(bridgeStyle ? { bridgeStyle } : {}), ...(connection ? { connection } : {}), ...(role === 'climb' && Number.isFinite(obj.stepRise) && obj.stepRise >= 0.1 && obj.stepRise <= 0.5 ? { stepRise: +obj.stepRise.toFixed(3) } : {}) };
   });
 
   if (!hasFloor) {

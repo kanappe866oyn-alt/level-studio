@@ -10,6 +10,8 @@ import { riverMeshData } from '../core/riverSurface';
 import { planarUVs, terrainSurfaceUVs, terrainSurfaceColors, terrainMasonryColors, riverSurfaceColors } from '../core/natureAppearance.js';
 import { NaturePaving } from './NatureMaterials';
 import { useNatureTexture } from '../core/useNatureTexture.js';
+import { materialKey, materialFor, updateLiquids } from '../diorama/render/geometry.js';
+import { useFrame } from '@react-three/fiber';
 import { finishNatureModelMaterial } from '../core/natureModelFinish.js';
 import { supportsBuildingColors, finishBuildingMaterial, finishBuildingRoofMaterial } from '../core/buildingAppearance.js';
 import { finishNativeBuildingFacades, disposeNativeBuildingFacades } from '../core/buildingFacadeFinish.js';
@@ -446,8 +448,11 @@ const COMPOSITE_RENDERERS = {
   barrier: buildBarrier,
 };
 
+let lastHandWaterFrame = -1;
 function River({ obj }) {
-  const normal = useNatureTexture('water', true);
+  const material = useMemo(() => materialFor(materialKey({ m:'water', liquidType:'water', c:obj.riverProfile ? '#ffffff' : obj.color || SEMANTIC_PREFABS.water.color, waterKind:obj.waterKind })), [obj.color, obj.waterKind, obj.riverProfile]);
+  // Hand-placed water also animates outside diorama scenes.
+  useFrame(({ clock, scene }) => { if (lastHandWaterFrame !== clock.elapsedTime && scene.userData.liquidFrame !== clock.elapsedTime) { lastHandWaterFrame = clock.elapsedTime; updateLiquids(clock.elapsedTime, 0, null); } });
   const geometry = useMemo(() => {
     if (!obj.riverProfile) return new THREE.BoxGeometry(...obj.size);
     const data = riverMeshData(obj), mesh = new THREE.BufferGeometry();
@@ -457,7 +462,7 @@ function River({ obj }) {
     mesh.setIndex(data.indices); mesh.computeVertexNormals(); return mesh;
   }, [obj]);
   React.useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} receiveShadow><meshStandardMaterial vertexColors={!!obj.riverProfile} color={obj.riverProfile ? '#ffffff' : obj.color || SEMANTIC_PREFABS.water.color} normalMap={obj.riverProfile ? normal : null} transparent opacity={obj.riverProfile ? 0.86 : 0.4} metalness={obj.riverProfile ? 0.08 : 0} roughness={obj.riverProfile ? 0.26 : 0.35} /></mesh>;
+  return <mesh geometry={geometry} material={material} receiveShadow />;
 }
 
 // ============================================================================

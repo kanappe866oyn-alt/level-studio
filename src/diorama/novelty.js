@@ -130,7 +130,12 @@ function partsSimilarity(a, b) {
   const ta = LOOK_GROUPS.reduce((s, g) => s + (ga[g] || 0), 0) || 1, tb = LOOK_GROUPS.reduce((s, g) => s + (gb[g] || 0), 0) || 1;
   const groupSim = 1 - LOOK_GROUPS.reduce((s, g) => s + Math.abs((ga[g] || 0) / ta - (gb[g] || 0) / tb), 0) / 2;
   const ha = [...(a.look?.hue || []), a.look?.grey || 0], hb = [...(b.look?.hue || []), b.look?.grey || 0];
-  const hueSim = ha.reduce((s, v, i) => s + Math.min(v, hb[i] || 0), 0);
+  // Stored bins are rounded independently: their sum can be 0.99 or 1.01.
+  // Compare normalized distributions, not their rounded total mass. Variation
+  // distance also gives exactly 1 for an identical print (including no colour).
+  const massA = ha.reduce((s,v)=>s+v,0), massB = hb.reduce((s,v)=>s+v,0);
+  const hueSim = !massA && !massB ? 1 : !massA || !massB ? 0 : 1 - Math.min(1,
+    Array.from({length:Math.max(ha.length,hb.length)},(_,i)=>Math.abs((ha[i]||0)/massA-(hb[i]||0)/massB)).reduce((s,v)=>s+v,0)/2);
   out.look = 0.4 * groupSim + 0.4 * hueSim + 0.2 * near((a.look?.light || 0) * 10, (b.look?.light || 0) * 10);
   return out;
 }

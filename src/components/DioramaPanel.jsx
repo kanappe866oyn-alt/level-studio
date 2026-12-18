@@ -2,6 +2,7 @@
 import { CENTERPIECE_NAMES, SCENERY, ROOM_KINDS } from '../diorama/contents.js';
 import React, { useState } from 'react';
 import { THEMES } from '../diorama/themes.js';
+import { UNDERWATER_WORLDS, UNDERWATER_SHAPES } from '../diorama/underwaterCatalog.js';
 import { LAYOUTS } from '../diorama/layouts.js';
 
 // examples shown only while the input is empty: the chosen mode's own, or one per mode (examples.js)
@@ -29,10 +30,10 @@ function RebuildRow({ report, onRebuild, busy }) {
     <div className="dr-rebuild" role="group" aria-label="型と世界観を変えて作り直す">
       <span className="dg-label">作り直す</span>
       <label>型<select className="sel dr-layout" value={layout} onChange={e => setLayout(e.target.value)} disabled={busy}>
-        {Object.entries(LAYOUTS[report.mode] || {}).map(([id, def]) => <option key={id} value={id}>{def.name}</option>)}
+        {Object.entries(report.underwater ? UNDERWATER_SHAPES : LAYOUTS[report.mode] || {}).map(([id, def]) => <option key={id} value={report.underwater ? `underwater_${id}` : id}>{def.name}</option>)}
       </select></label>
       <label>世界観<select className="sel dr-theme" value={themeId} onChange={e => setThemeId(e.target.value)} disabled={busy}>
-        {Object.entries(THEMES).map(([id, th]) => <option key={id} value={id}>{th.name}</option>)}
+        {Object.entries(report.underwater ? UNDERWATER_WORLDS : THEMES).map(([id, th]) => <option key={id} value={report.underwater ? `underwater_${id}` : id}>{th.name}</option>)}
       </select></label>
       <button type="button" className="tbtn primary dr-rebuild-go" disabled={busy || !changed} onClick={() => onRebuild({ layout, themeId })}>{busy ? '作り直し中…' : 'この型・世界観で作り直す'}</button>
     </div>

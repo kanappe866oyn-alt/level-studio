@@ -21,7 +21,10 @@ import {createDraftSnapshot,validateDraft} from '../src/core/draftStorage.js';
 import {createEmptyLogs} from '../src/core/sampleProjects.js';
 
 test('84: the unchanged inventory method reaches 1000 without counting obstacles twice',async()=>{
- const inv=await inventory82();assert.ok(inv.total>=1000);assert.equal(inv.counts.modules,80);assert.equal(inv.counts.courseShapes,67);assert.equal(inv.counts.mechanics,12);
+ // Water 87 adds one distinct requested course section. Keep the same
+ // inventory method and never count it again as an independent mechanic.
+ const inv=await inventory82();assert.ok(inv.total>=1000);assert.equal(inv.counts.modules,81);assert.equal(inv.counts.courseShapes,67);assert.equal(inv.counts.mechanics,12);
+ assert.equal(inv.mechanicIds.some(id=>id.endsWith(':dive')),false);
  assert.equal(inv.mechanicIds.filter(id=>id.includes('lift')||id.includes('collapse')).length,0);
 });
 

@@ -97,7 +97,7 @@ export function moveObjects(objects, q, d, prefix) {
         ...g,
         stage: `${prefix}${g.stage}`,
         ...(g.parts ? { parts: g.parts.map(p => ({ ...p, p: rotV(p.p, a), r: [p.r[0], (p.r[1] || 0) + a, p.r[2]] })) } : {}),
-        ...(g.colliders ? { colliders: g.colliders.map(c => ({ ...c, p: rotV(c.p, a), ry: (c.ry || 0) + a, ...(c.push ? { push: rotXZ(c.push[0], c.push[1], a) } : {}) })) } : {}),
+        ...(g.colliders ? { colliders: g.colliders.map(c => ({ ...c, p: rotV(c.p, a), ry: (c.ry || 0) + a, ...(c.push ? { push: rotXZ(c.push[0], c.push[1], a) } : {}), ...(c.swimPush ? {swimPush:rotV(c.swimPush,a)} : {}) })) } : {}),
         ...(g.anims ? { anims: g.anims.map(n => ({ ...n, ...(n.center ? { center: rotP(n.center, a, d) } : {}), ...(n.dir ? { dir: rotV(n.dir, a) } : {}), ry: (n.ry || 0) + a })) } : {}),
         ...(g.hazards ? { hazards: g.hazards.map(h => ({ ...h, p: rotV(h.p, a), ry: (h.ry || 0) + a })) } : {}),
         ...(g.models ? { models: g.models.map(m => ({ ...m, p: rotV(m.p, a), ry: (m.ry || 0) + a })) } : {}),

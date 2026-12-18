@@ -1,6 +1,7 @@
 // Tile map: the intermediate representation (one character per 2 m cell, like a VGLC level) that the
 // plan writes and the builder turns into terraces, retaining walls, water and the island's rock skirt.
 import { shade, mix, rockLump } from './kit.js';
+import { waterKind, liquidType } from '../core/water.js';
 
 export const CELL = 2;
 
@@ -136,12 +137,43 @@ function mergeRects(map, keyOf) {
 // surface: a 0.6 m road over the sea (surface 0, bed -1.6) had no parapet and the walker fell in (island seed 8)
 export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wallColor, edgeTrim = true, checker = true, bedDrop = false } = {}) {
   const wallC = wallColor || theme.wallDark;
+  const freeWater = k.mode === 'free' && !k.hazardousWater && !theme.hazardLiquid && liquidType({m:'water', c:theme.water, tx:theme.base === 'toy' ? 'toy' : theme.surface}) === 'water';
+  const access = [];
+  // A shallower swimming bed does not remove a road's existing fall protection.
+  const bankDepths = new Map();
+  if(freeWater) for(const c of map.cells) if(c?.s === 'water') bankDepths.set(c,c.depth || 0.8);
+  const bankDrop = (land,water) => {
+    const depth=bankDepths.get(water) ?? (water.depth || 0.8);
+    const deep=bedDrop && ['water','goo'].includes(water.s) && !water.shallow;
+    let drop=land.h-(deep ? water.h-depth : water.h);
+    if(bedDrop && water.shallow && land.h-(water.h-depth)>0.6+1e-6 && drop<0.9) drop=0.9;
+    return drop;
+  };
+  if (freeWater) {
+    for (let j=0;j<map.D;j++) for(let i=0;i<map.W;i++) {
+      const c=map.get(i,j);
+      if(c?.s !== 'water') continue;
+      c.waterKind='wade';
+      const shore=[[1,0],[-1,0],[0,1],[0,-1]].filter(([di,dj])=>{const n=map.get(i+di,j+dj);return n && !['water','goo'].includes(n.s);});
+      c.depth=c.shallow ? Math.min(c.depth || 0.55,0.55) : shore.length ? 0.7 : Math.max(1.6,c.depth || 0);
+      // Access steps occupy water only; established roads and bridges stay in place.
+      for(const [di,dj] of shore) {
+        const n=map.get(i+di,j+dj);
+        if(n.bld || n.h < c.h || n.h > c.h+2.5) continue;
+        const curbSide=n.curb && (n.curb === 'x' ? di !== 0 : dj !== 0);
+        if(bedDrop && edgeTrim && !n.noRail && !c.noRail && bankDrop(n,c)>=(curbSide ? 0.3 : 0.9)) continue;
+        if((i+j)%3 && shore.length===1) continue;
+        access.push({i,j,di,dj,water:c,bank:n});
+      }
+    }
+  }
+  const accessEdges = new Set(access.map(a=>`${a.i+a.di},${a.j+a.dj},${-a.di},${-a.dj}`));
   // checkerboard keys keep two-tone paving while still merging rows
   const rects = mergeRects(map, (c, i, j) => {
     if (!c) return null;
     const tone = !checker || c.s === 'water' || c.s === 'goo' || c.s === 'team_a' || c.s === 'team_b' ? 0 : ((Math.floor(i / 2) + Math.floor(j / 2)) % 2);
     // (2026-12-09, docs chapter 66: an island's shallow water off the sand is its own stretch, else it took the sea's depth)
-    return `${c.h.toFixed(2)}|${c.s}|${tone}|${c.wall || ''}${c.shallow ? '|shallow' : ''}`;
+    return `${c.h.toFixed(2)}|${c.s}|${tone}|${c.wall || ''}${c.shallow ? '|shallow' : ''}${c.waterKind ? `|${waterKind(c.waterKind)}|${c.depth || 0.8}` : ''}`;
   });
   for (const r of rects) {
     const x = map.ox + (r.i + r.w / 2) * CELL, z = map.oz + (r.j + r.d / 2) * CELL;
@@ -150,10 +182,13 @@ export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wal
     const tone = checker ? ((Math.floor(r.i / 2) + Math.floor(r.j / 2)) % 2) : 0;
     if (s === 'water' || s === 'goo') {
       const bed = h - (r.cell.depth || 0.8);
-      k.floor([x, (baseY + bed) / 2, z], [sx, bed - baseY, sz], shade(theme.waterDeep, 0.7));
+      const bottom = r.cell.waterKind === 'wade' ? Math.min(baseY,bed-0.3) : baseY;
+      k.floor([x, (bottom + bed) / 2, z], [sx, bed - bottom, sz], shade(theme.waterDeep, 0.7));
       // goo is a duller liquid: a mirror-like surface showed the sun as a white blob in the factory pits
-      k.box([x, h - 0.05, z], [sx, 0.1, sz], theme.water, { m: s === 'goo' ? 'goo' : 'water', shadow: false });
-      k.hazard([x, h - 0.4, z], [sx, 1.2, sz]);
+      const m = s === 'goo' ? 'goo' : 'water', kind = waterKind(r.cell.waterKind);
+      k.box([x, h - 0.05, z], [sx, 0.1, sz], theme.water, { m, shadow: false, waterKind: kind, shallow: r.cell.shallow || kind === 'wade' && r.cell.depth <= 0.95 });
+      k.hazard([x, h - 0.4, z], [sx, 1.2, sz], { liquidType: liquidType({ m, c: theme.water, tx: theme.id === 'candy_land' ? 'candy' : theme.base === 'toy' ? 'toy' : theme.surface }), waterKind: kind, surfaceOffset:0.4 });
+      if(kind === 'wade') k.hazards[k.hazards.length-1].bottomY = bed;
       continue;
     }
     const bodyTop = h - capThickness;
@@ -179,7 +214,7 @@ export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wal
       if (n && (n.s === 'water' || n.s === 'goo')) continue;
       const along = di === 0;
       const len = CELL * (0.55 + ((hsh >> (di + 2 * dj + 3)) & 3) * 0.12);
-      k.box([x0 + di * (CELL / 2 - 0.22), c.h + 0.01, z0 + dj * (CELL / 2 - 0.22)], along ? [len, 0.05, 0.32] : [0.32, 0.05, len], c.s === 'goo' ? shade(theme.water, 1.35) : '#f2fbff', { m: 'foam', shadow: false });
+      k.box([x0 + di * (CELL / 2 - 0.22), c.h + 0.01, z0 + dj * (CELL / 2 - 0.22)], along ? [len, 0.05, 0.32] : [0.32, 0.05, len], c.s === 'goo' ? shade(theme.water, 1.35) : '#f2fbff', { m: 'foam', shadow: false, ...(c.s === 'water' ? {waterKind:waterKind(c.waterKind)} : {}) });
     }
     if (c.s === 'goo' && hsh % 5 === 0) {
       const r = 0.25 + (hsh % 7) * 0.06;
@@ -196,11 +231,10 @@ export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wal
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const n = map.get(i + di, j + dj);
         if (!n) continue; // island rim is dressed by the skirt
-        const deep = bedDrop && (n.s === 'water' || n.s === 'goo') && !n.shallow;
-        let drop = c.h - (deep ? n.h - (n.depth || 0.8) : n.h);
+        if(accessEdges.has(`${i},${j},${di},${dj}`)) continue;
         // (2026-12-10, docs chapter 72) shallow water too: a 0.6 m road over 0.25 m water is 0.85 m down to its bed,
         // more than a step: it gets the parapet (recheck 11: walkers fell there on island seeds 17, 18, 19, 22, 34, 37)
-        if (bedDrop && n.shallow && c.h - (n.h - (n.depth || 0.8)) > 0.6 + 1e-6 && drop < 0.9) drop = 0.9;
+        const drop = bankDrop(c,n);
         // (2026-12-08, docs chapter 65) a town's slope (low steps up a street) has a curb on its two sides from 0.3 m:
         // else its side was a face too high to step (0.77 m) beside one low enough (0.51 m), and walkers caught on it
         const curbSide = c.curb && (c.curb === 'x' ? di !== 0 : dj !== 0);
@@ -216,6 +250,17 @@ export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wal
         k.box([ex, c.h + ph + 0.04, ez], along ? [CELL + 0.06, 0.08, 0.4] : [0.4, 0.08, CELL + 0.06], shade(c.railColor || theme.trim, 1.1), trim);
         k.collider([ex, c.h + 0.6, ez], along ? [CELL, 1.2, 0.3] : [0.3, 1.2, CELL], false);
       }
+    }
+  }
+  for(const a of access) {
+    const {i,j,di,dj,water,bank}=a;
+    const count=Math.max(1,Math.ceil((bank.h-(water.h-water.depth+0.5))/0.5));
+    for(let s=0;s<count;s++) {
+      const top=bank.h-0.45-s*0.5;
+      const d=0.4+s*0.7;
+      const x=map.cx(i)+di*(CELL/2-d),z=map.cz(j)+dj*(CELL/2-d);
+      const bottom=water.h-water.depth;
+      k.floor([x,(top+bottom)/2,z],di ? [0.76,Math.max(0.1,top-bottom),1.5] : [1.5,Math.max(0.1,top-bottom),0.76],theme.trim);
     }
   }
 }

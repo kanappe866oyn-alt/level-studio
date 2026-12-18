@@ -57,7 +57,7 @@ function turnLocal(d, a) {
   return {
     ...d,
     parts: (d.parts || []).map(p => ({ ...p, p: rv(p.p), r: [p.r[0], r3((p.r[1] || 0) + a), p.r[2]] })),
-    colliders: (d.colliders || []).map(c => ({ ...c, p: rv(c.p), ry: r3((c.ry || 0) + a), ...(c.push ? { push: rotXZ(c.push[0], c.push[1], a).map(r3) } : {}) })),
+    colliders: (d.colliders || []).map(c => ({ ...c, p: rv(c.p), ry: r3((c.ry || 0) + a), ...(c.push ? { push: rotXZ(c.push[0], c.push[1], a).map(r3) } : {}), ...(c.swimPush ? {swimPush:rv(c.swimPush)} : {}) })),
     anims: (d.anims || []).map(n => ({ ...n, ...(n.center ? { center: rv(n.center) } : {}), ...(n.dir ? { dir: rv(n.dir) } : {}), ry: (n.ry || 0) + a })),
     hazards: (d.hazards || []).map(h => ({ ...h, p: rv(h.p), ry: (h.ry || 0) + a })),
     ...(d.models ? { models: d.models.map(m => ({ ...m, p: rv(m.p), ry: r3((m.ry || 0) + a) })) } : {}),

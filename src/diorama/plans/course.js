@@ -9,6 +9,7 @@ import { createTown, scatterProps } from './townFill.js';
 import { EXTRA_MODULES } from './courseVariety.js';
 import { EXTRA_COURSE_SHAPES } from './courseShapesVariety.js';
 import { FINAL_MODULES } from './courseFinal.js';
+import { DIVE_MODULE } from './courseWater.js';
 
 export const COURSE_SIZE = { width: 76, depth: 60 };
 
@@ -244,6 +245,7 @@ export const MODULES = {
     });
   } },
 };
+MODULES.dive = DIVE_MODULE;
 export const MODULE_IDS = Object.keys(MODULES);
 // the sections a random mix may draw (the askOnly ones come only from a request)
 export const RANDOM_MODULE_IDS = MODULE_IDS.filter(id => !MODULES[id].askOnly);
@@ -309,7 +311,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   // The new paths have many short legs. Leave enough room between their turn
   // pads for ten distinct obstacles when variety is requested.
   const varietyScale = shape0.backdrop || shape0.race ? 2 : EXTRA_COURSE_SHAPES[shapeId] ? 1.5 : 1.25;
-  const S = shape0.tower ? 1 : Math.max(course.scale || 1, course.variety ? varietyScale : 0);
+  const S = shape0.tower ? 1 : Math.max(course.scale || 1, course.variety ? varietyScale : 0, course.modules?.includes('dive') ? 1.2 : 0);
   const sc = p => [p[0] * S, p[1] * S];
   const scBox = b => b.map(v => v * S);
   const shape = S === 1 ? shape0 : {
@@ -349,7 +351,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   // (2026-11-16) 「いろんな仕掛けが次々に」 (course.variety): the request-only sections join the mix, each used once
   // before any is used again; otherwise the random mix is drawn exactly as before
   const pool = lr.shuffle(RANDOM_MODULE_IDS.filter(id => !wanted.includes(id)));
-  if (course.variety) pool.push(...MODULE_IDS.filter(id => MODULES[id].askOnly && !wanted.includes(id)));
+  if (course.variety) pool.push(...MODULE_IDS.filter(id => MODULES[id].askOnly && !MODULES[id].explicitOnly && !wanted.includes(id)));
   // difficulty (course.difficulty): easy courses leave out the hardest mechanisms, hard ones take them first
   const queue = course.difficulty === 'easy' ? [...wanted, ...pool.filter(id => MODULES[id].level <= 2)]
     : course.difficulty === 'hard' ? [...wanted, ...pool.filter(id => MODULES[id].level >= 3), ...pool.filter(id => MODULES[id].level < 3)]
@@ -473,7 +475,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
       const index = placed.length;
       stage.piece(`${index + 1}. ${m.name}`, 'section', k => {
         k.at(at[0], h, at[1], ry, kk => {
-          m.build(kk, { theme, rng, base: short ? 0.4 : h + 1.2, short });
+          m.build(kk, { theme, rng, base: short ? 0.4 : h + 1.2, short, difficulty: course.difficulty });
           // A permanent exit landing before any subsequent drop or turn.
           plat(kk, { theme, base: h + 1.2, short }, m.len-.9, m.len+.1, m.rise, 4, theme.path);
         });
@@ -900,12 +902,13 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
         };
       },
     } : {}),
-    course: { shape: shapeId, shapeName: shape.name, aspect:[ax,az], modules: placed.map(p => p.id), escape, ...(course.variety ? { variety: true, kindsAvailable: MODULE_IDS.length } : {}), ...(branches ? { branches } : {}), ...(lanes ? { lanes } : {}), ...(startH ? { startHeight: startH } : {}) },
+    course: { shape: shapeId, shapeName: shape.name, aspect:[ax,az], modules: placed.map(p => p.id), escape, ...(course.variety ? { variety: true, kindsAvailable: MODULE_IDS.filter(id=>!MODULES[id].explicitOnly||wanted.includes(id)).length } : {}), ...(branches ? { branches } : {}), ...(lanes ? { lanes } : {}), ...(startH ? { startHeight: startH } : {}) },
     story: (lanes ? `${shape.name}（1本の道に${lanes.a.length}区間）。スタートラインの先で、同じ仕掛けが同じ順に並ぶ2本の道に分かれます（${lanes.a.map(id => MODULES[id].name).join(' → ')}）。友だちと1本ずつ並んで走って、どちらが先に合流点を抜けてゴールの台の大きなスターを取るか競争できます。`
       : startH ? `${shape.name}（${names.length}区間）。高さ${startH}mの岩山の上から、段差を飛び降りながら${names.join(' → ')} と下っていき、高さ${Math.round(h * 10) / 10}mのゴールの台で大きなスターを取ります。`
       : branches ? `${shape.name}（${names.length}区間）。スタート広場の先で道が2つに分かれます。難しい道は${branches.hard.map(id => MODULES[id].name).join('・')}、やさしい道は${branches.easy.map(id => MODULES[id].name).join('・')}。合流点の後は ${placed.filter(p => !p.branch).slice(-4).map(p => p.name).join(' → ')} と進み、高さ${Math.round(h * 10) / 10}mのゴールの台で大きなスターを取ります。`
       : `${shape.name}（${names.length}区間）。スタート広場から ${names.join(' → ')} と進み、最後は高さ${Math.round(h * 10) / 10}mのゴールの台で大きなスターを取ります。`) +
       `${checkpoints.length}か所のチェックポイントで再開でき、落ちても最初からやり直しにはなりません。動く敵・振り子・回転バーに触れると直前のチェックポイントに戻ります。` +
+      (names.includes(DIVE_MODULE.name) ? '水中区間は青い入口から飛びこみ、光る輪と矢印に沿って低いトンネルを潜ります。逆向きの流れを泳ぎ、出口の泡に乗って金色の岸へ上がります。Spaceで上、ShiftまたはCで下、向いた方へ泳げます。両脇の陸の道も通れます。' : '') +
       (escape ? `歩き出して${escape.delay}秒後から、下から${escape.name}がせり上がってきます（毎秒${escape.speed}m、約${escape.seconds}秒でゴールの手前まで）。追いつかれないように進みましょう。` : ''),
   };
 }

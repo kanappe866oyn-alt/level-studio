@@ -39,6 +39,28 @@ test('nothing to compare with: the build is exactly the one made before (first b
   assert.equal(shape(generateNovel({ text: TEXT, seed: 202 }, [other]).result), shape(a));
 });
 
+test('rounded colour bins are normalized: identity is exactly 1 and comparisons stay symmetric in 0..1',()=>{
+  const print=(hue,grey=0)=>({mode:'free',skeleton:'b'.repeat(144),buildings:{n:0,at:0},look:{groups:{},hue,grey,light:0.5}});
+  const bins=[
+    [[0.34,0.34,0.33,0,0,0],0],
+    [[0.33,0.33,0.33,0,0,0],0],
+    [[0,0,0,0,0,0],0],
+    [[0.33,0.33,0,0,0,0],0.35],
+    [[0,0,0,0,0,1],0],
+  ];
+  for(let i=1;i<=100;i++) bins.push([Array.from({length:6},(_,j)=>((i*(j+3)*17)%101)/100),(i%17)/100]);
+  for(const [h,g] of bins) {
+    const a=print(h,g);
+    assert.equal(stageSimilarity(a,JSON.parse(JSON.stringify(a))),1);
+    for(const [hh,gg] of bins.slice(0,5)) {
+      const b=print(hh,gg),ab=stageSimilarity(a,b),ba=stageSimilarity(b,a);
+      assert.ok(ab>=0 && ab<=1,`${ab}`);assert.equal(ab,ba);
+      assert.ok(stageSimilarity(a,b,{parts:true}).look<=1);
+    }
+  }
+  assert.equal(stageSimilarity(print([0.34,0.34,0.33]),print([0.68,0.68,0.66])),1);
+});
+
 test('a build like one made before is made another way, keeping the checks and what the request kept', () => {
   const first = generateNovel({ text: TEXT, seed: 303 }, []);
   const archive = addPrint([], { fp: first.fp, cell: first.cell });

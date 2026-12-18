@@ -2,6 +2,8 @@
 // the key to open it, step on a switch to open its door or bring out its bridge. The state lives in playFlow
 // (render/geometry.js): the renderer draws from it and the walking world (dynamics.js) stops or holds the body by it.
 import { playFlow } from './render/geometry.js';
+import { dioramaSwimActors } from './collision.js';
+import { localXZ } from '../core/spatialGeometry.js';
 
 const TAKE = 1.4;   // how near a key's stand the feet must come (m)
 const OPEN = 2.4;   // how near a door, holding its key
@@ -13,7 +15,8 @@ export function flowPieces(objects) {
 
 export function createFlowPlay(objects) {
   const pieces = flowPieces(objects);
-  if (!pieces.length) return null;
+  const rings = dioramaSwimActors(objects).filter(a => a.swimRing);
+  if (!pieces.length && !rings.length) return null;
   const keys = pieces.filter(p => p.role === 'key');
   const switches = pieces.filter(p => p.role === 'switch');
   const doors = pieces.filter(p => p.role === 'door');
@@ -26,6 +29,7 @@ export function createFlowPlay(objects) {
     keys: keys.filter(k => done(k.id)).length, keyTotal: keys.length,
     opened: [...doors, ...bridges].filter(d => done(d.id)).map(d => d.id),
     pressed: switches.filter(s => done(s.id)).map(s => s.id),
+    ...(rings.length ? { hoops: rings.filter(r => done(r.id)).length, hoopTotal: rings.length } : {}),
   });
   const publish = () => { if (typeof window !== 'undefined' && window.levelStudioDev) window.levelStudioDev.flow = snapshot(); };
   return {
@@ -34,6 +38,12 @@ export function createFlowPlay(objects) {
     // after each step of the walk: what happened, as a message for the play bar (null: nothing new)
     update(feet, t) {
       let message = null;
+      for (const r of rings) {
+        const [x, z] = localXZ({ pos: r.pos, rot: [0, r.ry, 0] }, feet[0], feet[2]);
+        if (!done(r.id) && Math.abs(x) <= r.size[0] / 2 && Math.abs(z) <= r.size[2] / 2 && Math.abs(feet[1] - r.pos[1]) <= r.size[1] / 2) {
+          playFlow.at.set(r.id, t); message = `水中の輪をくぐった（${rings.filter(r => done(r.id)).length}/${rings.length}）`;
+        }
+      }
       const nextTouch=new Set();
       for(const d of doors){
         if(d.kind==='timed'){

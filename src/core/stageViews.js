@@ -9,7 +9,7 @@ import { resolvePlayStart } from './playStart.js';
 // stairs/bridge viewpoints alone leave them with only a distant overview.
 export function eyeLevelView(objects, requested = [0, 0, 0]) {
   if (!objects.length) return null;
-  const world = createSpatialWorld(objects);
+  const world = createSpatialWorld(objects, {swimming:false});
   const feet = resolvePlayStart(objects, world, requested);
   const [x, y, z] = feet;
   const floor = world.floor(x, z, y);
@@ -135,7 +135,7 @@ export function spatialOverviewView(objects, fov = 50, aspect = 1) {
 }
 
 export function walkingViews(objects) {
-  const world = createSpatialWorld(objects);
+  const world = createSpatialWorld(objects, {swimming:false});
   const markers = [objects.find(o => o.role === 'spawn'), objects.find(o => o.role === 'checkpoint'), objects.find(o => o.role === 'goal')];
   return ['entry', 'rest', 'vista'].map((kind, i) => {
     const marker = markers[i];
@@ -159,7 +159,7 @@ export function walkingViews(objects) {
 // around: the foot of a stair (entry), the middle of a bridge (rest) and the top of a stair (vista), each facing the next thing to
 // walk to. Each stands on a floor the player can reach (a foot that cannot stand on the floor, or stands in water, gives no view).
 export function derivedWalkingViews(objects) {
-  const world = createSpatialWorld(objects);
+  const world = createSpatialWorld(objects, {swimming:false});
   const stand = (x, z, reference) => {
     const y = world.floor(x, z, reference);
     return Number.isFinite(y) && Math.abs(y - reference) <= WALKING.stepHeight + 0.2 && !world.dangerous(x, z, y) ? y : null;
@@ -195,7 +195,7 @@ export function matchingPlayDirection(views, feet) {
 
 export function spatialWalkingViews(objects, plan) {
   if (!Array.isArray(plan?.areas)) return [];
-  const world = createSpatialWorld(objects);
+  const world = createSpatialWorld(objects, {swimming:false});
   const centre = plan.areas.find(a => a.id === 'court' && a.kind === 'courtyard') ||
     plan.areas.find(a => a.kind === 'courtyard') || plan.areas.find(a => a.kind === 'goal');
   const high = plan.areas.filter(a => a.kind === 'high').sort((a, b) => b.level - a.level)[0];

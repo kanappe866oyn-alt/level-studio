@@ -77,7 +77,7 @@ export function fallAhead(world, [x, y, z], [dx, dz], upTo = WALK_ON_M) {
 // turn that does not fall, else at the nearest such turn round the plan's facing; when none, it stays as it was.
 export function clearStartLook(objects, start, lookAt, { toward = null } = {}) {
   if (!start || !lookAt) return { lookAt, clear: null, sight: null, turned: 0 };
-  const world = createSpatialWorld(objects);
+  const world = createSpatialWorld(objects, {swimming:false});
   const feet = resolvePlayStart(objects, world, start);
   const angleTo = p => Math.atan2(p[2] - feet[2], p[0] - feet[0]);
   const bx = lookAt[0] - feet[0], bz = lookAt[2] - feet[2], dist = Math.hypot(bx, bz) || 1;

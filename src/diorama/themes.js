@@ -1,6 +1,7 @@
 // Visual themes for the diorama engine. A theme is only colours, materials and a choice of kit shapes;
 // the layout (routes, heights, districts) comes from the mode plan, so any theme works with any mode.
 import { addVarietyThemes } from './themeVariety.js';
+import { UNDERWATER_WORLDS } from './underwaterCatalog.js';
 import { addOutdoorThemes } from './outdoorCatalog.js';
 
 export const THEMES = {
@@ -331,7 +332,8 @@ export const MOODS = {
 };
 
 export function resolveTheme(themeId, mood, overrides = {}) {
-  const base = THEMES[themeId] || THEMES.canal_city;
+  const waterWorld=String(themeId).startsWith('underwater_')?UNDERWATER_WORLDS[String(themeId).slice(11)]:null;
+  const base = waterWorld ? {...THEMES.undersea,name:waterWorld.name,ground:waterWorld.bed,trim:waterWorld.accent} : THEMES[themeId] || THEMES.canal_city;
   const moodDef = mood && MOODS[mood];
   const theme = {
     id: themeId,

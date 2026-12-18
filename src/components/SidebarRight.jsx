@@ -4,6 +4,7 @@ import { SEMANTIC_PREFABS, clamp } from '../core/rules';
 import { supportsBuildingColors } from '../core/buildingAppearance.js';
 import { getModelInfo } from '../core/modelLibrary.js';
 import ConnectionPanel from './ConnectionPanel.jsx';
+import { WATER_KINDS, waterKind } from '../core/water.js';
 
 export default function SidebarRight({
   isOpen, setIsOpen,
@@ -104,6 +105,12 @@ export default function SidebarRight({
                 </select>
               </div>
 
+              {selectedObj.role === 'water' && <label className="lbl">水の種類
+                <select className="sel" aria-label="水の種類" value={waterKind(selectedObj.waterKind)} onChange={e => handleStringChangeDirect('waterKind', e.target.value)} onBlur={handleCommit}>
+                  {Object.entries(WATER_KINDS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
+                </select>
+                <span className="mini-note">この版では、どの種類も落ちると直前の地点から再開します。</span>
+              </label>}
               {selectedObj.role === 'landform' && !selectedObj.customModelUrl && (
                 <div className="cblock">
                   <strong className="lbl">地形の輪郭と起伏</strong>

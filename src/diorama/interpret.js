@@ -7,6 +7,8 @@ import { INDOOR_BUILDINGS, indoorBuildingWord, indoorBuildingRequest } from './i
 import { hashString } from './rng.js';
 import { LAYOUTS } from './layouts.js';
 import { MODULES } from './plans/course.js';
+import { wantsDive } from './plans/courseWater.js';
+import { wantsUnderwater } from './underwaterCatalog.js';
 import { outdoorShapeRemainder } from './outdoorShapes.js';
 import { askedFloors } from './floors.js';
 import { readVerticalWords } from './vertical.js';
@@ -65,7 +67,7 @@ export function interpretRequest(text = '', { mode: forcedMode, themeId: forcedT
   const insideTower = /塔の(中|なか|内部)|タワーの(中|なか)/.test(t) && !/アスレチック|コース|パルクール|ジャンプ|撃|銃|対戦/.test(t);
   const escaping = /(溶岩|マグマ|水|洪水).{0,16}(上がって|迫|せり上が)/.test(t);
   const mode = forcedMode && forcedMode !== 'auto' ? forcedMode
-    : insideTower ? 'free' : escaping ? 'athletic'
+    : wantsUnderwater(t) && !scores.fps ? 'athletic' : insideTower ? 'free' : escaping ? 'athletic'
     : scores.fps > Math.max(scores.athletic, 0) ? 'fps'
       : scores.athletic > 0 ? 'athletic' : 'free';
   let themeId = forcedTheme && THEMES[forcedTheme] ? forcedTheme : null;
@@ -115,7 +117,7 @@ export function interpretRequest(text = '', { mode: forcedMode, themeId: forcedT
   // or a wind obstacle. Read any explicit obstacle words outside that name.
   const moduleText=outdoorShapeRemainder(t).replace(/ボウリング|カーリング|サイクリング/g,'');
   const sceneryAliases=new Set(['見張り','兵士','警備','雪だるま','凍った湖','凍った床','シャンデリア','タイミング','コイン','リング']);
-  const modules = Object.entries(MODULES).filter(([, m]) => found(moduleText, mode==='athletic'?m.words:m.words.filter(w=>(w.length>=3||m.final)&&!sceneryAliases.has(w))).length).map(([id]) => id);
+  const modules = Object.entries(MODULES).filter(([id, m]) => id === 'dive' ? mode === 'athletic' && wantsDive(moduleText) : found(moduleText, mode==='athletic'?m.words:m.words.filter(w=>(w.length>=3||m.final)&&!sceneryAliases.has(w))).length).map(([id]) => id);
   const features = {
     water: !/(水なし|水のない|no water|without water)/i.test(t),
   };

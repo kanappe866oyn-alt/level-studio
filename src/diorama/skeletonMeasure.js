@@ -4,6 +4,7 @@
 // floor a player can reach from the start, on 2 m cells, with its height; buildings and bridges are read from the
 // pieces. Nothing here changes a stage. Used by tools/diorama_skeleton_eval.mjs and the tests.
 import { buildNavigation } from './validate.js';
+import { underwaterFloor } from '../core/underwaterNavigation.js';
 
 const CELL = 2;
 export const SIG = 12; // the signature is a 12 x 12 picture of the skeleton
@@ -21,6 +22,7 @@ function footprint(o, add) {
 // (2026-12-10, docs chapter 71) `nav`: the walk net the stage's check already built for these objects (generate.js
 // keeps it, not enumerable), else built here
 export function stageFloor({ objects, plan, nav: built = null }) {
+  if(plan.underwater)return underwaterFloor(objects,plan);
   const athletic = plan.mode === 'athletic';
   const nav = built || buildNavigation(objects, { athletic });
   const s = plan.anchors.spawn;

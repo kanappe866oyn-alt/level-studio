@@ -1,6 +1,7 @@
 // The AI's job is the high-level design only (mode, world, mood, naming, colour accents) — never coordinates.
 // Geometry, routes and playability stay with the deterministic builder and the checker.
 import { THEMES } from './themes.js';
+import { wantsUnderwater, underwaterWorld, underwaterShape } from './underwaterCatalog.js';
 import { outdoorWorld, outdoorType } from './outdoorCatalog.js';
 import { LAYOUTS } from './layouts.js';
 import { MODULES } from './plans/course.js';
@@ -68,6 +69,7 @@ export function blueprintPrompt(text, { mode } = {}) {
     'layout: マップの型（骨格）。依頼に合うものを選び、決め手がなければ auto。モードごとの候補:',
     ...Object.entries(LAYOUTS).map(([m, l]) => `  ${m}: ` + Object.entries(l).filter(([, d]) => !d.assembled&&!d.outdoor&&!d.final).map(([id, d]) => `${id}=${d.name}`).join(' / ')),
     '一覧にないコースの全体形も、短い日本語の呼び名で返してよい（例：馬蹄形のコース）。既知の形へ手元で照合する。',
+    '全部が水中、海の底を進む、沈没船や海底洞窟の探検は athletic の layout に「水中ステージ」、theme に場所の短い呼び名を書く。形が指定されたら layout に「水中ステージ・分岐合流」のように書く。途中だけ潜る時は既存の水中区間。世界と形の一覧や座標は不要。自由は入れる水、FPSは落ちる水のまま。',
     '追加の屋外世界・型・骨格は一覧にないものも、theme/layout/skeleton.shape に依頼の場所や大きな形を短い日本語で書いてよい。湿地の木道、北欧の漁港、三日月の湾など。既知の名前を手元で照合する。合わなければ auto。座標は書かない。',
     '  （fps の bomb2/bomb3 は攻撃側と防衛側に分かれてサイトに爆弾を設置する型、control は中央を奪い合う型、threelane は拠点どうしを3ルートで結ぶ型。athletic の factory はベルトコンベア→回る歯車→バネと吊り足場→時計塔のリフトと開閉足場、の4区画に隠しスターの寄り道がある型、tower は塔の周りを登る型、loop/serpentine/spiral/zigzag は通り道の形。free の canal は運河と2本の橋で一周、hill は段々の丘、lake は湖と島、oldtown は路地と広場）',
     '  （追加の型：fps の vertical は2階建てと屋上のある建物の吹き抜けを上下から取り合う縦の戦い、indoor は部屋と廊下が扉でつながる屋内中心の近距離戦、push は1本の長い道で中央の貨車を相手の陣地へ押し合う型。free の harbor は海に面した港町（岸壁・桟橋・防波堤の灯台が主題のとき。港町でも坂道・石段・斜面が主題なら hill）、valley は両側が崖の谷間の村（川と滝と橋）、walled は城壁と堀に囲まれ門から入る町、terraces は段々畑・棚田の山村。athletic の side は横に進む一本道（横スクロール風）、descent は高い岩山の頂上から段差を降りて下っていくコース（マグマや水が迫ってきて逃げる依頼には使わない）、fork は途中で難しい道とやさしい道に分かれて合流するコース。上と下の両方に当てはまるなら依頼の主題に近い方を選ぶ）',
@@ -75,7 +77,7 @@ export function blueprintPrompt(text, { mode } = {}) {
     '  （迷いやすい例：「狙撃」があっても谷・尾根・見通しが主題でなく撃ち合いの場所だけなら他の型でもよい。「島」でも小島がいくつも並び島から島へ渡るなら free は islands、athletic で跳び移るなら sky。「段」でも落ちても下の段・重なった段なら tiers、往復しながら三段に登るなら zigzag。「市場の路地」でも上と下の通りが重なるなら stacked、平らな路地と広場なら oldtown。「遺跡」でも森の小道を巡るなら forest、湖に浮かぶ神殿なら lake）',
     '  （迷いやすい例：「港町」でも坂道・石段・斜面に家が張りつく町なら hill、灯台・桟橋・岸壁・漁船が出てくれば harbor。「段々」でも田んぼ・棚田・茶畑なら terraces、家並みの段なら hill。「城」があっても城壁や堀に囲まれた町なら walled。「谷」「崖に挟まれた」なら valley）',
     '  （遊び方の型：fps の rally は車・バギーで走り回る広い場所の撃ち合い、heist は宝の部屋の宝を守る側と奪う側に分かれる型。free の maze は生け垣の迷路でかくれんぼ・鬼ごっこ、meadow は広い草原を歩く型。athletic の部屋の中で落ちてくるシャンデリアをよけるなら rooms と modules の chandelier）',
-    'modules: 依頼に出てくる仕掛けを普通の日本語の短い名前で返す（例：動く足場、ベルトコンベア、落ちる床、つり橋）。なければ空配列。種類は手元で照合する。',
+    'modules: 依頼に出てくる仕掛けを普通の日本語の短い名前で返す（例：動く足場、ベルトコンベア、落ちる床、つり橋）。アスレチックで途中に潜る・泳ぐ区間、水路をくぐる、沈んだ場所を抜ける依頼は「水中区間」。頼まれない水は落下用のまま。なければ空配列。種類は手元で照合する。',
     'escape: athletic で、マグマや水が下から迫ってきて逃げるような依頼なら true。それ以外は false。',
     'on_topic: 依頼がゲームのステージや場所の話なら true。料理・事務・雑談・意味のない文字列など、ステージと関係がなければ false（その場合も設計図は文章の雰囲気から作る）。',
     'mood: 時間帯（指定がなければ day）。water: 水辺を作るか（「水なし」等がなければ true）。',
@@ -99,6 +101,10 @@ export function blueprintPrompt(text, { mode } = {}) {
 export function readBlueprint(raw) {
   const bp = raw && typeof raw === 'object' ? raw : {};
   const out = {};
+  if (wantsUnderwater(String(bp.layout||'')) || bp.layout === 'underwater') {
+    out.layout='underwater';
+    out.underwater={world:underwaterWorld(String(bp.theme||'')),shape:underwaterShape(String(bp.layout||''))};
+  }
   if (['fps', 'free', 'athletic'].includes(bp.mode)) out.mode = bp.mode;
   if (THEMES[bp.theme]) out.theme = bp.theme;
   else if(outdoorWorld(bp.theme))out.theme=outdoorWorld(bp.theme);

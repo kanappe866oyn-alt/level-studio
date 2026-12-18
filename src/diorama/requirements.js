@@ -14,6 +14,7 @@ import { TAGS } from './tags.js';
 import { outdoorWorld } from './outdoorCatalog.js';
 import { outdoorShape, outdoorShapeRemainder } from './outdoorShapes.js';
 import { MODULES } from './plans/course.js';
+import { wantsDive } from './plans/courseWater.js';
 import { resolveCourseModule } from './plans/courseFinal.js';
 import { MECHANIC_IDS } from './mechanics.js';
 import { compassPlaces, AT_WORDS } from './skeleton.js';
@@ -73,6 +74,10 @@ export function extractRequirementsLocal(text = '') {
   const roomText=outdoorShapeRemainder(t);
   const out = [];
   const add = (kind, value, quote) => { if (!out.some(r => r.kind === kind && r.value === value)) out.push({ kind, value, quote, source: 'local' }); };
+  if (wantsDive(t)) {
+    const easy=t.match(/初心者向け|やさしい|易しい/),hard=t.match(/上級者向け|難しい|難しめ/);
+    if(easy||hard)add('difficulty',hard?'hard':'easy',(hard||easy)[0]);
+  }
   const building=indoorBuildingRequest(t);
   if(building) add('place',building,INDOOR_BUILDINGS[building].words.find(w=>t.includes(w)));
   const outdoorBuilding=!building&&!!indoorBuildingWord(t);

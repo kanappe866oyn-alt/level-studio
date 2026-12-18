@@ -10,6 +10,7 @@ import { validateBuildingPlacement } from './buildingKit.js';
 import { validateGeneratedProfile } from './generatedProfile.js';
 import { isGeneratedPrimitive, generatedSurfaceAppearance } from './generatedSurface.js';
 import { unpackProject } from './modelData.js';
+import { waterKind } from './water.js';
 export function validateProjectImport(project, prefabs, modes) {
   if (!project || !Array.isArray(project.objects)) throw new Error('objects は配列で指定してください。');
   // (2026-12-09, docs chapter 67) own models kept once in the file (core/modelData.js) go back into the pieces
@@ -65,7 +66,7 @@ export function validateProjectImport(project, prefabs, modes) {
     for (const key of ['color', 'color2', 'color3']) if (object[key] !== undefined && object[key] !== null && !/^#[\da-f]{6}$/i.test(object[key])) throw new Error(`${label}の${key}が不正です。`);
     if (object.customModelUrl !== undefined && object.customModelUrl !== null && typeof object.customModelUrl !== 'string') throw new Error(`${label}のモデルURLが不正です。`);
     if (object.modelDimensions !== undefined && (!object.modelDimensions || typeof object.modelDimensions.path !== 'string' || !Array.isArray(object.modelDimensions.size) || object.modelDimensions.size.length !== 3 || !object.modelDimensions.size.every(value => Number.isFinite(value) && value > 0) || !Number.isFinite(object.modelDimensions.defaultScale) || object.modelDimensions.defaultScale <= 0)) throw new Error(`${label}のモデル寸法が不正です。`);
-    return { ...object, type, role, rot };
+    return { ...object, type, role, rot, ...(role === 'water' && object.waterKind !== undefined ? { waterKind: waterKind(object.waterKind) } : {}) };
   });
   if (project.metadata?.game_mode !== undefined && !Object.hasOwn(modes, project.metadata.game_mode)) throw new Error('ゲームモードが不正です。');
   if (project.metadata?.theme !== undefined && typeof project.metadata.theme !== 'string') throw new Error('テーマは文字列で指定してください。');
