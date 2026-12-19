@@ -188,6 +188,9 @@
 .lp-faq summary::after { content: ''; width: 10px; height: 10px; flex: none; margin-top: 8px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); transition: transform .3s var(--ease-out); }
 .lp-faq details[open] summary::after { transform: rotate(225deg); }
 .lp-faq p { margin-top: 12px !important; color: var(--ink-2); font-size: 14.5px; line-height: 1.95; max-width: 52em; }
+.lp-faq-steps { margin: 10px 0 0; padding-left: 1.4em; color: var(--ink-2); font-size: 14.5px; line-height: 1.95; max-width: 52em; }
+.lp-faq-steps li + li { margin-top: 6px; }
+.lp-faq-steps b { color: var(--ink); font-weight: 600; }
 
 .lp-final { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-block: clamp(80px, 12vw, 150px); text-align: center; background: radial-gradient(ellipse at 50% 60%, #3d6bff1f, transparent 60%); }
 .lp-final img { width: 72px; height: 72px; }

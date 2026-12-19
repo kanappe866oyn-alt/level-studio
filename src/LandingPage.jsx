@@ -295,6 +295,13 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <details><summary>操作方法はどこで確認できますか？</summary><p>エディタ上部の「その他の操作」にある「操作ガイド」で、視点の動かし方・編集・テストプレイ・保存の手順を確認できます。PCとマウスでの操作をおすすめします。</p></details>
           <details><summary>AIを使うには何が必要ですか？</summary><p>ログインすれば、キーなしでGeminiを1日{AI_CALLS_PER_DAY}回まで使えます（アメリカ西海岸の0時に戻ります）。もっと使う時は、マイページで自分のGeminiのキーを登録してください。ローカルAIは、マイページの「AI設定」から使えます。</p></details>
           <details><summary>どのような3D空間を作れますか？</summary><p>FPS・自由・アスレチックの3つの遊び方で、地形・道・建物・仕掛けの入ったジオラマを作れます。町や島をまるごと、建物の中の部屋まで組み立てます。できたステージは、選んだ所だけ1文で作り直したり、部品を手で直したりして仕上げます。</p></details>
+          <details><summary>作ったステージをBlenderやUnityで使えますか？</summary><p>使えます。エディタの「その他の操作」→「GLB出力」で書き出します。動く部品の動きも入ります。</p>
+            <ol className="lp-faq-steps">
+              <li><b>Blender：</b>「ファイル」→「インポート」→「glTF 2.0」で開き、画面下の ▶ を押すと動きます。</li>
+              <li><b>Unity：</b>「Window」→「Package Manager」を開き、左上の「＋」→「Add package by name…」に「com.unity.cloud.gltfast」と入れて「Add」を押します。GLBは「Assets」→「Import New Asset…」で読み込みます。読み込んだGLBを選び、Inspectorの「Animation」を「Legacy」にして「Apply」を押すと、置いて ▶ を押した時に動きます。</li>
+            </ol>
+            <p>当たり判定は入りません。BlenderやUnityで付けてください。</p>
+          </details>
         </section>
 
         <section className="lp-final lp-wrap"><img src={brand('logo-mark-128.webp')} alt="" width="72" height="72" loading="lazy" /><h2>次のステージは、1文から。</h2><button type="button" className="lp-button" onClick={onLaunch}><PlayMark />エディタを開く</button></section>
