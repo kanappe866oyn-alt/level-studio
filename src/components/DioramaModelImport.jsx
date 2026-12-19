@@ -55,7 +55,7 @@ export default function DioramaModelImport({ objects, selected, busy, onPlace, o
   const h = Number(height);
   const onShelf = model && shelf.some(i => i.url === model.url);
   return (
-    <div className="deb-model" role="group" aria-label="自分のモデル">
+    <div className="deb-model" role="group" aria-label="自分のモデル" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
       <div className="deb-model-head"><strong>📦 自分のモデル</strong>
         <span>
           {!intro && <button type="button" className="tbtn" onClick={() => setIntro(true)}>使い方</button>}
@@ -64,10 +64,8 @@ export default function DioramaModelImport({ objects, selected, busy, onPlace, o
       </div>
       {intro && <div className="deb-model-intro" role="note">
         <ul>
-          <li>自分の3Dモデルを、ステージに置いたり、選んだ部品の見た目にしたりできます。</li>
-          <li>「木」「家・建物」「岩」「街灯」「ベンチ」の札を付けて<b>棚</b>に入れると、どのステージでも使えます。生成の前に「棚のモデルを使う」を選ぶと、その種類の物が自分のモデルになります。「木を全部自分の木に」のように、あとから一度に入れ替えることもできます。</li>
-          <li>見た目だけが変わり、ぶつかる所（当たり判定）は元のままです。</li>
-          <li>使えるファイル：<b>.glb</b>・<b>.gltf</b>（.bin や画像と一緒に選ぶか、フォルダーごと）・<b>.obj</b>（.mtl と画像も一緒に）・<b>.fbx</b>。1つ25MBまで。棚には試しに使える見本（CC0）が入っています。</li>
+          <li>自分の3Dモデルをステージに置くか、選んだ部品の見た目にします。</li>
+          <li>使えるファイル：.glb・.gltf・.obj・.fbx（1つ25MBまで）</li>
         </ul>
         <button type="button" className="tbtn" onClick={closeIntro}>わかった</button>
       </div>}
@@ -83,9 +81,9 @@ export default function DioramaModelImport({ objects, selected, busy, onPlace, o
       {error && <div className="deb-model-err" role="alert">{error}</div>}
       {note && <div className="deb-model-info" role="status">{note}</div>}
       {model && <>
-        <div className="deb-model-info">「{model.name}」 ファイルの大きさ {model.info.size.map(v => +v.toFixed(2)).join(' × ')}（幅×高さ×奥行き） ・ 三角形 {model.info.triangles.toLocaleString()} ・ {(model.info.bytes / 1048576).toFixed(1)}MB</div>
+        <div className="deb-model-info">「{model.name}」 {(model.info.bytes / 1048576).toFixed(1)}MB</div>
         <div className="deb-model-row">
-          <label>何か <select className="sel" value={kindId} onChange={e => { setKindId(e.target.value); setHeight(String(defaultHeight(model.info, e.target.value))); }}>
+          <label>種類 <select className="sel" value={kindId} onChange={e => { setKindId(e.target.value); setHeight(String(defaultHeight(model.info, e.target.value))); }}>
             {MODEL_KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
           </select></label>
           <label>高さ <input className="inp" type="number" min="0.1" max="60" step="0.1" value={height} onChange={e => setHeight(e.target.value)} style={{ width: 70 }} /> m</label>
@@ -93,26 +91,26 @@ export default function DioramaModelImport({ objects, selected, busy, onPlace, o
           <button type="button" className="tbtn" disabled={busy || !selected || own} onClick={() => onLook(model)} title="選んだ部品の見た目をこのモデルにします。当たり判定と検査はそのままです">選んだ部品の見た目にする</button>
         </div>
         {onShelfAdd && !onShelf && <div className="deb-model-row">
-          <label>札 <select className="sel" value={tag} onChange={e => setTag(e.target.value)} aria-label="棚に入れる時の札">
+          <label>入れ替える物 <select className="sel" value={tag} onChange={e => setTag(e.target.value)} aria-label="モデル一覧で入れ替える物">
             {SHELF_TAGS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select></label>
-          <button type="button" className="tbtn" disabled={busy} onClick={() => onShelfAdd({ name: model.name, url: model.url, info: model.info, tag })} title="札を付けて棚に入れます。どのステージでも使え、生成でもその種類の物に使えます">棚に入れる</button>
+          <button type="button" className="tbtn" disabled={busy} onClick={() => onShelfAdd({ name: model.name, url: model.url, info: model.info, tag })} title="どのステージでも使えるように、モデル一覧に入れます">モデル一覧に入れる</button>
         </div>}
       </>}
       {looked && <div className="deb-model-row"><span className="deb-model-info">選んだ部品は「{selected.diorama.userLook.name}」の見た目です。</span><button type="button" className="tbtn" disabled={busy} onClick={onRestore}>見た目を元に戻す</button></div>}
-      {onShelfAdd && <div className="deb-shelf" role="group" aria-label="モデルの棚">
-        <div className="deb-model-info"><b>棚</b>（ステージをまたいで使えます）{shelf.length === 0 && '：まだ何もありません。ファイルを選んで「棚に入れる」を押してください。'}</div>
+      {onShelfAdd && shelf.length > 0 && <div className="deb-shelf" role="group" aria-label="モデル一覧">
+        <div className="deb-model-info"><b>モデル一覧</b></div>
         {shelf.map(item => {
           const n = slots[item.tag] || 0;
           return (
             <div className="deb-model-row deb-shelf-item" key={item.id}>
               <span className="deb-shelf-name" title={item.name}>{item.name}</span>
-              <select className="sel" value={item.tag} aria-label={`「${item.name}」の札`} disabled={busy} onChange={e => onShelfTag(item.id, e.target.value)}>
+              <select className="sel" value={item.tag} aria-label={`「${item.name}」で入れ替える物`} disabled={busy} onChange={e => onShelfTag(item.id, e.target.value)}>
                 {SHELF_TAGS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
               <button type="button" className="tbtn" disabled={busy} onClick={() => fromShelf(item)} title="このモデルを置く・選んだ部品の見た目にする">選ぶ</button>
               <button type="button" className="tbtn primary" disabled={busy || !n} onClick={() => onReplaceAll(item)} title={n ? `ステージの「${shelfTag(item.tag)?.label}」${n}個の見た目をこのモデルにします（当たり判定はそのまま。元に戻せます）` : `このステージには入れ替えられる「${shelfTag(item.tag)?.label}」がありません`}>ステージの{shelfTag(item.tag)?.label}を全部これに{n ? `（${n}）` : ''}</button>
-              <button type="button" className="tbtn danger" disabled={busy} onClick={() => onShelfDelete(item.id)} title="棚から外します（ステージに使ったモデルはそのまま残ります）">棚から外す</button>
+              <button type="button" className="tbtn danger" disabled={busy} onClick={() => onShelfDelete(item.id)} title="モデル一覧から外します（ステージに使ったモデルは残ります）">一覧から外す</button>
             </div>
           );
         })}
@@ -120,7 +118,6 @@ export default function DioramaModelImport({ objects, selected, busy, onPlace, o
           {SHELF_TAGS.filter(t => used[t.id]).map(t => <button key={t.id} type="button" className="tbtn" disabled={busy} onClick={() => onShelfRestore(t.id)} title={`自分のモデルにした「${t.label}」を、ステージの元の見た目に戻します`}>{t.label}を元に戻す（{used[t.id]}）</button>)}
         </div>}
       </div>}
-      <div className="deb-model-note">何かを選ぶと、ぶつかり方が決まります（建物・岩などは箱、木は幹だけ、乗れる台は上に立てる、飾りは通り抜け）。モデルはステージの中に保存され、GLB出力にも入ります。棚のモデルで入れ替えた物は、元の物の当たり判定のままです。</div>
     </div>
   );
 }

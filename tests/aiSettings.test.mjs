@@ -168,7 +168,7 @@ test('AI settings: header, status with a registered key, and the pasted-first li
   const render = await loadComponents('src/components/AISettings.jsx');
   const props = { mode: 'gemini', setMode: () => {}, model: 'gemini-3.5-flash-lite', setModel: () => {}, apiKey: '', setApiKey: () => {}, environmentKey: '',
     localUrl: 'http://127.0.0.1:5000', setLocalUrl: () => {}, connection: { status: 'idle', message: '' }, setConnection: () => {}, onClose: () => {} };
-  assert.equal(AI_SETTINGS_TEXT.header, '利用するAIと接続方法を設定します。AIはログインしなくても、キーを貼れば使えます。');
+  assert.equal(AI_SETTINGS_TEXT.header, '使うAIと、つなぎ方を決めます。');
   assert.equal(AI_SETTINGS_TEXT.ownKeyStatus, 'マイページで登録したキーで読み取ります（キーの入力は不要です）');
   const signedOut = render('default', props);
   assert.ok(signedOut.includes(AI_SETTINGS_TEXT.header));

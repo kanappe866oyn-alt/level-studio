@@ -46,7 +46,7 @@ export default function DioramaEditBar({ selected, transformType, setTransformTy
             {Array.from({ length: hasDeck ? floorCount - 1 : floorCount }, (_, i) => i + 1).map(n => <option key={n} value={n}>{roofName && floorCount === 1 ? `中を見る（${roofName}を外す）` : `${n}階部分${hasDeck && n === floorCount - 1 ? '（屋上を外す）' : hasRoof && n === floorCount ? `（${roofName || '屋根'}を外す）` : ''}`}</option>)}
           </select>
         </label>}
-        {onModelPlace && <button type="button" className={`tbtn ${modelOpen ? 'on' : ''}`} aria-pressed={modelOpen} disabled={busy} onClick={() => setModelOpen(o => !o)} title="自分の3Dモデル（.glb・.gltf・.obj・.fbx）をステージに置く・部品の見た目にする・棚に入れて生成や一括の入れ替えに使う">📦 自分のモデル</button>}
+        {onModelPlace && <button type="button" className={`tbtn ${modelOpen ? 'on' : ''}`} aria-pressed={modelOpen} disabled={busy} onClick={() => setModelOpen(o => !o)} onKeyDown={e => { if (e.key === 'Escape' && modelOpen) { e.stopPropagation(); setModelOpen(false); } }} title="自分の3Dモデル（.glb・.gltf・.obj・.fbx）を読み込む">📦 自分のモデル</button>}
       </div>
       {onRegenerate && <form className="deb-ask" onSubmit={send}>
         <input className="deb-ask-input" value={ask} onChange={e => setAsk(e.target.value)} disabled={busy} maxLength={80}

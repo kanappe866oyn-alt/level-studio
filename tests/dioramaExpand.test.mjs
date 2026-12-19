@@ -58,7 +58,7 @@ test('judging: the asked word is the tag name or a piece name; mode words and ot
   assert.ok(isModeItself({ kind: 'object', value: 'sniper_nest', quote: 'スナイパー', match: 'similar' }));
   assert.ok(!isModeItself({ kind: 'other', value: 'corridor', quote: '狭い通路' }));
   assert.ok(!isModeItself({ kind: 'object', value: 'sniper_nest', quote: '狙撃台' }));
-  const list = requirementsFor({ blueprint: { requirements: [{ kind: 'other', value: 'fast', quote: 'すぐ敵に出会える' }, { kind: 'place', value: 'snow', quote: '雪山' }] } });
+  const list = requirementsFor({ text:'すぐ敵に出会える雪山', blueprint: { requirements: [{ kind: 'other', value: 'fast', quote: 'すぐ敵に出会える' }, { kind: 'place', value: 'snow', quote: '雪山' }] } });
   assert.deepEqual(list.list.map(x => x.quote), ['雪山']);
   assert.deepEqual(list.modeItself, ['すぐ敵に出会える']);
 });
@@ -162,7 +162,7 @@ test('round 2: the coaster course is asked only and runs on rails; asked rocks m
   const r = generateDiorama({ text: 'ジェットコースターのレールの上を走って一周するアスレチック' });
   assert.equal(r.report.layout, 'coaster');
   assert.ok(clean(r), why(r));
-  assert.ok(r.objects.filter(o => /^コースターのレール/.test(o.name)).length >= 5);
+  assert.ok(r.objects.filter(o => /^コースターのレール/.test(o.diorama?.sourceName || o.name)).length >= 5);
   const plainLoop = generateDiorama({ text: '周回コースのアスレチック', seed: 4 });
   assert.ok(!plainLoop.objects.some(o => /^コースターのレール/.test(o.name)));
   const rocks = generateDiorama({ text: '宙に浮かぶ岩から岩へ跳び移って火山を越えていく' });
@@ -181,7 +181,7 @@ test('round 2: playground things asked together share one sand yard', () => {
 });
 
 test('round 2: a way of playing the AI returned as none is read again from its own words', () => {
-  const { list } = requirementsFor({ blueprint: { requirements: [
+  const { list } = requirementsFor({ text:'動く家具、レールの上を走るアスレチック、空を飛ぶ、温泉街', blueprint: { requirements: [
     { kind: 'play', value: 'none', quote: '動く家具' },
     { kind: 'play', value: 'none', quote: 'レールの上を走るアスレチック' },
     { kind: 'play', value: 'none', quote: '空を飛ぶ' },

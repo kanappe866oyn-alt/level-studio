@@ -185,9 +185,11 @@ export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wal
       const bottom = r.cell.waterKind === 'wade' ? Math.min(baseY,bed-0.3) : baseY;
       k.floor([x, (bottom + bed) / 2, z], [sx, bed - bottom, sz], shade(theme.waterDeep, 0.7));
       // goo is a duller liquid: a mirror-like surface showed the sun as a white blob in the factory pits
-      const m = s === 'goo' ? 'goo' : 'water', kind = waterKind(r.cell.waterKind);
-      k.box([x, h - 0.05, z], [sx, 0.1, sz], theme.water, { m, shadow: false, waterKind: kind, shallow: r.cell.shallow || kind === 'wade' && r.cell.depth <= 0.95 });
-      k.hazard([x, h - 0.4, z], [sx, 1.2, sz], { liquidType: liquidType({ m, c: theme.water, tx: theme.id === 'candy_land' ? 'candy' : theme.base === 'toy' ? 'toy' : theme.surface }), waterKind: kind, surfaceOffset:0.4 });
+      const m = k.courseWater ? 'water' : s === 'goo' ? 'goo' : 'water', kind = k.courseWater ? 'fall' : waterKind(r.cell.waterKind);
+      const color = k.courseWater ? '#36788b' : theme.water;
+      const surface = k.box([x, h - 0.05, z], [sx, 0.1, sz], color, { m, shadow: false, waterKind: kind, shallow: r.cell.shallow || kind === 'wade' && r.cell.depth <= 0.95 });
+      if (k.courseWater) surface.liquidType = 'water';
+      k.hazard([x, h - 0.4, z], [sx, 1.2, sz], { liquidType: k.courseWater ? 'water' : liquidType({ m, c: theme.water, tx: theme.id === 'candy_land' ? 'candy' : theme.base === 'toy' ? 'toy' : theme.surface }), waterKind: kind, surfaceOffset:0.4 });
       if(kind === 'wade') k.hazards[k.hazards.length-1].bottomY = bed;
       continue;
     }
@@ -214,7 +216,7 @@ export function emitTerrain(k, map, theme, { baseY = -3, capThickness = 0.3, wal
       if (n && (n.s === 'water' || n.s === 'goo')) continue;
       const along = di === 0;
       const len = CELL * (0.55 + ((hsh >> (di + 2 * dj + 3)) & 3) * 0.12);
-      k.box([x0 + di * (CELL / 2 - 0.22), c.h + 0.01, z0 + dj * (CELL / 2 - 0.22)], along ? [len, 0.05, 0.32] : [0.32, 0.05, len], c.s === 'goo' ? shade(theme.water, 1.35) : '#f2fbff', { m: 'foam', shadow: false, ...(c.s === 'water' ? {waterKind:waterKind(c.waterKind)} : {}) });
+      k.box([x0 + di * (CELL / 2 - 0.22), c.h + 0.01, z0 + dj * (CELL / 2 - 0.22)], along ? [len, 0.05, 0.32] : [0.32, 0.05, len], c.s === 'goo' && !k.courseWater ? shade(theme.water, 1.35) : '#f2fbff', { m: 'foam', shadow: false, ...(k.courseWater ? {waterKind:'fall'} : c.s === 'water' ? {waterKind:waterKind(c.waterKind)} : {}) });
     }
     if (c.s === 'goo' && hsh % 5 === 0) {
       const r = 0.25 + (hsh % 7) * 0.06;

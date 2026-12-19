@@ -98,7 +98,7 @@ test('play time: athletic course and free stroll are estimated from the stage; F
   const time = course.report.fidelity.items.find(i => i.kind === 'time');
   assert.equal(time.status, 'missed');
   // (stage 5, 2026-11-16: a course asked for 30 minutes is a type that can grow; it says when it reaches its limit)
-  assert.match(time.reason, /^目安 約\d+分（依頼 30分(・この型の上限)?）$/);
+  assert.match(time.reason, /^目安 約\d+分（依頼 30分(・これ以上長くできません)?）$/);
   const town = generateDiorama({ text: '旧市街の広場を散策する', mode: 'free', layout: 'oldtown', seed: 3 });
   const st = town.report.fidelity.playTime;
   assert.equal(st.basis, 'free');
@@ -128,7 +128,7 @@ test('judging: tags, play, difficulty, mood, players and size', () => {
   assert.equal(st['風車'], 'missed');
   assert.equal(f.items.find(i => i.quote === '風車').reason, 'この部品はまだありません');
   assert.equal(st['灯台'], 'missed');
-  assert.match(f.items.find(i => i.quote === '灯台').reason, /置かれていません/);
+  assert.match(f.items.find(i => i.quote === '灯台').reason, /作れませんでした/);
   assert.equal(st['ベルトコンベア'], 'met');
   // (2026-11-23, docs chapter 47) a way of playing with no pieces is said to be not built, not 「確かめられない」
   assert.equal(st['滑る床'], 'missed');
@@ -151,7 +151,7 @@ test('judging: tags, play, difficulty, mood, players and size', () => {
   const s = small.report.fidelity.items.find(i => i.kind === 'size');
   assert.ok(Math.abs(stageFootprint(small.objects) - SIZE_RANGES.free.footprint.median) < SIZE_RANGES.free.footprint.median * 0.075);
   assert.equal(s.status, 'met');
-  assert.match(s.reason, /^歩ける広さ \d+㎡（この型でいちばん狭い大きさで作りました。自由モードのマップの中では/);
+  assert.match(s.reason, /^歩ける広さ \d+㎡（作れる範囲でいちばん狭い大きさです/);
 });
 
 test('the report says which reading the requirements came from', () => {
@@ -186,7 +186,7 @@ test('AI reading: a place word the AI dropped is listed and judged against the b
     const item = toy.report.fidelity.items.find(i => i.quote === '渓谷');
     assert.ok(item, `seed ${seed}: 渓谷 is listed`);
     assert.equal(item.status, 'missed', `seed ${seed}: ${item.reason}`);
-    assert.match(item.reason, /おもちゃ/);
+    assert.match(item.reason, /渓谷.*作れませんでした/);
     const canyon = generateDiorama({ text: CANYON, blueprint: { mode: 'athletic', theme: 'canyon_dam', requirements: CANYON_AI }, seed });
     // the canyon world is the asked one: nothing to add (the world's own word is not an item of its own)
     assert.equal(canyon.report.fidelity.items.some(i => i.quote === '渓谷'), false, `seed ${seed}: canyon world keeps 渓谷`);

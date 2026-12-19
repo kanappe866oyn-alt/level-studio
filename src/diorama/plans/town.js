@@ -274,7 +274,6 @@ export function planTown(stage, opts = {}) {
   // (FPS: the plaza on the middle line, the half's blocks grown west of it, the other half their mirror)
   const L = fps ? fpsBlocks(T, rng, Math.max(1, Math.floor((500 - 2 * MARGIN - S) / (2 * S)))) : layoutBlocks(T, rng);
   const pos = L.pos;
-  const n = T.areas.length;
   // the areas with their blocks and heights
   const xs = pos.map(p => p[0]).concat(fps ? pos.map(p => -p[0]) : []), ys = pos.map(p => p[1]);
   const gx0 = Math.min(...xs), gx1 = Math.max(...xs), gy0 = Math.min(...ys), gy1 = Math.max(...ys);
@@ -296,9 +295,10 @@ export function planTown(stage, opts = {}) {
   }
   // ---- 3. the ground ----
   const island = T.island;
+  const lakeAsked = !island && /湖|湖畔/.test(opts.text || '');
   // (2026-12-09, docs chapter 66) an island's ground is wider than its sea plate was: the cape's point and the sea round
   // it (the sea itself is then cut round, ISLAND_SEA from the land; the size the card tells is the old plate's)
-  const map = new TileMap(totalW + (island ? 2 * ISLAND_EXTRA : 0), totalD + (island ? 2 * ISLAND_EXTRA : 0));
+  const map = new TileMap(totalW + (island ? 2 * ISLAND_EXTRA : lakeAsked ? S * 2 : 0), totalD + (island ? 2 * ISLAND_EXTRA : lakeAsked ? S * 2 : 0));
   const surf = A => AREA_LOOK[A.kind]?.ground || 'ground';
   for (const A of all) map.rect(A.rect.x0, A.rect.z0, A.rect.x1, A.rect.z1, { h: A.h, s: surf(A), blk: A.kind });
   if (island) shapeIsland(map, all, { rng, fps });
@@ -372,7 +372,33 @@ export function planTown(stage, opts = {}) {
     const sides = [['s', [A.cx + 14, z1], [0, 1]], ['n', [A.cx - 14, z0], [0, -1]], ['e', [x1, A.cz + 14], [1, 0]], ['w', [x0, A.cz - 14], [-1, 0]]].filter(([side]) => !A.gates[side]).slice(0, 2);
     for (const [, [px, pz], [ux, uz]] of sides) map.rect(px - (ux ? 2 : 2.6) + ux * -2, pz - (uz ? 2 : 2.6) + uz * -2, px + (ux ? 2 : 2.6) + ux * -2, pz + (uz ? 2 : 2.6) + uz * -2, open);
   }
-  terrainPiece(stage, map, island ? '島の地面' : '町の地面', { baseY: -4, checker: false, lite: true, bedDrop: true });
+  let lake = null;
+  if (lakeAsked) {
+    // Use an unoccupied outer side, so no street, house or inter-area link is removed.
+    // FPS uses the north edge of its central block, retaining mirror symmetry.
+    const sites=all.flatMap(A=>[[0,-1],[0,1],[-1,0],[1,0]].filter(([ux,uz])=>!all.some(B=>B.gx===A.gx+ux&&B.gy===A.gy+uz)).map(([ux,uz])=>({A,ux,uz})))
+      .sort((a,b)=>(a.A.height==='high')-(b.A.height==='high')||a.A.index-b.A.index);
+    const site=fps?sites.find(s=>s.A.index===0&&s.ux===0):sites[0];
+    if(site){
+      const {A,ux,uz}=site, width=S*.9, depth=S*.7;
+      const edge=[A.cx+ux*S/2,A.cz+uz*S/2], center=[edge[0]+ux*(depth/2+4),edge[1]+uz*(depth/2+4)];
+      const rx=ux?depth/2:width/2, rz=uz?depth/2:width/2;
+      for(let j=0;j<map.D;j++)for(let i=0;i<map.W;i++){
+        const x=map.cx(i),z=map.cz(j);
+        if(all.some(B=>x>=B.rect.x0&&x<B.rect.x1&&z>=B.rect.z0&&z<B.rect.z1))continue;
+        const d=((x-center[0])/rx)**2+((z-center[1])/rz)**2;
+        if(d<=1)map.set(i,j,{h:A.h-.3,s:'water',depth:1.6});
+        else if(d<=1.35)map.set(i,j,{h:A.h,s:'grass'});
+        // A broad opening faces the town. Retained deep-water parapets must
+        // not surround the whole lake and trap someone who jumped into it.
+        const along=(x-edge[0])*ux+(z-edge[1])*uz, across=-(x-edge[0])*uz+(z-edge[1])*ux;
+        const c=map.get(i,j);
+        if(c&&Math.abs(across)<5&&along>=1&&along<=12)c.noRail=true;
+      }
+      lake={center,width,depth};
+    }
+  }
+  terrainPiece(stage, map, lake ? '町の地面と湖' : island ? '島の地面' : '町の地面', { baseY: -4, checker: false, lite: true, bedDrop: true });
   // stairs and bridges as pieces
   stage.piece('エリアをつなぐ石段と橋', 'path', k => {
     for (const w of ways) {
@@ -465,7 +491,7 @@ export function planTown(stage, opts = {}) {
   }
   const floorGraphs = enterables.map(e => e.floorGraph).filter(Boolean);
   const names = T.areas.map(a => a.name);
-  const story = `${island ? '島' : T.placeName || SCALE_NAMES[T.scale]}の${n < 10 ? `${n}つ` : n}のエリア（${names.slice(0, 6).join('・')}${n > 6 ? 'など' : ''}）を、道・坂・石段・橋でつないだ${Math.round(totalW)}m×${Math.round(totalD)}mの${island ? '島' : '町'}。${enterables.length}の建物（${[...new Set(enterables.map(e => e.name))].slice(0, 6).join('・')}など）は中まで入れて、上の階へも上がれます。`
+  const story = `${lake?'湖のそばに広がる':island?'海に囲まれた':''}${T.placeName || SCALE_NAMES[T.scale]}です。${names.slice(0, 4).join('・')}を、道や石段でつなぎました。${enterables.length?'主な建物は中に入って歩けます。':''}`
     + (fps ? '左右が鏡写しの町で、両端の拠点から中央の広場を取り合います。' : mode === 'athletic' ? '通りの上の足場を跳んで、エリアごとのチェックポイントを通ってゴールへ。' : '');
   return {
     map,

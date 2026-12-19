@@ -75,7 +75,7 @@ import { addModelPiece, applyModelLook, restoreLook, readGlb } from './diorama/u
 // (2026-12-09, docs chapter 67) the model shelf: labelled own models, used by the generator and to change every thing of a label
 import { applyShelf, removeShelf, readShelfWords, countsLine, shelfTag } from './diorama/modelShelf.js';
 import { listShelf, putShelf, deleteShelf, seedSamples, readShelfUse, writeShelfUse, glbDataUrl } from './core/modelShelfStore.js';
-import { readPrints, recordPrint, clearPrints } from './core/stageMemory.js';
+import { readPrints, recordPrint } from './core/stageMemory.js';
 import { generateNovel } from './diorama/novelBuild.js';
 import { stageFingerprint, stageCell } from './diorama/novelty.js';
 import { publicAssetUrl } from './core/publicAssetUrl.js';
@@ -393,7 +393,6 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const [shelfItems, setShelfItems] = useState([]);
   const [shelfUse, setShelfUseState] = useState(readShelfUse);
   // (2026-12-09, docs chapter 70) how many prints of the stages made before are kept (core/stageMemory.js)
-  const [printCount, setPrintCount] = useState(() => readPrints().length);
   const setShelfUse = v => { setShelfUseState(v); writeShelfUse(v); };
   const refreshShelf = React.useCallback(() => listShelf().then(setShelfItems).catch(() => {}), []);
   React.useEffect(() => { seedSamples().catch(() => {}).finally(refreshShelf); }, [refreshShelf]);
@@ -1492,7 +1491,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       // (the stage is remembered by its print only: never the stage or its sentence)
       try {
         const fp = novel ? novel.fp : stageFingerprint(result);
-        if (recordPrint({ fp, cell: novel ? novel.cell : stageCell(fp) })) setPrintCount(readPrints().length);
+        recordPrint({ fp, cell: novel ? novel.cell : stageCell(fp) });
       } catch { /* a print that cannot be made or kept never stops a build */ }
       // (the seed and press number the kept build was made with, so a saved stage and the next press follow it)
       const made = novel?.made?.vary && novel.made.vary !== request.vary ? { vary: novel.made.vary, novelFirst: !request.vary } : {};
@@ -1560,10 +1559,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       setDioramaReportOpen(true);
       setDioramaCamera({ ...result.report.camera, revision: Date.now() });
       setLogs(prev => ({ ...prev, aiGenerateCount: prev.aiGenerateCount + 1, generationTimes: [...(prev.generationTimes || []), (Date.now() - started) / 1000], promptHistory: [...(prev.promptHistory || []), text] }));
-      const passed = result.report.checks.filter(c => c.ok).length;
       // (2026-11-23, docs chapter 47) a way of playing that cannot be built yet is said at once, not only on the card
       const cannot = (result.report.fidelity?.items || []).filter(i => i.cannotBuild).map(i => `「${i.quote || i.value}」`);
-      setDioramaStatus(`${notice}${result.report.title} を生成しました（${result.report.joined ? `${result.report.joined.stages.length}つのステージを橋でつないだ世界・` : ''}読み取り：${result.report.aiReading ? 'AI' : '手元'}・検査 ${passed}/${result.report.checks.length}・${((Date.now() - started) / 1000).toFixed(1)}秒）。${cannot.length ? `${cannot.join('')}の遊び方はまだ作れないため、ステージには入っていません。` : ''}${own ? (ownLine ? `棚の自分のモデル：${ownLine}。` : '棚のモデルの種類の物は、このステージにはありませんでした。') : ''}ドラッグで回転、テストプレイで歩けます。`);
+      setDioramaStatus(`${notice}「${result.report.title}」を作りました${result.report.joined ? `（${result.report.joined.stages.length}つのステージを橋でつないだ世界）` : ''}。${cannot.length ? `${cannot.join('')}の遊び方はまだ作れないため、ステージには入っていません。` : ''}${own ? (ownLine ? `モデル一覧のモデル：${ownLine}。` : 'モデル一覧のモデルで入れ替えられる物は、このステージにありませんでした。') : ''}ドラッグで回転、テストプレイで歩けます。`);
   };
   // the result card: same sentence, seed and AI reading, another map type and / or world
   const handleDioramaRebuild = ({ layout, themeId }) => {
@@ -1671,7 +1669,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const handleVisualReview = async () => {
     if (visualReviewController.current || isLoading || isPlaying) return;
     const key = userApiKey.trim() || API_KEY;
-    if (aiMode !== 'gemini' || !key) { setVisualReviewStatus(aiMode !== 'gemini' ? '画像を見て確認する機能は、AI設定でGeminiを選んだときだけ使えます。' : 'APIキーが設定されていません。AI設定で入力してください。'); return; }
+    if (aiMode !== 'gemini' || !key) { setVisualReviewStatus(aiMode !== 'gemini' ? '画像を見て確認する機能は、マイページの「AI設定」でGeminiを選んだときだけ使えます。' : 'APIキーが設定されていません。マイページの「AI設定」で入力してください。'); return; }
     const source = objects, previousView = viewRequest;
     const request = logs.promptHistory.at(-1) || inputText.trim() || designRationale?.overall_intent || '';
     const controller = new AbortController();
@@ -1912,8 +1910,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   };
   // (2026-12-09, docs chapter 67) the shelf
   const handleShelfAdd = async item => {
-    try { await putShelf({ ...item, id: crypto.randomUUID() }); setDioramaEditNote({ action: `「${item.name}」を棚に入れました`, message: `札は「${shelfTag(item.tag)?.label}」です。どのステージでも使え、生成の前に「棚の自分のモデルを使う」を選ぶと使われます。` }); }
-    catch (e) { setDioramaEditNote({ action: '棚に入れられませんでした', failed: true, message: e?.message || '' }); }
+    try { await putShelf({ ...item, id: crypto.randomUUID() }); setDioramaEditNote({ action: `「${item.name}」をモデル一覧に入れました`, message: `ステージの「${shelfTag(item.tag)?.label}」と入れ替えられます。` }); }
+    catch (e) { setDioramaEditNote({ action: 'モデル一覧に入れられませんでした', failed: true, message: e?.message || '' }); }
     refreshShelf();
   };
   const handleShelfDelete = async id => { await deleteShelf(id).catch(() => {}); refreshShelf(); };
@@ -1943,7 +1941,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     // the newest model of that label (one the person put on the shelf before a sample)
     const list = shelfItems.filter(i => i.tag === words.tag);
     const item = [...list].sort((a, b) => (!!a.sample - !!b.sample) || (b.added || '').localeCompare(a.added || ''))[0];
-    if (!item) { setDioramaEditNote({ action: '入れ替えられませんでした', failed: true, message: `棚に「${label}」の札のモデルがありません。「📦 自分のモデル」で、モデルに札を付けて棚に入れてください。` }); return; }
+    if (!item) { setDioramaEditNote({ action: '入れ替えられませんでした', failed: true, message: `モデル一覧に「${label}」のモデルがありません。「📦 自分のモデル」でモデルを一覧に入れてください。` }); return; }
     replaceWithShelf(item, onlyPiece);
   };
   // A saved diorama stage gets its design report and checks back (the build is deterministic from the stored request).
@@ -2048,9 +2046,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const panelAIRoute = chooseAIRoute({ aiMode, apiKey: ownAIKey, signedIn });
   const panelCanReadAI = panelAIRoute === 'own' || (panelAIRoute === 'proxy' && proxyCanRead(proxyUsage));
   const proxyUsageLine = usageLine(proxyUsage) || 'ログイン中 ／ AIの中継で読み取ります';
-  const aiSummary = aiMode !== 'gemini' ? 'ローカル選択 ／ 一文は手元で読み取り（AIの呼び出し0回）'
+  // (2026-12-18 final UI round) a short line: no model ids or connection states
+  const aiSummary = aiMode !== 'gemini' ? 'ローカルAIで読み取ります'
     : panelAIRoute === 'proxy' ? (proxyUsage?.ownKey ? OWN_KEY_SUMMARY : proxyUsageLine)
-    : `${cloudModel} ／ ${ownAIKey ? (aiConnection.status === 'success' ? '接続確認済み' : 'キー設定済み') : 'キー未設定（手元の読み取りで作ります）'}${!ownAIKey && account?.status === 'signed_out' ? ` ／ ${signInHint()}` : ''}`;
+    : ownAIKey ? 'AIで読み取ります' : account?.status === 'signed_out' ? signInHint() : '手元で読み取ります';
   // (own-key people see nothing new: the line is only for the proxy, or for signing in to use it)
   // (2026-12-15, ch.80) with a registered key AI settings says so on top (ownKeyLast4); without one the line adds how to get one
   const aiSettingsProxyLine = panelAIRoute === 'proxy' ? (proxyUsage?.ownKey ? '' : withRegisterHint(proxyUsageLine)) : !ownAIKey && account?.status === 'signed_out' ? signInHint() : '';
@@ -2133,6 +2132,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       <div className="viewport">
 
         <TopToolbar
+          onOpenAISettings={() => { setIsPlaying(false); setShowAISettings(true); }}
           hasSelection={(selectedIds.length > 0 && !dioramaEnv) || isDummySelected}
           renderQuality={renderQuality}
           onRenderQualityChange={value => { renderStatsRef.current = null; setRenderQuality(value); }}
@@ -2194,8 +2194,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
             )}
             {playProgress && (playProgress.checkpointTotal > 0 || playProgress.hasGoal || playProgress.flow) && (
               <div className="play-progress" role="status" aria-live="polite">
-                <strong>{playProgress.goalReached ? 'ゴールに到着' : 'ステージ探索中'}</strong>
-                {playProgress.checkpointTotal > 0 && <span>休憩地点 {playProgress.checkpointCount} / {playProgress.checkpointTotal} ・ 再開地点：{playProgress.activeName}</span>}
+                {/* (2026-12-18 final UI round) one plain line: the goal, or the checkpoints passed */}
+                <strong>{playProgress.goalReached ? 'ゴールに到着' : playProgress.checkpointTotal > 0 ? `チェックポイント ${playProgress.checkpointCount} / ${playProgress.checkpointTotal}` : 'プレイ中'}</strong>
                 <span>{playProgress.message}</span>
               </div>
             )}
@@ -2224,7 +2224,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
             <div className="spinner" />
 
-            <div>AIが空間構造を解析・再構築中...</div>
+            <div>ステージを作っています…</div>
             <p className="generation-overlay-status" role="status">{generationStatus}</p>
             <button type="button" className="btn b-gray" onClick={handleCancelGeneration}>生成をキャンセル</button>
 
@@ -2620,10 +2620,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         <BottomControl
           dioramaPanel={<DioramaGenerator onGenerate={request => handleDioramaGenerate({ ...request, fromPanel: true })} busy={dioramaBusy} status={dioramaStatus} canReadAI={panelCanReadAI}
             aiSummary={aiSummary}
-            onOpenAISettings={() => { setIsPlaying(false); setShowAISettings(true); }}
             report={dioramaSession && dioramaEnv ? dioramaSession.report : null} checks={dioramaSession && dioramaEnv ? (dioramaRecheck?.objects === objects ? dioramaRecheck.result.checks : dioramaSession.report.checks) : undefined} lastText={dioramaSession?.request?.text || ''} onRebuild={handleDioramaRebuild} aiFailed={dioramaSession && dioramaEnv ? dioramaSession.request?.aiFailed || null : null}
-            shelfLine={shelfLine} shelfUse={shelfUse} onShelfUse={setShelfUse}
-            printCount={printCount} onClearPrints={() => { clearPrints(); setPrintCount(readPrints().length); setDioramaStatus('前に作ったステージの記録を消しました。次の生成は、比べる相手のない1回目と同じ作り方になります。'); }} />}
+            shelfLine={shelfLine} shelfUse={shelfUse} onShelfUse={setShelfUse} />}
         />
 
       </div>

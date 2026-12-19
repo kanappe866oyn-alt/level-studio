@@ -264,6 +264,9 @@ export function planAssembled(stage, opts = {}) {
   // water: the sea round islands, a river between two halves, a pond inside a ring or a U
   const liquid = theme.hazardLiquid ? 'goo' : 'water';
   const wet = { h: -1.0, s: liquid, depth: 0.8 };
+  // Fill the gaps before placing the dry plateaus and obstacle sections.
+  // Do not change the outline or the links: swimming never replaces a jump.
+  if (athletic && stage.courseWater) for (let j = 0; j < map.D; j++) for (let i = 0; i < map.W; i++) map.set(i, j, { h: -1.2, s: 'water', depth: 0.8 });
   if (L.sea) for (let j = 0; j < map.D; j++) for (let i = 0; i < map.W; i++) map.set(i, j, wet);
   if (L.river && !athletic) map.rect(-sw / 2 + 2, -D / 2, sw / 2 - 2, D / 2, wet);
   if (L.pond && !athletic && L.pond.c1 >= L.pond.c0 && L.pond.r1 >= L.pond.r0) {

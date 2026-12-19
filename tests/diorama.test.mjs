@@ -517,7 +517,7 @@ test('goal comparison: canal towns are lined with houses, and the toy factory cl
   // canal towns: rows of houses (one piece each) on the canal bank, the front edge and the open quarter
   for (const e of GOAL_CATALOG.filter(c => c.layout === 'canal')) {
     const r = generateDiorama(goalRequest(e));
-    const houses = r.objects.filter(o => /^街の家\d+$/.test(o.name));
+    const houses = r.objects.filter(o => /^街の家\d+$/.test(o.diorama?.sourceName || o.name));
     assert.ok(houses.length >= 4, `${e.id}: ${houses.length} houses`);
     assert.ok(houses.every(o => o.diorama.kind === 'building'));
     assert.ok(r.report.checks.every(c => c.ok) && !r.report.repairs.length && !r.report.redesigns, `${e.id} passes as generated`);

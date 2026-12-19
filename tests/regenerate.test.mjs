@@ -9,6 +9,7 @@ import { effectivePlan } from '../src/diorama/planPatch.js';
 import { readEditLocal, readEditAI, EDIT_SCHEMA, editPrompt } from '../src/diorama/editWords.js';
 import { requestEditReading } from '../src/diorama/ai.js';
 import { generateWorld } from '../src/diorama/join.js';
+import { pieceDisplayName } from '../src/diorama/pieceNames.js';
 
 const stages = new Map();
 function stage(text) {
@@ -24,7 +25,7 @@ function edit(text, pick, sentence, objects = null) {
   const objs = objects || s.objects;
   let selection;
   if (Array.isArray(pick)) { const t = objs.find(o => o.diorama?.kind === 'terrain'); selection = { id: t.id, point: [pick[0], 0, pick[1]] }; }
-  else { const o = objs.find(x => x.name === pick); assert.ok(o, `piece ${pick}`); selection = { id: o.id, point: [o.pos[0], o.pos[1] - o.size[1] / 2, o.pos[2]] }; }
+  else { const o = objs.find(x => x.name === pieceDisplayName(pick)); assert.ok(o, `piece ${pick}`); selection = { id: o.id, point: [o.pos[0], o.pos[1] - o.size[1] / 2, o.pos[2]] }; }
   return applyEdit({ objects: objs, session: s.session, selection, reading: readEditLocal(sentence), serial: ++serial });
 }
 const TOWN = '運河の町を歩く', CAMPUS = '学校と病院がある町を歩く', FPS = '峡谷の水門で撃ち合う', MANSION = 'お屋敷の中を歩く';
@@ -71,7 +72,7 @@ test('kind: a town house becomes a school / hospital in its own footprint, rooms
     assert.ok(r.ok, `${sentence}: ${r.reason}`); assert.match(r.summary, new RegExp(word)); assert.ok(allOk(r));
     assert.equal(r.objects.length, s.objects.length);
     // only that building changed
-    const old = s.objects.find(o => o.name === piece);
+    const old = s.objects.find(o => o.name === pieceDisplayName(piece));
     assert.ok(!r.objects.includes(old));
     assert.equal(r.objects.filter(o => !s.objects.includes(o)).length, 1);
   }
@@ -144,7 +145,7 @@ test('resize and floors: rooms join the next room or get a storeroom, a plaza gr
 test('move and turn: on level free ground only, the door toward the road', () => {
   const m = edit(TOWN, '街の家1', 'この建物をもっと奥へ');
   assert.ok(m.ok, m.reason); assert.ok(allOk(m));
-  const was = stage(TOWN).objects.find(o => o.name === '街の家1'), now = m.objects.find(o => o.name === '街の家1');
+  const was = stage(TOWN).objects.find(o => o.name === '街の家（1番目）'), now = m.objects.find(o => o.name === '街の家（1番目）');
   assert.ok(Math.hypot(now.pos[0] - was.pos[0], now.pos[2] - was.pos[2]) >= 3);
   const cover = edit(FPS, '遮蔽物 西2', 'もっと奥へ'); assert.ok(cover.ok, cover.reason); assert.ok(allOk(cover));
   const turn = edit(FPS, '射線を切る壁1', '向きを変えて'); assert.ok(turn.ok, turn.reason);
@@ -155,7 +156,7 @@ test('move and turn: on level free ground only, the door toward the road', () =>
 test('look: brick walls, old, night (the sky and light of the stage, lit windows)', () => {
   const brick = edit(TOWN, '街の家6', 'この建物をレンガに');
   assert.ok(brick.ok, brick.reason);
-  assert.ok(brick.objects.find(o => o.name === '街の家6').diorama.parts.some(p => p.tx === 'wall'));
+  assert.ok(brick.objects.find(o => o.name === '街の家（6番目）').diorama.parts.some(p => p.tx === 'wall'));
   const old = edit(CAMPUS, '保健室', '古くして'); assert.ok(old.ok);
   const night = edit(TOWN, [-5, 10], 'ここを夜に');
   assert.ok(night.ok, night.reason);

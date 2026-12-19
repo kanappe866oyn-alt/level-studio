@@ -1374,7 +1374,7 @@ button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 
 .missing-asset-note { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 31; max-width: min(560px, calc(100% - 24px)); padding: 8px 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.5; color: #f3f4f6; background: rgba(60, 44, 16, 0.92); border: 1px solid rgba(255, 200, 90, 0.5); border-radius: 8px; }
 .missing-asset-note .tbtn { flex-shrink: 0; white-space: nowrap; }
 /* (2026-12-02, docs chapter 60 stage 4) 自分のモデル panel in the diorama edit bar */
-.deb-model { margin-top: 6px; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; gap: 6px; font-size: 12px; max-width: 720px; }
+.deb-model { margin-top: 6px; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; gap: 6px; font-size: 12px; max-width: 720px; max-height: 42vh; overflow-y: auto; } /* (2026-12-18) never taller than the space above the bar: it covered テストプレイ */
 .deb-model-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .deb-model-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .deb-model-row label { display: flex; align-items: center; gap: 4px; }
@@ -1392,3 +1392,9 @@ button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 
 .dg-shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
 .dg-shelf label { display: flex; align-items: center; gap: 4px; }
 .dg-shelf .sel { width: auto; }
+/* (2026-12-18 final UI round) building groups in the part list */
+.h-group > summary { list-style: none; cursor: pointer; font-weight: 600; }
+.h-group > summary::-webkit-details-marker { display: none; }
+.h-group > summary .h-name::before { content: '▸ '; opacity: .6; }
+.h-group[open] > summary .h-name::before { content: '▾ '; }
+.h-group > .h-item { padding-left: 22px; }

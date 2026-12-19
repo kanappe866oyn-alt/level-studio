@@ -804,7 +804,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
   const story = `${BUILDINGS[building]?.name || '建物'}の中：${rooms.filter(m => m.role !== 'garden').length}の部屋（${roomKinds.slice(0, 5).join('・')}${roomKinds.length > 5 ? 'など' : ''}）が扉でつながる${shapeName}の建物（天井を外した見取り図）。` +
     (floorsN > 1 || inside ? `${floorsN}階建てで、階段（${(fp.stairs || []).length}か所）で上の階へ上がれます。` : '') +
     (lowN ? `地下${lowN === 2 ? '2階まで' : '1階'}があり、同じ階段で降りられます（${(fp.lower || []).flatMap(fl => fl.rooms.filter(m => m.role === 'room').map(m => m.name.replace(/[0-9]+$/, ''))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4).join('・')}）。` : '') +
-    (deck ? `いちばん上の階段から屋上へ出られます。` : '') + (fp.symmetric ? '左右は鏡写しです。' : '間取りは毎回、部屋のつながりの図から組み立てます。') + (fp.loops ? `部屋をぐるりと回れる近道が${fp.loops}か所あります。` : '');
+    (deck ? `いちばん上の階段から屋上へ出られます。` : '') + (fp.symmetric ? '左右は鏡写しです。' : '') + (fp.loops ? `部屋をぐるりと回れる近道が${fp.loops}か所あります。` : '');
   // a room's point (its name on the overview, the checks' target): 1.1 m inside its first door, a spot the furniture
   // always keeps clear (furnishRooms.js keeps the doors' fronts), not its middle, where a table may stand
   function roomSpot(m) {

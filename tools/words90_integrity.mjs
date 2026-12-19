@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { BLUEPRINT_SCHEMA, blueprintPrompt } from '../src/diorama/ai.js';
+import { BLUEPRINT_SCHEMA as oldSchema, blueprintPrompt as oldPrompt } from '../output/final-words-2026-12-18/logs/baseline-source/src/diorama/ai.js';
+const out=process.env.OUT;if(!out)throw Error('OUT required');
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const production=['src/core/natureDressing.js','src/core/sceneSerialization.js','src/diorama/fidelity.js','src/diorama/generate.js','src/diorama/pieceNames.js','src/diorama/plans/indoorGraph.js','src/diorama/plans/town.js','src/diorama/plans/underwater.js','src/diorama/render/geometry.js','src/diorama/stage.js','src/diorama/underwaterCatalog.js','src/diorama/regenerate.js','src/diorama/prominence.js','src/diorama/interpret.js','src/diorama/tuning.js'];
+const physics=['src/core/walkingPhysics.js','src/core/water.js','src/core/spatialGeometry.js','src/core/underwaterNavigation.js','src/diorama/collision.js','src/diorama/dynamics.js'];
+const text='沈没船の中を抜ける海の底のコース', options={mode:'athletic'};
+const row={schema:{before:JSON.stringify(oldSchema).length,after:JSON.stringify(BLUEPRINT_SCHEMA).length,same:JSON.stringify(oldSchema)===JSON.stringify(BLUEPRINT_SCHEMA)},prompt:{before:oldPrompt(text,options).length,after:blueprintPrompt(text,options).length,same:oldPrompt(text,options)===blueprintPrompt(text,options)},production:Object.fromEntries(production.map(p=>[p,hash(p)])),physics:physics.map(p=>({file:p,current:hash(p),baseline:hash(p.replace('src/','output/final-words-2026-12-18/logs/baseline-source/src/'))})),aiCalls:0};
+row.ok=row.schema.same&&row.prompt.same&&row.physics.every(p=>p.current===p.baseline);
+fs.writeFileSync(out,JSON.stringify(row,null,2),{flag:'wx'});console.log(JSON.stringify({ok:row.ok,schema:row.schema,prompt:row.prompt,physics:row.physics.length}));process.exitCode=row.ok?0:1;

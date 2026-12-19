@@ -2,6 +2,8 @@
 import React from 'react';
 import { SEMANTIC_PREFABS, clamp } from '../core/rules';
 import { supportsBuildingColors } from '../core/buildingAppearance.js';
+// (2026-12-18 final UI round) the role choice in Japanese, not the internal keys
+const ROLE_LABELS = {landform:'地形',terrain:'地面',ground:'床面',platform:'足場',slope:'坂',cliff:'崖',pit:'穴',wall:'壁',room:'部屋',corridor:'通路',door:'扉',window:'窓',boundary:'外周の柵',cover:'遮蔽物',tower:'塔',path:'道',climb:'登れる所',bridge:'橋',spawn:'スタート',checkpoint:'チェックポイント',goal:'ゴール',exit:'出口',objective:'目的地',trap:'罠',hazard:'危険',switch:'スイッチ',key:'鍵',barrier:'柵',moving_platform:'動く足場',fragile:'崩れる足場',water:'水',lava:'溶岩',tree:'木',rock:'岩',plant:'植物',vehicle:'乗り物',ball:'ボール',paper:'紙',light:'明かり',landmark:'目印',bounce:'バネ',building:'建物',prop:'小物'};
 import { getModelInfo } from '../core/modelLibrary.js';
 import ConnectionPanel from './ConnectionPanel.jsx';
 import { WATER_KINDS, waterKind } from '../core/water.js';
@@ -42,18 +44,19 @@ export default function SidebarRight({
                 </div>
               </div>
               <div>
-                <strong className="lbl">向き（Y軸・ラジアン）</strong>
-                <input type="number" className="inp" step="0.3927" value={selectedObj.rot?.[1] || 0} onChange={(e) => handleNumericChangeDirect('rot', 1, e.target.value)} onBlur={diorama.onCommit} onKeyDown={(e) => e.key === 'Enter' && diorama.onCommit()} />
+                {/* (2026-12-18 final UI round) degrees on screen, radians kept in the data */}
+                <strong className="lbl">向き（度）</strong>
+                <input type="number" className="inp" step="15" value={Math.round((selectedObj.rot?.[1] || 0) * 1800 / Math.PI) / 10} onChange={(e) => handleNumericChangeDirect('rot', 1, e.target.value === '' ? '' : String(Number(e.target.value) * Math.PI / 180))} onBlur={diorama.onCommit} onKeyDown={(e) => e.key === 'Enter' && diorama.onCommit()} />
               </div>
             </div>
           ) : selectedObj ? (
             <div className="insp">
               <div>
-                <strong className="lbl">Object ID</strong>
+                <strong className="lbl">ID</strong>
                 <input type="text" className="inp" value={selectedObj.id} readOnly />
               </div>
               <div>
-                <strong className="lbl">Name</strong>
+                <strong className="lbl">名前</strong>
                 <input type="text" className="inp" value={selectedObj.name} onChange={(e) => handleStringChangeDirect('name', e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
               </div>
 
@@ -65,13 +68,13 @@ export default function SidebarRight({
 
                 return (
                   <div className="cblock">
-                    <strong className="lbl">🎨 Colors (自動スキャン)</strong>
+                    <strong className="lbl">色</strong>
                     <div className="mini-note" style={{ color: selectedObj.color ? 'var(--accent)' : 'var(--text-dim)', fontWeight: 'bold', marginBottom: '8px' }}>
-                      {selectedObj.color ? "🎨 カスタム色指定中" : "📦 Blenderオリジナル色表示中"}
+                      {selectedObj.color ? "色を変えています" : "元の色です"}
                     </div>
                     {colorCount >= 1 && (
                       <div className="crow">
-                        <span className="clabel">{buildingColors ? '外壁' : '1: Main'}</span>
+                        <span className="clabel">{buildingColors ? '外壁' : '色1'}</span>
                         <input
                           type="color"
                           value={selectedObj.color || (['ground', 'wall'].includes(selectedObj.role) ? "#ffffff" : SEMANTIC_PREFABS[selectedObj.role]?.color) || "#ffffff"}
@@ -82,14 +85,14 @@ export default function SidebarRight({
                     )}
                     {colorCount >= 2 && (
                       <div className="crow">
-                        <span className="clabel">{buildingColors ? '屋根' : '2: Sub 1'}</span>
+                        <span className="clabel">{buildingColors ? '屋根' : '色2'}</span>
                         <input type="color" value={selectedObj.color2 || "#ffffff"} onChange={(e) => handleStringChangeDirect('color2', e.target.value)} />
                         {selectedObj.color2 && <button className="btn b-red" onClick={() => handleStringChangeDirect('color2', null)}>戻す</button>}
                       </div>
                     )}
                     {colorCount >= 3 && (
                       <div className="crow">
-                        <span className="clabel">{buildingColors ? '基壇・縁取り' : '3: Sub 2'}</span>
+                        <span className="clabel">{buildingColors ? '基壇・縁取り' : '色3'}</span>
                         <input type="color" value={selectedObj.color3 || "#ffffff"} onChange={(e) => handleStringChangeDirect('color3', e.target.value)} />
                         {selectedObj.color3 && <button className="btn b-red" onClick={() => handleStringChangeDirect('color3', null)}>戻す</button>}
                       </div>
@@ -99,9 +102,9 @@ export default function SidebarRight({
               })()}
 
               <div>
-                <strong className="lbl accent">Semantic Role</strong>
+                <strong className="lbl accent">役割</strong>
                 <select className="sel" value={selectedObj.role} onChange={(e) => handleStringChangeDirect('role', e.target.value)} style={{ borderColor: 'var(--accent)', fontWeight: 'bold' }}>
-                  {Object.keys(SEMANTIC_PREFABS).map(r => <option key={r} value={r}>{r}</option>)}
+                  {Object.keys(SEMANTIC_PREFABS).map(r => <option key={r} value={r}>{ROLE_LABELS[r] || r}</option>)}
                 </select>
               </div>
 
@@ -157,7 +160,7 @@ export default function SidebarRight({
               {selectedObj.type !== 'spline' && (
                 <>
                   <div>
-                    <strong className="lbl">Position</strong>
+                    <strong className="lbl">位置（m）</strong>
                     <div className="xyz">
                       <input type="number" className="inp" step="0.5" value={selectedObj.pos[0]} onChange={(e) => handleNumericChangeDirect('pos', 0, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
                       <input type="number" className="inp" step="0.5" value={selectedObj.pos[1]} onChange={(e) => handleNumericChangeDirect('pos', 1, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
@@ -165,15 +168,15 @@ export default function SidebarRight({
                     </div>
                   </div>
                   <div>
-                    <strong className="lbl">Rotation</strong>
+                    <strong className="lbl">向き（度）</strong>
                     <div className="xyz">
-                      <input type="number" className="inp" step="0.1" value={selectedObj.rot[0]} onChange={(e) => handleNumericChangeDirect('rot', 0, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
-                      <input type="number" className="inp" step="0.1" value={selectedObj.rot[1]} onChange={(e) => handleNumericChangeDirect('rot', 1, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
-                      <input type="number" className="inp" step="0.1" value={selectedObj.rot[2]} onChange={(e) => handleNumericChangeDirect('rot', 2, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
+                      <input type="number" className="inp" step="15" value={Math.round((selectedObj.rot[0] || 0) * 1800 / Math.PI) / 10} onChange={(e) => handleNumericChangeDirect('rot', 0, e.target.value === '' ? '' : String(Number(e.target.value) * Math.PI / 180))} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
+                      <input type="number" className="inp" step="15" value={Math.round((selectedObj.rot[1] || 0) * 1800 / Math.PI) / 10} onChange={(e) => handleNumericChangeDirect('rot', 1, e.target.value === '' ? '' : String(Number(e.target.value) * Math.PI / 180))} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
+                      <input type="number" className="inp" step="15" value={Math.round((selectedObj.rot[2] || 0) * 1800 / Math.PI) / 10} onChange={(e) => handleNumericChangeDirect('rot', 2, e.target.value === '' ? '' : String(Number(e.target.value) * Math.PI / 180))} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
                     </div>
                   </div>
                   <div>
-                    <strong className="lbl">Size</strong>
+                    <strong className="lbl">大きさ（m）</strong>
                     <div className="xyz">
                       <input type="number" className="inp" step="0.5" value={selectedObj.size[0]} onChange={(e) => handleNumericChangeDirect('size', 0, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />
                       <input type="number" className="inp" step="0.5" value={selectedObj.size[1]} onChange={(e) => handleNumericChangeDirect('size', 1, e.target.value)} onBlur={handleCommit} onKeyDown={(e) => e.key === 'Enter' && handleCommit()} />

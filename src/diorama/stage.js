@@ -3,6 +3,7 @@
 import { Kit } from './kit.js';
 import { createRng, hashString } from './rng.js';
 import { tagsForPiece } from './tags.js';
+import { pieceDisplayName } from './pieceNames.js';
 
 // Each piece draws its random choices from its own stream (seed + name + variation), so one piece can be
 // rebuilt as another variation without changing any other piece ("この部分を別案に").
@@ -25,6 +26,7 @@ export function createStage(theme, rng, { seed = 0, variations = {}, mode = null
       const k = new Kit(theme, own);
       k.mode = mode;
       k.hazardousWater = hazardousWater;
+      k.courseWater = this.courseWater;
       const previous = current;
       current = own;
       try { fn(k); } finally { current = previous; }
@@ -65,9 +67,12 @@ const shift = (p, c) => [r3(p[0] - c[0]), r3(p[1] - c[1]), r3(p[2] - c[2])];
 export function stageToObjects(stage, { stageId, title }) {
   const objects = [];
   let n = 0;
+  const shownNames = new Map();
   for (const piece of stage.pieces) {
     const b = boundsOf(piece);
     if (piece.parts.length) {
+      const shown=pieceDisplayName(piece.name,piece.meta.label), count=(shownNames.get(shown)||0)+1;
+      shownNames.set(shown,count);
       // pieces that replace terrain cells (buildings on the 2 m grid) keep their reference point on a quarter-metre
       // grid: binary-exact, so centre + offset gives back the exact cell edges the checks and sightlines rely on
       const snap = piece.meta.snapCenter;
@@ -75,7 +80,7 @@ export function stageToObjects(stage, { stageId, title }) {
       const size = [0, 1, 2].map(a => r3(Math.max(0.2, b.max[a] - b.min[a])));
       objects.push({
         id: `dio_${stageId}_${n++}`,
-        name: piece.name,
+        name: count===1?shown:`${shown}（${count}本目）`,
         role: 'diorama',
         type: 'diorama',
         pos: center,
@@ -85,7 +90,8 @@ export function stageToObjects(stage, { stageId, title }) {
         diorama: {
           stage: stageId,
           kind: piece.kind,
-          title: piece.meta.label || piece.name,
+          title: pieceDisplayName(piece.meta.label || piece.name),
+          sourceName: piece.name,
           parts: piece.parts.map(p => ({ ...p, p: shift(p.p, center), s: p.s.map(r3), r: p.r.map(r3) })),
           colliders: piece.colliders.map(c => ({ ...c, p: shift(c.p, center), s: c.s.map(r3), ry: r3(c.ry) })),
           anims: piece.anims.map(a => ({ ...a, ...(a.center ? { center: shift(a.center, center) } : {}) })),
@@ -112,7 +118,7 @@ export function stageToObjects(stage, { stageId, title }) {
     for (const m of piece.markers) {
       objects.push({
         id: `dio_${stageId}_${n++}`,
-        name: m.name || (m.role === 'spawn' ? 'スタート' : m.role === 'goal' ? 'ゴール' : '休憩地点'),
+        name: pieceDisplayName(m.name || (m.role === 'spawn' ? 'スタート' : m.role === 'goal' ? 'ゴール' : '休憩地点')),
         role: m.role,
         type: 'box',
         pos: [r3(m.p[0]), r3(m.p[1] + 0.1), r3(m.p[2])],

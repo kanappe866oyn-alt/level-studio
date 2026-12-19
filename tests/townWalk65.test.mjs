@@ -66,6 +66,6 @@ test('town size words (ch.65): 小さな is the village size, 大きな the big 
   assert.equal(r.plan.town.scale, 'village');
   const size = r.report.fidelity.items.find(i => i.kind === 'size');
   assert.equal(size.status, 'met', size.reason);
-  assert.match(size.reason, /いちばん小さい/);
+  assert.match(size.reason, /小さな島を作りました/);
   assert.equal(r.report.fidelity.met, r.report.fidelity.total);
 });

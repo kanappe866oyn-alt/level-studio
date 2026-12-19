@@ -125,8 +125,9 @@ export function roomDistinction(objects, kinds) {
   const rooms = dio(objects).filter(o => o.diorama?.kind === 'building' && kindOf(o));
   const sig = new Map();
   for (const r of rooms) {
-    const floor = objects.find(o => o.name === `${r.name}の床`);
-    const furn = objects.find(o => o.name === `${r.name}の家具`);
+    const source=r.diorama?.sourceName||r.name;
+    const floor = objects.find(o => (o.diorama?.sourceName||o.name) === `${source}の床`);
+    const furn = objects.find(o => (o.diorama?.sourceName||o.name) === `${source}の家具`);
     // the furniture's shapes (part sizes, which tell a bed from a desk or a shelf), not its colours (shared woods)
     const colours = furn ? [...new Set((furn.diorama.parts || []).filter(p => p.s[1] > 0.1).map(p => p.s.map(v => v.toFixed(1)).join('x')))].sort().join(' ') : '';
     const floorC = floor ? floor.diorama.parts?.[0]?.c || '' : '';

@@ -336,7 +336,7 @@ export function planCourse(stage, { rng: layoutRng, course = {}, contents = null
   // (courses that end low cover the whole island: a ground rim would be a way round to the goal; the floor-freeing
   // rule below then gives back only floor that keeps its distance from the course)
   const pit = shape.pitAll ? [-W / 2, -D / 2, W / 2, D / 2] : sized ? [-W / 2 + 2, -D / 2 + 3, W / 2 - 2, D / 2 - 3] : [-34 * S * ax, -27 * S * az, 34 * S * ax, 27 * S * az];
-  if (!shape.tower) map.rect(...pit, { h: -1.2, s: 'goo', depth: 0.6 }, c => !!c);
+  if (!shape.tower || stage.courseWater) map.rect(...pit, { h: -1.2, s: 'goo', depth: 0.6 }, c => !!c);
   else map.rect(...pit, { h: 0, s: 'grass' }, c => !!c);
   const pts = shape.points;
   const [sx, sz] = pts[0];

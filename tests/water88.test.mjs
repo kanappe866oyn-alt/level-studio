@@ -37,7 +37,7 @@ test('88: tall scenery stays out of the first swim view for all worlds and ten s
  for(const w of Object.values(UNDERWATER_WORLDS))for(let seed=1;seed<=10;seed++){
   const r=make(`${w.name}の水中ステージ`,seed),[start,next]=r.plan.underwater.route;
   const length=Math.hypot(next[0]-start[0],next[2]-start[2]),ux=(next[0]-start[0])/length,uz=(next[2]-start[2])/length;
-  for(const o of r.objects.filter(o=>o.name.includes('景物')))for(const p of o.diorama?.parts||[]){
+  for(const o of r.objects.filter(o=>o.name.includes('飾り')))for(const p of o.diorama?.parts||[]){
    if(p.a!==undefined||p.s[1]<2||p.s[1]<3*Math.max(p.s[0],p.s[2]))continue;
    const x=o.pos[0]+p.p[0]-start[0],z=o.pos[2]+p.p[2]-start[2],along=x*ux+z*uz;
    if(along<=0||along>=length/2)continue;
@@ -48,11 +48,11 @@ test('88: tall scenery stays out of the first swim view for all worlds and ten s
 
 test('88: reef banks visibly mark both sides while all outside scenery stays out of physics',()=>{
  const r=make('さんご礁の水中ステージ',3),[a,b]=r.plan.underwater.route,l=Math.hypot(b[0]-a[0],b[2]-a[2]),ux=(b[0]-a[0])/l,uz=(b[2]-a[2])/l;
- const bank=r.objects.find(o=>o.name==='さんご礁の水際の景物');assert.ok(bank);
+ const bank=r.objects.find(o=>o.name==='さんご礁の水際の飾り');assert.ok(bank);
  const coral=bank.diorama.parts.filter(p=>p.underwaterWorld==='coral');assert.ok(coral.length>=12);
  const sides=new Set(coral.map(p=>Math.sign(-(bank.pos[0]+p.p[0]-a[0])*uz+(bank.pos[2]+p.p[2]-a[2])*ux)));
  assert.ok(sides.has(-1)&&sides.has(1));assert.ok(coral.some(p=>bank.pos[1]+p.p[1]>4));
- for(const o of r.objects.filter(o=>o.name.includes('景物')||o.name.includes('外縁'))){assert.equal(o.diorama.colliders.length,0);assert.equal(o.diorama.hazards.length,0);}
+ for(const o of r.objects.filter(o=>o.name.includes('飾り')||o.name.includes('端'))){assert.equal(o.diorama.colliders.length,0);assert.equal(o.diorama.hazards.length,0);}
  assert.ok(r.plan.underwater.boxes.every(b=>Math.min(b.s[0],b.s[2])===7));
 });
 
@@ -64,7 +64,7 @@ test('88: twelve actual worlds and twelve course graphs combine independently',(
   assert.equal(r.report.underwater.world,world);assert.equal(r.report.underwater.shape,shape);
   assert.ok(r.report.checks.every(c=>c.ok),`${world}/${shape}`);
   forms.add(JSON.stringify(r.plan.underwater.paths));
-  if(shape==='voyage')looks.add(JSON.stringify(r.objects.filter(o=>o.name.includes('景物')).map(o=>o.diorama.parts.map(p=>[p.g,p.p,p.s]))));
+  if(shape==='voyage')looks.add(JSON.stringify(r.objects.filter(o=>o.name.includes('飾り')).map(o=>o.diorama.parts.map(p=>[p.g,p.p,p.s]))));
  }
  assert.equal(forms.size,12);assert.equal(looks.size,12);
 });

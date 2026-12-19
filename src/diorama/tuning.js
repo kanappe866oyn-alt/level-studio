@@ -102,7 +102,7 @@ export function resolveTuning({ mode, layoutId, asked = {}, fixed = null }) {
     const shape = COURSE_SHAPES[layoutId];
     const table = TUNING_TABLE.course?.[layoutId];
     if (!shape || shape.tower || !table) {
-      if (wantsSize) out.limits.push({ kind: 'size', text: 'この型は大きさ・長さを変えられません' });
+      if (wantsSize) out.limits.push({ kind: 'size', text: '大きさや長さを変えられません' });
     } else {
       const ok = COURSE_SCALES.filter(s => table[s]?.ok);
       let scale = 1, count = null;
@@ -116,11 +116,11 @@ export function resolveTuning({ mode, layoutId, asked = {}, fixed = null }) {
         // the smallest island whose course comes near the time asked for; the largest one if none does
         const fit = ok.filter(s => s >= 1).find(s => table[s].seconds >= target * 0.9);
         scale = fit ?? Math.max(...ok);
-        if (!fit) out.limits.push({ kind: 'time', text: 'この型の上限' });
+        if (!fit) out.limits.push({ kind: 'time', text: 'これ以上長くできません' });
         // shorter than the ordinary course: fewer sections on the ordinary island
         if (fit === 1 && table[1].seconds > target * 1.25) { count = Math.max(4, Math.round(table[1].sections * target / table[1].seconds)); }
       }
-      if (!ok.includes(scale)) { const s2 = nearest(ok, scale); out.limits.push({ kind: 'size', bound: s2 < scale ? 'max' : 'min', text: s2 < scale ? 'この型で作れる大きさの上限' : 'この型で作れる小ささの下限' }); scale = s2; }
+      if (!ok.includes(scale)) { const s2 = nearest(ok, scale); out.limits.push({ kind: 'size', bound: s2 < scale ? 'max' : 'min', text: s2 < scale ? 'これ以上大きくできません' : 'これ以上小さくできません' }); scale = s2; }
       if (scale !== 1) { out.course.scale = scale; out.course.count = 99; out.course.maxUses = scale > 1.5 ? 4 : 3; }
       if (count) out.course.count = count;
     }
@@ -141,12 +141,12 @@ export function resolveTuning({ mode, layoutId, asked = {}, fixed = null }) {
         out.targetSeconds = target;
         const fit = SPREADS.filter(v => v >= 1 && v <= range.max).find(v => range.seconds[v] >= target * 0.9);
         s = fit ?? range.max;
-        if (!fit) out.limits.push({ kind: 'time', text: 'この型の上限' });
+        if (!fit) out.limits.push({ kind: 'time', text: 'これ以上長くできません' });
       }
       const clamped = Math.min(range.max, Math.max(range.min, s));
-      if (clamped !== s) out.limits.push({ kind: 'size', bound: s > clamped ? 'max' : 'min', text: s > clamped ? 'この型で作れる広さの上限' : 'この型で作れる狭さの下限' });
+      if (clamped !== s) out.limits.push({ kind: 'size', bound: s > clamped ? 'max' : 'min', text: s > clamped ? 'これ以上広くできません' : 'これ以上狭くできません' });
       out.spread = clamped;
-    } else if (wantsSize && !range && mode !== 'athletic' && !(layoutId === 'town' && asked.size && !asked.length && !asked.minutes && !asked.metres)) out.limits.push({ kind: 'size', text: 'この型は広さを変えられません' });
+    } else if (wantsSize && !range && mode !== 'athletic' && !(layoutId === 'town' && asked.size && !asked.length && !asked.minutes && !asked.metres)) out.limits.push({ kind: 'size', text: '広さを変えられません' });
     // (2026-12-08, docs chapter 65) a town or island takes 小さな／大きな through its own size (town.js townScaleWord)
   }
   out.applied = { ...out.course, ...(out.spread !== 1 ? { spread: out.spread } : {}) };

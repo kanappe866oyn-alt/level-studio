@@ -23,7 +23,7 @@ function Badge({ user }) {
 // (2026-12-13, ch.78) `cloud` = { save(asNew), openList() } adds the stage-saving items for a signed-in person (editor only).
 // `onAccountChange` reports the state upward; a new `refreshKey` asks the server again (a stage call said signed_out).
 // (2026-12-15, ch.80) 「マイページ」 opens MyPageDialog; `onAIKeyChange` is told when a key was registered or deleted.
-export default function AccountButton({ variant = 'editor', cloud, onAccountChange, refreshKey = 0, onAIKeyChange }) {
+export default function AccountButton({ variant = 'editor', cloud, onAccountChange, refreshKey = 0, onAIKeyChange, onOpenAISettings = null }) {
   const client = useMemo(() => createAccountClient(), []);
   const [account, setAccount] = useState(null);
   const [open, setOpen] = useState(false);
@@ -119,7 +119,7 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
       </>}
     </div>}
     {notice && <p className="account-notice" role="status">{notice}</p>}
-    {myPage && signedIn && <MyPageDialog picture={account.user.picture} onClose={() => { setMyPage(false); toggle.current?.focus(); }} onKeyChange={onAIKeyChange} onSignedOut={recheck}
+    {myPage && signedIn && <MyPageDialog picture={account.user.picture} onClose={() => { setMyPage(false); toggle.current?.focus(); }} onKeyChange={onAIKeyChange} onSignedOut={recheck} onOpenAISettings={onOpenAISettings}
       onDeleted={() => { setMyPage(false); setAccount({ status: 'signed_out' }); setNotice(MY_PAGE_TEXT.deleteDone); }} />}
   </div>;
 }

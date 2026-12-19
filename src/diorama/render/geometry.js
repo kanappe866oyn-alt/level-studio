@@ -1069,7 +1069,8 @@ function waterNormalTexture() {
 // the second, larger and slower sample of the wave map, blended with the first (whiteout blend)
 const WAVE_SAMPLE = 'texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0';
 const WAVE_BLEND = 'waveNormal()';
-function waterShader(shader, kind = 'legacy', shallow = false) {
+function waterShader(shader, kind = 'legacy', shallow = false, editor = { value: 1 }) {
+  shader.uniforms.uWaterEditor = editor;
   shader.uniforms.uTime = liquidUniforms.uTime;
   shader.uniforms.uSky = liquidUniforms.uSky;
   shader.uniforms.uFresnel = liquidUniforms.uFresnel;
@@ -1080,13 +1081,13 @@ function waterShader(shader, kind = 'legacy', shallow = false) {
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWaterUp = normal.y;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
-uniform float uTime; uniform vec3 uSky; uniform float uFresnel; uniform float uWaterDay; varying float vWaterUp;`)
+uniform float uTime; uniform vec3 uSky; uniform float uFresnel; uniform float uWaterDay; uniform float uWaterEditor; varying float vWaterUp;`)
     .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll(WAVE_SAMPLE, WAVE_BLEND))
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float waterFres = pow( 1.0 - clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 ), 3.0 ) * uFresnel;
 totalEmissiveRadiance = mix( totalEmissiveRadiance, uSky, waterFres );
 diffuseColor.rgb *= 1.0 - waterFres * 0.7;
-diffuseColor.a = mix( diffuseColor.a, 1.0, waterFres * 0.8 );
+diffuseColor.a = mix( diffuseColor.a, 1.0, waterFres * 0.8 ) * uWaterEditor;
 ${fall ? `
 // Broken white crests; world-aligned wave UVs avoid seams between merged tiles.
 float crest = sin(vNormalMapUv.x * 33.0 + sin(vNormalMapUv.y * 21.0 + uTime * 0.7) * 1.8 - uTime * 1.4);
@@ -1120,14 +1121,17 @@ function waterMaterial(c, style = 'legacy') {
     opacity: kind === 'legacy' ? 0.84 : kind === 'fall' ? 0.98 : shallow ? 0.38 : kind === 'dive' ? 0.52 : 0.62,
     emissive: tint, emissiveIntensity: 0.22, side: kind === 'legacy' ? THREE.FrontSide : THREE.DoubleSide, depthWrite: kind === 'fall' || kind === 'legacy' });
   mat.userData.waterKind = kind;
+  mat.userData.playOpacity = mat.opacity;
+  mat.userData.editorAlpha = { value: kind === 'dive' && playClock.start === null ? 0.25 : 1 };
+  if (kind === 'dive' && playClock.start === null) mat.opacity = 0.12;
   // Thin sheets need both faces, but no second transparency pass or reflection render target.
   mat.forceSinglePass = true;
   const normal = waterNormalTexture();
   if (normal) {
     mat.normalMap = normal;
     mat.normalScale = new THREE.Vector2(0.45, 0.45);
-    mat.onBeforeCompile = shader => waterShader(shader, kind, shallow);
-    mat.customProgramCacheKey = () => `diorama-water-85-${kind}-${shallow}`;
+    mat.onBeforeCompile = shader => waterShader(shader, kind, shallow, mat.userData.editorAlpha);
+    mat.customProgramCacheKey = () => `diorama-water-90-${kind}-${shallow}`;
   }
   animatedMaterials.add(mat);
   nightMaterials.add(mat);
@@ -1152,6 +1156,12 @@ export function updateLiquids(t, night, sky) {
   liquidUniforms.uWaterDay.value = 1 - night * 0.85;
   if (sky) liquidUniforms.uSky.value.copy(sky);
   for (const m of nightMaterials) {
+    if (m.userData.waterKind === 'dive') {
+      const editing = playClock.start === null;
+      m.opacity = editing ? 0.12 : m.userData.playOpacity;
+      // Cap the view-angle sheen too; changing opacity alone leaves a blue lid.
+      m.userData.editorAlpha.value = editing ? 0.25 : 1;
+    }
     if (!m.userData.baseColor) m.userData.baseColor = m.color.clone();
     const dim = nightDim(m.userData.baseColor, night);
     // (2026-11-28, docs chapter 55) foam on water dims further at night (it stayed as bright as by day)

@@ -43,7 +43,7 @@ function RebuildRow({ report, onRebuild, busy }) {
 // The panel asks for the sentence and, if the person wants, the mode. Map type and world are read from the
 // sentence (by the AI when a key is set, by the local reading otherwise) and can be switched after the result.
 // Once a stage is made the panel folds to one line so the 3D view gets the room.
-export function DioramaGenerator({ onGenerate, busy, status, canReadAI, aiSummary, onOpenAISettings, report, checks = report?.checks, lastText = '', onRebuild, aiFailed = null, shelfLine = '', shelfUse = null, onShelfUse = null, printCount = 0, onClearPrints = null }) {
+export function DioramaGenerator({ onGenerate, busy, status, canReadAI, aiSummary, report, checks = report?.checks, lastText = '', onRebuild, aiFailed = null, shelfLine = '', shelfUse = null, onShelfUse = null }) {
   const [text, setText] = useState('');
   // no mode chosen = read from the sentence; pressing the chosen mode again clears it
   const [mode, setMode] = useState(null);
@@ -91,7 +91,6 @@ export function DioramaGenerator({ onGenerate, busy, status, canReadAI, aiSummar
         </div>
         <span className={`dg-ai ${canReadAI ? '' : 'off'}`}>
           <span className="ai-settings-summary" role="status">{aiSummary}</span>
-          <button type="button" className="tbtn dg-key" onClick={onOpenAISettings}>AI設定</button>
           {report && <button type="button" className="tbtn dg-fold" onClick={() => setOpenFor(null)} aria-expanded="true">たたむ</button>}
         </span>
       </div>
@@ -104,19 +103,10 @@ export function DioramaGenerator({ onGenerate, busy, status, canReadAI, aiSummar
           {variationButton}
         </div>
       </div>
-      {/* (2026-12-09, docs chapter 67) the shelf's own models for the things of their label (only the look changes) */}
-      {shelfLine && shelfUse && onShelfUse && <div className="dg-shelf" role="group" aria-label="棚の自分のモデル">
-        <label title="棚の札つきのモデルを、生成したステージのその種類の物の見た目に使います（当たり判定は元のまま）"><input type="checkbox" checked={shelfUse.on} disabled={busy} onChange={e => onShelfUse({ ...shelfUse, on: e.target.checked })} /> 📦 棚の自分のモデルを使う</label>
-        <span>（{shelfLine}）</span>
-        {shelfUse.on && <label>使う数<select className="sel" value={shelfUse.share} disabled={busy} onChange={e => onShelfUse({ ...shelfUse, share: e.target.value })} aria-label="棚のモデルを使う数">
-          <option value="all">その種類の物を全部</option>
-          <option value="some">半分くらい（元の物と混ぜる）</option>
-        </select></label>}
-      </div>}
-      {/* (2026-12-09, docs chapter 70) the prints of the stages made before: a build like one of them is made another way */}
-      {onClearPrints && <div className="dg-shelf dg-memory" role="group" aria-label="前に作ったステージの記録">
-        <span title="作るたびに、骨組み・部屋のつながり・遊びの流れ・建物の並び・色を数字にした小さな記録（指紋）だけを、このブラウザ／アプリの中に残します。ステージや文章そのものは残さず、どこにも送りません。前と似たステージになった時は、別の組み方で作り直します。">🔁 前に作ったステージと比べて、似ていたら変える（記録 {printCount}件）</span>
-        <button type="button" className="tbtn" disabled={busy || !printCount} onClick={onClearPrints} title="前に作ったステージの記録（指紋）を全部消します。次の生成は比べる相手がないので、今までと同じ作り方になります。">記録を消す</button>
+      {/* (2026-12-09, docs chapter 67; 2026-12-18 final UI round: one plain checkbox, no counts, no share choice, no
+          novelty-record line — the stage-print check still runs, it is not something the user needs to see) */}
+      {shelfLine && shelfUse && onShelfUse && <div className="dg-shelf" role="group" aria-label="モデル一覧のモデル">
+        <label><input type="checkbox" checked={shelfUse.on} disabled={busy} onChange={e => onShelfUse({ ...shelfUse, on: e.target.checked, share: 'all' })} /> モデル一覧のモデルを使って作る</label>
       </div>}
       {!text.trim() && <div className="dg-examples" aria-label="例文">
         <span className="dg-label">例</span>
@@ -206,7 +196,7 @@ export function DioramaReportCard({ report, recheck, onOverview, onClose, edited
     <aside className="diorama-report" aria-label="できたステージ">
       <div className="dr-head">
         <div>
-          <div className="dr-mode">{resultLine(report)}<span className={`dr-reading ${report.aiReading ? 'ai' : 'local'}`} title={report.aiReading ? 'AIが文章を読み取った設計図で作りました（「別の配置で作る」は同じ読み取りを使い、AIを呼びません）' : PROXY_STOP_KINDS.includes(report.aiFailed) ? `${proxyReason(report.aiFailed)}。手元の読み取り（言葉の一覧）で作りました` : report.aiFailed ? (report.aiFailed === 'busy' ? 'AIが混み合っていたので' : report.aiFailed === 'timeout' ? 'AIが答えなかったので' : 'AIの読み取りに失敗したので') + '、手元の読み取り（言葉の一覧）で作りました。「別の配置で作る」も手元のまま作ります' : 'AIを使わず、手元の読み取り（言葉の一覧）で作りました'}>読み取り：{report.aiReading ? 'AI' : report.aiFailed === 'busy' ? '手元（AIが混み合っていたため）' : report.aiFailed === 'timeout' ? '手元（AIが答えなかったため）' : report.aiFailed && !PROXY_STOP_KINDS.includes(report.aiFailed) ? '手元（AIが失敗したため）' : '手元'}</span>{Number.isFinite(report.seed) && <span className="dr-seed" title="このステージの seed（保存すると同じステージが作り直せます）">seed {report.seed}</span>}</div>
+          <div className="dr-mode">{resultLine(report)}{/* (2026-12-18 final UI round) no reading badge or seed: only say so when the AI was asked and did not answer */}{!report.aiReading && report.aiFailed && <span className="dr-reading local">{PROXY_STOP_KINDS.includes(report.aiFailed) ? `${proxyReason(report.aiFailed)}（手元で読み取りました）` : report.aiFailed === 'busy' ? 'AIが混み合っていたため、手元で読み取りました' : report.aiFailed === 'timeout' ? 'AIが答えなかったため、手元で読み取りました' : 'AIで読み取れなかったため、手元で読み取りました'}</span>}</div>
           <h3>{report.title}</h3>
         </div>
         <div className="dr-head-actions">
@@ -249,7 +239,6 @@ export function DioramaReportCard({ report, recheck, onOverview, onClose, edited
         {report.autoCover && <div className="dr-repairs">射線の分析で、遠くから見通されて隠れる場所がない{report.autoCover.placed}か所に低い壁を置きました（部品「射線を切る壁1〜{report.autoCover.placed}」・検査はすべて維持）</div>}
         {report.redesigns > 0 && <div className="dr-repairs">検査を満たすまで配置を{report.redesigns}回作り直しました</div>}
         {report.repairs?.length > 0 && <div className="dr-repairs">自動補修：{report.repairs.join(' / ')}</div>}
-        <div className="dr-foot">部品 {report.pieceCount} 個（{report.partCount} パーツ）・生成 {report.ms}ms・seed {report.seed}</div>
       </div>}
       {part === 'fidelity' && fidelity && <FidelityBody fidelity={fidelity} edited={!!recheck} tuning={report.tuning} contents={report.contents} />}
       {report.mode === 'fps' && <div className="dr-sight">

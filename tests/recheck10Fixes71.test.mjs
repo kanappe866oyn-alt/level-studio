@@ -21,7 +21,7 @@ test('the lakeside village is headed by its own words, and its 「小さな」 a
   assert.equal(r.report.title, '湖のほとりの小さな村');
   const size = r.report.fidelity.items.find(i => i.kind === 'size');
   assert.equal(size.status, 'met');
-  assert.match(size.reason, /^歩ける広さ \d+㎡（この型でいちばん狭い大きさで作りました。/);
+  assert.match(size.reason, /^歩ける広さ \d+㎡（作れる範囲でいちばん狭い大きさです/);
   assert.doesNotMatch(size.reason, /島/);
   // the shooter in a ruined factory: not 「峡谷の水門施設」
   const f = generateDiorama({ text: '廃工場で撃ち合う', seed: 1 });

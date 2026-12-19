@@ -11,6 +11,7 @@ const SET_KEY_MS = 10000;
 export const MY_PAGE_TEXT = {
   open: 'マイページ',
   keyHeading: '自分のGeminiキー',
+  aiSettings: 'AI設定（ローカルAI・モデル）',
   keyExplain: '登録すると、このアカウントでログインしたどのタブ・アプリでも、回数を気にせずAIを使えます。キーは暗号化してサーバーにしまい、画面には二度と出しません。',
   keyPlaceholder: 'Gemini APIキー',
   keySubmit: '確かめて登録',

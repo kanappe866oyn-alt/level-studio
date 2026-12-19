@@ -1,5 +1,6 @@
 ﻿import { UNDERWATER_WORLDS, UNDERWATER_SHAPES, underwaterWorld, underwaterShape } from '../underwaterCatalog.js';
 import { createRng, hashString } from '../rng.js';
+import { underwaterStory } from '../underwaterCatalog.js';
 import { createStage, stageToObjects } from '../stage.js';
 import { resolveTheme } from '../themes.js';
 import { envOf } from './fps.js';
@@ -127,7 +128,7 @@ export function generateUnderwater(request, reading) {
  const checks=[{id:'dive',ok:checked.ok,label:'水中を泳いで全区間とゴールへ進める',detail:`${checked.routes.filter(r=>r.ok).length}/${checked.routes.length}経路、桟橋への脱出${checked.exit.ok?'成功':'失敗'}`}];
  const xs=route.map(p=>p[0]),zs=route.map(p=>p[2]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
  const report={title,mode:'athletic',modeLabel:'アスレチック',layout:`underwater_${shapeId}`,layoutName:shape.name,themeId:`underwater_${worldId}`,themeName:world.name,mood:reading.mood,seed,underwater:{world:worldId,shape:shapeId},course:plan.course,
-  checks,metrics:{pathLength:Math.round(segments.reduce((n,{a,b})=>n+Math.hypot(...a.map((v,j)=>v-b[j])),0))},story:`${world.name}を、${shape.name}で泳ぎます。Spaceで上へ、ShiftまたはCで下へ。光る輪と金色のゴールを目指せます。`,
+  checks,metrics:{pathLength:Math.round(segments.reduce((n,{a,b})=>n+Math.hypot(...a.map((v,j)=>v-b[j])),0))},story:underwaterStory(worldId,shapeId),
   reading:reading.reading,aiReading:request.blueprint?{concept:request.blueprint.concept||'',title:request.blueprint.title||'',layout:shape.name,modules:['dive']}:null,
   build:{kind:'type',why:request.blueprint?'ai':'words'},districts:plan.districts.map(d=>d.name),repairs:[],redesigns:0,map:'',mirrored:mirror<0,pieceCount:stage.pieces.length,partCount:objects.reduce((n,o)=>n+(o.diorama?.parts?.length||0),0),ms:Date.now()-started,
   camera:{position:[cx-45,52,cz+55],target:[cx,5,cz]},playStart:start,playLookAt:[route[1][0],route[1][1]+1.65,route[1][2]],timings:{build:Date.now()-started},tuning:{asked:{},applied:{},limits:[]}};

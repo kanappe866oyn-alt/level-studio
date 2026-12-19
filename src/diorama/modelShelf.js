@@ -23,10 +23,8 @@ export const SHELF_TAGS = [
 // (stage 5) two CC0 models on the shelf to try it with, from the models the app already has: a broadleaf tree from
 // Quaternius' Stylized Nature MegaKit (public/vegetation-lite, docs chapter 57) and a rock from Kenney's Nature Kit
 // (public/rock/6, public/licenses/model-expansion/nature.txt). Both ship in the desktop exe (kit.js MODEL_PATHS).
-export const SHELF_SAMPLES = [
-  { id: 'sample-tree', name: '見本の木（Quaternius・CC0）', tag: 'tree', path: 'vegetation-lite/tree16' },
-  { id: 'sample-rock', name: '見本の岩（Kenney・CC0）', tag: 'rock', path: 'rock/6' },
-];
+// (2026-12-18 final UI round) no samples any more: the owner found them out of place in an import panel
+export const SHELF_SAMPLES = [];
 export const shelfTag = id => SHELF_TAGS.find(t => t.id === id) || null;
 export const SHELF_SHARES = { all: '全部', some: '半分くらい' };
 

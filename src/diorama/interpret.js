@@ -229,6 +229,7 @@ export function buildingInsideFps(text = '', mode = 'free', layout = null) {
   // building even when its word also names an outdoor type (灯台 -> the harbour)
   if (mode === 'free' && NEW_INSIDE_RE.test(String(text || '')) && !['mansion', 'manor', 'campus', 'town'].includes(layout)) return 'mansion';
   if (mode === 'free') return !layout || layout === 'assembled' ? 'mansion' : layout;
+  if (mode === 'athletic') return askedFloors(text)>1||readVerticalWords(text).some(k=>['basement','basement2','roof'].includes(k))?'indoor_stairs':'rooms';
   if (mode !== 'fps') return layout;
   return !layout || layout === 'threelane' || layout === 'crossing' || layout === 'assembled' || layout === 'sniper' ? 'indoor' : layout;
 }

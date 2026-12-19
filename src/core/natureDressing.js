@@ -22,7 +22,7 @@ export function dressNatureTerrace(land, plan, level, reservedObjects = []) {
   const forestSign = random() < 0.5 ? -1 : 1;
   const densityLimit = { sparse: 4, balanced: 8, dense: 13 }[plan.density];
   const zones = [
-    { name: '外縁の木立', x: -shoreSide * width * 0.32, z: forestSign * depth * 0.29, role: 'tree' },
+    { name: '端の木立', x: -shoreSide * width * 0.32, z: forestSign * depth * 0.29, role: 'tree' },
     { name: '岸辺の岩群', x: shoreSide * width * 0.34, z: -forestSign * depth * 0.29, role: 'rock' },
     { name: level === 2 ? '展望地の岩群' : '崖際の木立', x: -shoreSide * width * 0.32, z: -forestSign * depth * 0.29, role: level === 2 ? 'rock' : 'tree' },
     { name: '岸辺の若木', x: shoreSide * width * 0.32, z: forestSign * depth * 0.29, role: 'tree', small: true },
@@ -33,7 +33,7 @@ export function dressNatureTerrace(land, plan, level, reservedObjects = []) {
     const zone = zones[order[slot]];
     const choice = random();
     const variant = zone.role === 'tree'
-      ? (zone.small ? (choice < 0.5 ? 1 : 4) : zone.name === '外縁の木立' ? 11 : choice < 0.5 ? 4 : 11)
+      ? (zone.small ? (choice < 0.5 ? 1 : 4) : zone.name === '端の木立' ? 11 : choice < 0.5 ? 4 : 11)
       : (level === 2 && zone.name === '展望地の岩群' ? (choice < 0.5 ? 3 : 4) : (choice < 0.5 ? 1 : 2));
     const ref = getModelDefault(zone.role, variant);
     const matureTree = zone.role === 'tree' && !zone.small;

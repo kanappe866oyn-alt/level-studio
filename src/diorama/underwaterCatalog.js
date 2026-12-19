@@ -16,7 +16,7 @@ export const UNDERWATER_WORLDS = {
 // Axis-aligned graph templates; all positions are chosen by code, never AI.
 export const UNDERWATER_SHAPES = {
  voyage:{name:'輪をたどる長い旅',words:['長い旅','長い水中','輪をたどる'],points:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]]},
- ship:{name:'船内を折れ曲がって抜ける',words:['船の中','船内','船室'],points:[[0,0],[2,0],[2,1],[0,1],[0,2],[3,2]]},
+ ship:{name:'船内を折れ曲がって抜ける',words:['沈没船の中','船の中','船内','船室'],points:[[0,0],[2,0],[2,1],[0,1],[0,2],[3,2]]},
  valley:{name:'洞窟を下って上がる',words:['下って上が','下りて上が','谷底'],points:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],heights:[10,7,3,3,7,11]},
  columns:{name:'柱の間を縫う蛇行',words:['柱の間','縫う','蛇行'],points:[[0,0],[1,0],[1,1],[2,1],[2,0],[3,0],[3,1],[4,1]]},
  ascent:{name:'海底から水面へ登る',words:['水面へ','水面に向','海底から登'],points:[[0,0],[1,0],[1,1],[0,1],[0,2],[1,2]],heights:[2,4,6,8,10,13]},
@@ -32,6 +32,20 @@ export const UNDERWATER_SHAPES = {
 const match = (catalog, text) => Object.entries(catalog).filter(([id,v])=>id===text||v.name===text||v.words.some(w=>String(text).toLowerCase().includes(w))).sort((a,b)=>Math.max(...b[1].words.filter(w=>String(text).includes(w)).map(w=>w.length),0)-Math.max(...a[1].words.filter(w=>String(text).includes(w)).map(w=>w.length),0))[0]?.[0];
 export const underwaterWorld = text => match(UNDERWATER_WORLDS,text);
 export const underwaterShape = text => match(UNDERWATER_SHAPES,text);
+// Complete route sentences work with every world's noun phrase.
+export const UNDERWATER_ROUTE_TEXT = {
+ voyage:'輪をたどって長い水路を泳ぎます。', ship:'折れ曲がる水路を泳いで抜けます。',
+ valley:'水路を下ってから上がります。', columns:'曲がりくねった水路を泳ぎます。',
+ ascent:'海底から水面へ向かって泳ぎます。', fork:'途中で分かれ、再び合流する水路を泳ぎます。',
+ spiral:'渦を巻く水路に沿って泳ぎます。', loop:'輪になった水路を泳いで一周します。',
+ comb:'入り江を行き来しながら泳ぎます。', terraces:'段々に高さが変わる水中の広場を泳いで渡ります。',
+ cross:'十字に交わる水路を泳いで巡ります。', switchback:'大きく折り返す水路を泳ぎます。',
+};
+export function underwaterStory(worldId, shapeId) {
+ const world=UNDERWATER_WORLDS[worldId]||UNDERWATER_WORLDS.coral;
+ const setting=world.style==='ship'?'沈没船の中を泳いで進むコースです。':`${world.name}の水中コースです。`;
+ return `${setting}${UNDERWATER_ROUTE_TEXT[shapeId]||UNDERWATER_ROUTE_TEXT.voyage}光る輪をたどり、金色のゴールを目指します。`;
+}
 export function wantsUnderwater(text='') {
  if(/水中(?:ステージ|のステージ)?(?:は|が|を)?(?:不要|なし|いらない|ではない)|水中ではな|泳がない/.test(text))return false;
  if(/水中ステージ|水中のステージ/.test(text)&&!/途中だけ|一部だけ|区間だけ/.test(text))return true;

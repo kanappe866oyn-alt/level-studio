@@ -231,7 +231,7 @@ function graphPatch(plan, R, fg2) {
 }
 export function roomOf(objects, plan, obj) {
   if (!isDio(obj)) return null;
-  const key = obj.diorama.roomOf || baseName(obj.name);
+  const key = obj.diorama.roomOf || baseName(obj.diorama.sourceName || obj.name);
   const G = graphsOf(plan).find(g => key.startsWith(g.prefix) && g.fg.rooms.some(m => m.name === key.slice(g.prefix.length)));
   if (!G) return null;
   const { fg, gi, prefix } = G;
@@ -239,7 +239,11 @@ export function roomOf(objects, plan, obj) {
   const i = fg.rooms.findIndex(m => m.name === rname);
   const room = fg.rooms[i];
   if (!['room', 'entrance', 'hall'].includes(room.role)) return null;
-  const mine = o => isDio(o) && (o.diorama.roomOf ? o.diorama.roomOf === key : baseName(o.name) === key && (o.name === key || o.name === `${key}の床` || o.name === `${key}の家具`));
+  const mine = o => {
+    if(!isDio(o))return false;
+    const source=o.diorama.sourceName||o.name;
+    return o.diorama.roomOf ? o.diorama.roomOf === key : baseName(source) === key && (source === key || source === `${key}の床` || source === `${key}の家具`);
+  };
   const pieces = objects.filter(mine);
   const main = pieces.find(o => !/の(床|家具)$/.test(o.name)), floorP = pieces.find(o => /の床$/.test(o.name)), furn = pieces.find(o => /の家具$/.test(o.name));
   // the floor graph is in the plan's coordinates: a mirrored or turned stage is matched to the floor piece
@@ -1107,7 +1111,7 @@ function growRoom(ctx) {
   const kind = R.main?.diorama.roomKind || R.room.kind;
   const cands = nbs.slice(0, 2).map(({ m, i }) => {
     const nKey = `${R.prefix}${m.name}`;
-    const N = roomOf(objects, plan, objects.find(o => isDio(o) && (o.diorama.roomOf || baseName(o.name)) === nKey) || { role: 'diorama', diorama: {}, name: nKey });
+    const N = roomOf(objects, plan, objects.find(o => isDio(o) && (o.diorama.roomOf || baseName(o.diorama.sourceName || o.name)) === nKey) || { role: 'diorama', diorama: {}, name: nKey });
     if (!N?.main) return null;
     // the rects of the neighbour in this stage's coordinates (matched like the room's own)
     const shift = [R.rects[0][0] - R.room.rects[0][0], R.rects[0][1] - R.room.rects[0][1]];

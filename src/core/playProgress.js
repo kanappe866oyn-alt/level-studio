@@ -7,12 +7,12 @@ export function createPlayProgress(objects, world, startFeet) {
     if (o.diorama?.swimTarget && world.waterAt?.(x,z,y)?.waterKind === 'dive' && !world.blocked(x,z,y,false) && !world.dangerous(x,z,y)) return [{id:o.id,role:o.role,name:o.name,feet:[x,y,z],swim:true}];
     const floor = world.floor(x, z, y - o.size[1] / 2);
     if (!Number.isFinite(floor) || Math.abs(floor - (y - o.size[1] / 2)) > 0.12 || world.dangerous(x, z, floor) || world.waterAt?.(x,z,floor)) return [];
-    return [{ id: o.id, role: o.role, name: o.name || (o.role === 'goal' ? 'ゴール' : '休憩地点'), feet: [x, floor, z] }];
+    return [{ id: o.id, role: o.role, name: o.name || (o.role === 'goal' ? 'ゴール' : 'チェックポイント'), feet: [x, floor, z] }];
   });
   const visited = new Set();
   let nearby = new Set();
   let active = null, goalReached = false, respawn = [...startFeet];
-  let message = '休憩地点に到達すると、そこから再開できます';
+  let message = 'チェックポイントに着くと、そこからやり直せます';
   const snapshot = () => ({ checkpointCount: visited.size, checkpointTotal: targets.filter(t => t.role === 'checkpoint').length,
     hasGoal: targets.some(t => t.role === 'goal'), goalReached, activeName: active?.name || '開始地点', message });
   const reachable = (feet, target) => {
@@ -51,7 +51,7 @@ export function createPlayProgress(objects, world, startFeet) {
         if (nearby.has(target.id) || (target.role === 'goal' ? goalReached : active?.id === target.id)) continue;
         if (target.role === 'checkpoint') {
           visited.add(target.id); active = target; respawn = [...target.feet];
-          message = `${target.name}に到達。ここから再開できます`;
+          message = `${target.name}に着きました。ここからやり直せます`;
         } else {
           goalReached = true; message = `${target.name}に到着しました`;
         }
@@ -64,7 +64,7 @@ export function createPlayProgress(objects, world, startFeet) {
     note(text) { message = text; return { ...snapshot(), flow: true }; },
     recover() {
       nearby = new Set(active ? [active.id] : []);
-      message = `${active?.name || '開始地点'}から再開しました`;
+      message = `${active?.name || '開始地点'}からやり直します`;
       return { feet: [...respawn], progress: snapshot() };
     },
   };

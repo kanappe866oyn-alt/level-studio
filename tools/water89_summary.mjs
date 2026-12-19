@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import {WATER89_TEXTS,WATER89_REGRESSION} from './water89_cases.mjs';
+import {LAYOUTS} from '../src/diorama/layouts.js';
+import {waterNamedCourse} from '../src/diorama/courseWaterIntent.js';
+import {SAME_CASES} from './same_shape_check.mjs';
+const dir='output/water-5-course-2026-12-18',root=dir+'/logs/';
+const read=p=>JSON.parse(fs.readFileSync(root+p,'utf8'));
+const lines=p=>fs.readFileSync(root+p,'utf8').trim().split('\n').map(JSON.parse);
+const exit=p=>Number(fs.readFileSync(root+p,'utf8').replace(/^\uFEFF/,'').trim());
+const surface=lines('surface-walk-release.jsonl'),named=lines('named-walk-complete.jsonl'),ai=lines('ai-replay-complete.jsonl'),regression=lines('regression-complete.jsonl');
+const key=r=>[r.text,r.layout||'',r.seed].join('|');
+const expectedSurface=WATER89_TEXTS.flatMap(text=>Array.from({length:10},(_,i)=>[text,i+1].join('|')));
+const expectedNamed=Object.entries(LAYOUTS.athletic).filter(([,d])=>waterNamedCourse(d)).flatMap(([layout,d])=>Array.from({length:10},(_,i)=>key({text:d.name,layout,seed:i+1})));
+const audit=(actual,expected)=>({duplicates:actual.length-new Set(actual).size,missing:expected.filter(k=>!actual.includes(k)),extra:actual.filter(k=>!expected.includes(k))});
+const total=rs=>({total:rs.length,passed:rs.filter(r=>r.ok).length,sections:rs.reduce((n,r)=>n+(r.sections||0),0),places:rs.reduce((n,r)=>n+(r.connections?.reached||0),0),walks:rs.reduce((n,r)=>n+(r.connections?.walks||0),0),drops:rs.reduce((n,r)=>n+(r.falls?.drops||0),0),recoveries:rs.reduce((n,r)=>n+(r.falls?.recoveries||0),0),diveSamples:rs.reduce((n,r)=>n+(r.dive?.samples||0),0)});
+const testLog=fs.readFileSync(root+'tests-all-release.log','utf8');
+const number=name=>Number(testLog.match(new RegExp(`(?:ℹ |# )${name} (\\d+)`))?.[1]??NaN);
+const tests={total:number('tests'),passed:number('pass'),failed:number('fail'),skipped:number('skipped'),exit:exit('tests-all-release-exit.txt')};
+const flow=read('flow.json'),schema=read('schema-and-type-audit.json'),source=read('tested-source-release-verification.json');
+const result={at:new Date().toISOString(),surface:total(surface),named:total(named),ai:total(ai),surfaceAudit:audit(surface.map(r=>[r.text,r.seed].join('|')),expectedSurface),namedAudit:audit(named.map(key),expectedNamed),regression:read('regression-complete.jsonl.summary.json'),underwater:read('underwater-unchanged-summary.json'),shapeProof:read('current-shape-proof.json'),tests,lintExit:exit('lint-proof-exit.txt'),flow:{cases:flow.length,passed:flow.filter(r=>r.ok).length,legs:flow.reduce((n,r)=>n+r.legs.length,0)},schema,source,
+  exits:Object.fromEntries(['surface-walk-release','named-walk-complete','ai-replay-complete','regression-complete','flow'].map(p=>[p,exit(p+'-exit.txt')]))};
+result.ok=surface.length===300&&surface.every(r=>r.ok)&&named.length===180&&named.every(r=>r.ok)&&ai.length===30&&ai.every(r=>r.ok)&&regression.length===SAME_CASES.length+WATER89_REGRESSION.length*10&&regression.every(r=>r.ok)&&result.underwater.cases===200&&result.underwater.passed===200&&result.shapeProof.ok&&tests.failed===0&&tests.exit===0&&result.lintExit===0&&flow.every(r=>r.ok)&&source.changes.length===0&&schema.schemaEqual&&Object.values(result.exits).every(v=>v===0)&&[result.surfaceAudit,result.namedAudit].every(a=>!a.duplicates&&!a.missing.length&&!a.extra.length);
+fs.writeFileSync(root+'verification.json',JSON.stringify(result,null,2),{flag:'wx'});
+console.log(JSON.stringify({...result,schema:{schemaEqual:schema.schemaEqual,schemaChars:schema.schemaChars,promptIncrease:schema.promptAfter-schema.promptBefore}},null,2));
+if(!result.ok)process.exitCode=1;

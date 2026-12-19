@@ -11,6 +11,7 @@ import { Kit, stairs, shade } from './kit.js';
 import { LAYOUTS, layoutIds } from './layouts.js';
 import { analyzeSightlines, proposeCover } from './sightlines.js';
 import { requirementsFor, judgeFidelity } from './fidelity.js';
+import { finishPieceNames } from './pieceNames.js';
 import { extractLayoutLocal } from './requirements.js';
 import { placesIn, PLACE_LANDMARKS } from './placeWords.js';
 import { resolveTuning, tuningAsked, canTune } from './tuning.js';
@@ -32,6 +33,7 @@ import { addPlayAreas } from './playAreas.js';
 import {outdoorOrder} from './outdoorOrder.js';
 import { wantsUnderwater } from './underwaterCatalog.js';
 import { generateUnderwater } from './plans/underwater.js';
+import { wantsCourseWater, waterNamedCourse, courseWaterAllowed, courseWaterTheme } from './courseWaterIntent.js';
 
 for(const [mode,layouts] of Object.entries(LAYOUTS))for(const [id,d] of Object.entries(layouts))if(d.variety)TYPE_SKELETONS[mode][id]={shapes:[d.shape],areas:d.roles.map(role=>({role,size:'medium',height:'level',at:'any'}))};
 
@@ -172,7 +174,7 @@ export function generateDiorama(request = {}) {
 function generateOnce(request = {}) {
   const started = Date.now();
   const reading = request.blueprint ? mergeBlueprint(interpretRequest(request.text, request), request.blueprint) : interpretRequest(request.text, request);
-  if (reading.mode === 'athletic' && (wantsUnderwater(request.text) || String(request.layout||'').startsWith('underwater') || request.blueprint?.layout === 'underwater')) {
+  if (reading.mode === 'athletic' && (wantsUnderwater(request.text) || String(request.layout||'').startsWith('underwater') || request.blueprint?.layout === 'underwater' && !wantsCourseWater(request.text))) {
     const r = generateUnderwater(request, reading);
     const {list,source}=requirementsFor(request,reading.mode);
     if(!list.some(q=>q.kind==='play'&&q.value==='dive'))list.push({kind:'play',value:'dive',quote:'全体を泳ぐ水中ステージ',source:'local'});
@@ -181,6 +183,12 @@ function generateOnce(request = {}) {
     return r;
   }
   const seed = Number.isFinite(request.seed) ? request.seed : reading.seed;
+  const surfaceWaterAsked = reading.mode === 'athletic' && wantsCourseWater(request.text);
+  if (surfaceWaterAsked && !reading.reading?.themeForced) reading.themeId = courseWaterTheme(request.text, THEMES, reading.themeId);
+  const namedWater = reading.mode === 'athletic' && courseWaterAllowed(request.text) && waterNamedCourse(LAYOUTS.athletic[request.layout || reading.layout]);
+  if (namedWater && !surfaceWaterAsked && !reading.reading?.themeForced && !reading.reading?.themeWords?.length && !request.blueprint?.theme) {
+    reading.themeId = courseWaterTheme(LAYOUTS.athletic[request.layout || reading.layout].name, THEMES, null);
+  }
   const theme = resolveTheme(reading.themeId, reading.mood, request.blueprint?.palette);
   // (2026-11-26, docs chapter 51) a house in a course is the course's subject: the house (the manor piece) stands at its
   // centre on the first build and on every press, 「お屋敷」 as well as 「洋館」 (「お屋敷の屋根に登る」 lost the house and
@@ -320,6 +328,10 @@ function generateOnce(request = {}) {
   // every press (OUTSIDE_LAYOUTS keeps it), unless the user picked a type
   const townAsked = !LAYOUTS[reading.mode][request.layout] && !!(request.blueprint?.town?.whole || townWanted(request.text || ''));
   if (townAsked) { layoutId = 'town'; build = { kind: 'type', why: 'town', layout: 'town', ...(pressed ? { stayInside: true } : {}) }; }
+  // A simple lakeside village needs the broad lake, even if an AI chose a generic field.
+  if(reading.mode==='free'&&!request.layout&&!townAsked&&/湖|湖畔/.test(request.text||'')&&/村|町|街|集落/.test(request.text||'')){
+    layoutId='lake';build={kind:'type',why:'lakeside',layout:'lake'};
+  }
   if(reading.mode!=='athletic'&&!request.layout&&!request.blueprint?.layout&&outdoorOrder(request.text)){
     const explicit=Object.entries(LAYOUTS[reading.mode]).filter(([,d])=>d.outdoor&&d.words.some(w=>request.text.includes(w))).sort((a,b)=>Math.max(...b[1].words.filter(w=>request.text.includes(w)).map(w=>w.length))-Math.max(...a[1].words.filter(w=>request.text.includes(w)).map(w=>w.length)))[0]||Object.entries(LAYOUTS[reading.mode]).find(([id,d])=>d.outdoor&&THEMES[reading.themeId]?.prefer?.[reading.mode]?.includes(id));
     if(explicit){layoutId=explicit[0];build={kind:'type',why:'orderedPlaces',layout:layoutId};}
@@ -334,6 +346,11 @@ function generateOnce(request = {}) {
     const shape = COURSE_SHAPES[layoutId];
     if (!shape || shape.tower || shape.race || shape.fork || shape.points.every((p, i) => !i || Math.hypot(p[0]-shape.points[i-1][0],p[1]-shape.points[i-1][1]) < 29)) layoutId = 'zigzag';
     build = { kind: 'type', why: 'modules', layout: layoutId };
+  }
+  const courseWater = reading.mode === 'athletic' && courseWaterAllowed(request.text) && (surfaceWaterAsked || waterNamedCourse(LAYOUTS.athletic[layoutId]));
+  if (courseWater && !COURSE_SHAPES[layoutId] && layoutId !== 'assembled' && !LAYOUTS.athletic[layoutId]?.outdoor) {
+    layoutId = 'zigzag';
+    build = { kind: 'type', why: 'water', layout: layoutId };
   }
   const layout = LAYOUTS[reading.mode][layoutId];
   const stageId = (hashString(`${seed}|${reading.mode}|${layoutId}|${reading.themeId}|${request.text || ''}`) % 1e8).toString(36);
@@ -374,6 +391,7 @@ function generateOnce(request = {}) {
   for (let attempt = 0; attempt < (centreBig ? 1 : request.maxAttempts || (layoutId === 'assembled' ? 6 : layoutId === 'town' ? 2 : 4)); attempt++) {
     const hazardousWater = /毒の沼|毒沼|毒液|毒性|汚染水|汚染された(?:池|川|湖|水)|酸の(?:池|川|湖)|強酸|toxic|poison|acid/i.test(request.text || '');
     const stage = createStage(theme, createRng(seed), { seed, variations: request.pieceVariation || {}, mode: reading.mode, hazardousWater });
+    stage.courseWater = courseWater;
     const layoutRng = createRng((seed ^ 0x9e3779b9 ^ Math.imul(attempt, 0x2545f491)) >>> 0);
     // (stage 6) `request.vary`: the press of 「別の配置で作る」 (App.jsx); the mirror alternates with it and the plans step
     // their layout choices by it (rng.js pickVary). 0 or missing: exactly the old choices.
@@ -389,6 +407,7 @@ function generateOnce(request = {}) {
     if (vary && TURN_STEPS[layoutId]?.[vary % 5] && !request.variant?.noTurn) { plan = turnStage(stage, plan); variant.turn = true; }
     if (tuning.spread !== 1) plan = spreadStage(stage, plan, tuning.spread, { lift: reading.mode === 'free' });
     plan.mode = reading.mode;
+    if (courseWater) plan.courseWater = true;
     let objects = stageToObjects(stage, { stageId: stageId + (attempt ? 'r' + attempt : ''), title });
     // the ways of playing to check (mechanics.js): asked for, or carried by the pieces (falling things, ice)
     const dyn = objects.flatMap(o => o.diorama?.colliders || []);
@@ -583,6 +602,7 @@ function generateOnce(request = {}) {
   const checkedObjects = objects;
   const backdrops = backdropsAsked(request, theme);
   if (backdrops.length) objects = [...objects, ...buildBackdrops(backdrops, objects, theme, stageId)];
+  finishPieceNames(objects);
   const report = {
     title,
     mode: reading.mode,
@@ -648,9 +668,10 @@ function generateOnce(request = {}) {
   if (layoutId === 'assembled') {
     const shape = plan.assembly?.shape || 'auto';
     report.assembly = { ...plan.assembly, why: build.why, source: skeleton?.source || 'seed', words: skeleton?.words || [], asked: skeleton || null };
-    report.layoutName = `組み立てた骨格（${reading.mode === 'fps' ? '3本の道・' : ''}${shapeName(reading.mode, shape)}・${plan.assembly?.areas?.length || 0}か所）`;
+    report.layoutName = shapeName(reading.mode, shape);
   }
   // (stage 7) the ways in and out, the same shape for every type (gates.js), for joining stages later
+  if (courseWater) report.layoutName += '（水上）';
   report.gates = stageGates(objects, plan, reading.mode);
   if (flowReport) report.flow = flowReport;
   // (2026-11-16) the ways of playing asked for and what the stage carries (each with its walker check)
@@ -659,6 +680,7 @@ function generateOnce(request = {}) {
   // reported only, the stage is not changed by it
   try {
     const { list, source } = requirementsFor(request, reading.mode);
+    if (courseWater && !list.some(q => q.value === 'course_water')) list.push({kind:'play', value:'course_water', quote:'水上のコース', source:'local'});
     report.fidelity = judgeFidelity({ requirements: list, source, objects, report, analysis, plan });
   } catch (error) {
     report.fidelity = { source: 'error', error: String(error?.message || error), items: [], total: 0, met: 0, partial: 0, missed: 0, unknown: 0 };
@@ -911,14 +933,16 @@ export function spreadStage(stage, plan, s, { lift = false } = {}) {
 // Rebuild one piece as another variation and put it in place of the old one; everything else (including the
 // user's own edits to other pieces) stays as it is. Returns the new objects and the new check results.
 export function rerollPiece(objects, session, pieceName) {
+  const old = objects.find(o => o.role === 'diorama' && o.name === pieceName);
+  if(!old)return null;
+  const sourceName=old.diorama?.sourceName||pieceName;
   const variations = { ...(session.request.pieceVariation || {}) };
-  variations[pieceName] = (variations[pieceName] || 0) + 1;
+  variations[sourceName] = (variations[sourceName] || 0) + 1;
   const request = { ...session.request, seed: session.report.seed, layout: session.report.layout, pieceVariation: variations };
   const fresh = generateDiorama(request);
-  const replacement = fresh.objects.find(o => o.role === 'diorama' && o.name === pieceName);
+  const replacement = fresh.objects.find(o => o.role === 'diorama' && (o.diorama?.sourceName||o.name) === sourceName);
   if (!replacement) return null;
-  const old = objects.find(o => o.role === 'diorama' && o.name === pieceName);
-  const next = objects.map(o => (o === old ? { ...replacement, id: `${replacement.id}_v${variations[pieceName]}` } : o));
+  const next = objects.map(o => (o === old ? { ...replacement, id: `${replacement.id}_v${variations[sourceName]}` } : o));
   return { objects: next, request, analysis: analyzeStage(next, effectivePlan(session.plan, next)) };
 }
 

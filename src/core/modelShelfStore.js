@@ -3,9 +3,6 @@
 // An item: { id, name, tag, url (the .glb as a data: URL), info (userModels.js readGlb), sample?, added }.
 // The first time the shelf is opened the two samples (diorama/modelShelf.js SHELF_SAMPLES) are put on it; one taken off
 // stays off. Where IndexedDB cannot be used (a private window, the tests) the shelf lives in memory for the session.
-import { SHELF_SAMPLES } from '../diorama/modelShelf.js';
-import { readGlb } from '../diorama/userModels.js';
-import { publicAssetUrl } from './publicAssetUrl.js';
 
 const DB = 'level-studio-shelf', STORE = 'models', SEEDED = 'level-studio-shelf-samples';
 let memory = null;
@@ -30,7 +27,7 @@ async function run(mode, fn) {
       tx.onabort = () => { db.close(); reject(tx.error || new Error('aborted')); };
     });
   } catch (e) {
-    if (/QuotaExceeded/i.test(String(e?.name || e))) throw new Error('棚の置き場がいっぱいです。使わないモデルを棚から外してください。');
+    if (/QuotaExceeded/i.test(String(e?.name || e))) throw new Error('モデル一覧がいっぱいです。使わないモデルを一覧から外してください。');
     memory ??= new Map();
     return fn(null, memory);
   }
@@ -60,23 +57,15 @@ const bytesToDataUrl = bytes => {
 };
 export const glbDataUrl = bytesToDataUrl;
 
-// the samples, put on the shelf once (a person who takes one off does not get it back by opening the shelf again)
+// (2026-12-18 final UI round) the model list starts empty: the two CC0 samples put on it before (SHELF_SAMPLES, now
+// none) are taken off once, so the list only holds the person's own models. Kept under the old name for App.
+const SAMPLES_GONE = 'level-studio-shelf-samples-removed';
 export async function seedSamples() {
-  let seeded = null;
-  try { seeded = globalThis.localStorage?.getItem(SEEDED); } catch { /* no storage */ }
-  if (seeded) return false;
-  const have = new Set((await listShelf()).map(i => i.id));
-  for (const s of SHELF_SAMPLES) {
-    if (have.has(s.id)) continue;
-    try {
-      const res = await fetch(publicAssetUrl(`/${s.path}.glb`));
-      if (!res.ok) continue;
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      const info = readGlb(bytes);
-      if (info.ok) await putShelf({ id: s.id, name: s.name, tag: s.tag, url: bytesToDataUrl(bytes), info, sample: true });
-    } catch { /* the sample is left off */ }
-  }
-  try { globalThis.localStorage?.setItem(SEEDED, '1'); } catch { /* no storage */ }
+  let done = null;
+  try { done = globalThis.localStorage?.getItem(SAMPLES_GONE); } catch { /* no storage */ }
+  if (done) return false;
+  for (const item of await listShelf()) if (item.sample || /^sample-/.test(item.id)) await deleteShelf(item.id);
+  try { globalThis.localStorage?.setItem(SAMPLES_GONE, '1'); } catch { /* no storage */ }
   return true;
 }
 

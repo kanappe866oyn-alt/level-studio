@@ -143,7 +143,7 @@ test('an AI play item that is only the mode itself is left out; one naming more 
   const none = quote => ({ kind: 'play', value: 'none', quote });
   for (const q of ['チーム戦', '飛び移る', 'ゆっくり歩ける', 'すぐ敵に出会える']) assert.ok(isModeItself(none(q)), q);
   for (const q of ['車で走り回りながら撃ち合える', '隠れながら撃ち合う', '滑りながら進む', '動く家具']) assert.ok(!isModeItself(none(q)), q);
-  const got = requirementsFor({ blueprint: { requirements: [none('チーム戦'), none('動く家具'), { kind: 'play', value: 'vehicle', quote: '車' }] } });
+  const got = requirementsFor({ text:'チーム戦、動く家具、車', blueprint: { requirements: [none('チーム戦'), none('動く家具'), { kind: 'play', value: 'vehicle', quote: '車' }] } });
   assert.deepEqual(got.list.map(r => r.quote), ['動く家具', '車']);
   assert.deepEqual(got.modeItself, ['チーム戦']);
 });

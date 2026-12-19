@@ -69,20 +69,20 @@ export function explainAIError(error) {
   if (error?.code === 'AI_REQUEST_LIMIT') return error.message;
   if (error?.code === 'SPATIAL_VALIDATION') return `立体マップの設計条件を満たせませんでした。既存のステージを維持しています。${String(error.message).slice(0, 600)}`;
   if (error?.code === 'AI_STEP_TIMEOUT' && error.step === 'spatial') return '立体マップの設計が時間制限に達しました。エリア数や条件を減らして再試行できます。';
-  if (error?.code === 'AI_STEP_TIMEOUT' && ['reading', 'planning'].includes(error.step)) return `${error.step === 'reading' ? '参考画像と指示の読み取り' : '自然地形の設計'}の応答を${Number.isFinite(error.timeoutMs) ? `${Math.round(error.timeoutMs / 1000)}秒` : '制限時間まで'}待ちましたが、完了しませんでした。入力が不正とは限りません。既存のマップは保持しています。時間を置いて再試行するか、AI設定で別のモデルを選べます。`;
+  if (error?.code === 'AI_STEP_TIMEOUT' && ['reading', 'planning'].includes(error.step)) return `${error.step === 'reading' ? '参考画像と指示の読み取り' : '自然地形の設計'}の応答を${Number.isFinite(error.timeoutMs) ? `${Math.round(error.timeoutMs / 1000)}秒` : '制限時間まで'}待ちましたが、完了しませんでした。入力が不正とは限りません。既存のマップは保持しています。時間を置いて再試行するか、マイページの「AI設定」で別のモデルを選べます。`;
   if (error?.code === 'AI_STEP_TIMEOUT') return `${error.step === 'reviewing' ? '生成結果の照合' : '3D配置の生成'}の応答が時間制限に達しました。短い指示でも、AIが出力する配置データの量によって時間がかかります。生成案は適用していません。`;
   const status = Number(error?.status);
   const message = String(error?.message || '');
   if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return '接続確認が時間切れになりました。通信環境やサーバーの起動状態を確認してください。';
-  if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|APIキーが設定/.test(message)) return 'APIキーが未設定・無効、またはアクセスが許可されていません。AI設定でキーと利用権限を確認してください。';
+  if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|APIキーが設定/.test(message)) return 'APIキーが未設定・無効、またはアクセスが許可されていません。マイページの「AI設定」でキーと利用権限を確認してください。';
   if (status === 429 || /\b429\b/.test(message)) {
     const { perDay, seconds } = quotaDetail(error);
     const wait = seconds === null ? '' : seconds >= 3600 ? `約${Math.ceil(seconds / 3600)}時間後` : seconds >= 90 ? `約${Math.ceil(seconds / 60)}分後` : `約${seconds}秒後`;
-    if (perDay) return `無料枠の「1日あたりの利用回数」の上限に達しました。${wait ? `${wait}に回復します。` : '日付が変わると回復します。'}待たずに続けるには、AI設定で別のモデル(モデルごとに上限が別です)へ切り替えるか、有料プランを設定してください。既存のマップは保持しています。`;
+    if (perDay) return `無料枠の「1日あたりの利用回数」の上限に達しました。${wait ? `${wait}に回復します。` : '日付が変わると回復します。'}待たずに続けるには、マイページの「AI設定」で別のモデル(モデルごとに上限が別です)へ切り替えるか、有料プランを設定してください。既存のマップは保持しています。`;
     if (seconds !== null) return `1分あたりの利用回数の上限に達しました。${wait}に再試行できます。既存のマップは保持しています。`;
     return '利用回数・トークン・料金枠などの上限に達しました。Google AI Studioで利用枠を確認し、必要に応じて時間を置いて再試行してください。';
   }
-  if (status === 404 || /\b404\b/.test(message)) return '選択したモデル、またはローカルサーバーの接続先が見つかりません。AI設定で確認してください。';
+  if (status === 404 || /\b404\b/.test(message)) return '選択したモデル、またはローカルサーバーの接続先が見つかりません。マイページの「AI設定」で確認してください。';
   if (status >= 500 || /\b50[0234]\b/.test(message)) {
     const code = Number.isFinite(status) && status ? `HTTP ${status}${error?.statusText ? ` ${error.statusText}` : ''}` : message.match(/\b50[0234]\b/)?.[0];
     return `AIサーバーでエラーが発生しています${code ? `（${code}）` : ''}。少し時間を置いて再試行してください。`;

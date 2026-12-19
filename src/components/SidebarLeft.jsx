@@ -1,10 +1,12 @@
 // src/components/SidebarLeft.jsx
+import { partGroups } from '../core/partGroups.js';
 import React from 'react';
 import { SEMANTIC_PREFABS } from '../core/rules';
 import RationalePanel from './RationalePanel';
 
 // Hierarchy tags on a diorama stage: only pieces with a role in play get one, in Japanese (almost every piece is a
 // plain "diorama" piece, which gets none). Old saves keep the role names as before.
+const ROLE_NAMES = { spawn: 'スタート', goal: 'ゴール', checkpoint: 'チェックポイント', wall: '壁', floor: '床', ground: '地面', platform: '足場', water: '水', building: '建物', tree: '木', rock: '岩', prop: '小物', door: '扉', window: '窓', bridge: '橋', path: '道', stair: '階段', hazard: '危険', cover: '遮蔽物', tower: '塔' };
 const DIORAMA_ROLE_LABELS = { spawn: 'スタート', checkpoint: 'チェックポイント', goal: 'ゴール', hazard: '危険', platform: '足場', door: '扉', water: '水', wall: '壁', floor: '床', stair: '階段' };
 
 export default function SidebarLeft({
@@ -39,17 +41,27 @@ export default function SidebarLeft({
           </div>
 
           <div className="h-list">
-            {objects.map((obj) => (
-              <div
-                key={obj.id}
-                className={`h-item ${selectedIds.includes(obj.id) ? 'on' : ''}`}
-                onClick={() => { setEditorMode('transform'); setSelectedIds([obj.id]); }}
-              >
-                <span className="h-name">{obj.name}</span>
-                {dioramaMode ? DIORAMA_ROLE_LABELS[obj.role] && <span className="chip" style={{ background: SEMANTIC_PREFABS[obj.role]?.color || '#888' }}>{DIORAMA_ROLE_LABELS[obj.role]}</span>
-                  : <span className="chip" style={{ background: SEMANTIC_PREFABS[obj.role]?.color || '#888' }}>{obj.role}</span>}
-              </div>
-            ))}
+            {/* (2026-12-18 final UI round) a building's many rooms, floors and furniture fold under its name
+                (「カフェ（16）」), so the list stays short; the group opens when one of its parts is selected */}
+            {partGroups(objects, dioramaMode).map(group => {
+              const item = obj => (
+                <div
+                  key={obj.id}
+                  className={`h-item ${selectedIds.includes(obj.id) ? 'on' : ''}`}
+                  onClick={() => { setEditorMode('transform'); setSelectedIds([obj.id]); }}
+                >
+                  <span className="h-name">{group.name ? obj.name.slice(group.name.length + 1) : obj.name}</span>
+                  {dioramaMode ? DIORAMA_ROLE_LABELS[obj.role] && <span className="chip" style={{ background: SEMANTIC_PREFABS[obj.role]?.color || '#888' }}>{DIORAMA_ROLE_LABELS[obj.role]}</span>
+                    : <span className="chip" style={{ background: SEMANTIC_PREFABS[obj.role]?.color || '#888' }}>{ROLE_NAMES[obj.role] || obj.role}</span>}
+                </div>
+              );
+              if (!group.name) return group.items.map(item);
+              const open = group.items.some(o => selectedIds.includes(o.id));
+              return <details key={`g-${group.items[0].id}`} className="h-group" open={open || undefined}>
+                <summary className="h-item"><span className="h-name">{group.name}（{group.items.length}）</span></summary>
+                {group.items.map(item)}
+              </details>;
+            })}
           </div>
 
           {/* ★ 設計理由パネルを左サイドバーに組み込み、見やすくしました */}

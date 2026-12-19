@@ -212,13 +212,8 @@ test('model files: a .gltf with its .bin and pictures, an .obj with its .mtl, an
   assert.equal(findFile([{ name: 'X.PNG', path: 'm/t/X.PNG' }], './t/x.png', 'm/a.gltf').name, 'X.PNG');
 });
 
-test('the shelf samples are CC0 models the app has, and the desktop exe ships them', () => {
-  for (const s of SHELF_SAMPLES) {
-    assert.ok(readGlb(pub(`${s.path}.glb`)).ok, s.path);
-    assert.ok(KEEP_FILES.has(`${s.path}.glb`), s.path);
-    assert.match(s.name, /CC0/);
-  }
-  assert.deepEqual(SHELF_SAMPLES.map(s => s.tag).sort(), ['rock', 'tree']);
+test('the model list has no samples (2026-12-18: only the person\'s own models)', () => {
+  assert.deepEqual(SHELF_SAMPLES, []);
 });
 
 // a model drawn for every tree is written once in a saved file and in the automatic draft

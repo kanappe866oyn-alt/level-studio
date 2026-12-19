@@ -70,7 +70,7 @@ export const THEMES = {
     ground: '#eef3f8', path: '#c9d3de', plaza: '#d6dee8', grass: '#f4f8fc', trim: '#c0392b',
     wall: ['#9aa6b4', '#b4bec9', '#8794a3'], wallDark: '#6f7b8a', roof: ['#3d5a80', '#2f4a6a'],
     accent: ['#c0392b', '#2f6fe0'], metal: '#4e5866', wood: '#7a5a40',
-    water: '#a8dcef', waterDeep: '#6fb6d6', foam: '#ffffff',
+    water: '#4f9fd0', waterDeep: '#2a6f9e', foam: '#ffffff',
     foliage: ['#2f5d4a', '#3a6d58'], flowers: ['#ffffff'], glow: '#ffd27a',
     teamA: '#2f6fe0', teamB: '#d0402b',
     landmark: 'keep', building: 'timber', tree: 'pine', lamp: 'post',

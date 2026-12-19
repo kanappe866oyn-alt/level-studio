@@ -48,7 +48,7 @@ test('courses: time picks the island scale, with the limit reported; short trims
   const row = TUNING_TABLE.course.serpentine;
   const maxOk = Math.max(...COURSE_SCALES.filter(s => row[s].ok));
   assert.equal(long.course.scale, maxOk);
-  assert.ok(long.limits.some(l => l.kind === 'time' && l.text === 'この型の上限'));
+  assert.ok(long.limits.some(l => l.kind === 'time' && l.text === 'これ以上長くできません'));
   const five = resolveTuning({ mode: 'athletic', layoutId: 'serpentine', asked: { minutes: 5 } });
   assert.ok(row[five.course.scale || 1].seconds >= 300 * 0.9 || five.limits.length);
   assert.equal(resolveTuning({ mode: 'athletic', layoutId: 'loop', asked: { length: 'short' } }).course.count, 5);
@@ -57,14 +57,14 @@ test('courses: time picks the island scale, with the limit reported; short trims
   if (!TUNING_TABLE.course.loop[0.75].ok) {
     const t = resolveTuning({ mode: 'athletic', layoutId: 'loop', asked: { size: 'small' } });
     assert.equal(t.course.scale, undefined);
-    assert.ok(t.limits.some(l => l.text === 'この型で作れる小ささの下限'));
+    assert.ok(t.limits.some(l => l.text === 'これ以上小さくできません'));
   }
   assert.deepEqual(resolveTuning({ mode: 'athletic', layoutId: 'loop', asked: { difficulty: 'easy' } }).course, { difficulty: 'easy', checkpointEvery: 2 });
   assert.equal(resolveTuning({ mode: 'athletic', layoutId: 'loop', asked: { difficulty: 'restart' } }).course.checkpointEvery, 999);
   for (const fixed of ['factory', 'sky', 'tiers', 'tower']) {
     const t = resolveTuning({ mode: 'athletic', layoutId: fixed, asked: { minutes: 30 } });
     assert.equal(t.course.scale, undefined, fixed);
-    assert.ok(t.limits.some(l => l.text === 'この型は大きさ・長さを変えられません'), fixed);
+    assert.ok(t.limits.some(l => l.text === '大きさや長さを変えられません'), fixed);
   }
 });
 
@@ -90,7 +90,7 @@ test('a long course is longer, keeps its checks and says when it hit the limit',
   assert.ok(long.report.checks.every(c => c.ok));
   assert.equal(long.report.repairs.length, 0);
   const time = long.report.fidelity.items.find(i => i.kind === 'time');
-  assert.match(time.reason, /^目安 約\d+分（依頼 30分・この型の上限）$/);
+  assert.match(time.reason, /^目安 約\d+分（依頼 30分・これ以上長くできません）$/);
   assert.ok(long.report.fidelity.playTime.seconds > base.report.fidelity.playTime.seconds * 2);
 });
 

@@ -1,5 +1,6 @@
 import { OUTDOOR_WORLDS, outdoorWorld } from './outdoorCatalog.js';
 import { OUTDOOR_SHAPES, outdoorShape } from './outdoorShapes.js';
+import { UNDERWATER_WORLDS, underwaterShape, underwaterWorld } from './underwaterCatalog.js';
 // Did the stage keep what the request asked for? Each requirement (requirements.js) is judged from the built stage
 // and its report, by code, as one of:
 //   met      反映できた        partial  一部だけ        missed   反映できなかった        unknown  確かめられない
@@ -15,6 +16,9 @@ import { PLAY_MECHANICS, readPlayWords } from './mechanics.js';
 import { MODULES } from './plans/course.js';
 import { FINAL_MODULES } from './plans/courseFinal.js';
 import { wantsDive } from './plans/courseWater.js';
+import { wantsCourseWater } from './courseWaterIntent.js';
+import { dioramaHazards } from './collision.js';
+import { liquidType, waterKind } from '../core/water.js';
 import { FINAL_COURSE_SHAPES } from './plans/courseFinalShapes.js';
 import { FLOW_KINDS, flowAsked, readFlowWords } from './flow.js';
 import { VERTICAL_KINDS, verticalAsked, readVerticalWords } from './vertical.js';
@@ -27,6 +31,12 @@ const MODE_NAMES = { fps: 'FPS', free: '自由', athletic: 'アスレチック' 
 const FACTORY_MODULES = ['conveyor', 'gears', 'spring', 'lift', 'blink'];
 // (2026-11-17) the tower course is a climb round the tower from the bottom to the top
 const LAYOUT_PLAY = { factory: FACTORY_MODULES, sky: ['steps'], tower: ['climb'] };
+const VERTICAL_NAMES = {basement:'地下1階',basement2:'地下2階',tower:'塔の中の階段',roof:'屋上',cave:'洞窟',tunnel:'地下道',cliff_path:'崖の上の道',valley:'谷底と崖の上'};
+const FLOW_DONE = {
+  key:'鍵を取って扉を開けられます',gate:'スイッチで扉を開けられます',shortcut:'奥まで進むとスタートへの近道が開きます',bridge:'スイッチで橋を出せます',
+  topdown:'上から下へ降りて戻れます',sequence:'3つのスイッチを順番に押して進めます',timed:'開くタイミングに合わせて扉を通れます',pressure:'床の板を踏むと扉が開きます',
+};
+const PLAY_DONE = {vehicle:'乗り物で走り回れます',defend:'宝を守る側と奪う側に分かれて遊べます',hide:'隠れて遊べる場所があります',variety:'いろいろな仕掛けを順に進めます'};
 
 // ---- play time ----
 // free:     a stroll that visits every area once (nearest unvisited area next, along the walkable path) at half the
@@ -42,13 +52,13 @@ export function estimatePlayTime({ mode, analysis, plan, report }) {
   const m = analysis?.metrics || report?.metrics || {};
   if (mode === 'athletic') {
     if (!m.pathLength) return null;
-    if(plan?.underwater)return finish([{label:`水中の主経路 ${m.pathLength}m`,seconds:m.pathLength/2.1}], 'athletic');
+    if(plan?.underwater)return finish([{label:`泳ぐ道のり ${m.pathLength}m`,seconds:m.pathLength/2.1}], 'athletic');
     const sections = report?.course?.modules?.length ?? (report?.layout === 'factory' ? FACTORY_MODULES.length : 0);
     const parts = [
-      { label: `主経路 ${m.pathLength}m`, seconds: m.pathLength / (P.walk * P.courseFactor) },
+      { label: `道のり ${m.pathLength}m`, seconds: m.pathLength / (P.walk * P.courseFactor) },
       { label: `ジャンプ ${m.jumps || 0}回`, seconds: (m.jumps || 0) * P.perJump },
       { label: `バネ ${m.springs || 0}回`, seconds: (m.springs || 0) * P.perSpring },
-      { label: `仕掛けの区間 ${sections}`, seconds: sections * P.perSection },
+      { label: `仕掛け ${sections}か所`, seconds: sections * P.perSection },
     ];
     return finish(parts, 'athletic');
   }
@@ -76,7 +86,7 @@ export function estimatePlayTime({ mode, analysis, plan, report }) {
   }
   const parts = [
     { label: `全${visited}エリアを巡る道のり ${Math.round(walked)}m`, seconds: walked / (P.walk * P.strollFactor) },
-    { label: `各エリアで${P.areaStop}秒`, seconds: visited * P.areaStop },
+    { label: '景色を眺めながら歩く目安', seconds: visited * P.areaStop },
   ];
   return finish(parts, 'free');
 }
@@ -85,6 +95,32 @@ function finish(parts, basis) {
   return { seconds, minutes: Math.round(seconds / 6) / 10, basis, parts: parts.map(p => ({ ...p, seconds: Math.round(p.seconds) })) };
 }
 export const minutesText = sec => (sec < 60 ? '1分未満' : `約${Math.round(sec / 60)}分`);
+
+// Largest connected surface, rather than the sum of scattered decorative ponds.
+export function largestWaterPatch(objects) {
+  const patches=[];
+  for(const o of objects)for(const p of o.diorama?.parts||[]){
+    if(p.m!=='water'||liquidType(p)!=='water')continue;
+    const x=o.pos[0]+p.p[0],y=o.pos[1]+p.p[1],z=o.pos[2]+p.p[2];
+    patches.push({x,z,y,w:p.s[0],d:p.s[2],area:p.s[0]*p.s[2]*(p.g==='cyl'?Math.PI/4:1)});
+  }
+  let largest=0;
+  const seen=new Set();
+  for(let i=0;i<patches.length;i++){
+    if(seen.has(i))continue;
+    seen.add(i);const pending=[i];let area=0;
+    while(pending.length){
+      const a=patches[pending.pop()];area+=a.area;
+      for(let j=0;j<patches.length;j++){
+        if(seen.has(j))continue;
+        const b=patches[j];
+        if(Math.abs(a.y-b.y)<.15&&Math.abs(a.x-b.x)<=(a.w+b.w)/2+.02&&Math.abs(a.z-b.z)<=(a.d+b.d)/2+.02){seen.add(j);pending.push(j);}
+      }
+    }
+    largest=Math.max(largest,area);
+  }
+  return largest;
+}
 
 // the island's footprint (㎡): the ground pieces' extent seen from above (what 「小さな島」「広大な」 are about)
 export function stageFootprint(objects = []) {
@@ -123,9 +159,9 @@ function judgeLayoutItem(req, { report, plan }) {
   const r = (status, reason) => ({ ...req, label: LAYOUT_LABEL, status, reason });
   if(req.value.startsWith('course:')){
     const id=req.value.slice(7),ok=report.course?.shape===id&&report.checks.every(c=>c.ok);
-    return r(ok?'met':'missed',ok?'頼まれた全体の道順を作り、検査が通りました':'頼まれた全体の道順は作れていません');
+    return r(ok?'met':'missed',ok?'頼まれた道順を作りました':'頼まれた道順を作れませんでした');
   }
-  if (req.value === 'unread') return r('unknown', '位置の言葉を読み取れませんでした（手元の読み取り。AIの読み取りなら読めることがあります）');
+  if (req.value === 'unread') return r('unknown', '指定された位置を読み取れませんでした');
   if (req.value === 'rise' || req.value === 'fall') {
     const s = plan?.anchors?.spawn, g = plan?.anchors?.goal;
     if (!s || !g) return r('unknown', 'スタートとゴールの高さを測れませんでした');
@@ -134,9 +170,9 @@ function judgeLayoutItem(req, { report, plan }) {
     return r(ok ? 'met' : d === 0 || Math.abs(d) < 2 ? 'partial' : 'missed', `ゴールはスタートより${d >= 0 ? `${d}m 高い` : `${-d}m 低い`}（依頼 ${req.value === 'rise' ? '登る' : '下る'}）`);
   }
   if (req.value === 'order') {
-    if(plan?.requestOrder?.length)return r(report.checks.some(c=>c.id==='requestedOrder'&&c.ok)?'met':'missed',`${plan.requestOrder.join(' → ')} の各区間を歩行検査`);
+    if(plan?.requestOrder?.length){const ok=report.checks.some(c=>c.id==='requestedOrder'&&c.ok);return r(ok?'met':'missed',ok?`${plan.requestOrder.join(' → ')} の順に進めます`:'頼まれた順に進む道をつなげませんでした');}
     if (report.joined?.stages?.length > 1) return r('met', `${report.joined.stages.map(s => s.title).join(' → ')} の順につないだ`);
-    if (report.mode === 'athletic') return r('met', 'コースは台地を順に渡ります');
+    if (report.mode === 'athletic') {const ok=report.checks.every(c=>c.ok);return r(ok?'met':'partial',ok?'道を順につなぎました':'道のつながっていない場所があります');}
     return r('unknown', '場所の順番は読み取りましたが、1つのステージで作ったため順番は確かめられません');
   }
   if (req.value === 'at') {
@@ -152,7 +188,7 @@ function judgeLayoutItem(req, { report, plan }) {
       : along(d) - along({ p: [cx, 0, cz] }) > 3 && ds.every(x => along(x) <= along(d) + 2);
     return r(near ? 'met' : side === req.at ? 'partial' : 'missed', `「${req.role}」は${atWords(near ? req.at : side)}（依頼 ${atWords(req.at)}）`);
   }
-  return r('unknown', '検査できない指定です');
+  return r('unknown', 'この指定は確かめられませんでした');
 }
 
 function judgeOne(req, ctx) {
@@ -165,22 +201,26 @@ function judgeOne(req, ctx) {
       const made = report.flow?.steps?.some(s => s.kind === v || (v === 'bridge' && s.bridge));
       const checked = report.checks?.filter(c => c.id.startsWith('flow_')) || [];
       const ok = made && checked.length > 0 && checked.every(c => c.ok) && !report.flow?.missing?.some(m => m.kind === v);
-      return r(ok ? 'met' : made ? 'partial' : 'missed', ok ? `「${FLOW_KINDS[v]?.name || v}」があり、開閉の順を検査しました` : report.flow?.missing?.find(m => m.kind === v)?.why || '頼んだ流れは設置できていません');
+      return r(ok ? 'met' : made ? 'partial' : 'missed', ok ? FLOW_DONE[v] || '頼まれた仕掛けを作りました' : made ? '仕掛けはありますが、先へ進めない場所があります' : '頼まれた仕掛けを作れませんでした');
     }
     case 'vertical': {
+      if(v==='tower'&&mode==='athletic'&&report.layout==='tower'&&ctx.names.some(n=>n==='中央の塔')&&report.checks?.every(c=>c.ok))return r('met','塔の周りを登るコースを作りました');
       if(ctx.plan?.underwater&&['cave','tunnel'].includes(v)&&ctx.plan.underwater.world==='cave'){
         const ok=report.checks?.find(c=>c.id==='dive')?.ok;
-        return r(ok?'met':'missed',ok?'海底洞窟の天井と道しるべがあり、水中の通り抜けを検査しました':'海底洞窟の通り抜けを確認できません');
+        return r(ok?'met':'missed',ok?'海底洞窟を泳いで抜けられます':'泳いで抜けられる海底洞窟を作れませんでした');
       }
+      // (2026-12-19 final check) an AI that files 「海の底」 as a cave or a low place: the whole stage is the sea floor
+      if(ctx.plan?.underwater&&/^(海の底|海底|水中|海の中)$/.test(String(req.quote||''))&&ctx.objects.some(o=>o.diorama?.hazards?.some(h=>h.waterKind==='dive')))return r('met','海底を泳ぐコースを作りました');
       const yes = v === 'basement' ? metrics.basement >= 1 : v === 'basement2' ? metrics.basement >= 2
         : v === 'roof' ? !!metrics.roofDeck : v === 'tower' ? (ctx.plan?.floorGraph?.floors || 1) > 1 && !!metrics.roofDeck
           : v === 'cave' || v === 'tunnel' ? report.layout === 'cave' : (metrics.levels || 0) >= 2;
       const reachable = report.checks?.find(c => c.id === 'reach')?.ok;
-      return r(yes && reachable ? 'met' : yes ? 'partial' : 'missed', yes ? `「${VERTICAL_KINDS[v]?.name || v}」が実際にあり、${reachable ? '到達検査を通りました' : '到達検査が通っていません'}` : '頼んだ上下の場所はありません');
+      const name = VERTICAL_NAMES[v] || req.quote;
+      return r(yes && reachable ? 'met' : yes ? 'partial' : 'missed', yes ? `「${name}」${reachable ? 'へ行けます' : 'はありますが、通り道がつながっていません'}` : `「${name}」を作れませんでした`);
     }
     case 'time': {
       const want = Number(v);
-      if (!playTime) return r('unknown', mode === 'fps' ? '対戦の時間はルール（ラウンド数）で決まり、マップからは目安を出しません' : '遊ぶ時間の目安を出せませんでした');
+      if (!playTime) return r('unknown', mode === 'fps' ? '対戦時間はゲームのルールによって変わります' : '遊ぶ時間の目安を出せませんでした');
       // the type could not be made long enough: say so (tuning.js limits)
       const capped = (report.tuning?.limits || []).find(l => l.kind === 'time');
       const got = playTime.seconds / 60, text = `目安 ${minutesText(playTime.seconds)}（依頼 ${want}分${capped ? `・${capped.text}` : ''}）`;
@@ -195,24 +235,25 @@ function judgeOne(req, ctx) {
         const n = Number(floors[1]), levels = metrics.levels || 0;
         // (2026-11-26, docs chapter 51) the house walk (mansion) and the rooms crossed (rooms) are one floor: say so on the
         // card (「洋館の2階の寝室を調べる」 showed only 「歩ける高さの段 1」)
-        if (levels < n && ['mansion', 'rooms'].includes(report.layout)) return r('missed', `${n}階は作れません（この型は1階だけ。部屋は1階に置きました）`);
-        return r(levels >= n ? 'met' : levels >= n - 1 ? 'partial' : 'missed', `歩ける高さの段 ${levels}（依頼 ${n}階）`);
+        if (levels < n && ['mansion', 'rooms'].includes(report.layout)) return r('missed', `${n}階は作れませんでした。部屋は1階にあります`);
+        return r(levels >= n ? 'met' : levels >= n - 1 ? 'partial' : 'missed', `歩ける高さは${levels}段です（希望は${n}階）`);
       }
       const length = metrics.pathLength;
       if (metres) {
         const want = Number(metres[1]);
-        if (!length) return r('unknown', '主経路の長さを測れませんでした');
+        if (!length) return r('unknown', '道のりの長さを測れませんでした');
         const ratio = length / want;
-        return r(ratio >= 0.7 && ratio <= 1.4 ? 'met' : ratio >= 0.5 && ratio <= 2 ? 'partial' : 'missed', `主経路 ${length}m（依頼 ${want}m）`);
+        return r(ratio >= 0.7 && ratio <= 1.4 ? 'met' : ratio >= 0.5 && ratio <= 2 ? 'partial' : 'missed', `道のり ${length}m（希望は${want}m）`);
       }
       const isLength = v === 'short' || v === 'long';
       // (2026-12-08, docs chapter 65) a town or island is sized among towns: 村（いちばん小さい）・町・大きな町
       const town = ctx.plan?.town;
       if (!isLength && report.layout === 'town' && town?.scale) {
         const order = ['village', 'town', 'city'], got = order.indexOf(town.scale), want = v === 'small' ? 0 : 2;
-        const word = { village: 'いちばん小さい「村」', town: '中くらいの「町」', city: 'いちばん大きい「大きな町」' }[town.scale];
+        const noun=town.island?'島':/町|街/.test(req.quote||'')?'町':/村|集落/.test(req.quote||'')?'村':town.scale==='village'?'村':'町';
+        const word = `${{village:'小さな',town:'中くらいの',city:'大きな'}[town.scale]}${noun}`;
         const [w, d] = town.size || [];
-        const text = `${town.island ? '島' : '町'}の広さ ${w && d ? `約${w}m×${d}m・` : ''}エリア${((n) => (n < 10 ? `${n}つ` : n))((town.areas || []).filter(a => !a.mirror).length)}（町・島の3つの大きさのうち、${word}の大きさ）`;
+        const text = `${word}を作りました${w&&d?`（約${w}m×${d}m）`:''}`;
         return r(got === want ? 'met' : Math.abs(got - want) === 1 ? 'partial' : 'missed', text);
       }
       const key = isLength ? 'pathLength' : 'footprint';
@@ -221,7 +262,7 @@ function judgeOne(req, ctx) {
       if (!pos) return r('unknown', '大きさを測れませんでした');
       const wantPos = v === 'small' || v === 'short' ? 'small' : 'large';
       // (2026-12-10, docs chapter 71) the walkable floor of any type (it said 「島の広さ」 for a lakeside village too)
-      const what = isLength ? `主経路 ${value}m` : `歩ける広さ ${value}㎡`;
+      const what = isLength ? `道のり ${value}m` : `歩ける広さ ${value}㎡`;
       const posText = isLength ? POSITION_TEXT[pos].replace(/小さい/, '短い').replace(/大きい/, '長い') : POSITION_TEXT[pos];
       const sizeCap = (report.tuning?.limits || []).find(l => l.kind === 'size');
       // (2026-12-10, docs chapter 71) the type is already made as small (large) as it can be, the way asked: not a miss.
@@ -229,9 +270,9 @@ function judgeOne(req, ctx) {
       const atBound = sizeCap?.bound === (wantPos === 'small' ? 'min' : 'max');
       if (atBound && sideStatus(pos, wantPos) !== 'met') {
         const most = wantPos === 'small' ? (isLength ? 'いちばん短い' : 'いちばん狭い') : (isLength ? 'いちばん長い' : 'いちばん広い');
-        return r('met', `${what}（この型で${most}大きさで作りました。${MODE_NAMES[mode]}モードのマップの中では${posText}）`);
+        return r('met', `${what}（作れる範囲で${most}大きさです）`);
       }
-      const text = `${what}（${MODE_NAMES[mode]}モードのマップの中では${posText}${sizeCap ? `・${sizeCap.text}` : ''}）`;
+      const text = `${what}（${posText}）`;
       return r(sideStatus(pos, wantPos), text);
     }
     case 'players': {
@@ -255,13 +296,19 @@ function judgeOne(req, ctx) {
         const [kind,id]=v.split(':'),data=ctx.plan.underwater;
         const made=kind==='underwater_world'?data.world===id&&tags.has(`underwater:${id}`):kind==='underwater_shape'&&data.shape===id;
         const ok=made&&report.checks?.find(c=>c.id==='dive')?.ok;
-        return r(ok?'met':'missed',ok?`「${req.quote}」を作り、ゲームと同じ泳ぎで確認しました`:'指定された水中の世界・形を確認できません');
+        return r(ok?'met':'missed',ok?`「${req.quote}」を作りました`:'指定された水中コースを作れませんでした');
       }
       if (typeof v === 'string' && v.startsWith(WORLD_WORD)) return judgeWorldWord(req, ctx, r);
+      if(ctx.plan?.underwater){
+        const data=ctx.plan.underwater, q=String(req.quote||'');
+        const worldMatch=underwaterWorld(q)===data.world || v==='ship'&&data.world==='wreck';
+        if(worldMatch&&tags.has(`underwater:${data.world}`))return r('met',`「${UNDERWATER_WORLDS[data.world].name}」を作りました`);
+        if((v==='undersea'||/^(海の底|海底|水中)$/.test(q))&&ctx.objects.some(o=>o.diorama?.hazards?.some(h=>h.waterKind==='dive')))return r('met','海底を泳ぐコースを作りました');
+      }
       if (v === 'none') return r('missed', 'この部品はまだありません');
       if(typeof v==='string'&&v.startsWith('shape:')&&OUTDOOR_SHAPES[v.slice(6)]){
         const id=v.slice(6),ok=(report.assembly?.shape||ctx.plan?.variant?.shape)===id&&report.checks?.every(c=>c.ok)===true;
-        return r(ok?'met':'missed',ok?`${OUTDOOR_SHAPES[id].name}の地形を作り、到達を検査しました`:'指定された地形の形がありません');
+        return r(ok?'met':'missed',ok?`${OUTDOOR_SHAPES[id].name}の地形を作りました`:'指定された地形を作れませんでした');
       }
       if(OUTDOOR_WORLDS[v]){
         const w=OUTDOOR_WORLDS[v],ok=report.themeId===v&&tags.has(`outdoor:${v}`)&&w.motifs.every(m=>tags.has(`landscape:${m}`));
@@ -281,7 +328,17 @@ function judgeOne(req, ctx) {
       const q = cleanQuote(req.quote);
       const named = q.length >= 2 && (ctx.names || []).find(n => n.includes(q));
       const covered = q.length >= 2 && ((TAGS[v] || '').includes(q) || (q === 'お城' && v === 'keep'));
-      if (named) return r('met', `「${named}」を置きました`);
+      if (v === 'lake') {
+        // A pond or a lake label alone is not a lake. Require a broad water surface.
+        const made=tags.has('lake')&&largestWaterPatch(ctx.objects)>=300;
+        return r(made?'met':'missed',made?'湖を作りました':'湖と分かる広さの水辺を作れませんでした');
+      }
+      if (v === 'village') {
+        const made=ctx.objects.filter(o=>o.diorama?.kind==='building'&&o.diorama.parts?.length&&/家|住宅|店|民家/.test(o.name)).length>=3;
+        return r(made?'met':'missed',made?'家が並ぶ町を作りました':'家が並ぶ町を作れませんでした');
+      }
+      if (ctx.plan?.underwater && underwaterWorld(q) === ctx.plan.underwater.world && tags.has(`underwater:${ctx.plan.underwater.world}`)) return r('met',`「${UNDERWATER_WORLDS[ctx.plan.underwater.world].name}」を作りました`);
+      if (named) return r('met', `「${q}」を作りました`);
       // (2026-12-17, after publishing) a place the built world is named by (「渓谷」 in 紅葉の渓谷の宿場): the world is it
       const world = THEMES[ctx.report.themeId];
       if (req.kind === 'place' && q.length >= 2 && world && [world.name, ...(world.names || [])].some(n => n && n.includes(q))) return r('met', `「${q}」の世界（${world.name}）で作りました`);
@@ -294,31 +351,40 @@ function judgeOne(req, ctx) {
       // a stand-in: the thing itself is not made yet; the near one counts as part of it when it is there
       if (req.match === 'similar' && !covered) return r(tags.has(v) ? 'partial' : 'missed', tags.has(v) ? `まだ作れません。近い「${name}」で代用` : `まだ作れません（近い「${name}」もありません）`);
       if (tags.has(v)) return r('met', `「${name}」を置きました`);
-      return r('missed', `「${name}」はこの型・世界観では置かれていません`);
+      return r('missed', `「${name}」を作れませんでした`);
     }
     case 'play': {
+      if (v === 'course_water') {
+        const water = dioramaHazards(ctx.objects).some(h => liquidType(h) === 'water' && waterKind(h.waterKind) === 'fall');
+        const surface = ctx.objects.some(o => o.diorama?.parts?.some(p => p.m === 'water' && liquidType(p) === 'water' && waterKind(p.waterKind) === 'fall'));
+        return r(water && surface ? 'met' : 'missed', water && surface ? '足場の下に水を作りました' : '足場の下に水を作れませんでした');
+      }
       if (v === 'dive') {
         const checked = report.checks?.find(c => c.id === 'dive');
-        return r(checked?.ok ? 'met' : 'missed', checked?.ok ? `潜る水中区間があります（${checked.detail}）` : '潜る水中区間の通り抜けを確認できません');
+        return r(checked?.ok ? 'met' : 'missed', checked?.ok ? '水中を泳いで抜ける区間があります' : '泳いで抜けられる水中区間を作れませんでした');
       }
       if (FLOW_KINDS[v]) return judgeOne({ ...req, kind: 'flow' }, ctx);
       if (v === 'defend' && ['bomb2', 'bomb3'].includes(report.layout)) {
         const n = report.layout === 'bomb2' ? 2 : 3;
         const ok = report.tactical?.sites?.length === n && tags.has('bomb_site') && report.checks?.every(c => c.ok);
-        return r(ok ? 'met' : 'missed', ok ? `攻撃側と防衛側を分けた${n}か所の爆弾設置場所があり、検査を通りました` : '攻防の目標地点が不足しているか、検査を通りません');
+        return r(ok ? 'met' : 'missed', ok ? `攻撃側と防衛側を分けた${n}か所の爆弾設置場所があります` : '攻防の目標地点までの道がつながっていません');
       }
       // (2026-11-23, docs chapter 47) a way of playing the generator has no pieces for (旗取り…): said plainly, at generation too
-      if (v === 'none') return { ...r('missed', 'この遊び方はまだ作れません（ステージには入っていません）'), cannotBuild: true };
+      if (ctx.plan?.underwater && report.checks?.find(c=>c.id==='dive')?.ok) {
+        const data=ctx.plan.underwater, q=String(req.quote||'');
+        const ship=data.world==='wreck'&&tags.has('underwater:wreck')&&/(?:沈没船|船内|船の中|船室).*(?:抜け|進|通)/.test(q);
+        if(ship || underwaterShape(q)===data.shape) return r('met',ship?'沈没船の中を泳いで抜けるコースです':'頼まれた道順で泳げます');
+      }
+      if (v === 'none') return { ...r('missed', 'この遊び方はまだ作れません'), cannotBuild: true };
       if (v === 'race') return r(report.layout === 'race' ? 'met' : 'missed', report.layout === 'race' ? '2本の道で競争するコース' : '競争用の2本の道ではありません');
       // (2026-11-16) a way of playing with a type or pieces of its own (mechanics.js): met when the stage carries it and
       // its walker check passes, partial when it is built but the check fails
       if (PLAY_MECHANICS[v] || MODULES[v]?.askOnly) {
         const m = report.mechanics?.[v];
         const name = PLAY_MECHANICS[v]?.name || MODULES[v].name;
-        if (m) return r(m.ok ? 'met' : 'partial', m.ok ? `「${name}」があり、検査を通りました（${m.detail}）` : `「${name}」はありますが、検査を通りません（${m.detail}）`);
+        if (m) return r(m.ok ? 'met' : 'partial', m.ok ? PLAY_DONE[v] || `「${name}」があります` : `「${name}」はありますが、通り抜けられない場所があります`);
         if (MODULES[v] && ([...(report.course?.modules || []),...(report.playAreas?.placed||[])]).includes(v)) return r('met', `「${name}」の区間があります`);
-        const where = { vehicle: 'FPS の「乗り物で走り回る撃ち合い」', defend: 'FPS の「宝を守る側と奪う側」', hide: 'FPS と自由モード', variety: 'アスレチックのコース' }[v] || 'アスレチックのコース';
-        return r('missed', `「${name}」はこの型にはありません（${where}で作れます）`);
+        return r('missed', `「${name}」を作れませんでした`);
       }
       if(report.playAreas?.placed?.includes(v))return r('met',`「${MODULES[v]?.name||v}」の遊び場があります`);
       if (mode !== 'athletic') return r('missed', 'このステージには頼まれた仕掛けを置けませんでした');
@@ -330,11 +396,11 @@ function judgeOne(req, ctx) {
       return r(built.includes(v) ? 'met' : 'missed', built.includes(v) ? `「${name}」の区間があります` : `「${name}」の区間はありません`);
     }
     case 'difficulty': {
-      if (mode !== 'athletic') return r('unknown', `${MODE_NAMES[mode]}モードの難しさは検査できません`);
+      if (mode !== 'athletic') return r('unknown', '難しさの目安を出せませんでした');
       const cps = metrics.checkpoints || 0, jumps = metrics.jumps || 0, pos = sizePosition('athletic', 'jumps', jumps);
       const jumpText = `ジャンプ ${jumps}回（コースの中では${pos ? POSITION_TEXT[pos].replace(/小さい/, '少ない').replace(/大きい/, '多い') : '—'}）`;
       if (v === 'restart') {
-        if (report.layout === 'tiers') return r('missed', '落ちても下の段からやり直す型です');
+        if (report.layout === 'tiers') return r('missed', '落ちても下の段からやり直せます');
         return r(cps === 0 ? 'met' : 'missed', cps === 0 ? '休憩地点がなく、落ちるとスタートに戻ります' : `休憩地点が${cps}か所あり、落ちてもそこから再開します`);
       }
       if (v === 'easy') {
@@ -343,18 +409,18 @@ function judgeOne(req, ctx) {
         return r(few === 'met' && safe ? 'met' : few !== 'missed' || safe ? 'partial' : 'missed', `${jumpText}・休憩地点 ${cps}か所`);
       }
       if (v === 'hard') return r(sideStatus(pos, 'large'), `${jumpText}・休憩地点 ${cps}か所`);
-      return r('unknown', 'この難しさは検査できません');
+      return r('unknown', '難しさの目安を出せませんでした');
     }
     case 'mood': {
       const mood = report.mood || 'day';
       const moodName = { day: '昼', sunset: '夕暮れ', night: '夜', morning: '朝' };
       if (moodName[v]) return r(mood === v ? 'met' : 'missed', `時間帯は${moodName[mood]}（依頼 ${moodName[v]}）`);
-      if (v === 'snow') { const snowy = THEMES[report.themeId]?.base === 'snow'; return r(snowy ? 'met' : 'missed', snowy ? '雪の世界観です' : '雪の世界観ではありません'); }
+      if (v === 'snow') { const snowy = THEMES[report.themeId]?.base === 'snow'; return r(snowy ? 'met' : 'missed', snowy ? '雪の景色を作りました' : '雪の景色を作れませんでした'); }
       if (v === 'dark') return r(mood === 'night' ? 'met' : 'missed', mood === 'night' ? '夜の暗さで作りました' : `時間帯は${moodName[mood]}で、暗くはありません`);
-      return r('unknown', 'この雰囲気は検査できません');
+      return r('unknown', 'この雰囲気は確かめられませんでした');
     }
     // (2026-11-17) an 「other」 item whose value is a tag (「狭い通路」 corridor, 「溶岩」 lava) is judged as a thing
-    default: return TAGS[v] ? { ...judgeOne({ ...req, kind: 'object' }, ctx), kind: req.kind, label: REQUIREMENT_KINDS[req.kind] } : r('unknown', '検査できない指定です');
+    default: return TAGS[v] ? { ...judgeOne({ ...req, kind: 'object' }, ctx), kind: req.kind, label: REQUIREMENT_KINDS[req.kind] } : r('unknown', 'この指定は確かめられませんでした');
   }
 }
 
@@ -446,29 +512,42 @@ function droppedWorldWords(request, list) {
 // type's shape is (the valley type of a 「渓谷」 built in another world); missed: the world is another one
 function judgeWorldWord(req, ctx, r) {
   const w = req.value.slice(WORLD_WORD.length), theme = THEMES[ctx.report.themeId];
+  if(ctx.plan?.underwater && /^(海の底|海底|海中|水中|海底の世界|水の中)$/.test(w) && ctx.objects.some(o=>o.diorama?.hazards?.some(h=>h.waterKind==='dive'))) return r('met',`「${w}」の水中コースを作りました`);
   const own = theme && [theme.name, ...(theme.names || []), ...(theme.keywords || [])].some(n => n && String(n).includes(w));
   if (own) return r('met', `「${w}」の世界（${theme.name}）で作りました`);
   const named = (ctx.names || []).find(n => n.includes(w));
   if (named) return r('met', `「${named}」を置きました`);
   const layout = LAYOUTS[ctx.mode]?.[ctx.report.layout];
-  const built = theme ? `${theme.name}の世界観で作りました` : '別の世界観で作りました';
-  if (layout?.words?.includes(w)) return r('partial', `地形の型は「${layout.name}」ですが、${built}`);
-  return r('missed', `「${w}」の世界観になっていません（${built}）`);
+  if (layout?.words?.includes(w)) return r('partial', `「${layout.name}」の地形があります。景色は${theme?.name || '別の世界'}です`);
+  return r('missed', `「${w}」の景色を作れませんでした`);
 }
 export function requirementsFor(request = {}, mode = request.mode) {
   const world=outdoorWorld(request.text);
   const shape=outdoorShape(request.text);
   const extra = [
+    ...(/湖(?!底|の底)|湖畔/.test(request.text||'')?[{kind:'place',value:'lake',quote:'湖',source:'local'}]:[]),
+    ...(/湖|湖畔/.test(request.text||'')&&/村|町|集落/.test(request.text||'')&&!/水中|海底|湖底|沈没船/.test(request.text||'')?[{kind:'place',value:'village',quote:String(request.text).match(/村|町|集落/)[0],source:'local'}]:[]),
+    ...(mode === 'athletic' && wantsCourseWater(request.text) ? [{kind:'play',value:'course_water',quote:'水上のコース',source:'local'}] : []),
     ...(mode === 'athletic' && wantsDive(request.text) ? [{kind:'play',value:'dive',quote:'水中区間',source:'local'}] : []),
     ...Object.entries(FINAL_MODULES).filter(([,m])=>m.words.some(w=>String(request.text||'').includes(w))).map(([value,m])=>({kind:'play',value,quote:m.name,source:'local'})),
     ...Object.entries(FINAL_COURSE_SHAPES).filter(([,s])=>s.words.some(w=>String(request.text||'').includes(w))).map(([id,s])=>({kind:LAYOUT_KIND,value:`course:${id}`,quote:s.name,source:'local'})),
     ...(shape?[{kind:'place',value:`shape:${shape}`,quote:OUTDOOR_SHAPES[shape].name,source:'local'}]:[]),
     ...(world?[{kind:'place',value:world,quote:OUTDOOR_WORLDS[world].name,source:'local'}]:[]),
-    ...flowAsked(request).map(value => ({ kind: 'flow', value, quote: FLOW_KINDS[value].word, source: 'local' })),
-    ...verticalAsked(request).map(value => ({ kind: 'vertical', value, quote: VERTICAL_KINDS[value].name, source: 'local' })),
+    // These extra rows come from the sentence, not AI-only flow/vertical fields.
+    // Otherwise an invented cave returns as a "local" failure after filtering the AI requirements.
+    ...flowAsked({text:request.text,mode},mode).map(value => ({ kind: 'flow', value, quote: FLOW_KINDS[value].word, source: 'local' })),
+    ...verticalAsked({text:request.text}).map(value => ({ kind: 'vertical', value, quote: VERTICAL_KINDS[value].name, source: 'local' })),
   ];
   const ai0 = request.blueprint?.requirements;
-  const ai = Array.isArray(ai0) ? ai0.map(rereadNone).map(r => {
+  const addedByAI = [];
+  const ai = Array.isArray(ai0) ? ai0.filter(r => {
+    const text=cleanQuote(request.text), quote=cleanQuote(String(r.quote||'').replace(/[（(].*$/, ''));
+    const local=[...extractRequirementsLocal(request.text||''),...extractLayoutLocal(request.text||''),...extra];
+    const aliases=[...(String(TAGS[r.value]||'').split(/[・（]/)), VERTICAL_KINDS[r.value]?.word, VERTICAL_KINDS[r.value]?.name?.replace(/（.*$/, '')].filter(q=>q&&q.length>=2);
+    const supported=!!quote&&text.includes(quote) || local.some(q=>q.kind===r.kind&&q.value===r.value) || aliases.some(q=>String(request.text||'').includes(q));
+    if(!supported)addedByAI.push(r);
+    return supported;
+  }).map(rereadNone).map(r => {
     // A saved reading used a gate as a stand-in for the key's door. Judge the
     // actual lock-and-key sequence rather than looking for a decorative gate.
     if (r.kind === 'object' && /^(扉|ドア)$/.test(r.quote || '') && flowAsked(request).includes('key')) return { ...r, kind: 'flow', value: 'key' };
@@ -489,7 +568,7 @@ export function requirementsFor(request = {}, mode = request.mode) {
     }
     for (const r of extra) if (!list.some(q => q.kind === r.kind && q.value === r.value)) list.push(r);
     for (const r of droppedWorldWords(request, list)) list.push(r);
-    return { list, source: 'ai', ...(modeItself.length ? { modeItself: modeItself.map(r => r.quote) } : {}), ...(worldItself.length ? { worldItself: worldItself.map(r => r.quote) } : {}) };
+    return { list, source: 'ai', addedByAI, ...(modeItself.length ? { modeItself: modeItself.map(r => r.quote) } : {}), ...(worldItself.length ? { worldItself: worldItself.map(r => r.quote) } : {}) };
   }
   return { list: [...extractRequirementsLocal(request.text || ''), ...extractLayoutLocal(request.text || ''), ...extra], source: 'local' };
 }
@@ -502,7 +581,7 @@ export function judgeFidelity({ requirements, source, objects, report, analysis,
   const names = objects.map(o => String(o.name || '')).filter(Boolean);
   // a world word the AI dropped (droppedWorldWords) is listed only when the built world does not carry it: a world that
   // is the asked one is not a request item of its own (chapter 50: 「お菓子の国」 adds nothing to the card)
-  const items = requirements.map(req => judgeOne(req, { mode: report.mode, report, metrics, tags, playTime, footprint, names, plan }))
+  const items = requirements.map(req => judgeOne(req, { mode: report.mode, report, metrics, tags, playTime, footprint, names, plan, objects }))
     .filter(i => !(String(i.value).startsWith(WORLD_WORD) && i.status === 'met'));
   const count = s => items.filter(i => i.status === s).length;
   return {

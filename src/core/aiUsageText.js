@@ -91,7 +91,7 @@ export const AI_SETTINGS_TEXT = {
   pastedFirst: '貼ると、マイページで登録したキーより先にこちらを使います',
   registerHint: 'マイページでキーを登録すると、回数を気にせず使えます',
   // (ch.80 final fixes) true for everyone, and no contradiction with the my page (signing in is not needed for AI)
-  header: '利用するAIと接続方法を設定します。AIはログインしなくても、キーを貼れば使えます。',
+  header: '使うAIと、つなぎ方を決めます。',
   // the status at the bottom when the registered key will be used (nothing to type)
   ownKeyStatus: 'マイページで登録したキーで読み取ります（キーの入力は不要です）',
 };

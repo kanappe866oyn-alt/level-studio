@@ -14,11 +14,11 @@ test('assembled FPS fields use the world\'s parts between the lanes, mirrored ex
     assert.equal(r.report.repairs.length, 0, text);
     assert.equal(r.plan.variant.look.group, group, text);
     const pieces = r.objects.filter(o => o.role === 'diorama');
-    const west = pieces.filter(o => / 西\d+$/.test(o.name));
+    const west = pieces.filter(o => / 西\d+$/.test(o.diorama.sourceName || o.name));
     assert.ok(west.length >= 4, `${text}: west pieces ${west.length}`);
     // each west piece has its east copy, collider by collider (x -> -x)
     for (const w of west) {
-      const e = pieces.find(o => o.name === w.name.replace(/ 西(\d+)$/, ' 東$1'));
+      const e = pieces.find(o => (o.diorama.sourceName || o.name) === (w.diorama.sourceName || w.name).replace(/ 西(\d+)$/, ' 東$1'));
       assert.ok(e, `${text}: east copy of ${w.name}`);
       const cw = w.diorama.colliders.map(c => [w.pos[0] + c.p[0], c.s.join()]).sort(), ce = e.diorama.colliders.map(c => [-(e.pos[0] + c.p[0]), c.s.join()]).sort();
       assert.deepEqual(ce.map(([x, s]) => [x.toFixed(2), s]), cw.map(([x, s]) => [x.toFixed(2), s]), `${text}: ${w.name} mirrored`);

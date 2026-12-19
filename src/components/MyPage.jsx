@@ -18,7 +18,7 @@ function Picture({ user, held }) {
 }
 
 /** One state of the window. page = GET /api/account body (null while loading or after a failure). */
-export function MyPageView({ picture = '', page, usage, busy, message, keyDraft, onKeyDraft, keyNote, onRegister, onDeleteKey, dangerOpen, onOpenDanger, confirm, onConfirm, onDeleteAccount }) {
+export function MyPageView({ picture = '', page, usage, busy, message, keyDraft, onKeyDraft, keyNote, onRegister, onDeleteKey, dangerOpen, onOpenDanger, confirm, onConfirm, onDeleteAccount, onOpenAISettings = null }) {
   const confirmId = useId();
   const key = page?.key || null;
   const canRegister = !!page?.keyReady && (!key || key.usable === false);
@@ -50,6 +50,8 @@ export function MyPageView({ picture = '', page, usage, busy, message, keyDraft,
           </div>
         </form>}
         {keyNote && <p className="cloud-message" role="alert">{keyNote}</p>}
+        {/* (2026-12-18 final UI round) the one way into AI settings (local AI, model, a key for this browser only) */}
+        {onOpenAISettings && <button type="button" className="tbtn" onClick={onOpenAISettings}>{MY_PAGE_TEXT.aiSettings}</button>}
       </section>
 
       <section className="my-page-section my-page-danger">
@@ -72,7 +74,7 @@ export function MyPageView({ picture = '', page, usage, busy, message, keyDraft,
  * The window. picture: the picture the account button holds (shown first); onKeyChange: a key was registered or deleted (the editor asks its AI usage again);
  * onDeleted: the account is gone (the caller shows the signed-out state); onSignedOut: the server said signed out.
  */
-export function MyPageDialog({ picture, onClose, onKeyChange, onDeleted, onSignedOut }) {
+export function MyPageDialog({ picture, onClose, onKeyChange, onDeleted, onSignedOut, onOpenAISettings = null }) {
   const client = useMemo(() => createAccountPage(), []);
   const aiProxy = useMemo(() => createAIProxy(), []);
   const titleId = useId();
@@ -146,6 +148,6 @@ export function MyPageDialog({ picture, onClose, onKeyChange, onDeleted, onSigne
     <header><h2 id={titleId}>{MY_PAGE_TEXT.open}</h2><button type="button" className="tbtn" onClick={close}>閉じる</button></header>
     <MyPageView picture={picture} page={page} usage={usage} busy={busy} message={message} keyDraft={keyDraft} onKeyDraft={setKeyDraft} keyNote={keyNote}
       onRegister={register} onDeleteKey={deleteKey} dangerOpen={dangerOpen} onOpenDanger={() => { setDangerOpen(true); setConfirm(''); }}
-      confirm={confirm} onConfirm={setConfirm} onDeleteAccount={deleteAccount} />
+      confirm={confirm} onConfirm={setConfirm} onDeleteAccount={deleteAccount} onOpenAISettings={onOpenAISettings ? () => { onClose(); onOpenAISettings(); } : null} />
   </dialog>;
 }
