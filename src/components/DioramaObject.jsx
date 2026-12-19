@@ -6,6 +6,7 @@ import DIMENSIONS from '../data/model_dimensions.json' with { type: 'json' };
 import { publicAssetUrl } from '../core/publicAssetUrl.js';
 import * as THREE from 'three';
 import { mergeParts, materialFor, animState, playClock, castsShadow } from '../diorama/render/geometry.js';
+import { innerPose } from '../diorama/render/motionPose.js';
 import { MODEL_LOOK, contactShadows, matchedMaterial } from '../diorama/render/modelFinish.js';
 import { treeLook, snowMaterial, trimLowBranches, TREE_FIT, leafMaterial, toyBarkMaterial, finishModelMaterial } from '../diorama/render/vegetation.js';
 import { foliageSwaps } from '../diorama/render/foliage.js';
@@ -42,38 +43,16 @@ function AnimatedGroup({ group, ownerId }) {
     if (!inner.current) return;
     const t = clock.elapsedTime;
     const s = animState(anim.type==='collapse'?{...anim,contactId:`${ownerId}|${anim.contactId}`}:anim, t);
-    inner.current.rotation.set(0, 0, 0);
-    inner.current.position.set(0, 0, 0);
-    inner.current.scale.set(1, 1, 1);
-    inner.current.visible = true;
-    if (anim.type === 'spin') {
-      if (anim.axis === 'z') inner.current.rotation.z = s.angle; else if (anim.axis === 'x') inner.current.rotation.x = s.angle; else inner.current.rotation.y = s.angle;
-    } else if (anim.type === 'swing') {
-      if (anim.axis === 'z') inner.current.rotation.z = s.angle; else inner.current.rotation.x = s.angle;
-    } else if (anim.type === 'rise') {
-      // rising lava / water only exists during test play
-      inner.current.visible = playClock.start !== null;
-      inner.current.position.y = s.dy;
-    } else if (anim.type === 'lift' || anim.type === 'collapse') {
-      inner.current.position.y = s.dy;
-    } else if (anim.type === 'flow') {
-      // (2026-12-09, docs chapter 68) keys, doors, switches and bridges of the flow of play (flowPlay.js)
-      inner.current.visible = !!s.visible;
-      inner.current.position.y = s.dy || 0;
-      if (s.angle !== undefined) inner.current.rotation.y = s.angle;
-    } else if (anim.type === 'blink') {
-      inner.current.visible = s.scale > 0.03;
-      inner.current.scale.set(1, 1, s.scale);
-    } else if ((anim.type === 'slide' || anim.type === 'scroll') && anim.dir) {
-      // dir is in piece space; the outer group carries the yaw, so convert back to the pivot's local axes
-      const c = Math.cos(group.ry), sn = Math.sin(group.ry);
-      const lx = anim.dir[0] * c - anim.dir[2] * sn, lz = anim.dir[0] * sn + anim.dir[2] * c;
-      inner.current.position.set(lx * s.offset, 0, lz * s.offset);
-    }
+    // (2026-12-19) the same rule the GLB copy's keyframes use (render/motionPose.js)
+    const p = innerPose(anim, s, group.ry, playClock.start !== null);
+    inner.current.position.set(...p.position);
+    inner.current.rotation.set(...p.rotation);
+    inner.current.scale.set(...p.scale);
+    inner.current.visible = p.visible;
   });
   return (
     <group ref={outer} position={group.center} rotation={[0, group.ry, 0]}>
-      <group ref={inner}>
+      <group ref={inner} userData={{ motion: { anim, ry: group.ry } }}>
         {group.meshes.map(m => <mesh key={m.key} geometry={m.geometry} material={materialFor(m.key, 1)} castShadow={castsShadow(m.key)} receiveShadow />)}
       </group>
     </group>

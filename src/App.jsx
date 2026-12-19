@@ -1230,9 +1230,12 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       const { optimizeSceneForExport } = await import('./core/glbOptimize.js');
       tm.prep = performance.now();
       optimizeSceneForExport(snapshot);
+      // (2026-12-19) lifts, spinning bars, pistons and folding platforms keep moving in Blender / Unity (core/glbMotion.js)
+      const { stageMotionClip } = await import('./core/glbMotion.js');
+      const { clip: motionClip } = stageMotionClip(snapshot);
       tm.optimize = performance.now();
       const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js');
-      const written = await new GLTFExporter().parseAsync(snapshot, { binary: true });
+      const written = await new GLTFExporter().parseAsync(snapshot, { binary: true, animations: motionClip ? [motionClip] : [] });
       tm.parse = performance.now();
       // (ch.58) one copy of each picture and model the pieces share (core/glbDedupe.js)
       const { dedupeGlb } = await import('./core/glbDedupe.js');
