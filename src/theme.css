@@ -1083,12 +1083,6 @@ button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 
 .size-preview-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px 8px; }
 .size-preview-dialog h2 { font-size: 18px; margin: 0 0 6px; }
 .size-preview-dialog p { font-size: 12px; line-height: 1.6; margin: 6px 0; color: #b9c5d7; }
-.size-preview-selector, .size-preview-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 20px; font-size: 12px; }
-.size-preview-selector select { flex: 1; min-width: 150px; background: #111620; color: #e7edf7; padding: 8px; border: 1px solid #51617c; border-radius: 6px; }
-.size-preview-tools { justify-content: space-between; }
-.size-preview-canvas { height: clamp(240px, 48dvh, 580px); }
-.size-preview-details { padding: 12px 20px 18px; }
-.size-preview-details input { width: 76px; margin: 8px 12px; padding: 7px; background: #111620; color: #e7edf7; border: 1px solid #51617c; border-radius: 6px; }
 .size-preview-dialog .tbtn:disabled { opacity: .4; cursor: default; }
 
 .ai-settings { max-width: 640px; }
@@ -1101,16 +1095,7 @@ button.studio-brand:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 
 .ai-settings .ai-connection.success { color: #9ee0c4; }
 .ai-settings .ai-connection.error { color: #ffc1b7; }
 
-.quick-guide { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 1px solid #51617c; border-radius: 12px; background: #1b2230; color: #e7edf7; box-shadow: 0 20px 80px #0008; }
-.quick-guide::backdrop { background: #000a; }
 .export-status { position: absolute; z-index: 15; top: 118px; right: 16px; max-width: min(480px, calc(100% - 32px)); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid #536783; border-radius: 9px; background: #1b2230f5; color: #e7edf7; font-size: 12px; line-height: 1.7; box-shadow: 0 8px 24px #0005; }
-.quick-guide header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.quick-guide h2 { margin: 0; font-size: 20px; }
-.quick-guide p, .quick-guide aside { font-size: 13px; line-height: 1.8; color: #c6d1e3; }
-.quick-guide ol { padding-left: 24px; }
-.quick-guide li { padding: 8px 0; }
-.quick-guide li p { margin: 6px 0; }
-.quick-guide aside { padding: 12px; border-radius: 8px; background: #111620; }
 
 /* Canvas actions: one visual system for play and export. */
 /* over the top of the 3D view (no band of its own): view buttons on the left, test play / GLB on the right */

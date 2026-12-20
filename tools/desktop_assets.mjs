@@ -10,8 +10,8 @@ import { MODEL_PATHS } from '../src/diorama/kit.js';
 
 // top-level folders of dist/ that are always shipped whole (code, the top page pictures, licence records, and since
 // docs chapter 64 the logo / icons and the one web font with its licence)
-const KEEP_DIRS = new Set(['assets', 'images', 'licenses', 'brand', 'fonts']);
-// single files outside those folders that the app needs: the size-preview person, and the diorama's trees
+const KEEP_DIRS = new Set(['assets', 'images', 'licenses', 'brand', 'fonts', 'guide']); // + the how-to page's pictures (2026-12-20)
+// single files outside those folders that the app needs: the person for scale (人型モデル), and the diorama's trees
 export const KEEP_FILES = new Set(['dummy.glb', ...MODEL_PATHS.map(p => `${p}.glb`)]);
 
 // relative path inside dist/ (forward slashes) -> ship it?

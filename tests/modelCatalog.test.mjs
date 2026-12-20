@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { Group, Vector3 } from 'three';
-import { MODEL_PREVIEW_ENTRIES, createSizePreviewObject, getModelDefault, usesNativeSizing } from '../src/core/modelCatalog.js';
+import { MODEL_PREVIEW_ENTRIES, getModelDefault, usesNativeSizing } from '../src/core/modelCatalog.js';
 import { measureVisibleModel, getNativeModelTransform } from '../src/core/modelSizing.js';
 import { loadGeometry } from './loadModelGeometry.mjs';
 import { validateObjects } from '../src/core/rules.js';
@@ -35,14 +35,7 @@ test('every shipped GLB has a preview entry', async () => {
   }
 });
 
-test('switching models creates fresh defaults without carrying edited dimensions', () => {
-  const edited = createSizePreviewObject('building', 1);
-  edited.size[1] *= 3;
-  const fresh = createSizePreviewObject('building', 1);
-  near(fresh.size[1], getModelDefault('building', 1).size[1]);
-  const vehicle = createSizePreviewObject('vehicle', 2);
-  near(vehicle.pos[1] - vehicle.size[1] / 2, 0);
-  assert.notEqual(vehicle.size[1], edited.size[1]);
+test('native sizing: models keep their own size, surfaces and repeated parts keep the requested size', () => {
   assert.equal(usesNativeSizing('tower', 2), true);
   assert.equal(usesNativeSizing('terrain', 2), false);
   assert.equal(usesNativeSizing('barrier', 2), false);
@@ -70,10 +63,8 @@ test('stairs end at requested height and depth, including preview adjustments', 
   }
 });
 
-test('calibration composes with building scale and halves the assembled ladder preview', () => {
+test('calibration composes with building scale and halves the ladder model', () => {
   near(getModelDefault('building', 1).scale, 1.6 * 1.3);
-  const ladder = createSizePreviewObject('climb', 2);
-  assert.deepEqual(ladder.size, [getModelDefault('climb', 2).size[0], 2, getModelDefault('climb', 2).size[2]]);
   near(getModelDefault('climb', 2).size[1], 1);
   assert.match(getModelDefault('platform', 1).note, /中央に木/);
   assert.match(getModelDefault('cover', 9).note, /土嚢/);

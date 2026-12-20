@@ -1,4 +1,4 @@
-// Play that a request can ask for but the test play cannot do. The test play is walking only (QuickGuide, generationQuality): no jump, no
+// Play that a request can ask for but the test play cannot do. The test play is walking only (src/guide, generationQuality): no jump, no
 // ladder, no moving floor, and the app holds no enemy, boss, detection, timer, score or damage, and the switch / key / trap roles are
 // markers that do nothing. A layout alone does not make such play valid ("届きそうで普通のジャンプでは届かない足場" is only a floor at some height),
 // so the request is recorded as unmet in the user's own words instead of being laid out and described as achieved. The AI reading may

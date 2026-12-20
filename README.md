@@ -1,6 +1,6 @@
 # LEVEL STUDIO / my-ai-world
 
-[公開Web版](https://level-studio.pages.dev) ／ [Windows版](https://github.com/kanappe866oyn-alt/level-studio/releases/tag/v0.1.101)
+[公開Web版](https://level-studio.pages.dev) ／ [Windows版](https://github.com/kanappe866oyn-alt/level-studio/releases/tag/v0.1.102)
 
 自然言語や参考画像から3Dステージを生成し、手動編集・設計理由の確認・一人称視点での検証を行うReactアプリです。対戦アリーナ、立体アスレチック、自由制作に対応しています。
 
@@ -112,7 +112,7 @@ Gemini・自由制作では生成方式の「エリアと経路から立体マ�
 
 この7エリア方式は初期の構造試作です。現在の「立体ステージ」とは別の方式です。立体ステージは最大16エリアの地形と既存モデルによる外観、生成した接続・指定視線の確認に対応しています。いずれも建物内部の通行や対戦バランスの自動保証、参考画像と同じ形の復元は対象外です。実APIでの生成成功率は未測定です。
 
-エディタ上部の「操作ガイド」で視点操作・編集・テストプレイ・保存の手順を確認できます。PCとマウスでの利用をおすすめします。試用者向けの確認手順は `docs/trial-checklist.md` にあります。
+トップページの「使い方」か、エディタの「その他の操作」→「操作ガイド」で、エディタのボタンを画面の写真つきで1つずつ確認できます。PCとマウスでの利用をおすすめします。試用者向けの確認手順は `docs/trial-checklist.md` にあります。
 
 1. AI設定、制作モード、テーマを選び、指示を入力して生成します。参考画像も指定できます（ローカルAIはテキストのみ）。
 2. オブジェクトを選択し、移動・回転・拡縮で調整します。UndoはCtrl/Cmd+Z、RedoはCtrl/Cmd+Shift+ZまたはCtrl/Cmd+Yです。

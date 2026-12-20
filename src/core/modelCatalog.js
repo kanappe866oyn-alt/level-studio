@@ -20,21 +20,6 @@ export function getModelDefault(role, variant = 1) {
   return { path, bounds, scale, label: getModelInfo(role, variant)?.label, note: adjustment?.note, size: bounds.size.map(value => value * scale) };
 }
 
-export function createSizePreviewObject(role, variant = 1) {
-  const model = getModelDefault(role, variant);
-  if (!model) throw new Error(`Missing model: ${role}/${variant}`);
-  // Use a useful assembled example for the procedural stairs and ladder.
-  const size = role === 'climb'
-    ? (variant === 1 ? [2, 2, 4] : [model.size[0], 4 * model.scale, model.size[2]])
-    : [...model.size];
-  return {
-    id: 'size-preview', name: model.label || `${role} ${variant}`, role, variant,
-    type: 'box', material: 0, color: null, rot: [0, 0, 0],
-    size, pos: [0, size[1] / 2, 0],
-    modelDimensions: { path: model.path, size: [...model.bounds.size], defaultScale: model.scale },
-  };
-}
-
 export function selectNativePropModel(object, variant) {
   const model = getModelDefault('prop', variant);
   if (object.role !== 'prop' || !model) throw new Error('選択した小物モデルがありません。');

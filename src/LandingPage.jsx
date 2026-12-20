@@ -6,6 +6,7 @@ import { AI_CALLS_PER_DAY } from './core/aiUsageText.js';
 import AccountButton from './components/AccountButton.jsx';
 import CloudStages from './components/CloudStages.jsx';
 import { desktopDownload } from './core/desktopDistribution.js';
+import GuideTeaser from './guide/GuideTeaser.jsx';
 
 // (2026-12-08, docs chapter 64) The top page in the logo's colours (black, the white solid, the cyan-to-violet glow).
 // One orchestrated opening (the logo builds up, the headline rises, the stage lands), then motion only where it shows
@@ -160,7 +161,7 @@ function PlayMark() { return <span className="lp-play" aria-hidden="true" />; }
 // (2026-12-13, ch.78) account / onAccountChange / accountRefreshKey come from App; cloudStages is the stage client and
 // onOpenCloudStage(stage) opens one in the editor. The saved-stages section shows only for a signed-in account.
 export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = [], storageWarning = '', onRestoreDraft, hasCurrentWork = false,
-  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange }) {
+  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange, onOpenGuide }) {
   const desktop = isDesktopApp();
   const download = desktopDownload({ url: import.meta.env.VITE_DESKTOP_DOWNLOAD_URL || '', hostname: globalThis.location?.hostname || '' });
   const page = useRef(null);
@@ -174,7 +175,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
         <div className="lp-wrap lp-header-row">
           <a className="lp-brand" href="#lp-main"><img src={brand('logo-mark-128.webp')} alt="" width="36" height="36" /><span>LEVEL STUDIO</span></a>
           <nav aria-label="トップページ">
-            <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#lp-starters">サンプル</a>{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
+            <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#guide" onClick={event => { event.preventDefault(); onOpenGuide?.(); }}>使い方</a><a href="#lp-starters">サンプル</a>{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
           <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} onAIKeyChange={onAIKeyChange} />
           <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>
@@ -233,6 +234,13 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           </div>
         </section>
 
+        {/* (2026-12-20) the flow in five scenes on real editor pictures; the how-to page explains every control */}
+        {onOpenGuide && <section id="lp-tour" className="lp-section lp-wrap" aria-labelledby="lp-tour-title">
+          <h2 id="lp-tour-title">書いて、直して、歩く。</h2>
+          <p className="lp-section-intro">エディタでの流れです。ボタンの1つずつは「使い方」で。</p>
+          <GuideTeaser onOpenGuide={onOpenGuide} />
+        </section>}
+
         <section id="lp-modes" className="lp-section lp-wrap" aria-labelledby="lp-modes-title">
           <h2 id="lp-modes-title">3つの遊び方から。</h2>
           <p className="lp-section-intro">モードは選ばなければ、文章から決まります。</p>
@@ -284,7 +292,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
               ? <a className="lp-button" href={download.url} download={download.local ? download.fileName : undefined}>Windows版をダウンロード</a>
               : <p className="lp-download-status" role="status">配布ファイルの公開準備中です。ブラウザ版は今すぐ使えます。</p>}
             <ol><li>ZIPをダウンロードして「すべて展開」します。</li><li>展開したフォルダ内の「LevelStudio.exe」を開きます。</li><li>周りのファイルも必要です。移動するときはフォルダごとコピーします。</li></ol>
-            <p className="lp-note">Windows 64bit向けの試作版です。ブラウザとアプリの自動保存は同期しません。「保存」で残したJSONを「開く」から読み込んで移動してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。</p>
+            <p className="lp-note">Windows 64bit向けの試作版です。ブラウザとアプリの自動保存は同期しません。「保存」で残したJSONを「その他の操作」の「保存したファイルを開く」から読み込んで移動してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。</p>
           </div>
         </section>
 
@@ -292,10 +300,10 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <details><summary>サンプルを使うのにAPIキーは必要ですか？</summary><p>必要ありません。1文からの生成も、APIキーがなければ手元の読み取りで作ります。編集・一人称で歩く・JSONやGLBでの保存もそのまま使えます。AIに文章を読ませたい時は、ログインしてください。</p></details>
           <details><summary>作業は自動保存されますか？</summary><p>{desktop ? 'このアプリ内に最近の作業を最大5件保存します。終了して開き直した後も「保存した作業を再開」から戻れます。ブラウザ版との保存領域は別です。作品の移動や長期保管には「保存」でJSONファイルを残してください。ログインすれば、アカウントに保存して別の端末やブラウザ版でも開けます。APIキー・参考画像・Undoの履歴は自動保存に含みません。' : 'このブラウザ内に最近の作業を最大5件保存します。再読み込み後はページ上部の「保存した作業を再開」から戻れます。タブやブラウザを閉じても残ります。同じブラウザ・同じURLで再開してください。サイトデータの削除やシークレットモードの終了時には消えます。別の端末への移動や長期保管には、エディタの「保存」でJSONファイルを残してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。APIキー・参考画像・Undoの履歴は自動保存に含みません。'}</p></details>
           <details><summary>他の人の作品が表示されることはありますか？</summary><p>{desktop ? '作品は、このWindowsユーザーのアプリ内に保存されます。ブラウザ版や別の端末との自動同期はありません。同じWindowsユーザーを共有する場合は保存履歴も共有されます。' : '別のPCの作品は表示されません。作品は各自のブラウザに保存され、端末間の自動同期はありません。同じPC・同じブラウザの同じプロフィールを共有する場合は、保存履歴も共有されます。'}</p></details>
-          <details><summary>操作方法はどこで確認できますか？</summary><p>エディタ上部の「その他の操作」にある「操作ガイド」で、視点の動かし方・編集・テストプレイ・保存の手順を確認できます。PCとマウスでの操作をおすすめします。</p></details>
+          <details><summary>操作方法はどこで確認できますか？</summary><p>{onOpenGuide ? <><button type="button" className="lp-inline-link" onClick={onOpenGuide}>使い方のページ</button>で、エディタのボタンを画面の写真つきで1つずつ説明しています。</> : '使い方のページで、エディタのボタンを画面の写真つきで1つずつ説明しています。'}エディタでは「その他の操作」の「操作ガイド」から開けます。PCとマウスでの操作をおすすめします。</p></details>
           <details><summary>AIを使うには何が必要ですか？</summary><p>ログインすれば、キーなしでGeminiを1日{AI_CALLS_PER_DAY}回まで使えます（アメリカ西海岸の0時に戻ります）。もっと使う時は、マイページで自分のGeminiのキーを登録してください。ローカルAIは、マイページの「AI設定」から使えます。</p></details>
           <details><summary>どのような3D空間を作れますか？</summary><p>FPS・自由・アスレチックの3つの遊び方で、地形・道・建物・仕掛けの入ったジオラマを作れます。町や島をまるごと、建物の中の部屋まで組み立てます。できたステージは、選んだ所だけ1文で作り直したり、部品を手で直したりして仕上げます。</p></details>
-          <details><summary>作ったステージをBlenderやUnityで使えますか？</summary><p>使えます。エディタの「その他の操作」→「GLB出力」で書き出します。動く部品の動きも入ります。</p>
+          <details><summary>作ったステージをBlenderやUnityで使えますか？</summary><p>使えます。エディタ右上の「GLB出力」で書き出します。動く部品の動きも入ります。</p>
             <ol className="lp-faq-steps">
               <li><b>Blender：</b>「ファイル」→「インポート」→「glTF 2.0」で開き、画面下の ▶ を押すと動きます。</li>
               <li><b>Unity：</b>「Window」→「Package Manager」を開き、左上の「＋」→「Add package by name…」に「com.unity.cloud.gltfast」と入れて「Add」を押します。GLBは「Assets」→「Import New Asset…」で読み込みます。読み込んだGLBを選び、Inspectorの「Animation」を「Legacy」にして「Apply」を押すと、置いて ▶ を押した時に動きます。</li>

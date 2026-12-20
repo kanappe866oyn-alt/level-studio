@@ -91,9 +91,9 @@ import { applyNativeModelSize } from './core/modelSizing';
 import { TERRAIN_MODEL_ROLES } from './core/modelGrounding';
 import { selectNativePropModel } from './core/modelCatalog.js';
 import DummyCharacter from './components/ReferenceCharacter';
-import SizePreview from './components/SizePreview';
 import AISettings from './components/AISettings';
-import QuickGuide from './components/QuickGuide';
+// (2026-12-20) その他の操作 › 操作ガイド opens the how-to page over the editor (the work stays); loaded only when opened
+const GuidePage = React.lazy(() => import('./guide/GuidePage.jsx'));
 import { appendEditHistory } from './core/editHistory.js';
 import { DEFAULT_CLOUD_MODEL } from './core/modelProfiles';
 import { readSessionKey, explainAIError, shouldRetryAIError } from './core/aiSettings';
@@ -308,8 +308,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const [orbitEnabled, setOrbitEnabled] = useState(true);
 
   const [showDummy, setShowDummy] = useState(initialWorkspace?.editor.showDummy ?? true);
-  const [showSizePreview, setShowSizePreview] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const showGuideRef = useRef(false); showGuideRef.current = showGuide; // the how-to page is open: no editor shortcuts under it
   const [isExporting, setIsExporting] = useState(false);
   const exportInProgress = useRef(false);
   const [exportStatus, setExportStatus] = useState('');
@@ -484,6 +484,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   React.useEffect(() => {
 
     const handleKeyDown = (e) => {
+      if (showGuideRef.current) return;
 
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
 
@@ -2064,8 +2065,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     }}>
       {compactEditor && !canvasFocused && (isLeftSidebarOpen || isRightSidebarOpen) && <button type="button" className="compact-panel-backdrop" aria-label="パネルを閉じて地図に戻る" onClick={closeCompactPanels} />}
       {showAISettings && <AISettings mode={aiMode} setMode={setAiMode} model={cloudModel} setModel={setCloudModel} apiKey={userApiKey} setApiKey={setUserApiKey} environmentKey={API_KEY} localUrl={localAIUrl} setLocalUrl={setLocalAIUrl} connection={aiConnection} setConnection={setAIConnection} proxyLine={aiSettingsProxyLine} ownKeyLast4={proxyUsage?.ownKey?.last4 || ''} signedIn={signedIn} onClose={() => setShowAISettings(false)} />}
-      {showSizePreview && <SizePreview onClose={() => setShowSizePreview(false)} />}
-      {showGuide && <QuickGuide onClose={() => setShowGuide(false)} />}
+      {showGuide && <React.Suspense fallback={null}><GuidePage backLabel="エディタに戻る" onBack={() => setShowGuide(false)} /></React.Suspense>}
       {cloudSave && <CloudSaveDialog initialTitle={cloudSave.target?.title || defaultTitle(inputText || logs.promptHistory?.[0])} overwriting={cloudSave.target?.title || null}
         onSave={title => saveToCloud(title, cloudSave.asNew)} onSignedOut={refreshAccount} onClose={() => setCloudSave(null)} />}
       {showCloudList && <CloudStagesDialog cloud={stageCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
@@ -2126,7 +2126,6 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         onSpatialProblem={handleSpatialProblem}
         coverProposal={{ state: coverState?.objects === objects && coverState?.plan === spatialPlan ? coverState : null, busy: coverSearching, onSearch: handleCoverSearch, onAdopt: handleCoverAdopt, onDiscard: () => setCoverState(null), onCancel: () => coverController.current?.abort() }}
         routeDisplay={{ ...routeDisplay, onShow: handleRouteDisplay, onHide: () => setRouteDisplay({ enabled: false, selected: null }) }}
-        onOpenSizePreview={() => { setIsPlaying(false); setShowSizePreview(true); }}
 
       />
 
@@ -2167,7 +2166,6 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
           autosaveStatus={autosave.status} autosaveFailed={autosave.failed}
           cloud={cloudActions} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey} onAIKeyChange={refreshAIUsage}
           onOpenGuide={() => { setIsPlaying(false); setShowGuide(true); }}
-          onOpenSizePreview={() => { setIsPlaying(false); setShowSizePreview(true); }}
 
         />
 

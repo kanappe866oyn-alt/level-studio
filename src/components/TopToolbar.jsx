@@ -4,7 +4,7 @@ import AccountButton from './AccountButton.jsx';
 export default function TopToolbar({
   editorMode, setEditorMode, transformType, setTransformType, hasSelection,
   handleSaveProject, fileInputRef, handleLoadProject, setIsEditorStarted,
-  onOpenSizePreview, onOpenGuide, autosaveStatus, autosaveFailed,
+  onOpenGuide, autosaveStatus, autosaveFailed,
   canvasFocused, onToggleCanvasFocus, showGrid, onToggleGrid, gridDisabled,
   renderQuality, onRenderQualityChange, measuringPerformance, onTogglePerformance,
   glbCover = false, onToggleGlbCover, cloud, onAccountChange, accountRefreshKey, onAIKeyChange, onOpenAISettings = null
@@ -31,9 +31,8 @@ export default function TopToolbar({
       <button type="button" className="tbtn" ref={toggle} aria-expanded={optionsOpen} aria-controls={optionsId} onClick={() => setOptionsOpen(value => !value)}>その他の操作</button>
       {optionsOpen && <div id={optionsId} className="toolbar-options-panel" role="group" aria-label="その他の操作">
         <section className="toolbar-option-section"><strong>ファイル・ヘルプ</strong>
-        <button type="button" className="tbtn" onClick={() => { setOptionsOpen(false); fileInputRef.current.click(); }}>開く</button>
+        <button type="button" className="tbtn" onClick={() => { setOptionsOpen(false); fileInputRef.current.click(); }}>保存したファイルを開く</button>
         <button type="button" className="tbtn" onClick={run(onOpenGuide)}>操作ガイド</button>
-        <button type="button" className="tbtn" onClick={run(onOpenSizePreview)}>サイズ確認</button>
         <button type="button" className="tbtn" onClick={run(() => setIsEditorStarted(false))}>トップへ</button>
         </section><section className="toolbar-option-section"><strong>表示設定</strong>
         <button type="button" className={`tbtn ${showGrid && !gridDisabled ? 'on' : ''}`} aria-label="編集用の補助線" aria-pressed={showGrid && !gridDisabled} onClick={run(onToggleGrid)} disabled={gridDisabled}>補助線</button>

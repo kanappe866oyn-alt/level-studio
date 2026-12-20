@@ -22,7 +22,7 @@ export default function SidebarLeft({
   handleDownloadCSV,
   designRationale, // RationalePanel用に受け取る
   spatialRecheck, spatialRecheckStale, onSpatialRecheck, onTerrainJoinRepair, spatialChecking, spatialCheckDisabled, onSpatialProblem, coverProposal, routeDisplay,
-  onOpenSizePreview, onCancelSpatialCheck,
+  onCancelSpatialCheck,
   showDummyToggle = true, // false on a generated stage: test play starts from its start point, the model is not used there
   dioramaMode = false // true unless an old-generator stage is open: the diorama has its own checks, so the old panels are hidden
 }) {
@@ -32,9 +32,6 @@ export default function SidebarLeft({
       <div id="hierarchy-panel" className={`sidebar left ${isOpen ? '' : 'closed'}`} inert={!isOpen}>
         <div className={`sidebar-inner ${dioramaMode ? 'list-grows' : ''}`}>
           <div className="panel-title">ステージの部品<small>押すと、その部品を選びます</small></div>
-          {!dioramaMode && <div className="block">
-            <button className="btn b-blue full" onClick={onOpenSizePreview}>モデルのサイズ確認</button>
-          </div>}
           <div className="block ls-history">
             <button className="btn grow" onClick={handleUndo} disabled={historyStep === 0} title="ひとつ前に戻す（Ctrl+Z）">元に戻す</button>
             <button className="btn grow" onClick={handleRedo} disabled={historyStep === historyLength - 1} title="戻したものをやり直す（Ctrl+Y）">やり直す</button>
