@@ -71,7 +71,9 @@ export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onD
 
   const stages = list?.stages ?? [];
   const Frame = variant === 'landing' ? 'section' : 'div';
-  return <Frame className={`cloud-stages cloud-${variant} ${className}`.trim()} aria-labelledby={labelledBy} aria-busy={busy ? 'true' : 'false'}>
+  // the list's class is cloud-in-dialog, not cloud-dialog: that one is the window itself (width, padding, border), and
+  // giving it to the list too made the window scroll sideways
+  return <Frame className={`cloud-stages ${variant === 'landing' ? 'cloud-landing' : 'cloud-in-dialog'} ${className}`.trim()} aria-labelledby={labelledBy} aria-busy={busy ? 'true' : 'false'}>
     {children}
     {list && <p className="cloud-usage">{usageText(list.usage)}</p>}
     {busy && <p className="cloud-busy" role="status">{busy}</p>}

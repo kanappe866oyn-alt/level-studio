@@ -23,3 +23,10 @@
 /* (2026-12-15, ch.80) 「アカウントを削除しました」 under the button after the account was deleted on the my page */
 .account-notice { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; margin: 0; padding: 8px 12px; white-space: nowrap; border-radius: 8px;
   background: var(--bg-panel, #1e2025); color: var(--text, #e6e8ec); border: 1px solid var(--border, #363941); font-size: 12px; }
+/* (2026-12-20) signed in, the name button made the editor toolbar wrap to two rows at about 1280 px wide (the toolbar sits
+   between the side panels): when the toolbar itself is narrow, the logo keeps only its mark, and a long name ends in … */
+.app .toolbar { container: editor-toolbar / inline-size; }
+.account-editor .account-name { max-width: 10em; }
+@container editor-toolbar (max-width: 860px) {
+  .toolbar:has(.account-name) .studio-word { display: none; }
+}
