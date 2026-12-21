@@ -93,7 +93,19 @@ export function townScaleWord(text = '') {
   if (CITY.test(t) || /(?:大きな|でっかい|広い|巨大な|広大な)島/.test(t)) return 'city';
   return null;
 }
-export function townWanted(text = '') {
+// (2026-12-22, docs chapter 92) one island as the place (「無人島から脱出する」「南の島を冒険する」「灯台のある小さな島」):
+// the island of chapter 66 (sea all round, rounded coast, sand, the cape), not the lake town ('島' is one of the lake
+// type's words: these stages were the lake village's twins). Not an island in a lake or a river (湖の島: the lake
+// town), not a peninsula, not many islands (島めぐり, 三つの島: the island-hopping type and the assembled islands), not
+// a floating island (the sky course). The free walk only, and only when no other type's words fit (generate.js
+// islandPlace: 「島の洞窟」 is the cave); townWanted(text, { island: false }) is the town without this rule.
+const ISLAND_PLACE = /(?<!半|列)島(?!根|々)|離島|孤島/;
+const NOT_ONE_ISLAND = /湖|池|沼|川|堀|島めぐり|島巡り|小島|群島|諸島|島から島|島を渡|島をつな|島と島|舟橋|渡し舟|(?:[二三四五六七八九十2-9２-９]|いくつ|たくさん|いくつも)の島|[2-9２-９二三四五六七八九十]つの島|浮き島|浮かぶ島|空の島|空中の島|浮遊島|雲の上|宙に浮/;
+export function islandAlone(text = '') {
+  const t = String(text || '');
+  return ISLAND_PLACE.test(t) && !NOT_ONE_ISLAND.test(t);
+}
+export function townWanted(text = '', { island = true } = {}) {
   const t = String(text || '');
   if (/→|->|⇒|まず.*次に/.test(t)) return false; // the journeys of chapter 43 stay journeys
   if (/撃ち合|対戦|チーム戦|[0-9０-９]+対[0-9０-９]+|FPS|サバゲ/.test(t) && !WHOLE.test(t)) return false;
@@ -101,6 +113,7 @@ export function townWanted(text = '') {
   // (a sentence that places its areas by the compass, 「中央に広場、北に市場」, is the assembled stage of chapter 44,
   // not a whole town, unless it says 「まるごと」「全体」)
   if (/(?:北|南|東|西|中央|真ん中|奥|手前)(?:側)?に/.test(t)) return false;
+  if (island && islandAlone(t)) return true;
   const kinds = AREA_IDS.filter(id => AREA_KINDS[id].words.test(t));
   return kinds.length >= 4 && new RegExp(PLACE).test(t);
 }
@@ -110,7 +123,11 @@ export function readTownLocal(text = '') {
   if (!townWanted(t)) return { whole: false, scale: 'town', island: false, areas: [], links: [] };
   const island = ISLAND.test(t);
   const sized = townScaleWord(t);
-  const scale = sized || (VILLAGE.test(t) && !/町|街/.test(t) ? 'village' : 'town');
+  // (2026-12-22, docs chapter 92) an island said alone (「南の島を冒険する」: no 「まるごと」, no list of areas) is the
+  // small island; a deserted one (無人島・孤島) has no houses, shops or harbour town (completeTown WILD_CORE)
+  const alone = island && islandAlone(t) && !townWanted(t, { island: false });
+  const wild = island && /無人島|孤島/.test(t);
+  const scale = sized || (alone || (VILLAGE.test(t) && !/町|街/.test(t)) ? 'village' : 'town');
   // (a small town is the village's size but still called a town in the headline: 「…の町」, not 「…の村」)
   const placeName = !island && scale === 'village' && /町|街/.test(t) ? '町' : null;
   const hits = [];
@@ -140,12 +157,13 @@ export function readTownLocal(text = '') {
     const by = /橋/.test(between) ? 'bridge' : /石段|階段/.test(between) ? 'stairs' : /坂/.test(between) ? 'slope' : 'auto';
     links.push({ from: a.name, to: b.name, by });
   }
-  return { whole: true, scale, island, areas: local, links, local: true, ...(placeName ? { placeName } : {}) };
+  return { whole: true, scale, island, areas: local, links, local: true, ...(placeName ? { placeName } : {}), ...(wild ? { wild: true } : {}) };
 }
 // the areas a town gets when it names few: what a place of its size always has, the rest drawn from the seed
 // (completeTown in plans/town.js); here only what the words make sure of
 export const TOWN_CORE = { village: ['homes', 'fields', 'shrine'], town: ['station', 'shops', 'homes', 'school'], city: ['station', 'shops', 'offices', 'homes', 'school', 'park'] };
 export const ISLAND_CORE = ['harbor', 'beach', 'homes', 'hill'];
+export const WILD_CORE = ['beach', 'forest', 'hill', 'cape'];
 
 // (the headline of a town: the areas the words or the AI named, up to three, and the place: 「港と砂浜と灯台の島」)
 export function townTitle(form) {

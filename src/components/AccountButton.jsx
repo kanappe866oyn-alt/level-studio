@@ -3,7 +3,7 @@
 // Web: "ログイン" opens a small panel that loads Google's script and shows Google's own button.
 // Desktop: the panel's button opens the default browser; the desktop main process finishes the sign-in.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createAccountClient, initials, loadGis } from '../core/account.js';
+import { createAccountClient, initials, loadGis, startMicrosoftSignIn, takeSigninFlag } from '../core/account.js';
 import { MY_PAGE_TEXT } from '../core/accountPage.js';
 import { MyPageDialog } from './MyPage.jsx';
 import '../account.css';
@@ -12,7 +12,16 @@ const PRIVACY_URL = 'https://level-studio.pages.dev/privacy';
 const MESSAGES = {
   unavailable: '今はログインできません。時間をおいて試してください。',
   remembered: 'このPCではログインを覚えておけません。アプリを閉じるとログアウトします。',
+  admin: 'このアカウントでログインするには、組織の管理者の承認が必要です。',
 };
+// (2026-12-22) what each end of the Microsoft sign-in says (ok: nothing; cancelled: the person chose to stop)
+const FLAG_MESSAGES = { failed: MESSAGES.unavailable, admin: MESSAGES.admin };
+
+/** Microsoft's four-square mark, for the 「Microsoftでログイン」 button. */
+const MicrosoftMark = () => <svg className="account-microsoft-mark" viewBox="0 0 21 21" width="18" height="18" aria-hidden="true">
+  <rect x="1" y="1" width="9" height="9" fill="#f25022" /><rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+  <rect x="1" y="11" width="9" height="9" fill="#00a4ef" /><rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+</svg>;
 
 function Badge({ user }) {
   const [broken, setBroken] = useState(false);
@@ -30,7 +39,11 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
   const [waiting, setWaiting] = useState(false);
   const [message, setMessage] = useState('');
   const [myPage, setMyPage] = useState(false);
-  const [notice, setNotice] = useState(''); // said next to the button after the account was deleted
+  // said next to the button after the account was deleted, or (2026-12-22) how a same-window Microsoft sign-in
+  // ended (the browser had blocked the small window, so the page itself went and came back with ?signin=)
+  const [notice, setNotice] = useState(() => (client.isDesktop ? '' : FLAG_MESSAGES[takeSigninFlag()?.flag] || ''));
+  const [microsoft, setMicrosoft] = useState(false); // the server has the Microsoft sign-in set up
+  const stopMicrosoft = useRef(null);
   const wrapper = useRef(null), toggle = useRef(null), googleSlot = useRef(null);
   const panelId = useId();
 
@@ -41,6 +54,13 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
   }, [client, refreshKey]);
 
   useEffect(() => { if (account) onAccountChange?.(account); }, [account, onAccountChange]);
+
+  // (2026-12-22) ...and the ?signin= leaves the address, so a reload does not say it again
+  useEffect(() => {
+    const taken = client.isDesktop ? null : takeSigninFlag();
+    if (taken) history.replaceState(history.state, '', taken.rest);
+  }, [client]);
+  useEffect(() => () => stopMicrosoft.current?.(), []);
 
   const close = () => {
     if (waiting) void client.cancel();
@@ -64,6 +84,7 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
       const config = await client.config();
       if (!live) return;
       if (!config) { setMessage(MESSAGES.unavailable); return; }
+      setMicrosoft(config.microsoft);
       try {
         const gis = await loadGis();
         if (!live || !googleSlot.current) return;
@@ -85,6 +106,16 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
     setWaiting(false);
     if (state.status === 'signed_in') { setAccount(state); setOpen(false); }
     else if (state.status !== 'cancelled') setMessage(MESSAGES.unavailable);
+  };
+  const microsoftSignIn = () => {
+    setMessage('');
+    stopMicrosoft.current?.();
+    stopMicrosoft.current = startMicrosoftSignIn(async flag => {
+      stopMicrosoft.current = null;
+      if (flag !== 'ok') { if (FLAG_MESSAGES[flag]) setMessage(FLAG_MESSAGES[flag]); return; }
+      const state = await client.me();
+      if (state.status === 'signed_in') { setAccount(state); setOpen(false); setMessage(''); } else setMessage(MESSAGES.unavailable);
+    });
   };
   const signOut = async () => { setAccount(await client.signOut()); setOpen(false); };
   const recheck = async () => setAccount(await client.me());
@@ -108,12 +139,15 @@ export default function AccountButton({ variant = 'editor', cloud, onAccountChan
         <button type="button" className="tbtn account-action" onClick={() => { setOpen(false); setMyPage(true); }}>{MY_PAGE_TEXT.open}</button>
         <button type="button" className="tbtn account-action" onClick={signOut}>ログアウト</button>
       </> : <>
-        <p>Googleアカウントでログインすると、次の回から作品の保存やAIキーの登録が使えます。</p>
+        <p>ログインすると、次の回から作品の保存やAIキーの登録が使えます。</p>
         {client.isDesktop
           ? (waiting
             ? <div className="account-waiting" role="status"><span>ブラウザでログインしています…</span><button type="button" className="tbtn" onClick={close}>やめる</button></div>
             : <button type="button" className="tbtn account-action" onClick={desktopSignIn}>ブラウザでログイン</button>)
-          : <div className="account-google" ref={googleSlot} />}
+          : <>
+            <div className="account-google" ref={googleSlot} />
+            {microsoft && <button type="button" className="account-microsoft" onClick={microsoftSignIn}><MicrosoftMark />Microsoftでログイン</button>}
+          </>}
         {message && <p className="account-note" role="alert">{message}</p>}
         <a className="account-privacy" href={client.isDesktop ? PRIVACY_URL : '/privacy'} target="_blank" rel="noopener noreferrer">保存する情報について</a>
       </>}

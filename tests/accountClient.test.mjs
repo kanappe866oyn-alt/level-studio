@@ -36,7 +36,7 @@ test('signOut posts to logout and reports signed_out even when the server is dow
 });
 
 test('config returns the client id or null', async () => {
-  assert.deepEqual(await createAccountClient({ fetchImpl: reply(200, { googleClientId: 'cid' }), desktop: null }).config(), { googleClientId: 'cid' });
+  assert.deepEqual(await createAccountClient({ fetchImpl: reply(200, { googleClientId: 'cid' }), desktop: null }).config(), { googleClientId: 'cid', microsoft: false });
   assert.equal(await createAccountClient({ fetchImpl: reply(503, { error: 'not_configured' }), desktop: null }).config(), null);
 });
 
@@ -79,4 +79,47 @@ test('a server that never answers ends as unavailable or error after the deadlin
   assert.deepEqual(await client.signInWithCredential('tok'), { status: 'error', code: 'network' });
   assert.equal(await client.config(), null);
   assert.deepEqual(await client.signOut(), { status: 'signed_out' });
+});
+
+// (2026-12-22) 「Microsoftでログイン」 on the web: a small window, told back through a BroadcastChannel
+import { startMicrosoftSignIn, takeSigninFlag, microsoftStartUrl, SIGN_IN_CHANNEL } from '../src/core/account.js';
+
+function fakeChannel() {
+  const made = [];
+  class Channel { constructor(name) { this.name = name; this.closed = false; made.push(this); } close() { this.closed = true; } }
+  return { Channel, made };
+}
+const fakeWin = popup => {
+  const win = { opened: [], assigned: [], location: { pathname: '/', search: '?diorama=1', hash: '', assign: url => win.assigned.push(url) } };
+  win.open = (...args) => { win.opened.push(args); return popup; };
+  return win;
+};
+
+test('Microsoft: opens /api/auth/microsoft in a small window ending on /signin-done, and reports the flag once', () => {
+  const { Channel, made } = fakeChannel();
+  const win = fakeWin({});
+  const flags = [];
+  startMicrosoftSignIn(flag => flags.push(flag), { win, Channel });
+  assert.equal(win.opened[0][0], microsoftStartUrl('/signin-done'));
+  assert.equal(win.opened[0][0], '/api/auth/microsoft?return=%2Fsignin-done');
+  assert.equal(made[0].name, SIGN_IN_CHANNEL);
+  made[0].onmessage({ data: { signin: 'bogus' } });
+  made[0].onmessage({ data: { signin: 'ok' } });
+  made[0].onmessage({ data: { signin: 'failed' } });
+  assert.deepEqual(flags, ['ok']);
+  assert.equal(made[0].closed, true);
+});
+
+test('Microsoft: when the window is blocked, the page itself goes and comes back to where it was', () => {
+  const { Channel, made } = fakeChannel();
+  const win = fakeWin(null);
+  startMicrosoftSignIn(() => assert.fail('not called'), { win, Channel });
+  assert.deepEqual(win.assigned, ['/api/auth/microsoft?return=%2F%3Fdiorama%3D1']);
+  assert.equal(made[0].closed, true);
+});
+
+test('Microsoft: takeSigninFlag reads ?signin= and gives back the address without it', () => {
+  assert.deepEqual(takeSigninFlag({ href: 'https://level-studio.pages.dev/?diorama=1&signin=admin#guide' }), { flag: 'admin', rest: '/?diorama=1#guide' });
+  assert.equal(takeSigninFlag({ href: 'https://level-studio.pages.dev/?signin=nope' }), null);
+  assert.equal(takeSigninFlag({ href: 'https://level-studio.pages.dev/' }), null);
 });

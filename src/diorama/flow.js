@@ -389,13 +389,29 @@ export function buildFlow({ objects, plan, analysis, kinds, theme, stageId, seed
     const out = [];
     const near = [];
     for (let k = 0; k < base.order.length; k += 2) near.push(base.order[k]);
+    // (2026-12-22, docs chapter 92) the far ends are looked up in cells of the longest deck, in the same order as the
+    // whole list (the same answer; a 300 m island had 500 ends x 10 000 nodes: 8 s)
+    const maxG = mode === 'athletic' ? 17 : 26;
+    const cellOf = n => `${Math.floor(n.x / maxG)},${Math.floor(n.z / maxG)}`;
+    const cells = new Map();
+    near.forEach((j, k) => { const c = cellOf(nodes[j]); if (!cells.has(c)) cells.set(c, []); cells.get(c).push(k); });
+    const aroundOf = new Map();
+    const around = a => {
+      const cx = Math.floor(a.x / maxG), cz = Math.floor(a.z / maxG), key = `${cx},${cz}`;
+      if (aroundOf.has(key)) return aroundOf.get(key);
+      const ks = [];
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const l = cells.get(`${cx + dx},${cz + dz}`); if (l) ks.push(...l); }
+      const list = ks.sort((x, y) => x - y).map(k => near[k]);
+      aroundOf.set(key, list);
+      return list;
+    };
     for (let e = 0; e < ends.length; e += step) {
       const a = nodes[ends[e]];
       const da = base.dist[ends[e]];
-      for (const j of near) {
+      for (const j of around(a)) {
         const b = nodes[j];
         const g = flat(a, b);
-        if (g < 2.5 || g > (mode === 'athletic' ? 17 : 26)) continue;
+        if (g < 2.5 || g > maxG) continue;
         const rise = b.h - a.h;
         if (Math.abs(rise) > Math.max(1, g * 0.45)) continue;
         const save = da - base.dist[j] - g;

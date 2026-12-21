@@ -30,3 +30,12 @@
 @container editor-toolbar (max-width: 860px) {
   .toolbar:has(.account-name) .studio-word { display: none; }
 }
+/* (2026-12-22) 「Microsoftでログイン」: Microsoft's light sign-in button (white, grey border, the four-square mark),
+   the height and pill shape of Google's button above it */
+.account-microsoft { justify-self: stretch; display: flex; justify-content: center; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 20px;
+  border: 1px solid #8c8c8c; background: #fff; color: #5e5e5e; font: 600 14px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.account-microsoft:hover { background: #f3f3f3; }
+.account-microsoft:focus-visible { outline: 2px solid var(--accent, #4f8cff); outline-offset: 2px; }
+.account-microsoft-mark { flex: none; }
+/* (2026-12-22) the Microsoft sign-in's longer notices wrap instead of running off the screen */
+.account-notice { white-space: normal; width: max-content; max-width: min(300px, calc(100vw - 24px)); }

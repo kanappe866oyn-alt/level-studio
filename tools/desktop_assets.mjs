@@ -16,7 +16,8 @@ export const KEEP_FILES = new Set(['dummy.glb', ...MODEL_PATHS.map(p => `${p}.gl
 
 // relative path inside dist/ (forward slashes) -> ship it?
 // (ch.78) pages only the website serves (the exe opens them on level-studio.pages.dev in the browser)
-const WEB_ONLY = new Set(['desktop-login.html', 'desktop-login.js', 'privacy.html']);
+// (2026-12-22) + the page the small Microsoft sign-in window ends on
+const WEB_ONLY = new Set(['desktop-login.html', 'desktop-login.js', 'privacy.html', 'signin-done.html', 'signin-done.js']);
 
 export function shipInDesktop(rel) {
   if (WEB_ONLY.has(rel)) return false;

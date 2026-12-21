@@ -30,3 +30,27 @@ test('nextStepAfterMe: signed in → confirm; no session (200 user:null or 401) 
   assert.equal(nextStepAfterMe({ ok: true, status: 200, body: null }), 'fail');
   assert.equal(nextStepAfterMe({ ok: false, status: 500, body: {} }), 'fail');
 });
+
+// (2026-12-22) 「Microsoftでログイン」 on this page: the tab goes to Microsoft and comes back here with ?signin=<flag>
+import { signinFlag, microsoftStartPath } from '../public/desktop-login.js';
+import { flagOf, TEXT } from '../public/signin-done.js';
+
+test('Microsoft: back here with signin=ok and signed in → the code goes straight to the app', () => {
+  assert.equal(nextStepAfterMe({ ok: true, status: 200, body: { user: { id: 'u' } } }, 'ok'), 'handback');
+  assert.equal(nextStepAfterMe({ ok: true, status: 200, body: { user: { id: 'u' } } }, 'failed'), 'confirm');
+  assert.equal(nextStepAfterMe({ ok: true, status: 200, body: { user: null } }, 'ok'), 'google');
+});
+
+test('Microsoft: the start link returns to this page with the app\'s values and no old flag', () => {
+  const path = microsoftStartPath('/desktop-login', `?port=51234&state=${S}&challenge=${C}&signin=failed`);
+  const back = new URL(path, 'https://level-studio.pages.dev').searchParams.get('return');
+  assert.equal(back, `/desktop-login?port=51234&state=${S}&challenge=${C}`);
+  assert.equal(signinFlag('?signin=admin'), 'admin');
+  assert.equal(signinFlag('?signin=<x>'), '');
+});
+
+test('signin-done: an unknown flag reads as failed; every flag has its text', () => {
+  assert.equal(flagOf('?signin=ok'), 'ok');
+  assert.equal(flagOf('?signin=whatever'), 'failed');
+  for (const flag of ['ok', 'failed', 'admin', 'cancelled']) assert.ok(TEXT[flag]);
+});

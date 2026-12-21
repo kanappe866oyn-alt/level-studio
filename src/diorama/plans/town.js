@@ -17,7 +17,7 @@ import { TileMap } from '../terrain.js';
 import { terrainPiece } from './fpsMore.js';
 import { stairTo, stepBridge } from './assembledParts.js';
 import { createRng, hashString } from '../rng.js';
-import { AREA_KINDS, AREA_IDS, SCALE_LIMITS, SCALE_NAMES, TOWN_CORE, ISLAND_CORE, readTownLocal, townScaleWord } from '../town.js';
+import { AREA_KINDS, AREA_IDS, SCALE_LIMITS, SCALE_NAMES, TOWN_CORE, ISLAND_CORE, WILD_CORE, readTownLocal, townScaleWord } from '../town.js';
 import { fillArea, AREA_LOOK } from './townAreas.js';
 import { shade } from '../kit.js';
 
@@ -48,13 +48,15 @@ export function completeTown(form, { rng, mode = 'free' }) {
   const has = k => areas.some(a => a.kind === k);
   const add = (kind, why) => { if (areas.length >= lim.areas || has(kind)) return; areas.push({ name: AREA_KINDS[kind].name, kind, size: 'medium', height: COAST.has(kind) ? 'low' : kind === 'hill' ? 'high' : 'level', added: why }); };
   // (the core of the place, then the seed's own picks up to its usual number of areas)
-  for (const k of form.island ? ISLAND_CORE : TOWN_CORE[scale]) add(k, 'core');
+  const wild = form.island && form.wild;
+  for (const k of wild ? WILD_CORE : form.island ? ISLAND_CORE : TOWN_CORE[scale]) add(k, 'core');
   const want = { village: rng.int(4, 5), town: rng.int(6, 8), city: rng.int(9, 12) }[scale];
-  const pool = rng.shuffle(form.island ? ['plaza', 'shops', 'shrine', 'forest', 'park', 'market', 'onsen', 'cape', 'fields'] : scale === 'village' ? ['forest', 'temple', 'market', 'hill', 'onsen', 'park'] : ['plaza', 'park', 'church', 'shrine', 'market', 'hospital', 'temple', 'factory', 'hill', 'onsen', 'offices', 'harbor']);
+  // (a deserted island, docs chapter 92: what grows or stands there without people)
+  const pool = rng.shuffle(wild ? [] : form.island ? ['plaza', 'shops', 'shrine', 'forest', 'park', 'market', 'onsen', 'cape', 'fields'] : scale === 'village' ? ['forest', 'temple', 'market', 'hill', 'onsen', 'park'] : ['plaza', 'park', 'church', 'shrine', 'market', 'hospital', 'temple', 'factory', 'hill', 'onsen', 'offices', 'harbor']);
   for (const k of pool) if (areas.length < Math.min(want, lim.areas)) add(k, 'seed');
   // (an FPS town is mirrored: one half of the areas, the plaza in the middle)
   const links = (form.links || []).filter(l => areas.some(a => a.name === l.from) && areas.some(a => a.name === l.to)).map(l => ({ ...l }));
-  return { scale, island: !!form.island, areas: areas.slice(0, lim.areas), links, mode, placeName: form.placeName || null };
+  return { scale, island: !!form.island, ...(wild ? { wild: true } : {}), areas: areas.slice(0, lim.areas), links, mode, placeName: form.placeName || null };
 }
 
 // (2026-12-09, docs chapter 66) the island's shape, on the map's cells (see CORNER_R and the lines by it). The cape's

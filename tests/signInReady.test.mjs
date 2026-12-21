@@ -49,3 +49,13 @@ test('the privacy page must tell about the my page (ch.80)', () => {
 test('a reminder to set the secret is printed (ch.80)', () => {
   assert.ok(SECRET_REMINDER.includes('USER_KEY_SECRET') && SECRET_REMINDER.includes('wrangler pages secret list'));
 });
+
+// (2026-12-22) Microsoft sign-in
+test('Microsoft: the secret never in wrangler.toml, the id a GUID, the privacy page names Microsoft', () => {
+  assert.deepEqual(readinessProblems({ ...ok, toml: `${ok.toml}MICROSOFT_CLIENT_ID = ""\n` }), []);
+  const id = `${ok.toml}MICROSOFT_CLIENT_ID = "1b2c3d4e-0000-4000-8000-123456789abc"\n`;
+  assert.deepEqual(readinessProblems({ ...ok, toml: id, page: `${ok.page}Microsoft` }), []);
+  assert.ok(readinessProblems({ ...ok, toml: id }).some(p => p.includes('Microsoft sign-in')));
+  assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}MICROSOFT_CLIENT_ID = "abc"\n`, page: `${ok.page}Microsoft` }).some(p => p.includes('MICROSOFT_CLIENT_ID')));
+  assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}MICROSOFT_CLIENT_SECRET = "x"\n` }).some(p => p.includes('MICROSOFT_CLIENT_SECRET')));
+});

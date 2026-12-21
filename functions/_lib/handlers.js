@@ -1,6 +1,7 @@
 // (2026-12-12, ch.77) The sign-in API. The files under functions/api/auth/ are one-line entry points
 // into these, so the behaviour can be tested with plain Request objects.
 import { verifyGoogleIdToken } from './google.js';
+import { microsoftConfigured } from './microsoft.js';
 import { newToken, sha256Hex, sha256Base64Url } from './crypto.js';
 import { upsertUser, createSession, getUser, deleteSession, readSessionToken, sessionCookie, clearedCookie, sameOrigin } from './session.js';
 
@@ -14,8 +15,9 @@ async function readJson(request) {
   try { return await request.json(); } catch { return null; }
 }
 
+// (2026-12-22) microsoft: true once the Microsoft app is registered (client id + secret), so the button shows
 export function handleConfig({ env }) {
-  return env.GOOGLE_CLIENT_ID ? json({ googleClientId: env.GOOGLE_CLIENT_ID }) : error('not_configured', 503);
+  return env.GOOGLE_CLIENT_ID ? json({ googleClientId: env.GOOGLE_CLIENT_ID, microsoft: microsoftConfigured(env) }) : error('not_configured', 503);
 }
 
 export async function handleGoogle({ request, env }, { getKeys, now = Date.now() }) {

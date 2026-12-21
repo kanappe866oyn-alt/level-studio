@@ -8,6 +8,8 @@ import { pathToFileURL } from 'node:url';
 
 // The check cannot see Cloudflare's secrets, so it only reminds.
 export const SECRET_REMINDER = 'reminder: set USER_KEY_SECRET (Production) before publishing the my page, then check with: npx wrangler pages secret list --project-name level-studio (steps: docs/マイページの準備手順_2026-12-15.md)';
+// (2026-12-22) shown when wrangler.toml has a Microsoft client id: without the secret the button stays hidden
+export const MICROSOFT_REMINDER = 'reminder: MICROSOFT_CLIENT_ID is set; the button shows only once MICROSOFT_CLIENT_SECRET (Production) is a Pages secret too (steps: docs/Microsoftログインの準備手順_2026-12-22.md)';
 
 export function readinessProblems({ toml, code, page, personal = [], stagesMigration = true, aiMigration = true, userKeysMigration = true }) {
   const problems = [];
@@ -18,6 +20,11 @@ export function readinessProblems({ toml, code, page, personal = [], stagesMigra
   if (!userKeysMigration) problems.push('migrations/0004_user_keys.sql is missing (the my page stores registered keys in it; apply it to the remote D1 before publishing)');
   if (toml.includes('USER_KEY_SECRET')) problems.push('wrangler.toml: USER_KEY_SECRET must not be here; it is a Pages secret (Production only)');
   if (!page.includes('マイページ')) problems.push('public/privacy.html does not mention the my page (registered key, account deletion); rewrite it for ch.80');
+  // (2026-12-22) Microsoft sign-in: the client id is public (wrangler.toml), the client secret a Pages secret only
+  if (toml.includes('MICROSOFT_CLIENT_SECRET')) problems.push('wrangler.toml: MICROSOFT_CLIENT_SECRET must not be here; it is a Pages secret (Production only)');
+  const microsoftId = /MICROSOFT_CLIENT_ID\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
+  if (microsoftId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(microsoftId)) problems.push('wrangler.toml: MICROSOFT_CLIENT_ID is not an Application (client) ID (a GUID)');
+  if (microsoftId && !page.includes('Microsoft')) problems.push('public/privacy.html does not mention the Microsoft sign-in');
   if (toml.includes('GEMINI_PROXY_KEY')) problems.push('wrangler.toml: GEMINI_PROXY_KEY must not be here; it is a Pages secret (Production only)');
   if (page.includes('AIのキーは、今もサーバーに送っていません')) problems.push('public/privacy.html still says the AI key is never sent to the server; rewrite it for the AI proxy');
   const databaseId = /database_id\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
@@ -51,4 +58,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log('sign-in settings ok');
   console.log(SECRET_REMINDER);
+  if (/MICROSOFT_CLIENT_ID\s*=\s*"[^"]+"/.test(fs.readFileSync('wrangler.toml', 'utf8'))) console.log(MICROSOFT_REMINDER);
 }

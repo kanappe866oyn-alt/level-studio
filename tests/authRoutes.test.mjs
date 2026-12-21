@@ -111,7 +111,12 @@ test('cookie logout from another origin is 403; bearer logout needs no origin; n
 
 test('config returns the client id, or 503 not_configured', async () => {
   const ok = await handleConfig({ request: get('/api/auth/config'), env: env() });
-  assert.deepEqual(await ok.json(), { googleClientId: 'cid' });
+  assert.deepEqual(await ok.json(), { googleClientId: 'cid', microsoft: false });
+  // (2026-12-22) the Microsoft button shows only with both the client id and the secret
+  const ms = await handleConfig({ request: get('/api/auth/config'), env: env({ MICROSOFT_CLIENT_ID: 'mid', MICROSOFT_CLIENT_SECRET: 'sec' }) });
+  assert.deepEqual(await ms.json(), { googleClientId: 'cid', microsoft: true });
+  const half = await handleConfig({ request: get('/api/auth/config'), env: env({ MICROSOFT_CLIENT_ID: 'mid' }) });
+  assert.equal((await half.json()).microsoft, false);
   const none = await handleConfig({ request: get('/api/auth/config'), env: env({ GOOGLE_CLIENT_ID: '' }) });
   assert.equal(none.status, 503);
   assert.deepEqual(await none.json(), { error: 'not_configured' });

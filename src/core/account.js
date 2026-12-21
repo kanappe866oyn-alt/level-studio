@@ -56,7 +56,7 @@ function webClient(fetchImpl, timeoutMs) {
       try {
         const response = await call('/api/auth/config');
         const body = response.ok ? await readJson(response) : null;
-        return body?.googleClientId ? { googleClientId: body.googleClientId } : null;
+        return body?.googleClientId ? { googleClientId: body.googleClientId, microsoft: body.microsoft === true } : null;
       } catch { return null; }
     },
     signIn: async () => ({ status: 'error', code: 'web' }),
@@ -72,6 +72,40 @@ export function createAccountClient({ fetchImpl = globalThis.fetch?.bind(globalT
 export function initials(name, email) {
   const first = [...(name || '').trim()][0] || [...(email || '').trim()][0];
   return first ? first.toUpperCase() : '?';
+}
+
+// (2026-12-22) 「Microsoftでログイン」 on the web. The sign-in runs in a small window, so the editor and its unsaved
+// stage stay as they are; the window ends on /signin-done, which tells this page through a BroadcastChannel.
+// When the browser blocks the window, the page itself goes to Microsoft and comes back with ?signin=<flag>.
+export const SIGN_IN_CHANNEL = 'level-studio-sign-in';
+export const SIGNIN_FLAGS = ['ok', 'failed', 'admin', 'cancelled'];
+
+export const microsoftStartUrl = returnPath => `/api/auth/microsoft?${new URLSearchParams({ return: returnPath })}`;
+
+/** The ?signin= flag a same-window Microsoft sign-in came back with, and the address without it. */
+export function takeSigninFlag(loc = globalThis.location) {
+  const url = new URL(loc.href);
+  const flag = url.searchParams.get('signin');
+  if (!SIGNIN_FLAGS.includes(flag)) return null;
+  url.searchParams.delete('signin');
+  return { flag, rest: `${url.pathname}${url.search}${url.hash}` };
+}
+
+/**
+ * Starts the Microsoft sign-in in a small window; onFlag(flag) is called once when it ends.
+ * Returns a function that stops listening. Without a window, the page itself goes (onFlag is not called).
+ */
+export function startMicrosoftSignIn(onFlag, { win = globalThis.window, Channel = globalThis.BroadcastChannel } = {}) {
+  const channel = Channel ? new Channel(SIGN_IN_CHANNEL) : null;
+  let done = false;
+  const stop = () => { done = true; channel?.close(); };
+  if (channel) channel.onmessage = event => { const flag = event.data?.signin; if (done || !SIGNIN_FLAGS.includes(flag)) return; stop(); onFlag(flag); };
+  const popup = channel ? win.open(microsoftStartUrl('/signin-done'), 'level-studio-microsoft', 'popup,width=520,height=700') : null;
+  if (!popup) {
+    stop();
+    win.location.assign(microsoftStartUrl(`${win.location.pathname}${win.location.search}${win.location.hash}`));
+  }
+  return stop;
 }
 
 let gisPromise = null;

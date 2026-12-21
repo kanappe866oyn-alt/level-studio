@@ -23,7 +23,7 @@ import { SECTION_KINDS } from './plans/assembledCourse.js';
 import { backdropsAsked, buildBackdrops } from './backdrops.js';
 import { skeletonFor, layoutAsked, shapeName, typeSkeleton, TYPE_SKELETONS } from './skeleton.js';
 import { clearStartLook } from './startView.js';
-import { townWanted, townTitle, readTownLocal } from './town.js';
+import { townWanted, townTitle, readTownLocal, islandAlone } from './town.js';
 import { stageFloor, skeletonSignature, skeletonSimilarity, SAME_SKELETON } from './skeletonMeasure.js';
 import { effectivePlan, registerPlanBuilder } from './planPatch.js';
 import { flowAsked, buildFlow } from './flow.js';
@@ -326,7 +326,14 @@ function generateOnce(request = {}) {
   else if (build.layout) layoutId = build.layout;
   // (2026-12-07, docs chapter 62, A) a whole town or island (「町をまるごと」, the AI's `town` with whole): the town type on
   // every press (OUTSIDE_LAYOUTS keeps it), unless the user picked a type
-  const townAsked = !LAYOUTS[reading.mode][request.layout] && !!(request.blueprint?.town?.whole || townWanted(request.text || ''));
+  // (2026-12-22, docs chapter 92) one island as the place, in the free walk, read as the lake town only for its word 島 or
+  // as the harbour for its lighthouse (「島の洞窟」 is still the cave): the island of chapter 66 (sea all round). Not when
+  // the flow asks for a way back or a switch's bridge (近道・上から下へ・橋): a small island has no loop of ways and only
+  // the sea to bridge, so those keep the lake town of chapter 73.
+  const islandPlace = reading.mode === 'free' && islandAlone(request.text || '')
+    && [null, undefined, 'lake', 'harbor'].includes(interpretRequest(request.text, { ...request, layout: undefined }).layout)
+    && !flowAsked(request, 'free').some(k => ['shortcut', 'topdown', 'bridge'].includes(k));
+  const townAsked = !LAYOUTS[reading.mode][request.layout] && !!(request.blueprint?.town?.whole || townWanted(request.text || '', { island: false }) || islandPlace);
   if (townAsked) { layoutId = 'town'; build = { kind: 'type', why: 'town', layout: 'town', ...(pressed ? { stayInside: true } : {}) }; }
   // A simple lakeside village needs the broad lake, even if an AI chose a generic field.
   if(reading.mode==='free'&&!request.layout&&!townAsked&&/湖|湖畔/.test(request.text||'')&&/村|町|街|集落/.test(request.text||'')){
@@ -366,7 +373,9 @@ function generateOnce(request = {}) {
   // 旅館・駅 …), is headed by the building, and its card leaves the world's name out
   const buildingHead = !request.blueprint?.title && !reading.reading?.themeForced && (HOUSE_LAYOUTS.has(layoutId) || OUTSIDE_LAYOUTS.has(layoutId)) && layoutId !== 'tower' ? buildingTitle(request.text || '', !OUTSIDE_LAYOUTS.has(layoutId)) : null;
   // (2026-12-07, docs chapter 62) a town is headed by its named areas and the place (town.js townTitle)
-  const townHead = layoutId === 'town' && !request.blueprint?.title ? townTitle(request.blueprint?.town?.areas?.length ? request.blueprint.town : readTownLocal(request.text || '')) : null;
+  const townForm = layoutId === 'town' && !request.blueprint?.title ? (request.blueprint?.town?.areas?.length ? request.blueprint.town : readTownLocal(request.text || '')) : null;
+  // (docs chapter 92: an island said alone and naming no areas keeps the sentence's own headline, 「南の島」, not 「島」)
+  const townHead = townForm && !(islandPlace && !townForm.areas?.length) ? townTitle(townForm) : null;
   // (2026-12-09, docs chapter 69) a cave or a passage under ground is headed by the sentence (「鍾乳洞の奥」), not the world
   const caveHead = layoutId === 'cave' && !request.blueprint?.title ? sentenceTitle(request.text || '') : null;
   // (2026-12-10, docs chapter 71) the world's name heads the card only when the sentence says a word of that name:
