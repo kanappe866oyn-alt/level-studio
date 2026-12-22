@@ -1,6 +1,6 @@
 // (2026-12-15, ch.80) My page: the page asks the main process, which holds the sign-in token and talks to
 // <server>/api/account. The token never reaches the page. Every call ends as { ok: true, ...body } or { ok: false, code }.
-// Only the known fields go to the server: the key text (setKey) and the confirm word (deleteAccount).
+// Only the known fields go to the server: the key text (setKey), the confirm word (deleteAccount) and the sub (unlink).
 import { withDeadline } from './accountFlow.mjs';
 
 const TIMED_OUT = Symbol('timed out');
@@ -35,5 +35,7 @@ export function createAccountPageFlow({ server, fetch: rawFetch, token, onDelete
     setKey: key => typeof key !== 'string' ? { ok: false, code: 'bad_request' } : call('/key', { method: 'POST', ...json({ key }) }, keyWaitMs),
     deleteKey: () => call('/key', { method: 'DELETE' }, waitMs),
     deleteAccount: confirm => typeof confirm !== 'string' ? { ok: false, code: 'bad_request' } : call('', { method: 'DELETE', ...json({ confirm }) }, waitMs, forgetLocally),
+    // (2026-12-22) 「外す」 for a linked sign-in: only the sub goes to the server
+    unlink: sub => typeof sub !== 'string' || !sub ? { ok: false, code: 'bad_request' } : call('/logins', { method: 'DELETE', ...json({ sub }) }, waitMs),
   };
 }

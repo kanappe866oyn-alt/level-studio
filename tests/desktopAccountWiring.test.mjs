@@ -35,7 +35,7 @@ test('store refuses to write without OS encryption and ignores a damaged file', 
   assert.equal(await createAccountStore({ file, safeStorage: fakeSafeStorage(true) }).read(), null);
 });
 
-test('preload exposes only the four account calls, the five stage calls and the two AI calls', () => {
+test('preload exposes only the four account calls, the five stage calls, the two AI calls and the my page calls', () => {
   const text = fs.readFileSync('desktop/preload.cjs', 'utf8');
   assert.match(text, /contextBridge\.exposeInMainWorld\('levelStudioDesktop'/);
   for (const channel of ['account:me', 'account:sign-in', 'account:cancel', 'account:sign-out']) assert.ok(text.includes(`'${channel}'`), channel);
@@ -46,8 +46,10 @@ test('preload exposes only the four account calls, the five stage calls and the 
   for (const channel of ['ai:ask', 'ai:usage']) assert.ok(text.includes(`'${channel}'`), channel);
   // (ch.80) plus the four my page calls
   for (const channel of ['account-page:get', 'account-page:set-key', 'account-page:delete-key', 'account-page:delete-account']) assert.ok(text.includes(`'${channel}'`), channel);
-  assert.match(text, /account: \{\s*get:[^]*setKey:[^]*deleteKey:[^]*deleteAccount:/);
-  assert.equal([...text.matchAll(/ipcRenderer\.invoke\('/g)].length, 24);
+  assert.match(text, /account: \{\s*get:[^]*setKey:[^]*deleteKey:[^]*deleteAccount:[^]*unlink:/);
+  // (2026-12-22) plus 「外す」 for a linked sign-in
+  assert.ok(text.includes("'account-page:unlink'"));
+  assert.equal([...text.matchAll(/ipcRenderer\.invoke\('/g)].length, 25);
   assert.doesNotMatch(text, /ipcRenderer\.(send|on)\b/);
 });
 

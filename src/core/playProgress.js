@@ -12,6 +12,7 @@ export function createPlayProgress(objects, world, startFeet) {
   const visited = new Set();
   let nearby = new Set();
   let active = null, goalReached = false, respawn = [...startFeet];
+  const safe = [];
   let message = 'チェックポイントに着くと、そこからやり直せます';
   const snapshot = () => ({ checkpointCount: visited.size, checkpointTotal: targets.filter(t => t.role === 'checkpoint').length,
     hasGoal: targets.some(t => t.role === 'goal'), goalReached, activeName: active?.name || '開始地点', message });
@@ -62,6 +63,29 @@ export function createPlayProgress(objects, world, startFeet) {
     },
     // (2026-12-09, docs chapter 68) a message from the flow of play (a key taken, a door opened)
     note(text) { message = text; return { ...snapshot(), flow: true }; },
+    // (2026-12-22, docs chapter 94) the places the player last stood on open floor (nothing within 0.5 m on any side, not
+    // a hazard), one every metre walked, the last 24: Q takes the player back to one when caught in a gap
+    remember(feet) {
+      if (world.blocked(feet[0], feet[2], feet[1]) || world.dangerous(feet[0], feet[2], feet[1]) || world.waterAt?.(feet[0], feet[2], feet[1])) return false;
+      const floor = world.floor(feet[0], feet[2], feet[1] + 0.05, 0.1);
+      if (!Number.isFinite(floor) || Math.abs(floor - feet[1]) > 0.08) return false;
+      for (const [dx, dz] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
+        const f = world.floor(feet[0] + dx, feet[2] + dz, feet[1] + 0.3, 0.6);
+        if (!Number.isFinite(f) || Math.abs(f - feet[1]) > WALKING.stepHeight || world.blocked(feet[0] + dx, feet[2] + dz, f) || world.dangerous(feet[0] + dx, feet[2] + dz, f)) return false;
+      }
+      const last = safe[safe.length - 1];
+      if (last && Math.hypot(last[0] - feet[0], last[2] - feet[2]) < 1 && Math.abs(last[1] - feet[1]) < 0.5) return false;
+      safe.push([feet[0], floor, feet[2]]);
+      if (safe.length > 24) safe.shift();
+      return true;
+    },
+    // the latest open place at least 1.5 m from where the player is caught (else the latest, else the restart point)
+    back(feet) {
+      const away = [...safe].reverse().find(p => Math.hypot(p[0] - feet[0], p[2] - feet[2]) >= 1.5 || Math.abs(p[1] - feet[1]) > 1);
+      const to = away || safe[safe.length - 1] || respawn;
+      message = '前の場所に戻りました';
+      return { feet: [...to], progress: { ...snapshot(), flow: true } };
+    },
     recover() {
       nearby = new Set(active ? [active.id] : []);
       message = `${active?.name || '開始地点'}からやり直します`;

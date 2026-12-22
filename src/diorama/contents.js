@@ -133,6 +133,9 @@ const PLACE_SETS = {
 const PLAY_SET = ['slide', 'swing', 'jungle_gym', 'seesaw'];
 const PLAY_THINGS = new Set([...PLAY_SET, 'bars']);
 const MAX_PER_ITEM = 10, MAX_ITEMS = 5;
+// (2026-12-22, docs chapter 94) things that may stand inside a building's rooms (a box, a shelf, a bed); everything else
+// (trees, lamps, flower beds, benches, houses, play things ...) stays outside the walls of an indoor stage's building
+const INDOOR_OK = new Set(['crate', 'barrel', 'bookshelf', 'furniture', 'bed', 'balloon', 'treasure', 'aquarium', 'neon_sign', 'hideout', 'fish']);
 // things that make a surface (a grove, a field, a yard of containers): when the request gives no number they are placed
 // until they cover AREA_SHARE of the island (prominence.js measures the same share), up to MAX_AREA_N copies
 const AREA_ITEMS = new Set(['tree', 'sakura', 'maple', 'pine', 'palm', 'willow', 'bamboo', 'sunflower', 'flower_field', 'planter', 'rock', 'container', 'market', 'crate', 'barrel', 'coral', 'kelp', 'grave', 'car', 'stone_lantern']);
@@ -636,9 +639,12 @@ function placeChecked({ objects, plan, analysis, contents, theme, stageId, cente
   const bounds = stageBounds(objects);
   const taken = [];
   const walked = walkedFloors(plan, analysis);
+  // (chapter 94) the rooms of the building one walks inside (every floor), grown by 0.4 m: outdoor things keep off them
+  const roomRects = (plan?.floorGraph?.rooms || []).filter(m => m.role !== 'garden').flatMap(m => m.rects || []);
+  const inRoom = (s, foot) => { const h = Math.hypot(foot[0], foot[1]) / 2 + 0.4; return roomRects.some(([x0, z0, x1, z1]) => s.x > x0 - h && s.x < x1 + h && s.z > z0 - h && s.z < z1 + h); };
   let current = objects, currentAnalysis = analysis, serial = 0;
   const mid = { x: (bounds.x0 + bounds.x1) / 2, z: (bounds.z0 + bounds.z1) / 2 };
-  const tryBatch = (name, kind, foot, want, build, grouped = false, overPath = false) => {
+  const tryBatch = (name, kind, foot, want, build, grouped = false, overPath = false, indoorOk = false) => {
     const world = createSpatialWorld(current);
     const entryArch = overPath && plan.mode === 'athletic' && plan.sectionLines?.length;
     const first = entryArch && plan.sectionLines[0];
@@ -652,6 +658,7 @@ function placeChecked({ objects, plan, analysis, contents, theme, stageId, cente
       // an empty middle. Give its side rocks their own level entrance slab.
       spots=[0,1,-1].map(d=>({x:p[0]+Math.sin(yaw)*d,y:p[1],z:p[2]+Math.cos(yaw)*d,ry:yaw})).filter(s=>Math.abs(world.floor(s.x,s.z,s.y+.1,.2)-s.y)<.05&&!world.blocked(s.x,s.z,s.y)&&!world.dangerous(s.x,s.z,s.y));
     }
+    if (!indoorOk && roomRects.length) spots = spots.filter(sp => !inRoom(sp, size));
     let chosen = grouped ? cluster(spots, want, rng, taken, Math.max(foot[0], foot[1]) + 0.6, mid) : spread(mirror ? spots.filter(p => p.x < 0) : spots, mirror ? Math.ceil(want / 2) : want, rng, taken);
     // a point-symmetric map: each spot with its mirror, when the mirror is clear floor too
     if (mirror) chosen = chosen.filter(p => spots.some(q => Math.abs(q.x + p.x) < 0.01 && Math.abs(q.z + p.z) < 0.01)).flatMap(p => [p, { ...p, x: -p.x, z: -p.z, ry: p.ry + Math.PI }]);
@@ -752,8 +759,9 @@ function placeChecked({ objects, plan, analysis, contents, theme, stageId, cente
       if (!n && set.small) n = tryBatch(`${set.label}（依頼）`, 'scenery', set.small.foot, 1, set.small.build, true);
       if (n) { placed.push({ what: 'scenery', item: s.item, asked: 1, placed: 1, how: 'set' }); continue; }
     }
-    let got = tryBatch(fill ? `${def.label}（広げた分）` : `${def.label}（依頼）`, s.item === 'house' ? 'building' : fill ? 'dressing' : 'scenery', def.foot, want, def.build, !fill);
-    if (!got && def.small) got = tryBatch(`${def.label}（依頼）`, 'scenery', def.small.foot, want, def.small.build, true);
+    const indoorOk = INDOOR_OK.has(s.item);
+    let got = tryBatch(fill ? `${def.label}（広げた分）` : `${def.label}（依頼）`, s.item === 'house' ? 'building' : fill ? 'dressing' : 'scenery', def.foot, want, def.build, !fill, false, indoorOk);
+    if (!got && def.small) got = tryBatch(`${def.label}（依頼）`, 'scenery', def.small.foot, want, def.small.build, true, false, indoorOk);
     // A cave mouth is an arch with a clear centre. On a narrow course its
     // small version can straddle a path; the same full stage checks decide.
     if(!got&&s.item==='cave')got=tryBatch(`${def.label}（依頼）`,'scenery',def.small.foot,want,def.small.build,true,true);

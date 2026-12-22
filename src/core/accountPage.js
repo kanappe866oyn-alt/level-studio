@@ -30,6 +30,33 @@ export const MY_PAGE_TEXT = {
   loadFailed: '今は読み込めません。時間をおいて試してください',
   signedOut: 'ログインが切れました。もう一度ログインしてください',
   deleteFailed: '今は消せません。時間をおいて試してください',
+  // (2026-12-22) linked sign-ins (school accounts get the words about graduating)
+  loginsHeadingSchool: '卒業するとき',
+  loginsExplainSchool: '大学のメールは卒業後に使えなくなります。個人のGoogleかMicrosoftをつなぐと、卒業後もそのアカウントで入れます。',
+  loginsHeading: 'ほかのアカウントでも入る',
+  loginsExplain: 'GoogleかMicrosoftをつなぐと、そのアカウントでも同じ作品を使えます。',
+  linkGoogle: 'Googleをつなぐ',
+  linkMicrosoft: 'Microsoftをつなぐ',
+  unlink: '外す',
+  linkDesktop: 'つなぐのは、ブラウザで開いたマイページからできます。',
+  linking: 'つないでいます…',
+};
+
+/** 「Google（a@gmail.com）」 for one linked sign-in. */
+export const loginLabel = login => `${login.provider === 'microsoft' ? 'Microsoft' : 'Google'}${login.email ? `（${login.email}）` : ''}`;
+
+const LINK_MESSAGES = {
+  taken: 'このアカウントは別のLEVEL STUDIOアカウントで使われているため、つなげません',
+  same: 'いまログインしているアカウントです',
+  admin: 'このアカウントを使うには、組織の管理者の承認が必要です',
+};
+const LINK_OTHER_MESSAGE = '今はつなげません。時間をおいて試してください';
+
+/** What to show after linking ended with `code` ('' for success and for the person stopping). */
+export const linkMessage = code => {
+  if (code === 'linked' || code === 'cancelled') return '';
+  if (code === 'signed_out') return MY_PAGE_TEXT.signedOut;
+  return Object.hasOwn(LINK_MESSAGES, code) ? LINK_MESSAGES[code] : LINK_OTHER_MESSAGE;
 };
 
 /** 「今日のAIの呼び出し 残り14回・午後5時に戻ります」, plus 「登録したキーで使う分は数えません」 with a registered key. */
@@ -83,6 +110,11 @@ function desktopClient(desktop) {
     setKey: key => run(() => desktop.setKey(key)),
     deleteKey: () => run(() => desktop.deleteKey()),
     deleteAccount: confirm => run(() => desktop.deleteAccount(confirm)),
+    // (2026-12-22) joining needs the browser's own sign-in (the page says so); removing works here too
+    canLink: false,
+    linkGoogle: async () => failure('desktop'),
+    startMicrosoftLink: async () => failure('desktop'),
+    unlink: sub => run(() => desktop.unlink(sub)),
   };
 }
 
@@ -103,6 +135,10 @@ function webClient(fetchImpl, timeoutMs) {
     setKey: key => call('/api/account/key', { method: 'POST', ...json({ key }) }, SET_KEY_MS),
     deleteKey: () => call('/api/account/key', { method: 'DELETE' }, timeoutMs),
     deleteAccount: confirm => call('/api/account', { method: 'DELETE', ...json({ confirm }) }, timeoutMs),
+    canLink: true,
+    linkGoogle: credential => call('/api/account/logins/google', { method: 'POST', ...json({ credential }) }, timeoutMs),
+    startMicrosoftLink: returnPath => call('/api/account/logins/microsoft', { method: 'POST', ...json({ return: returnPath }) }, timeoutMs),
+    unlink: sub => call('/api/account/logins', { method: 'DELETE', ...json({ sub }) }, timeoutMs),
   };
 }
 

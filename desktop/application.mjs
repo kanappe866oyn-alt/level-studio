@@ -66,6 +66,7 @@ function registerAccount(getWindow) {
   handleWith('account-page:set-key', key => accountPage.setKey(key));
   handleWith('account-page:delete-key', () => accountPage.deleteKey());
   handleWith('account-page:delete-account', confirm => accountPage.deleteAccount(confirm));
+  handleWith('account-page:unlink', sub => accountPage.unlink(sub));
 }
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'levelstudio', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);

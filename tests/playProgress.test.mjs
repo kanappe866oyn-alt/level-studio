@@ -71,3 +71,19 @@ test('generated natural stages activate both supported rest points and the eleva
     assert.deepEqual(objects, before);
   }
 });
+
+// (2026-12-22, docs chapter 94) Q goes back to the last open place, not to the gap the player is caught in
+test('back() returns to the last open place at least 1.5 m away, never a spot squeezed between walls', () => {
+  const wallA = box('wa', 'wall', [6, 1, 0.45], [2, 2, 0.5]);
+  const wallB = box('wb', 'wall', [6, 1, -0.45], [2, 2, 0.5]);
+  const run = setup([ground, wallA, wallB]);
+  assert.deepEqual(run.back([0, 0, 0]).feet, [-4, 0, 0]);
+  assert.equal(run.remember([0, 0, 0]), true);
+  assert.equal(run.remember([0.4, 0, 0]), false); // under a metre from the last
+  assert.equal(run.remember([3, 0, 0]), true);
+  assert.equal(run.remember([6, 0, 0]), false); // between the two walls (0.4 m gap)
+  const back = run.back([6, 0, 0]);
+  assert.deepEqual(back.feet.map(v => +v.toFixed(2)), [3, 0, 0]);
+  assert.equal(back.progress.message, '前の場所に戻りました');
+  assert.deepEqual(run.back([3.5, 0, 0]).feet.map(v => +v.toFixed(2)), [0, 0, 0]);
+});

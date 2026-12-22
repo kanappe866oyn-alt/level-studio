@@ -56,8 +56,11 @@ export function lowWall(k, theme, len, color) {
   k.box([0, 1.13, 0], [len + 0.06, 0.06, 0.7], theme.trim);
 }
 // a straight wall along x (axis 'x') or z with door gaps (centres along the wall, width `door`)
-export function wallLine(k, { axis, at, from, to, h, t = 0.4, doors = [], door = 2.0, color, y = 0, o = undefined }) {
+// `ext` (2026-12-22, docs chapter 94): the wall's two ends reach this far past from / to (half its thickness closes the
+// corner where two walls meet; without it the outer corner had a notch, a gap from outside)
+export function wallLine(k, { axis, at, from, to, h, t = 0.4, doors = [], door = 2.0, color, y = 0, o = undefined, ext = 0 }) {
   const cuts = doors.map(d => [d - door / 2, d + door / 2]).sort((a, b) => a[0] - b[0]);
+  from -= ext; to += ext;
   let a = from;
   for (const [c0, c1] of [...cuts, [to, to]]) {
     const b = Math.min(c0, to);

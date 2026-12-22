@@ -25,7 +25,7 @@ export const FOOT = {
   chair: () => [0.45, 0.45], stool: () => [0.45, 0.45], studentdesk: () => [0.7, 0.5], nightstand: () => [0.45, 0.4],
   shelf: d => [1.8, d * 0.7], bookshelf: d => [1.8, d * 0.7], wardrobe: d => [1.4, d * 0.8], drawers: d => [1.6, d * 0.75],
   locker: d => [1.4, d * 0.7], bed: d => [1.9, d], sofa: d => [1.9, d], armchair: () => [1.5, 0.9, 0.1], counter: d => [1.85, d + 0.05],
-  stove: d => [1.2, d], board: () => [2.2, 0.25, -0.3], medbed: d => [2.0, d + 0.1], labbench: d => [2.05, d + 0.05],
+  stove: d => [1.2, d], board: () => [2.2, 0.25, -0.2], /* (chapter 94) -0.3 put its back on the wall's edge: float noise decided whether it fitted */ getabako: () => [1.8, 0.42], /* (chapter 94) the room marks drawn in plans/fpsMore.js had no footprint (counted 1 m x 1 m): */ readtable: () => [2.4, 0.9, 0.35], meeting: () => [2.1, 1.35, 0], medbed: d => [2.0, d + 0.1], labbench: d => [2.05, d + 0.05],
   pallet: () => [1.6, 1.2], pipes: d => [1.6, d * 0.8], panel: d => [1.5, d * 0.6], bench: () => [2.0, 0.4, 0.3],
   tank: d => [2.0, d], cabinet: d => [1.4, d * 0.75], crate: () => [1.0, 1.0], plinth: () => [0.7, 0.7], throne: () => [1.3, 1.1],
   tub: () => [1.9, 1.0], pillar: () => [0.7, 0.7], machine: () => [2.2, 1.6], pew: () => [2.2, 0.55], altar: () => [1.8, 0.9], showcase: d => [1.6, d * 0.7], rug: () => [0, 0], painting: () => [0, 0], runner: () => [0, 0],
@@ -87,6 +87,11 @@ const CENTRE = {
   machine_room: [() => [it('machine', 0, 0)]],
   electric_room: [() => [it('panel', 0, -0.25, Math.PI, 0.8), it('panel', 0, 0.25, 0, 0.8)]],
   locker_room: [() => [it('bench', 0, -0.3, 0)], () => [it('locker', 0, -0.3, Math.PI, 0.8), it('locker', 0, 0.3, 0, 0.8)]],
+  // (2026-12-22, docs chapter 94) a school's entrance: rows of shoe lockers back to back, a way between the rows
+  shoe_entrance: [
+    (rng, W) => { const n = Math.max(1, Math.min(3, Math.floor((W - 1.2) / 2.6))); const out = []; for (let i = 0; i < n; i++) { const x = -((n - 1) * 2.6) / 2 + i * 2.6; out.push(it('getabako', x, -0.22, Math.PI), it('getabako', x, 0.22, 0)); } return out; },
+    () => [it('getabako', 0, -0.22, Math.PI), it('getabako', 0, 0.22, 0)],
+  ],
   bath: [() => [it('tub', 0, 0)]],
   gallery: [
     (rng, W) => { const n = Math.max(2, Math.min(4, Math.floor(W / 2.2))); return [...Array.from({ length: n }, (_, i) => it('plinth', -((n - 1) * 2.2) / 2 + i * 2.2, -1.0)), it('bench', 0, 0.6, 0)]; },
@@ -151,13 +156,16 @@ const WALLP = {
   library: ['bookshelf', 'bookshelf', 'bookshelf'], lab: ['shelf', 'locker'], storeroom: ['shelf', 'crate', 'pallet'], machine_room: ['pipes', 'locker', 'pipes'],
   archive: ['shelf', 'drawers'], lounge: ['shelf', 'drawers'], locker_room: ['locker', 'locker', 'locker'], electric_room: ['panel', 'locker'],
   cell: ['bench', 'pallet'], tank_room: ['tank'], dining: ['drawers', 'shelf'], bath: ['bench', 'shelf'], gallery: ['painting', 'painting', 'painting'],
-  throne_room: ['painting', 'drawers'], entrance: ['shelf', 'bench', 'locker'], gym: ['bench'],
+  throne_room: ['painting', 'drawers'], entrance: ['shelf', 'bench', 'locker'], shoe_entrance: ['getabako', 'getabako', 'bench'], gym: ['bench'],
   shop_floor: ['shelf', 'shelf', 'drawers'], chapel: ['painting', 'bench'], sanctum: ['drawers'], workshop: ['locker', 'pipes', 'shelf'],
 };
 
 // ---- the solver ----
 // `room`: { cells: [[c, r]] (4 m cells), kind, role }, `doors`: [[x, z]] on its walls, `cellBox(c, r)` -> [x0, z0, x1, z1]
-export function furnishRoom({ room, doors, cellBox, rng, kind, full = true, start = null, keepOut = [], mark = null }) {
+// `outside(c, r, dc, dr)` (2026-12-22, docs chapter 94): true when the edge of cell (c, r) towards (dc, dr) is an outer wall
+// with a window; the blackboard and the pieces that stand on a wall keep off those walls (a board or a shelf across a
+// window). Without it every wall counts as plain (the editor's one-room rebuild).
+export function furnishRoom({ room, doors, cellBox, rng, kind, full = true, start = null, keepOut = [], mark = null, outside = null }) {
   const mine = new Set(room.cells.map(([c, r]) => `${c},${r}`));
   // the free floor on a G grid over the room's box (flat arrays: a house has hundreds of tries): the room's cells less a
   // wall's half at every edge that meets another room or the outside
@@ -255,9 +263,42 @@ export function furnishRoom({ room, doors, cellBox, rng, kind, full = true, star
   const farFromDoors = s => Math.min(99, ...doors.map(([x, z]) => Math.hypot(x - s.x, z - s.z)));
   // (a classroom or a ward faces its long way: its rows need the depth)
   const deep = kind === 'classroom' || kind === 'ward';
-  const sideOrder = rng.shuffle([...sides]).sort((a, b) => (deep ? (b.depth - a.depth) * 4 : 0) + farFromDoors(b) - farFromDoors(a) + (rng.range(-1.5, 1.5)));
+  // (chapter 94) the walls of the main block that have windows (side i: its cells and the way out of them)
+  const sideCells = [[box.c0, box.c1, box.r0, box.r0, 0, -1], [box.c0, box.c1, box.r1, box.r1, 0, 1], [box.c0, box.c0, box.r0, box.r1, -1, 0], [box.c1, box.c1, box.r0, box.r1, 1, 0]];
+  const windowed = sideCells.map(([c0, c1, r0, r1, dc, dr]) => { if (!outside) return false; for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) if (outside(c, r, dc, dr)) return true; return false; });
+  // a board's wall has no window; a classroom's pupils sit with the windows on their left (the board on the short wall
+  // across from... the light from the left, as Japanese classrooms are built), so that side first
+  const boardKind = kind === 'classroom' || kind === 'meeting_room';
+  const facing = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+  const leftLit = i => { const [fx, fz] = facing[i], l = [fz, -fx]; const j = facing.findIndex(([a, b]) => a === l[0] && b === l[1]); return windowed[j] ? 1 : 0; };
+  const plainSides = boardKind && windowed.some(w => !w) ? sides.filter((_, i) => !windowed[i]) : sides;
+  const sideOrder = rng.shuffle([...plainSides]).sort((a, b) => (deep ? (b.depth - a.depth) * 4 : 0) + (boardKind ? (leftLit(sides.indexOf(b)) - leftLit(sides.indexOf(a))) * 6 : 0) + farFromDoors(b) - farFromDoors(a) + (rng.range(-1.5, 1.5)));
   let wallDone = false;
-  if (wallGroups) {
+  // (2026-12-22, docs chapter 94) a classroom: every wall without a window and every spot along it is tried, the pupils'
+  // desks kept one by one (a desk in front of a door is left out, not its whole row), the spot with the most desks wins
+  if (kind === 'classroom' && wallGroups) {
+    let best = null;
+    for (const s of sideOrder) {
+      const items = wallGroups[0](rng, s.len, s.depth);
+      const offs = [0, ...[0.5, 1, 1.5, 2].flatMap(v => [v, -v])].filter(v => Math.abs(v) < s.len / 2);
+      for (const off of offs) {
+        const gx = s.x + Math.cos(s.ry) * off, gz = s.z - Math.sin(s.ry) * off;
+        const w = place(items, gx, gz, s.ry), base = w.slice(0, 2);
+        if (!fits(base)) continue;
+        let trial = [...base];
+        for (let i = 2; i + 1 < w.length; i += 2) if (fits([w[i], w[i + 1]])) trial.push(w[i], w[i + 1]);
+        while (trial.length > 2 && !doorsConnected(trial)) trial = trial.slice(0, -2);
+        if (!doorsConnected(trial)) continue;
+        // (windows on the pupils' left count as four more desks: the usual classroom when the seats are near enough)
+        const score = trial.length + leftLit(sides.indexOf(s)) * 8;
+        if (!best || score > best.score) best = { items: trial, side: sides.indexOf(s), score };
+      }
+      // (the first side, the best placed one, keeps the board when it seats a full class's worth)
+      if (best && best.items.length >= 2 + 2 * 12 && leftLit(best.side)) break;
+    }
+    if (best) { commit(best.items); groups.push({ kind: 'wall', variant: 0, side: best.side, n: best.items.length }); wallDone = true; }
+  }
+  if (wallGroups && !wallDone) {
     const variants = rng.shuffle([...wallGroups.keys()]);
     for (const vi of variants) {
       for (const s of sideOrder) {
@@ -310,10 +351,12 @@ export function furnishRoom({ room, doors, cellBox, rng, kind, full = true, star
   const slots = [];
   for (const [c, r] of room.cells) {
     const [x0, z0, x1, z1] = cellBox(c, r);
-    if (!mine.has(`${c},${r - 1}`)) slots.push({ x: (x0 + x1) / 2, z: z0 + WALL, ry: 0 });
-    if (!mine.has(`${c},${r + 1}`)) slots.push({ x: (x0 + x1) / 2, z: z1 - WALL, ry: Math.PI });
-    if (!mine.has(`${c - 1},${r}`)) slots.push({ x: x0 + WALL, z: (z0 + z1) / 2, ry: Q });
-    if (!mine.has(`${c + 1},${r}`)) slots.push({ x: x1 - WALL, z: (z0 + z1) / 2, ry: -Q });
+    // (chapter 94: not in front of a window)
+    const win = (dc, dr) => !!outside && outside(c, r, dc, dr);
+    if (!mine.has(`${c},${r - 1}`) && !win(0, -1)) slots.push({ x: (x0 + x1) / 2, z: z0 + WALL, ry: 0 });
+    if (!mine.has(`${c},${r + 1}`) && !win(0, 1)) slots.push({ x: (x0 + x1) / 2, z: z1 - WALL, ry: Math.PI });
+    if (!mine.has(`${c - 1},${r}`) && !win(-1, 0)) slots.push({ x: x0 + WALL, z: (z0 + z1) / 2, ry: Q });
+    if (!mine.has(`${c + 1},${r}`) && !win(1, 0)) slots.push({ x: x1 - WALL, z: (z0 + z1) / 2, ry: -Q });
   }
   const want = full ? Math.max(1, Math.round(room.cells.length * 1.1)) : Math.max(1, Math.round(room.cells.length * 0.6));
   let n = 0;
@@ -341,6 +384,16 @@ export function furnishItem(kk, o, theme, rng) {
     case 'pew': kk.solid([0, 0.23, 0], [2.2, 0.46, 0.45], shade(wood, 0.85)); kk.box([0, 0.75, -0.24], [2.2, 0.6, 0.07], shade(wood, 0.8)); return;
     case 'altar': kk.solid([0, 0.5, 0], [1.8, 1.0, 0.9], '#ece6d8'); kk.box([0, 1.02, 0], [1.9, 0.04, 0.95], theme.accent[0]); for (const s of [-1, 1]) kk.cyl([s * 0.6, 1.2, 0], [0.06, 0.32, 0.06], '#f4ecd2', { seg: 8 }); return;
     case 'showcase': kk.solid([0, 0.45, 0], [1.6, 0.9, (o.d || 0.8) * 0.7], shade(wood, 0.9)); kk.box([0, 1.0, 0], [1.5, 0.2, (o.d || 0.8) * 0.6], '#cfe3ea', { m: 'glass' }); return;
+    // (chapter 94) a shoe locker (下駄箱): a tall cabinet of small open boxes, a pair of shoes in some
+    case 'getabako': {
+      kk.solid([0, 0.9, 0], [1.8, 1.8, 0.42], shade(wood, 0.95));
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
+        const x = -0.75 + c * 0.3, y = 0.22 + r * 0.33;
+        kk.box([x, y, 0.2], [0.26, 0.27, 0.03], shade(wood, 0.7));
+        if ((r * 7 + c * 3) % 4 === 0) kk.box([x, y - 0.08, 0.17], [0.2, 0.08, 0.06], ['#f4f4f0', '#2f3a58', '#c84a3a'][(r + c) % 3]);
+      }
+      return;
+    }
     case 'chair': kk.solid([0, 0.24, 0], [0.45, 0.48, 0.45], shade(wood, 0.9)); kk.box([0, 0.78, -0.2], [0.45, 0.56, 0.06], shade(wood, 0.85)); return;
     case 'stool': kk.solid([0, 0.24, 0], [0.45, 0.48, 0.45], shade(wood, 0.95)); return;
     case 'studentdesk': kk.solid([0, 0.36, 0], [0.7, 0.72, 0.5], shade(wood, 1.05)); kk.box([0, 0.73, 0], [0.72, 0.03, 0.52], '#d8cdb4'); return;

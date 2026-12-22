@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { checkTitle, deleteConfirmText, formatBytes, formatSavedAt, messageFor, usageText, STAGE_LIMITS } from '../core/stageCloud.js';
 import { galleryMessageFor } from '../core/galleryCloud.js';
 import { GALLERY_TEXT, unpublishConfirmText } from '../gallery/galleryText.js';
+import { SHARE_TEXT, shareMessageFor, shareUrl } from '../core/shareCloud.js';
 import '../cloudStages.css';
 
 const QUIET = new Set(['cancelled']);
@@ -13,7 +14,8 @@ const QUIET = new Set(['cancelled']);
  * first list answer arrives, so an unreachable server never flashes a heading or 「読み込んでいます…」. */
 // onRenamed(id, title) / onDeleted(id) tell App, so the link to the stage this work came from stays right.
 // (2026-12-22) gallery (optional, the school gallery client): a stage published there shows 「公開中」 and 「公開をやめる」.
-export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut, onRenamed, onDeleted, variant = 'dialog', className = '', labelledBy, children }) {
+// (2026-12-22, ch.94) shares (optional, the share-link client, web only): 「共有リンクを作る」, then 「共有中」 with copy and stop.
+export default function CloudStages({ cloud, gallery = null, shares = null, onOpen, onSignedOut, onRenamed, onDeleted, variant = 'dialog', className = '', labelledBy, children }) {
   const [list, setList] = useState(null); // { stages, usage } once loaded
   const [busy, setBusy] = useState('読み込んでいます…');
   const [message, setMessage] = useState('');
@@ -21,6 +23,7 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
   const [published, setPublished] = useState(() => new Map()); // stageId -> own gallery item
   // the own-items call answered: a school account (only then the hint 「エディタで開くと学内に公開できます」 shows)
   const [canPublish, setCanPublish] = useState(false);
+  const [links, setLinks] = useState(() => new Map()); // stageId -> own share link
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
@@ -48,11 +51,17 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
     setCanPublish(true);
     setPublished(new Map((result.items ?? []).filter(item => item.mine && item.stageId).map(item => [item.stageId, item])));
   }, [gallery]);
+  const loadLinks = useCallback(async () => {
+    if (!shares?.canMake) return;
+    const result = await shares.list();
+    if (!live.current || !result?.ok) return;
+    setLinks(new Map((result.links ?? []).map(link => [link.stageId, link])));
+  }, [shares]);
   useEffect(() => {
     let cancelled = false;
-    queueMicrotask(() => { if (!cancelled) { void load(); void loadPublished(); } });
+    queueMicrotask(() => { if (!cancelled) { void load(); void loadPublished(); void loadLinks(); } });
     return () => { cancelled = true; };
-  }, [load, loadPublished]);
+  }, [load, loadPublished, loadLinks]);
 
   const open = async stage => {
     setMessage(''); setBusy('読み込んでいます…');
@@ -77,7 +86,7 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
     const result = await cloud.remove(stage.id);
     if (!live.current) return;
     setBusy('');
-    if (result?.ok) { onDeleted?.(stage.id); await load(); } else fail(result);
+    if (result?.ok) { onDeleted?.(stage.id); await load(); void loadLinks(); } else fail(result);
   };
 
   const unpublish = async (stage, item) => {
@@ -88,6 +97,32 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
     setBusy('');
     if (!result?.ok && result?.code !== 'not_found') { setMessage(galleryMessageFor(result?.code)); return; }
     await loadPublished();
+  };
+
+  const copyLink = async link => {
+    const url = shareUrl(link.id);
+    try { await navigator.clipboard.writeText(url); if (live.current) setMessage(`${SHARE_TEXT.copied}：${url}`); }
+    catch { window.prompt(SHARE_TEXT.copy, url); }
+  };
+  const makeLink = async stage => {
+    if (!window.confirm(SHARE_TEXT.confirm)) return;
+    setMessage(''); setBusy(SHARE_TEXT.making);
+    const opened = await cloud.open(stage.id);
+    const result = opened?.ok ? await shares.make({ stageId: stage.id, title: stage.title, project: opened.project }) : opened;
+    if (!live.current) return;
+    setBusy('');
+    if (!result?.ok) { if (result?.code === 'signed_out') onSignedOut?.(); setMessage(shareMessageFor(result?.code)); return; }
+    await loadLinks();
+    await copyLink(result.link);
+  };
+  const stopLink = async (stage, link) => {
+    if (!window.confirm(SHARE_TEXT.stopConfirm(stage.title))) return;
+    setMessage(''); setBusy('止めています…');
+    const result = await shares.stop(link.id);
+    if (!live.current) return;
+    setBusy('');
+    if (!result?.ok && result?.code !== 'not_found') { setMessage(shareMessageFor(result?.code)); return; }
+    await loadLinks();
   };
 
   // the top page shows nothing until the first list answer, and nothing at all when the server cannot be reached
@@ -111,11 +146,15 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
           <button type="submit" className="tbtn" disabled={!!busy}>決定</button>
           <button type="button" className="tbtn" onClick={() => setRenaming(null)}>やめる</button>
         </form>
-        : <CloudStageInfo stage={stage} isPublished={published.has(stage.id)} canPublish={canPublish} />}
+        : <CloudStageInfo stage={stage} isPublished={published.has(stage.id)} canPublish={canPublish} isShared={links.has(stage.id)} />}
       {renaming?.id !== stage.id && <div className="cloud-actions">
         <button type="button" className="tbtn cloud-open" disabled={!!busy} onClick={() => open(stage)}>開く</button>
         <button type="button" className="tbtn" disabled={!!busy} onClick={() => { setMessage(''); setRenaming({ id: stage.id, title: stage.title }); }}>名前を変える</button>
         {published.has(stage.id) && <button type="button" className="tbtn" disabled={!!busy} onClick={() => unpublish(stage, published.get(stage.id))}>{GALLERY_TEXT.unpublish}</button>}
+        {shares?.canMake && (links.has(stage.id)
+          ? <><button type="button" className="tbtn" disabled={!!busy} onClick={() => copyLink(links.get(stage.id))}>{SHARE_TEXT.copy}</button>
+            <button type="button" className="tbtn" disabled={!!busy} onClick={() => stopLink(stage, links.get(stage.id))}>{SHARE_TEXT.stop}</button></>
+          : <button type="button" className="tbtn" disabled={!!busy} onClick={() => makeLink(stage)}>{SHARE_TEXT.make}</button>)}
         <button type="button" className="tbtn" disabled={!!busy} onClick={() => remove(stage)}>消す</button>
       </div>}
     </li>)}</ul>}
@@ -123,9 +162,9 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
 }
 
 /** A saved stage's name, 「公開中」 when it is in the school gallery, else (school accounts only) the hint how to publish it. */
-export function CloudStageInfo({ stage, isPublished, canPublish }) {
+export function CloudStageInfo({ stage, isPublished, canPublish, isShared = false }) {
   return <div className="cloud-info">
-    <strong>{stage.title}{isPublished && <span className="cloud-published">{GALLERY_TEXT.published}</span>}</strong>
+    <strong>{stage.title}{isPublished && <span className="cloud-published">{GALLERY_TEXT.published}</span>}{isShared && <span className="cloud-published">{SHARE_TEXT.sharing}</span>}</strong>
     <span>{formatSavedAt(stage.updatedAt)}・{formatBytes(stage.bytes)}</span>
     {canPublish && !isPublished && <span className="cloud-hint">{GALLERY_TEXT.publishHint}</span>}
   </div>;
@@ -142,12 +181,12 @@ function useModal(onClose) {
 }
 
 /** The editor's 「保存した作品」 window. */
-export function CloudStagesDialog({ cloud, gallery = null, onOpen, onSignedOut, onRenamed, onDeleted, onClose }) {
+export function CloudStagesDialog({ cloud, gallery = null, shares = null, onOpen, onSignedOut, onRenamed, onDeleted, onClose }) {
   const modal = useModal(onClose);
   const titleId = useId();
   return <dialog {...modal} className="cloud-dialog" aria-labelledby={titleId}>
     <header><h2 id={titleId}>保存した作品</h2><button type="button" className="tbtn" onClick={onClose}>閉じる</button></header>
-    <CloudStages cloud={cloud} gallery={gallery} onOpen={onOpen} onSignedOut={onSignedOut} onRenamed={onRenamed} onDeleted={onDeleted} variant="dialog" />
+    <CloudStages cloud={cloud} gallery={gallery} shares={shares} onOpen={onOpen} onSignedOut={onSignedOut} onRenamed={onRenamed} onDeleted={onDeleted} variant="dialog" />
   </dialog>;
 }
 

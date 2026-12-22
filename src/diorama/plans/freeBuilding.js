@@ -296,12 +296,24 @@ function planGrounds(stage, { rng: layoutRng, vary = 0, text = '', first = null,
     C.annexes = (C.annexes || []).map(a => rect(snap(a.x0), snapZ(a.z0), snap(a.x1), snapZ(a.z1))).filter(a => wOf(a) >= G && dOf(a) >= G);
   }
   const { main } = C;
-  const bridges = C.bridges || [];
   // the blocks one walks into: the main block and the ones joined to it along a whole cell or more; the rest stay closed
   // (touching or, after the snap, overlapping it: a block that overlaps is joined too, never a closed block in its rooms)
-  const ovx = a => Math.min(a.x1, main.x1) - Math.max(a.x0, main.x0), ovz = a => Math.min(a.z1, main.z1) - Math.max(a.z0, main.z0);
-  const touching = a => (ovx(a) >= 0 && ovz(a) >= G) || (ovz(a) >= 0 && ovx(a) >= G);
-  const joined = C.annexes.filter(touching), annexes = C.annexes.filter(a => !touching(a));
+  const ovx = (a, b = main) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), ovz = (a, b = main) => Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0);
+  const touching = (a, b = main) => (ovx(a, b) >= 0 && ovz(a, b) >= G) || (ovz(a, b) >= 0 && ovx(a, b) >= G);
+  // (2026-12-22, docs chapter 94) a corridor between two blocks (2棟と渡り廊下) is walked through: one 4 m cell wide on the
+  // main block's cells, from the main block's back to the block behind it, which is walked into too (before, a corridor
+  // on pillars ran into the closed block, a wall from inside)
+  const links = [];
+  for (const b of C.bridges || []) {
+    const back = C.annexes.find(a => a.z1 <= main.z0 && ovx(a) >= G);
+    if (!back) continue;
+    const lo = Math.max(main.x0, back.x0), hi = Math.min(main.x1, back.x1) - G;
+    const cx0 = clamp(main.x0 + Math.floor((cxOf(b) - main.x0) / G) * G, lo + G, hi - G);
+    if (main.z0 - back.z1 >= G && cx0 >= lo && cx0 <= hi) links.push({ ...rect(cx0, back.z1, cx0 + G, main.z0), to: back });
+  }
+  const bridges = (C.bridges || []).filter((_, i) => !links[i]);
+  const linked = links.map(l => l.to);
+  const joined = C.annexes.filter(a => touching(a) || linked.includes(a)), annexes = C.annexes.filter(a => !joined.includes(a));
   const floors = askedFloors(text) || (campus ? lr.pick([2, 3, 3]) : lr.pick([2, 2, 3]));
   const { x0, x1, z0, z1 } = main, BW = wOf(main), BD = dOf(main), bx = cxOf(main), bz = czOf(main);
   // (the door in the middle of a cell of the front, not the end cells)
@@ -321,10 +333,10 @@ function planGrounds(stage, { rng: layoutRng, vary = 0, text = '', first = null,
   // (with a basement the ground is drawn once the inside is laid out: the pit under the building is dug first)
   if (!basementN) terrainPiece(stage, map, campus ? '校庭と敷地' : '洋館の庭と敷地', hill ? { baseY: -12 } : {});
   // places taken (trees and the rest keep off them)
-  const taken = [grow(main, 2.5), ...C.annexes.map(a => grow(a, 2.5)), ...bridges.map(b => grow(b, 1.5)), rect(drive.x0 - 2, z1, drive.x1 + 2, GATE_Z + 2), rect(x0 - 1, z1, x1 + 1, z1 + 4)];
+  const taken = [grow(main, 2.5), ...C.annexes.map(a => grow(a, 2.5)), ...bridges.map(b => grow(b, 1.5)), ...links.map(b => grow(b, 1.5)), rect(drive.x0 - 2, z1, drive.x1 + 2, GATE_Z + 2), rect(x0 - 1, z1, x1 + 1, z1 + 4)];
   const free = (x, z, m = 0) => Math.abs(x) < W / 2 - 6 && z > -D / 2 + 4 && z < GATE_Z - 1.5 && (Math.abs(x / (W / 2)) ** 8 + Math.abs(z / (D / 2)) ** 8 < 0.8) && taken.every(r => !inside(grow(r, m), x, z));
   const tower = C.tower ?? 0;
-  const blocks = [main, ...joined];
+  const blocks = [main, ...joined, ...links];
   // the inside, on the blocks' cells (cell 0,0 at the footprint's corner): a school a corridor along the back of the main
   // block with its rooms in front, along the middle of each wing; a house its rooms round the hall (floorGraph.js) on the
   // outline. The front door opens into the entrance (昇降口・玄関) on the door's cell.
@@ -338,7 +350,16 @@ function planGrounds(stage, { rng: layoutRng, vary = 0, text = '', first = null,
   let fp = null;
   if (campus) {
     const arms = [{ cells: Array.from({ length: mc1 - mc0 + 1 }, (_, i) => [mc0 + i, mr0]), normals: [[0, 1]], dir: [1, 0], depth: Math.min(2, mr1 - mr0) }];
+    for (const l of links) {
+      // the corridor through the link (no rooms beside it), then along the front of the block behind, its rooms behind it
+      const lc = Math.round((l.x0 - ox) / G), lr0 = Math.round((l.z0 - oz) / G), lr1 = Math.round((l.z1 - oz) / G) - 1;
+      arms.push({ cells: Array.from({ length: lr1 - lr0 + 1 }, (_, i) => [lc, lr1 - i]), normals: [], dir: [0, -1], depth: 1 });
+      const b = l.to, bc0 = Math.round((b.x0 - ox) / G), bc1 = Math.round((b.x1 - ox) / G) - 1, br0 = Math.round((b.z0 - oz) / G), br1 = Math.round((b.z1 - oz) / G) - 1;
+      // (the block behind holds the special rooms: 図書室・音楽室・理科室 …, buildingRules.js `special`)
+      arms.push({ cells: Array.from({ length: bc1 - bc0 + 1 }, (_, i) => [bc0 + i, br1]), normals: [[0, -1]], dir: [1, 0], depth: Math.max(1, Math.min(2, br1 - br0)), special: true });
+    }
     for (const b of joined) {
+      if (linked.includes(b)) continue;
       const bc0 = Math.round((b.x0 - ox) / G), bc1 = Math.round((b.x1 - ox) / G) - 1, br0 = Math.round((b.z0 - oz) / G), br1 = Math.round((b.z1 - oz) / G) - 1;
       const mid = Math.floor((bc0 + bc1) / 2);
       if (b.z1 === main.z0) arms.push({ cells: Array.from({ length: br1 - br0 + 1 }, (_, i) => [mid, br1 - i]), normals: [[-1, 0], [1, 0]], dir: [0, -1], depth: Math.max(1, Math.min(2, Math.floor((bc1 - bc0) / 2))) });
@@ -600,7 +621,7 @@ function planGrounds(stage, { rng: layoutRng, vary = 0, text = '', first = null,
     floorGraph: inner.floorGraph,
     variant: { comp: compId, building: `${Math.round(bx)},${door}`, wings: joined.length, floors: floorsBuilt, inside: inner.variant?.rules || '', ...(campus ? { yard: yardKind, equipment } : { garden: `${compId}:${C.front || ''}`, fountain: C.fountain || 0, tower, hill, old, parts: gardenParts }) },
     story: campus
-      ? `${C.name}の学校。校門から校舎へ。昇降口から中に入ると廊下と教室があります。校庭には${yardWords[yardKind]}と${equipment.map(e => eqWords[e]).join('・') || '遊具'}${C.gym ? '、そばに体育館' : ''}${C.pool ? 'とプール' : ''}${bridges.length ? '。2つの校舎は渡り廊下でつながっています' : ''}。${floorsBuilt}階建ての校舎の上には時計。中は廊下に教室が並び、階段で上の階へ。`
+      ? `${C.name}の学校。校門から校舎へ。昇降口から中に入ると廊下と教室があります。校庭には${yardWords[yardKind]}と${equipment.map(e => eqWords[e]).join('・') || '遊具'}${C.gym ? '、そばに体育館' : ''}${C.pool ? 'とプール' : ''}${bridges.length || links.length ? '。2つの校舎は渡り廊下でつながっています' : ''}。${floorsBuilt}階建ての校舎の上には時計。中は廊下に教室が並び、階段で上の階へ。`
       : `${hill ? '丘の上の' : ''}門をくぐり、まっすぐな道を${gardenSay.length ? gardenSay.join('・') + 'の横を' : ''}抜けて${old ? '蔦の絡む古い' : ''}洋館（${C.name}）の玄関へ。中に入ると玄関ホールから大広間と部屋へ${floorsBuilt > 1 ? '、階段で上の階へ' : ''}。${tower ? '塔のある' : ''}${floorsBuilt}階建ての外観を、庭から眺められます。`,
     customChecks: ({ at: atNode, search }) => {
       const s0 = search(atNode(spawn));

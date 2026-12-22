@@ -161,13 +161,17 @@ function PlayMark() { return <span className="lp-play" aria-hidden="true" />; }
 // (2026-12-13, ch.78) account / onAccountChange / accountRefreshKey come from App; cloudStages is the stage client and
 // onOpenCloudStage(stage) opens one in the editor. The saved-stages section shows only for a signed-in account.
 export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = [], storageWarning = '', onRestoreDraft, hasCurrentWork = false,
-  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange, onOpenGuide, onOpenGallery, gallery = null }) {
+  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange, onOpenGuide, onOpenGallery, gallery = null, onNew = null, shares = null }) {
   const desktop = isDesktopApp();
   const download = desktopDownload({ url: import.meta.env.VITE_DESKTOP_DOWNLOAD_URL || '', hostname: globalThis.location?.hostname || '' });
   const page = useRef(null);
   useStageMotion(page);
   useModeMotion(page);
   const launchLabel = hasCurrentWork ? '現在の作業に戻る' : desktop ? 'アプリで制作をはじめる' : 'ブラウザで試す';
+  // (2026-12-22) with a work open the big button goes back to it, so the other two start a new one (the open work is kept
+  // in 保存した作業を再開 first, by App); without one they open the editor as before
+  const fresh = hasCurrentWork && onNew;
+  const openButton = <button type="button" className="lp-button lp-button-small" onClick={fresh ? onNew : onLaunch}><PlayMark />{fresh ? '新しく作る' : 'エディタを開く'}</button>;
   return (
     <div className="lp" lang="ja" ref={page}>
       <a className="lp-skip" href="#lp-main">本文へ移動</a>
@@ -178,7 +182,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
             <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#guide" onClick={event => { event.preventDefault(); onOpenGuide?.(); }}>使い方</a><a href="#lp-starters">サンプル</a>{onOpenGallery && <a href="#gallery" data-gallery-opener="" onClick={event => { event.preventDefault(); onOpenGallery(); }}>ギャラリー</a>}{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
           <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} onAIKeyChange={onAIKeyChange} />
-          <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>
+          {openButton}
         </div>
       </header>
       <main id="lp-main" tabIndex={-1}>
@@ -193,7 +197,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
             </button>)}</div>
           </section>}
         </div>}
-        <div className="lp-wrap">{account?.status === 'signed_in' && cloudStages && <CloudStages cloud={cloudStages} onOpen={onOpenCloudStage} onRenamed={onRenamedCloudStage} onDeleted={onDeletedCloudStage} onSignedOut={onSignedOut} gallery={gallery} variant="landing" className="lp-cloud" labelledBy="lp-cloud-title">
+        <div className="lp-wrap">{account?.status === 'signed_in' && cloudStages && <CloudStages cloud={cloudStages} onOpen={onOpenCloudStage} onRenamed={onRenamedCloudStage} onDeleted={onDeletedCloudStage} onSignedOut={onSignedOut} gallery={gallery} shares={shares} variant="landing" className="lp-cloud" labelledBy="lp-cloud-title">
           <h2 id="lp-cloud-title">アカウントに保存した作品</h2>
           <p>エディタ右上のアカウントから「サーバーに保存」した作品です。別の端末やアプリ版からも開けます。</p>
         </CloudStages>}</div>
@@ -291,7 +295,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
             {desktop ? <button type="button" className="lp-button" onClick={onLaunch}><PlayMark />アプリで制作を続ける</button> : download.available
               ? <a className="lp-button" href={download.url} download={download.local ? download.fileName : undefined}>Windows版をダウンロード</a>
               : <p className="lp-download-status" role="status">配布ファイルの公開準備中です。ブラウザ版は今すぐ使えます。</p>}
-            <ol><li>ZIPをダウンロードして「すべて展開」します。</li><li>展開したフォルダ内の「LevelStudio.exe」を開きます。</li><li>周りのファイルも必要です。移動するときはフォルダごとコピーします。</li></ol>
+            <ol><li>ZIPをダウンロードして「すべて展開」します。</li><li>展開したフォルダ内の「LevelStudio.exe」を開きます。青い画面が出たら「詳細情報」→「実行」で開けます。</li><li>周りのファイルも必要です。移動するときはフォルダごとコピーします。</li></ol>
             <p className="lp-note">Windows 64bit向けの試作版です。ブラウザとアプリの自動保存は同期しません。「保存」で残したJSONを「その他の操作」の「保存したファイルを開く」から読み込んで移動してください。ログインすれば、アカウントに保存して別の端末やアプリ版でも開けます。</p>
           </div>
         </section>
@@ -303,16 +307,17 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
           <details><summary>操作方法はどこで確認できますか？</summary><p>{onOpenGuide ? <><button type="button" className="lp-inline-link" onClick={onOpenGuide}>使い方のページ</button>で、エディタのボタンを画面の写真つきで1つずつ説明しています。</> : '使い方のページで、エディタのボタンを画面の写真つきで1つずつ説明しています。'}エディタでは「その他の操作」の「操作ガイド」から開けます。PCとマウスでの操作をおすすめします。</p></details>
           <details><summary>AIを使うには何が必要ですか？</summary><p>ログインすれば、キーなしでGeminiを1日{AI_CALLS_PER_DAY}回まで使えます（アメリカ西海岸の0時に戻ります）。もっと使う時は、マイページで自分のGeminiのキーを登録してください。ローカルAIは、マイページの「AI設定」から使えます。</p></details>
           <details><summary>どのような3D空間を作れますか？</summary><p>FPS・自由・アスレチックの3つの遊び方で、地形・道・建物・仕掛けの入ったジオラマを作れます。町や島をまるごと、建物の中の部屋まで組み立てます。できたステージは、選んだ所だけ1文で作り直したり、部品を手で直したりして仕上げます。</p></details>
-          <details><summary>作ったステージをBlenderやUnityで使えますか？</summary><p>使えます。エディタ右上の「GLB出力」で書き出します。動く部品の動きも入ります。</p>
+          <details><summary>作ったステージをBlenderやUnityで使えますか？</summary><p>使えます。エディタ右上の「GLB出力」で書き出します。動く部品の動きと、当たり判定の箱も入ります。</p>
             <ol className="lp-faq-steps">
-              <li><b>Blender：</b>「ファイル」→「インポート」→「glTF 2.0」で開き、画面下の ▶ を押すと動きます。</li>
+              <li><b>Blender：</b>「ファイル」→「インポート」→「glTF 2.0」で開き、画面下の ▶ を押すと動きます。当たり判定は「当たり判定」の中の箱です。Shiftを押しながら目のマークを押すと、箱ごと隠れます。</li>
               <li><b>Unity：</b>「Window」→「Package Manager」を開き、左上の「＋」→「Add package by name…」に「com.unity.cloud.gltfast」と入れて「Add」を押します。GLBは「Assets」→「Import New Asset…」で読み込みます。読み込んだGLBを選び、Inspectorの「Animation」を「Legacy」にして「Apply」を押すと、置いて ▶ を押した時に動きます。</li>
+              <li><b>Unityの当たり判定：</b>GLBを置き、「当たり判定」の中の箱をまとめて選びます。「Add Component」→「Box Collider」を足し、「Mesh Renderer」のチェックを外すと、見えない壁と床になります。</li>
             </ol>
-            <p>当たり判定は入りません。BlenderやUnityで付けてください。</p>
+            <p>動く部品の当たり判定は入りません。BlenderやUnityで付けてください。</p>
           </details>
         </section>
 
-        <section className="lp-final lp-wrap"><img src={brand('logo-mark-128.webp')} alt="" width="72" height="72" loading="lazy" /><h2>次のステージは、1文から。</h2><button type="button" className="lp-button" onClick={onLaunch}><PlayMark />エディタを開く</button></section>
+        <section className="lp-final lp-wrap"><img src={brand('logo-mark-128.webp')} alt="" width="72" height="72" loading="lazy" /><h2>次のステージは、1文から。</h2><button type="button" className="lp-button" onClick={fresh ? onNew : onLaunch}><PlayMark />{fresh ? '新しく作る' : 'エディタを開く'}</button></section>
 
         <section id="lp-credits" className="lp-section lp-wrap lp-credits" aria-labelledby="lp-credits-title">
           <h2 id="lp-credits-title">素材クレジット</h2>

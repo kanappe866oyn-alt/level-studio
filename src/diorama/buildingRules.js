@@ -25,13 +25,16 @@ export const BUILDING_RULES = {
   school: {
     layout: 'spine', name: '学校',
     entrance: m('昇降口', 'locker_room', 2),
-    hall: m('図書室', 'library', 3),
-    must: [m('職員室', 'office', 2), m('教室', 'classroom', 2, { n: [4, 8] })],
-    rooms: [m('校長室', 'office', 1, { p: 0.6, next: '職員室', dead: true }), m('保健室', 'ward', 1, { p: 0.85 }), m('理科室', 'lab', 2, { p: 0.6 }), m('音楽室', 'classroom', 2, { p: 0.55 }),
-      m('美術室', 'classroom', 2, { p: 0.4 }), m('家庭科室', 'kitchen', 2, { p: 0.35 }), m('視聴覚室', 'meeting_room', 2, { p: 0.25 }), m('倉庫', 'storeroom', 1, { p: 0.5, dead: true }), m('準備室', 'storeroom', 1, { p: 0.4, dead: true })],
+    // (2026-12-22, docs chapter 94) where the rooms of a Japanese school usually are (NotebookLM research, sources in docs
+    // ch.94): 職員室 on the ground floor by the entrance (it sees who comes in), 校長室 beside it, the special rooms
+    // (図書室・音楽室・理科室 …, `special`) at the ends of the corridor or in the block behind, the classrooms between
+    hall: m('図書室', 'library', 3, { special: true }),
+    must: [m('職員室', 'office', 2, { next: '昇降口' }), m('教室', 'classroom', 2, { n: [4, 8] })],
+    rooms: [m('校長室', 'office', 1, { p: 0.6, next: '職員室', dead: true }), m('保健室', 'ward', 1, { p: 0.85 }), m('理科室', 'lab', 2, { p: 0.6, special: true }), m('音楽室', 'classroom', 2, { p: 0.55, special: true }),
+      m('美術室', 'classroom', 2, { p: 0.4, special: true }), m('家庭科室', 'kitchen', 2, { p: 0.35, special: true }), m('視聴覚室', 'meeting_room', 2, { p: 0.25, special: true }), m('倉庫', 'storeroom', 1, { p: 0.5, dead: true }), m('準備室', 'storeroom', 1, { p: 0.4, dead: true })],
     knobs: { shapes: ['line2', 'line1', 'L', 'U', 'L', 'line2'], entrance: ['middle', 'end'], width: [2, 3] },
     floors: [2, 3],
-    upper: { fill: m('教室', 'classroom', 2), extras: [m('音楽室', 'classroom', 2), m('理科室', 'lab', 2), m('美術室', 'classroom', 2), m('多目的室', 'meeting_room', 2), m('家庭科室', 'kitchen', 2), m('コンピューター室', 'office', 2), m('図書室', 'library', 2), m('倉庫', 'storeroom', 1)] },
+    upper: { fill: m('教室', 'classroom', 2), endsFirst: true, extras: [m('音楽室', 'classroom', 2), m('理科室', 'lab', 2), m('美術室', 'classroom', 2), m('多目的室', 'meeting_room', 2), m('家庭科室', 'kitchen', 2), m('コンピューター室', 'office', 2), m('図書室', 'library', 2), m('倉庫', 'storeroom', 1)] },
   },
   hospital: {
     layout: 'spine', name: '病院',

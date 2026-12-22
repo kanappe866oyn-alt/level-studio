@@ -96,6 +96,7 @@ import AISettings from './components/AISettings';
 const GuidePage = React.lazy(() => import('./guide/GuidePage.jsx'));
 // (2026-12-22) その他の操作 › 学内ギャラリー opens the school gallery the same way
 const GalleryPage = React.lazy(() => import('./gallery/GalleryPage.jsx'));
+import { createShareCloud, SHARE_TEXT } from './core/shareCloud.js';
 import { createGalleryCloud, publishableProject, thumbFromCanvasDataUrl, GALLERY_MESSAGES } from './core/galleryCloud.js';
 // (2026-12-22) walking a gallery work (play-only), 「この1文で作ってみる」 and その他の操作 › 学内に公開
 import { playOnlyFlags, tryOrigin, originForPublish, publishSentence, publishTitle, publishBlocker, openForWalk, walkFailureMessage, playOnlyHint, galleryOriginAfter, stoppedEarly, hasOwnSentence, PLAY_ONLY_TEXT } from './gallery/playOnly.js';
@@ -187,6 +188,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   // saved stage that 「サーバーに保存」 overwrites; opening a file or making a new stage changes documentId, so it goes stale.
   const stageCloud = useMemo(() => createStageCloud(), []);
   const galleryCloud = useMemo(() => createGalleryCloud(), []);
+  const shareCloud = useMemo(() => createShareCloud(), []);
+  // (2026-12-22, ch.94) a work opened from a share link (?share=): play-only like a gallery work, but back goes to the top page
+  const sharedWalk = !!initialGallery?.item?.shared;
   const [account, setAccount] = useState(null);
   const [accountRefreshKey, setAccountRefreshKey] = useState(0);
   const refreshAccount = useCallback(() => setAccountRefreshKey(key => key + 1), []);
@@ -1264,6 +1268,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       const { optimizeSceneForExport } = await import('./core/glbOptimize.js');
       tm.prep = performance.now();
       optimizeSceneForExport(snapshot);
+      // (2026-12-22) the test-play collision as plain boxes in one node 当たり判定 (core/glbColliders.js; moving parts left out)
+      const { addColliderGroup } = await import('./core/glbColliders.js');
+      addColliderGroup(snapshot, objects);
       // (2026-12-19) lifts, spinning bars, pistons and folding platforms keep moving in Blender / Unity (core/glbMotion.js)
       const { stageMotionClip } = await import('./core/glbMotion.js');
       const { clip: motionClip } = stageMotionClip(snapshot);
@@ -2077,6 +2084,16 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     setIsEditorStarted(true);
     handleDioramaGenerate({ text: origin.sentence, mode: 'auto', useAI: chooseAIRoute({ aiMode, apiKey: userApiKey.trim() || API_KEY, signedIn }) === 'own', fromPanel: true, galleryTry: origin });
   };
+  // (2026-12-22) the top page's 新しく作る: the open work goes to 保存した作業を再開 first (canLeaveWorkspace saves it), then an
+  // empty stage that is not saved until something is made (hasOpenedProject stays false) and not linked to a saved stage
+  const startNewWork = () => {
+    if (!canLeaveWorkspace()) return;
+    applyWorkspace({ id: crypto.randomUUID(), project: { metadata: { game_mode: 'free' }, objects: [], logs: { ...createEmptyLogs(), participantId: logs.participantId } },
+      editor: { inputText: '', dummyPos: [0, 0, 0], showDummy: true, isPartialEdit: false } });
+    setHasOpenedProject(false);
+    setCloudLink(null);
+    setDioramaStatus('');
+  };
   const startTryRef = useRef(startTry);
   startTryRef.current = startTry;
   // from the top page's gallery: built once the account corner has said who is signed in (the AI route depends on it)
@@ -2190,8 +2207,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         onRestoreDraft={handleRestoreDraft}
         account={account} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey}
         cloudStages={stageCloud} onOpenCloudStage={openCloudStage} onRenamedCloudStage={renamedCloudStage} onDeletedCloudStage={deletedCloudStage} onSignedOut={refreshAccount} onAIKeyChange={refreshAIUsage}
-        gallery={galleryCloud} onOpenGallery={() => setShowGallery(true)}
-        onLaunch={() => setIsEditorStarted(true)}
+        gallery={galleryCloud} shares={shareCloud} onOpenGallery={() => setShowGallery(true)}
+        onLaunch={() => setIsEditorStarted(true)} onNew={startNewWork}
         onSelectScene={scene => { setIsEditorStarted(true); handleDioramaGenerate({ ...catalogRequest(scene.entry), useAI: false, catalogName: scene.title }); }}
       /><SampleGenerationOverlay job={sampleJob} onCancel={() => sampleControllerRef.current?.abort()} />{galleryPage}{galleryWalkLayer}</>
     );
@@ -2221,7 +2238,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       {cloudSave && <CloudSaveDialog initialTitle={cloudSave.target?.title || defaultTitle(inputText || logs.promptHistory?.[0])} overwriting={cloudSave.target?.title || null}
         onSave={title => saveToCloud(title, cloudSave.asNew)} onSignedOut={refreshAccount} onClose={() => setCloudSave(null)} />}
       {publishing && <React.Suspense fallback={null}><PublishDialog gallery={galleryCloud} blocked={publishing.blocked} stripped={publishing.stripped} onPublish={publishToGallery} onSignedOut={refreshAccount} onClose={() => setPublishing(null)} /></React.Suspense>}
-      {showCloudList && <CloudStagesDialog cloud={stageCloud} gallery={galleryCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
+      {showCloudList && <CloudStagesDialog cloud={stageCloud} gallery={galleryCloud} shares={shareCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
 
       {!playOnly.hideChrome && <SidebarLeft
         isOpen={isLeftSidebarOpen}
@@ -2408,10 +2425,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
           {/* ▶ 右上のボタン群：テストプレイ関連とGLB出力を横並びに配置 */}
 
           {playOnly.hideChrome ? <div className="play-only-corner" role="group" aria-label={PLAY_ONLY_TEXT.label}>
-            <p className="play-only-hint">{playOnlyHint({ isLocked, isPlaying })}</p>
+            <p className="play-only-hint">{sharedWalk ? (isLocked ? SHARE_TEXT.backLocked : `${isPlaying ? `${PLAY_ONLY_TEXT.start} ・ ` : ''}${SHARE_TEXT.back}`) : playOnlyHint({ isLocked, isPlaying })}</p>
             {(stageLoading || loadingModels) && <p className="play-only-loading" role="status">{PLAY_ONLY_TEXT.loading}</p>}
             {!isLocked && <div className="play-only-buttons">
-              <button type="button" className="tbtn" onClick={() => onGalleryBack?.()}>{PLAY_ONLY_TEXT.backButton}</button>
+              <button type="button" className="tbtn" onClick={() => onGalleryBack?.()}>{sharedWalk ? SHARE_TEXT.backButton : PLAY_ONLY_TEXT.backButton}</button>
               {hasOwnSentence(initialGallery?.item) && onGalleryTry && <button type="button" className="tbtn" onClick={() => onGalleryTry(initialGallery.item)}>{PLAY_ONLY_TEXT.tryThis}</button>}
               {onGalleryEdit && <button type="button" className="tbtn" onClick={() => onGalleryEdit(initialGallery)}>{PLAY_ONLY_TEXT.edit}</button>}
             </div>}
@@ -2451,7 +2468,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
               <div className="play-hint">
 
                 {/* (2026-11-23, docs chapter 47) the car key only on a map with cars */}
-                WASD: 移動 / Space: ジャンプ / マウス: 視点{playTargetsOn ? ' / クリック: 撃つ / R: 的を置き直す' : ''}{vehicleSpots(objects).length ? ' / E: 車の乗り降り' : ''} / Esc: ロック解除
+                WASD: 移動 / Space: ジャンプ / マウス: 視点{playTargetsOn ? ' / クリック: 撃つ / R: 的を置き直す' : ''}{vehicleSpots(objects).length ? ' / E: 車の乗り降り' : ''} / Q: 前の場所に戻る / Esc: ロック解除
 
               </div>
 

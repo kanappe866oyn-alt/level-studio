@@ -72,3 +72,8 @@
 /* (2026-12-22) a saved stage that is in the school gallery */
 .cloud-published { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.7; vertical-align: 2px;
   color: #2ce6f2; box-shadow: 0 0 0 1px #2ce6f266 inset; }
+/* (2026-12-22) my page: linked sign-ins */
+.my-page-login-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.my-page-login-list span { overflow-wrap: anywhere; min-width: 0; }
+.my-page-link-buttons { justify-content: flex-start; align-items: center; }
+.my-page-google { min-height: 32px; }

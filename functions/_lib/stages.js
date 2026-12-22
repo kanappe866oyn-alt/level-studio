@@ -171,6 +171,9 @@ export async function handleDelete(context) {
   await db.batch([
     db.prepare('DELETE FROM stage_chunks WHERE stage_id = ?').bind(old.id),
     db.prepare('DELETE FROM stages WHERE id = ? AND user_id = ?').bind(old.id, auth.user.id),
+    // (ch.94) a deleted stage's share link stops too
+    db.prepare('DELETE FROM share_chunks WHERE link_id IN (SELECT id FROM share_links WHERE user_id = ? AND stage_id = ?)').bind(auth.user.id, old.id),
+    db.prepare('DELETE FROM share_links WHERE user_id = ? AND stage_id = ?').bind(auth.user.id, old.id),
   ]);
   return json({ ok: true });
 }

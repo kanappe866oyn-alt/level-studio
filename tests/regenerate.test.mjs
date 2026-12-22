@@ -139,7 +139,9 @@ test('resize and floors: rooms join the next room or get a storeroom, a plaza gr
   const tall = edit(CAMPUS, '職員室', '建物を3階建てに');
   assert.ok(tall.ok, tall.reason); assert.ok(allOk(tall));
   assert.ok(tall.objects.some(o => o.diorama?.floor === 2));
-  assert.equal(edit(CAMPUS, '校長室', 'この部屋を広げて').ok, false);
+  // a room with no room beside it to join is refused (ch.94: the school's rooms moved, 校長室 now has 準備室2 beside it)
+  const none = edit(CAMPUS, '準備室1', 'この部屋を広げて');
+  assert.equal(none.ok, false); assert.match(none.reason, /広げられる部屋がありません/);
 });
 
 test('move and turn: on level free ground only, the door toward the road', () => {

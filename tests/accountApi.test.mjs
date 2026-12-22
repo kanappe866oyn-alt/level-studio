@@ -173,7 +173,8 @@ test('GET account: no key is null; with key last4 only; stages counted; keyReady
   const s = await setup();
   const get = (env = s.env) => handleAccount({ request: req('GET', '/api/account', undefined, { cookie: s.cookie }), env }, { now: NOW });
   let body = await (await get()).json();
-  assert.deepEqual(body, { user: { name: 'a', email: 'a@example.com', picture: '' }, key: null, keyReady: true, stages: 0 });
+  // (2026-12-22) plus the linked sign-ins (none yet), the main provider and whether it is a school account
+  assert.deepEqual(body, { user: { name: 'a', email: 'a@example.com', picture: '' }, key: null, keyReady: true, stages: 0, main: 'google', school: false, logins: [] });
   await saveKey(s.db, SECRET, s.user.id, KEY, NOW);
   s.db.raw.exec(`INSERT INTO stages (id, user_id, title, bytes, chunks, created_at, updated_at) VALUES ('s1','${s.user.id}','t',1,0,1,1), ('s2','${s.user.id}','t',1,0,1,1)`);
   const res = await get();

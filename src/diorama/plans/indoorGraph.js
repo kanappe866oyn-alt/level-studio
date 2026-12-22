@@ -154,19 +154,19 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
   // walls: every unit edge between two rooms, or a room and the outside / a yard, that is not a door. An edge belongs
   // to the room on its inside (between two rooms: the one with the lower index); runs along one line are one wall
   const runsOf = (own, solid, door) => {
-    const runs = new Map(); // `${room}|${axis}|${line}` -> [{ t, door }]
-    const addEdge = (room, axis, line, t, d) => { const k = `${room}|${axis}|${line}`; if (!runs.has(k)) runs.set(k, []); runs.get(k).push({ t, door: d }); };
+    const runs = new Map(); // `${room}|${axis}|${line}` -> [{ t, door, outer }]
+    const addEdge = (room, axis, line, t, d, outer) => { const k = `${room}|${axis}|${line}`; if (!runs.has(k)) runs.set(k, []); runs.get(k).push({ t, door: d, outer }); };
     for (let r = 0; r < GRID_ROWS; r++) for (let c = -1; c < GRID_COLS; c++) {
       const a = own(c, r), b = own(c + 1, r);
       if (a === b || (!solid(a) && !solid(b))) continue;
       const room = solid(a) && solid(b) ? Math.min(a, b) : solid(a) ? a : b;
-      addEdge(room, 'z', c + 1, r, door(c, r, 'e'));
+      addEdge(room, 'z', c + 1, r, door(c, r, 'e'), !(solid(a) && solid(b)));
     }
     for (let c = 0; c < GRID_COLS; c++) for (let r = -1; r < GRID_ROWS; r++) {
       const a = own(c, r), b = own(c, r + 1);
       if (a === b || (!solid(a) && !solid(b))) continue;
       const room = solid(a) && solid(b) ? Math.min(a, b) : solid(a) ? a : b;
-      addEdge(room, 'x', r + 1, c, door(c, r, 's'));
+      addEdge(room, 'x', r + 1, c, door(c, r, 's'), !(solid(a) && solid(b)));
     }
     return runs;
   };
@@ -212,7 +212,9 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
 
   // (2026-12-04, docs chapter 61 stage 2) the walls and windows of one room on one floor (`y` its floor, `H` its wall
   // height: under a floor above, the walls go up to that floor's slab)
-  const shell = (k, m, runs, own, solid, y, H, noWin = false) => {
+  // (2026-12-22, docs chapter 94) the edges that get a window (shell below): an outer edge that is not a doorway
+  const windowEdge = (own, solid, doorAt, noWin) => (c, r, dc, dr) => !noWin && !solid(own(c + dc, r + dr)) && !(dc ? doorAt(dc > 0 ? c : c - 1, r, 'e') : doorAt(c, dr > 0 ? r : r - 1, 's'));
+  const shell = (k, m, runs, own, solid, y, H, noWin = false, doorAt = null) => {
       for (const [rk, list] of runs) {
         const [room, axis, line] = rk.split('|');
         if (Number(room) !== m.index) continue;
@@ -225,7 +227,10 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
           const at0 = axis === 'z' ? icx(Number(line)) : icz(Number(line));
           const from = axis === 'z' ? icz(part[0].t) : icx(part[0].t), to = axis === 'z' ? icz(part[part.length - 1].t + 1) : icx(part[part.length - 1].t + 1);
           const doors = part.filter(e => e.door).map(e => (axis === 'z' ? icz(e.t) : icx(e.t)) + IG / 2);
-          wallLine(k, { axis, at: at0, from, to, h: H, t: WT, doors, door: DOOR, color: wallCol, y, o: wallO });
+          // (ch.94) an outer wall's ends reach half a wall further, closing the notch at the building's outer corners;
+          // a wall between rooms keeps its length (lengthened, it stood into the next room where its line stops)
+          const e0 = part[0].outer ? WT / 2 : 0, e1 = part[part.length - 1].outer ? WT / 2 : 0;
+          wallLine(k, { axis, at: at0, from: from - e0, to: to + e1, h: H, t: WT, doors, door: DOOR, color: wallCol, y, o: wallO });
           if(pal?.motif) drawIndoorFinish(k,contents.interior,axis,at0,from,to,y);
           for (const d of doors) k.box(axis === 'z' ? [at0, y + WH - 0.35, d] : [d, y + WH - 0.35, at0], axis === 'z' ? [WT + 0.1, 0.5, DOOR + 0.3] : [DOOR + 0.3, 0.5, WT + 0.1], shade(wallCol, 0.8));
           // (under a floor above: the wall over the door, up to the slab)
@@ -241,6 +246,8 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
       // (2026-12-09, docs chapter 69: no windows under the ground)
       if (!(fps && m.role === 'spawn') && !noWin) for (const [c, r] of m.cells) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         if (solid(own(c + dc, r + dr))) continue;
+        // (2026-12-22, docs chapter 94) no window in a doorway (the front door, a bridge's door): it read as a wall
+        if (doorAt && (dc ? doorAt(dc > 0 ? c : c - 1, r, 'e') : doorAt(c, dr > 0 ? r : r - 1, 's'))) continue;
         const mx = icx(c) + IG / 2 + dc * IG / 2, mz = icz(r) + IG / 2 + dr * IG / 2;
         if(look?.profile) drawBuildingProfile(k,look.profile,mx,mz,dc,dr,y,H,roofDeck);
         const along = dc ? 'z' : 'x';
@@ -286,7 +293,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
     }
     // (stage 3: inside a building in its grounds every room is part of the landmark, the building seen from afar)
     stage.piece(m.name, m.role === 'hall' || inside ? 'landmark' : 'building', k => {
-      shell(k, m, runs, ownerAt, solidRoom, 0, wallH0);
+      shell(k, m, runs, ownerAt, solidRoom, 0, wallH0, false, isDoor);
       if (m.roomKind && m.roomKind !== 'room' && m.roomKind !== 'corridor') k.tags?.add(m.roomKind);
       if (m.role === 'corridor') k.tags?.add('corridor');
       // the building one walks inside is the request's main building (「学校の中」: the school): the hall carries its
@@ -386,8 +393,10 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
       const solve = m.role === 'room' || m.role === 'entrance';
       if (solve) {
         const fr = createRng(hashString(`furnish|${gr.int(0, 1e9)}|${m.name}`));
-        const kind = m.role === 'entrance' ? 'entrance' : m.roomKind && m.roomKind !== 'room' ? m.roomKind : m.kind === 'gym' ? 'gym' : 'room';
-        const res = furnishRoom({ room: m, doors: ds, cellBox, rng: fr, kind, full: full.has(m.index), start: free && m === entrance ? startAt : null, keepOut: [...nooks.filter(nk => nk.room === m.index).map(nk => [nk.x, nk.z, 1.6]), ...(free && m === entrance ? pathKeep(startAt, ds) : [])], mark: ROOM_KINDS[m.roomKind]?.mark || null });
+        // (2026-12-22, docs chapter 94) a school's entrance (昇降口) is lined with shoe lockers (下駄箱)
+        const kind = m.role === 'entrance' ? (building === 'school' ? 'shoe_entrance' : 'entrance') : m.roomKind && m.roomKind !== 'room' ? m.roomKind : m.kind === 'gym' ? 'gym' : 'room';
+        const res = furnishRoom({ room: m, doors: ds, cellBox, rng: fr, kind, full: full.has(m.index), start: free && m === entrance ? startAt : null, keepOut: [...nooks.filter(nk => nk.room === m.index).map(nk => [nk.x, nk.z, 1.6]), ...(free && m === entrance ? pathKeep(startAt, ds) : [])], mark: kind === 'shoe_entrance' ? 'getabako' : ROOM_KINDS[m.roomKind]?.mark || null, outside: windowEdge(ownerAt, solidRoom, isDoor, fps && m.role === 'spawn') });
+        if (kind === 'shoe_entrance' && res.items.some(o => o.k === 'getabako')) k.tags?.add('getabako');
         for (const o of res.items) k.at(o.x, 0, o.z, o.ry, kk => furnishItem(kk, o, theme, rng));
         furnishing.push({ room: m.name, kind, groups: res.groups, items: res.items.length });
       } else {
@@ -548,7 +557,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
       const name = `${label}の${m.name}`;
       upperRooms.push({ m, f, y, name, doors: dc[i] });
       stage.piece(name, inside ? 'landmark' : 'building', k => {
-        shell(k, m, runsF, own, solid, y, H, f < 0);
+        shell(k, m, runsF, own, solid, y, H, f < 0, (c, r, dir) => dset.has(`${c},${r},${dir}`));
         if (m.roomKind && m.roomKind !== 'room' && m.roomKind !== 'corridor') k.tags?.add(m.roomKind);
         if (m.role === 'corridor') k.tags?.add('corridor');
         if (f < 0) k.tags?.add('basement');
@@ -568,7 +577,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
         if (m.role === 'room') {
           const fr = createRng(hashString(`furnish|${gr.int(0, 1e9)}|${name}`));
           const kind = m.roomKind && m.roomKind !== 'room' ? m.roomKind : 'room';
-          const res = furnishRoom({ room: m, doors: dc[i], cellBox, rng: fr, kind, full: true, start: null, keepOut: [], mark: ROOM_KINDS[m.roomKind]?.mark || null });
+          const res = furnishRoom({ room: m, doors: dc[i], cellBox, rng: fr, kind, full: true, start: null, keepOut: [], mark: ROOM_KINDS[m.roomKind]?.mark || null, outside: windowEdge(own, solid, (c, r, dir) => dset.has(`${c},${r},${dir}`), f < 0) });
           for (const o of res.items) k.at(o.x, y, o.z, o.ry, kk => furnishItem(kk, o, theme, rng));
         }
         const cells = [...m.cells].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
@@ -777,7 +786,7 @@ export function planIndoorGraph(stage, { rng: layoutRng, contents = null, free =
     grid.push(row);
   }
   const roomKinds = [...new Set(rooms.filter(m => m.role === 'room').map(m => m.name.replace(/^(西|東)の/, '').replace(/[0-9]+$/, '')))];
-  const shapeName = { rect: '四角', L: 'L字', U: 'コの字', T: 'T字', court: '中庭を囲む', line1: '片側に部屋が並ぶ廊下の', line2: '両側に部屋が並ぶ廊下の' }[fp.shape] || fp.shape;
+  const shapeName = { rect: '四角', L: 'L字', U: 'コの字', T: 'T字', court: '中庭を囲む', line1: '片側に部屋が並ぶ廊下', line2: '両側に部屋が並ぶ廊下' }[fp.shape] || fp.shape;
   const variant = { graph: fp.from, building, hallStyle: free ? hallStyle : null, shape: fp.shape, symmetric: fp.symmetric, fairnessMirror, rooms: rooms.length, doors: fp.doors.length, loops: fp.loops, rules: fp.rules.join(','), missing: fp.missing.length, try: fp.attempt };
   // (2026-12-04, docs chapter 61 stage 0) also each room's 4 m cells in metres and the two rooms of each door: data for
   // the likeness yardstick (src/diorama/buildingMeasure.js), nothing on the stage changes

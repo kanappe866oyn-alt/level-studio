@@ -4,7 +4,7 @@
 // Desktop: the panel's button opens the default browser; the desktop main process finishes the sign-in.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createAccountClient, initials, loadGis, startMicrosoftSignIn, takeSigninFlag } from '../core/account.js';
-import { MY_PAGE_TEXT } from '../core/accountPage.js';
+import { MY_PAGE_TEXT, linkMessage } from '../core/accountPage.js';
 import { MyPageDialog } from './MyPage.jsx';
 import '../account.css';
 
@@ -15,7 +15,8 @@ const MESSAGES = {
   admin: 'このアカウントでログインするには、組織の管理者の承認が必要です。',
 };
 // (2026-12-22) what each end of the Microsoft sign-in says (ok: nothing; cancelled: the person chose to stop)
-const FLAG_MESSAGES = { failed: MESSAGES.unavailable, admin: MESSAGES.admin };
+// (2026-12-22) linked / taken / same: joining a personal account on my page came back in this window
+const FLAG_MESSAGES = { failed: MESSAGES.unavailable, admin: MESSAGES.admin, linked: 'つなぎました', taken: linkMessage('taken'), same: linkMessage('same') };
 
 /** Microsoft's four-square mark, for the 「Microsoftでログイン」 button. */
 const MicrosoftMark = () => <svg className="account-microsoft-mark" viewBox="0 0 21 21" width="18" height="18" aria-hidden="true">

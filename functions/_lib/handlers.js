@@ -3,7 +3,8 @@
 import { verifyGoogleIdToken } from './google.js';
 import { microsoftConfigured } from './microsoft.js';
 import { newToken, sha256Hex, sha256Base64Url } from './crypto.js';
-import { upsertUser, createSession, getUser, deleteSession, readSessionToken, sessionCookie, clearedCookie, sameOrigin } from './session.js';
+import { signInUser } from './logins.js';
+import { createSession, getUser, deleteSession, readSessionToken, sessionCookie, clearedCookie, sameOrigin } from './session.js';
 
 export function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } });
@@ -33,7 +34,8 @@ export async function handleGoogle({ request, env }, { getKeys, now = Date.now()
     if (failure.code) return error(failure.code, 401);
     throw failure;
   }
-  const user = await upsertUser(env.DB, profile, now);
+  // (2026-12-22) a linked personal account signs in as the account it was joined to
+  const user = await signInUser(env.DB, profile, now);
   // (ch.78) signing in again ends the web session this browser already had
   const previous = readSessionToken(request);
   if (previous?.via === 'cookie') await deleteSession(env.DB, previous.token);

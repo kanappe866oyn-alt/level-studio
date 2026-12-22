@@ -21,13 +21,15 @@ const rulesFor = (building,contents) => {
 };
 
 const key = (c, r) => `${c},${r}`;
+// (2026-12-22, docs chapter 94) rooms asked by name that go to the corridor's ends like the kind's special rooms
+const SPECIAL_NAMES = /音楽室|理科室|美術室|図書室|図書館|家庭科室|視聴覚室|コンピューター室|パソコン室|技術室/;
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // the rooms of one build (no places yet)
 export function spineRooms({ building, contents = null, rng }) {
   const R = rulesFor(building,contents);
   const list = [];
-  const push = (t, asked = false) => list.push({ name: t.name, kind: t.kind, w: t.w, next: t.next || null, dead: !!t.dead, asked, must: true });
+  const push = (t, asked = false) => list.push({ name: t.name, kind: t.kind, w: t.w, next: t.next || null, dead: !!t.dead, special: !!t.special, asked, must: true });
   const askedRooms = (contents?.floorplan?.rooms?.length >= 2 ? contents.floorplan.rooms.slice(1).filter(x => x.kind !== 'corridor' && x.kind !== 'hall').map(x => ({ name: x.name, kind: x.kind, count: 1, dead: !!x.dead })) : [])
     .concat((contents?.rooms || []).filter(x => x.kind !== 'room' || x.count).map(x => ({ name: x.name, kind: x.kind, count: x.count || 1 })));
   const askedCount = t => askedRooms.filter(a => a.name === t.name || (!a.name && a.kind === t.kind)).reduce((s, a) => s + Math.max(1, Math.min(12, a.count)), 0);
@@ -41,12 +43,12 @@ export function spineRooms({ building, contents = null, rng }) {
   for (const a of askedRooms) {
     if (R.must.some(t => t.name === a.name || (!a.name && t.kind === a.kind)) || a.name === R.entrance.name || a.name === R.hall.name) continue;
     const own = R.rooms.find(t => t.name === a.name);
-    for (let i = 0; i < Math.max(1, Math.min(6, a.count)); i++) push(own ? {...own,kind:a.kind} : { name: a.name || '部屋', kind: a.kind, w: 2, dead: a.dead }, true);
+    for (let i = 0; i < Math.max(1, Math.min(6, a.count)); i++) push(own ? {...own,kind:a.kind} : { name: a.name || '部屋', kind: a.kind, w: 2, dead: a.dead, special: SPECIAL_NAMES.test(a.name || '') }, true);
   }
   for (const t of R.rooms) {
     if (list.some(x => x.name === t.name)) continue;
     if (!rng.chance(t.p ?? 1)) continue;
-    for (let i = 0; i < rng.int(...(t.n || [1, 1])); i++) list.push({ name: t.name, kind: t.kind, w: t.w, next: t.next || null, dead: !!t.dead, asked: false, must: false });
+    for (let i = 0; i < rng.int(...(t.n || [1, 1])); i++) list.push({ name: t.name, kind: t.kind, w: t.w, next: t.next || null, dead: !!t.dead, special: !!t.special, asked: false, must: false });
   }
   // the order along the corridor: the must rooms of one name together, the others shuffled in between
   const groups = [];
@@ -75,7 +77,7 @@ function tryShape(R, rooms, shape, rng, entrancePos, wide, stairsN = 0, fixed = 
   const hArm = (r, c0, c1, normals) => { const cells = []; for (let c = c0; c <= c1; c++) cells.push([c, r]); arms.push({ cells, normals, dir: [1, 0] }); };
   const vArm = (c, r0, r1, normals) => { const cells = []; for (let r = r0; r <= r1; r++) cells.push([c, r]); arms.push({ cells, normals, dir: [0, 1] }); };
   const fit = (n, max) => Math.max(4, Math.min(max, n));
-  if (fixed) for (const a of fixed.arms) arms.push({ cells: a.cells.map(x => [...x]), normals: a.normals, dir: a.dir, depth: a.depth });
+  if (fixed) for (const a of fixed.arms) arms.push({ cells: a.cells.map(x => [...x]), normals: a.normals, dir: a.dir, depth: a.depth, special: !!a.special });
   else if (shape === 'line2' || shape === 'line1') {
     const two = shape === 'line2';
     const len = fit(Math.ceil(total / (two ? 2 : 1)) + rng.int(0, 2), GRID_COLS);
@@ -105,6 +107,19 @@ function tryShape(R, rooms, shape, rng, entrancePos, wide, stairsN = 0, fixed = 
     if (i < 0 || i + w > a.cells.length) return null;
     const cells = [];
     for (let j = 0; j < w; j++) for (let k = 1; k <= d; k++) { const [c, r] = a.cells[i + j]; const cc = c + n[0] * k, rr = r + n[1] * k; if (!free(cc, rr)) return null; cells.push([cc, rr]); }
+    return cells;
+  };
+  // (2026-12-22, docs chapter 94) a room at the end of an arm, across the corridor's end (突き当たり): w cells across, d
+  // deep along the arm's line, the cell next to the corridor's last cell first (its door is the corridor's end)
+  const endSlot = (a, far, w, d) => {
+    if (!a.cells.length || a.normals.length === 0) return null;
+    const [ec, er] = far ? a.cells[a.cells.length - 1] : a.cells[0];
+    const out = far ? a.dir : [-a.dir[0], -a.dir[1]], side = [Math.abs(a.dir[1]), Math.abs(a.dir[0])];
+    const cells = [];
+    for (let k = 1; k <= d; k++) for (let j = 0; j < w; j++) { const t = j - Math.floor((w - 1) / 2); const cc = ec + out[0] * k + side[0] * t, rr = er + out[1] * k + side[1] * t; if (!free(cc, rr)) return null; cells.push([cc, rr]); }
+    // (the near cell straight on from the corridor first: the door goes there)
+    const front = cells.findIndex(([cc, rr]) => cc === ec + out[0] && rr === er + out[1]);
+    if (front > 0) cells.unshift(...cells.splice(front, 1));
     return cells;
   };
   // the entrance: on the front side (+row) of an arm, the frontmost place; in the middle or at an end (the knob)
@@ -139,14 +154,24 @@ function tryShape(R, rooms, shape, rng, entrancePos, wide, stairsN = 0, fixed = 
     const partner = x.next ? out.findIndex(o => o.name === x.next) : -1;
     // (round the arms: each room starts at the next arm, so an L or a U has rooms on every arm)
     const start = arms.length > 1 && !x.next ? (x.role === 'stairs' && placed.some(i => out[i].role === 'stairs') ? arms.length - 1 : placed.length % arms.length) : 0;
+    // (chapter 94) a special room (図書室・音楽室 …): the block behind (an arm marked special) or an arm's end first; the
+    // other rooms keep to the ordinary arms while they have room
+    const armOrder = arms.map((_, k) => arms[(start + k) % arms.length]).sort((p, q) => (x.special ? (q.special ? 1 : 0) - (p.special ? 1 : 0) : (p.special ? 1 : 0) - (q.special ? 1 : 0)));
+    if (x.special && !best) for (const a of armOrder) {
+      if (a.special) break;
+      for (const far of rng.shuffle([true, false])) { const cells = endSlot(a, far, Math.min(w, 2), a.depth || D); if (cells) { best = cells; break; } }
+      if (best) break;
+    }
     for (let k = 0; k < arms.length && !best; k++) {
-      const a = arms[(start + k) % arms.length];
+      const a = armOrder[k];
       const ns = a.normals.length === 2 && sideOrder ? [a.normals[1], a.normals[0]] : a.normals;
       for (const n of ns) {
         // (a second stairs from the far end of the corridor)
         const back = x.role === 'stairs' && placed.some(j => out[j].role === 'stairs');
+        // (chapter 94: a special room from the arm's ends inwards)
+        const fromEnds = x.special && !a.special;
         for (let ii = 0; ii + w <= a.cells.length; ii++) {
-          const i = back ? a.cells.length - w - ii : ii;
+          const i = back ? a.cells.length - w - ii : fromEnds ? (ii % 2 ? a.cells.length - w - (ii >> 1) : ii >> 1) : ii;
           // (a room of width w on a short arm end may be narrower: try w, then w - 1 for the wide rooms)
           const cells = slot(a, n, i, w, x.role === 'stairs' ? 2 : a.depth || D);
           if (!cells) continue;
@@ -176,7 +201,7 @@ function tryShape(R, rooms, shape, rng, entrancePos, wide, stairsN = 0, fixed = 
     if (!best && fixed) { fixed.left.push(x); continue; }
     if (!best && w > 1) for (const a of arms) { for (const n of a.normals) { for (let i = 0; i + w - 1 <= a.cells.length && !best; i++) best = slot(a, n, i, w - 1, a.depth || D); if (best) break; } if (best) break; }
     if (!best) { if (x.must) return null; continue; }
-    placed.push(take({ name: x.name, kind: x.kind, role: x.role, dead: x.dead, asked: !!x.asked, next: x.next }, best));
+    placed.push(take({ name: x.name, kind: x.kind, role: x.role, dead: x.dead, asked: !!x.asked, next: x.next, special: !!x.special }, best));
   }
   if (fixed) { fillLeft(out, owner, fixed.cells, take); return { out, owner, entI, arms }; }
   // the corridor's ends with nothing beside them are cut back (not past the entrance or an arm's joint)
@@ -319,7 +344,10 @@ function upperFloor(R, ground, at0, f, rng, shared0, extraUp = [], hub = 0) {
   const names = [...extraUp.filter(x => x.role !== 'hall' && x.kind !== (U.fill || {}).kind).map(x => ({ name: x.name, kind: x.kind, w: x.w })), ...(U.must || []), ...rng.shuffle(U.extras).slice(0, rng.int(1, Math.min(3, U.extras.length)))];
   names.splice(capNames);
   // (the big slots take the fill rooms and the extras that are wide; the small ones the small extras)
-  const order = rng.shuffle(list);
+  // (2026-12-22, docs chapter 94) a school's named rooms upstairs (音楽室・理科室 …) at the far ends, the classrooms between
+  const mid = (() => { const cs = ground[hub].cells; return [cs.reduce((t, x) => t + x[0], 0) / cs.length, cs.reduce((t, x) => t + x[1], 0) / cs.length]; })();
+  const far = sl => Math.max(...sl.cells.map(([c, r]) => Math.hypot(c - mid[0], r - mid[1])));
+  const order = U.endsFirst ? rng.shuffle(list).map(sl => [sl, far(sl) + rng.range(0, 1.5)]).sort((p, q) => q[1] - p[1]).map(p => p[0]) : rng.shuffle(list);
   const rooms = [{ ...ground[hub], ...(ground[hub].role !== 'corridor' ? { name: 'ホール', kind: 'corridor', role: 'corridor', dead: false } : {}), cells: [...ground[hub].cells], floor: f }];
   for (const x of ground) if (x.role === 'stairs') rooms.push({ ...x, cells: [...x.cells], floor: f });
   rooms.push(...corridorsUp);

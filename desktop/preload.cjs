@@ -40,5 +40,7 @@ contextBridge.exposeInMainWorld('levelStudioDesktop', {
     setKey: key => ipcRenderer.invoke('account-page:set-key', key),
     deleteKey: () => ipcRenderer.invoke('account-page:delete-key'),
     deleteAccount: confirm => ipcRenderer.invoke('account-page:delete-account', confirm),
+    // (2026-12-22) remove a linked sign-in (joining one needs the browser)
+    unlink: sub => ipcRenderer.invoke('account-page:unlink', sub),
   },
 });

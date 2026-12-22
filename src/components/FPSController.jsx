@@ -64,6 +64,14 @@ export default function FPSController({ objects, mode = 'free', startPos, startL
       if (mapping[e.code]) { e.preventDefault(); keys.current[mapping[e.code]] = true; }
       if (e.code === 'Space') { e.preventDefault(); jumpRequest.current = true; keys.current.up = true; }
       if (['ShiftLeft', 'ShiftRight', 'KeyC'].includes(e.code)) { e.preventDefault(); keys.current[e.code] = true; }
+      // (2026-12-22, docs chapter 94) Q: back to the last open place the player stood (caught in a gap between things)
+      if (e.code === 'KeyQ' && controlsRef.current?.isLocked && progress.current && !sequence.effect.pending) {
+        const feet = [camera.position.x, camera.position.y - PLAYER_EYE_HEIGHT, camera.position.z];
+        const back = progress.current.back(feet);
+        camera.position.set(back.feet[0], back.feet[1] + PLAYER_EYE_HEIGHT, back.feet[2]);
+        velocityY.current = 0; riding.current = false; jumpTiming.reset();
+        onProgress?.(back.progress);
+      }
       if (e.code === 'KeyE' && vehicles.length) {
         const feet = [camera.position.x, camera.position.y - PLAYER_EYE_HEIGHT, camera.position.z];
         if (riding.current) riding.current = false;
@@ -151,6 +159,8 @@ export default function FPSController({ objects, mode = 'free', startPos, startL
     Object.assign(activity,{wet:!!wet,x:state.x,z:state.z});
     // (2026-11-24, docs chapter 49) the feet, read by tools/exe_check.mjs to count how far a walk went (not only whether the view changed)
     if (typeof window !== 'undefined') window.__playerFeet = [state.x, state.y, state.z];
+    // (chapter 94) an open place to come back to with Q, a few times a second while on the ground
+    if (!riding.current && state.vy <= 0.01 && t - (waterActivity.current.safeAt || 0) > 0.25) { waterActivity.current.safeAt = t; progress.current.remember([state.x, state.y, state.z]); }
     // the car drawn round the player while riding
     if (carRef.current) {
       carRef.current.visible = riding.current;

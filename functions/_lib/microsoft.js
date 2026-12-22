@@ -11,9 +11,12 @@
 // A Microsoft account is its own LEVEL STUDIO account, never joined to a Google one by email (the user's choice,
 // 2026-12-22): Microsoft does not promise the email is checked, so joining by it would let someone take over
 // another person's account. users.google_sub holds 'microsoft:<tid>:<sub>' for these (Google's subs are digits).
+// (2026-12-22, later) The person can join one to their account themselves on my page (logins.js): the flow cookie
+// then also carries { link: { user, session } } and the callback links instead of signing in.
 import { createKeyCache, verifyRs256, fail } from './jwt.js';
-import { base64Url, fromBase64Url, newToken, sha256Base64Url } from './crypto.js';
-import { upsertUser, createSession, deleteSession, readSessionToken, sessionCookie } from './session.js';
+import { base64Url, fromBase64Url, newToken, sha256Base64Url, sha256Hex } from './crypto.js';
+import { createSession, deleteSession, readSessionToken, sessionCookie, getUser, sameOrigin } from './session.js';
+import { signInUser, linkLogin } from './logins.js';
 
 const AUTHORITY = 'https://login.microsoftonline.com/common/oauth2/v2.0';
 const KEYS_URL = 'https://login.microsoftonline.com/common/discovery/v2.0/keys';
@@ -64,7 +67,8 @@ export function safeReturn(value, origin) {
   } catch { return '/'; }
 }
 
-/** The return path with ?signin=<flag> added (ok | failed | admin | cancelled), for the page to read. */
+/** The return path with ?signin=<flag> added (ok | failed | admin | cancelled, and for linking linked | taken | same),
+ *  for the page to read. */
 export function withSigninFlag(path, flag, origin) {
   const url = new URL(path, origin);
   url.searchParams.set('signin', flag);
@@ -80,7 +84,9 @@ function readFlow(request) {
     if (name !== FLOW_COOKIE) continue;
     try {
       const flow = JSON.parse(new TextDecoder().decode(fromBase64Url(rest.join('='))));
-      return ['state', 'nonce', 'verifier', 'ret', 'until'].every(key => key in flow) ? flow : null;
+      if (!['state', 'nonce', 'verifier', 'ret', 'until'].every(key => key in flow)) return null;
+      if ('link' in flow && (typeof flow.link?.user !== 'string' || typeof flow.link?.session !== 'string')) return null;
+      return flow;
     } catch { return null; }
   }
   return null;
@@ -92,15 +98,13 @@ function redirect(location, origin, cookies = []) {
   return new Response(null, { status: 302, headers });
 }
 
-export async function handleMicrosoftStart({ request, env }, { now = Date.now() } = {}) {
-  const url = new URL(request.url);
-  const ret = safeReturn(url.searchParams.get('return'), url.origin);
-  if (!microsoftConfigured(env)) return redirect(withSigninFlag(ret, 'failed', url.origin), url.origin);
-  const flow = { state: newToken(), nonce: newToken(), verifier: newToken(), ret, until: now + FLOW_SECONDS * 1000 };
+/** The flow cookie and Microsoft's sign-in address. `link`: { user, session } when joining to a signed-in account. */
+async function beginFlow(env, origin, ret, now, link = null) {
+  const flow = { state: newToken(), nonce: newToken(), verifier: newToken(), ret, until: now + FLOW_SECONDS * 1000, ...(link ? { link } : {}) };
   const params = new URLSearchParams({
     client_id: env.MICROSOFT_CLIENT_ID,
     response_type: 'code',
-    redirect_uri: `${url.origin}${CALLBACK_PATH}`,
+    redirect_uri: `${origin}${CALLBACK_PATH}`,
     response_mode: 'query',
     scope: SCOPE,
     state: flow.state,
@@ -109,7 +113,39 @@ export async function handleMicrosoftStart({ request, env }, { now = Date.now() 
     code_challenge_method: 'S256',
     prompt: 'select_account',
   });
-  return redirect(`${AUTHORITY}/authorize?${params}`, url.origin, [flowCookie(base64Url(new TextEncoder().encode(JSON.stringify(flow))))]);
+  return { url: `${AUTHORITY}/authorize?${params}`, cookie: flowCookie(base64Url(new TextEncoder().encode(JSON.stringify(flow)))) };
+}
+
+export async function handleMicrosoftStart({ request, env }, { now = Date.now() } = {}) {
+  const url = new URL(request.url);
+  const ret = safeReturn(url.searchParams.get('return'), url.origin);
+  if (!microsoftConfigured(env)) return redirect(withSigninFlag(ret, 'failed', url.origin), url.origin);
+  const { url: to, cookie } = await beginFlow(env, url.origin, ret, now);
+  return redirect(to, url.origin, [cookie]);
+}
+
+const linkError = (code, status) => new Response(JSON.stringify({ error: code }), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+/**
+ * (2026-12-22) POST /api/account/logins/microsoft {return} — my page's 「Microsoftをつなぐ」. Only from this site
+ * (Origin), only with a signed-in web session: the flow cookie carries that user id and the session's hash, and the
+ * callback joins the Microsoft account only when the same session is still the one signed in. Answers { url } for
+ * the page to open (a POST, so another site cannot start a link by sending the person to a link).
+ */
+export async function handleMicrosoftLinkStart(context, { now = Date.now() } = {}) {
+  const { request, env } = context;
+  if (!sameOrigin(request)) return linkError('bad_origin', 403);
+  const found = readSessionToken(request);
+  if (found?.via !== 'cookie') return linkError('signed_out', 401);
+  const user = await getUser(context, now);
+  if (!user) return linkError('signed_out', 401);
+  if (!microsoftConfigured(env)) return linkError('not_configured', 503);
+  let body = null;
+  try { body = await request.json(); } catch { /* no body: back to / */ }
+  const origin = new URL(request.url).origin;
+  const ret = safeReturn(body?.return, origin);
+  const { url, cookie } = await beginFlow(env, origin, ret, now, { user: user.id, session: await sha256Hex(found.token) });
+  return new Response(JSON.stringify({ url }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Set-Cookie': cookie } });
 }
 
 /** Microsoft's own error in the callback → the flag the page shows. */
@@ -168,7 +204,15 @@ export async function handleMicrosoftCallback({ request, env }, { getKeys, fetch
     console.warn('microsoft id token', failure.code);
     return back('failed');
   }
-  const user = await upsertUser(env.DB, profile, now);
+  if (flow.link) {
+    // joining: the very session that started it must still be the one signed in here
+    const found = readSessionToken(request);
+    const user = found?.via === 'cookie' ? await getUser({ request, env }, now) : null;
+    if (!user || user.id !== flow.link.user || await sha256Hex(found.token) !== flow.link.session) return back('failed');
+    const result = await linkLogin(env.DB, user.id, profile, now);
+    return back(result === 'main' ? 'same' : result);
+  }
+  const user = await signInUser(env.DB, profile, now);
   // as with Google: signing in again ends the web session this browser already had
   const previous = readSessionToken(request);
   if (previous?.via === 'cookie') await deleteSession(env.DB, previous.token);

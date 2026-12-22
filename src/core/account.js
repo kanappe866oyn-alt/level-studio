@@ -78,7 +78,8 @@ export function initials(name, email) {
 // stage stay as they are; the window ends on /signin-done, which tells this page through a BroadcastChannel.
 // When the browser blocks the window, the page itself goes to Microsoft and comes back with ?signin=<flag>.
 export const SIGN_IN_CHANNEL = 'level-studio-sign-in';
-export const SIGNIN_FLAGS = ['ok', 'failed', 'admin', 'cancelled'];
+// (2026-12-22) linked | taken | same: how joining a personal account on my page ended
+export const SIGNIN_FLAGS = ['ok', 'failed', 'admin', 'cancelled', 'linked', 'taken', 'same'];
 
 export const microsoftStartUrl = returnPath => `/api/auth/microsoft?${new URLSearchParams({ return: returnPath })}`;
 
@@ -105,6 +106,28 @@ export function startMicrosoftSignIn(onFlag, { win = globalThis.window, Channel 
     stop();
     win.location.assign(microsoftStartUrl(`${win.location.pathname}${win.location.search}${win.location.hash}`));
   }
+  return stop;
+}
+
+/**
+ * (2026-12-22) 「Microsoftをつなぐ」 on my page: like startMicrosoftSignIn, but the server first checks the session and
+ * answers the address (start = path => Promise<{ ok, url } | { ok: false, code }>). The small window is opened at the
+ * click, before the answer, so the browser does not block it. onFlag(flag) once, also for a failed start.
+ */
+export function startMicrosoftLink(start, onFlag, { win = globalThis.window, Channel = globalThis.BroadcastChannel } = {}) {
+  const channel = Channel ? new Channel(SIGN_IN_CHANNEL) : null;
+  let done = false;
+  const stop = () => { done = true; channel?.close(); };
+  const finish = flag => { if (done) return; stop(); onFlag(flag); };
+  if (channel) channel.onmessage = event => { const flag = event.data?.signin; if (SIGNIN_FLAGS.includes(flag)) finish(flag); };
+  const popup = channel ? win.open('', 'level-studio-microsoft', 'popup,width=520,height=700') : null;
+  const here = `${win.location.pathname}${win.location.search}${win.location.hash}`;
+  start(popup ? '/signin-done' : here).then(result => {
+    if (done) return;
+    if (!result?.ok || typeof result.url !== 'string') { popup?.close(); finish(result?.code || 'failed'); return; }
+    if (popup) popup.location.href = result.url;
+    else { stop(); win.location.assign(result.url); }
+  });
   return stop;
 }
 
