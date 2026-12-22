@@ -3,6 +3,7 @@ import ASSETS from '../assets.json' with { type: 'json' };
 import { validateProjectImport } from './projectImport.js';
 import { canonicalNaturePlan } from './natureGenerator.js';
 import { packProject } from './modelData.js';
+import { galleryOriginFrom } from './gallerySentence.js';
 
 export const DRAFT_STORAGE_KEY = 'world-studio-drafts-v1';
 export const MAX_DRAFTS = 5;
@@ -18,7 +19,9 @@ export function createDraftSnapshot(project, editor) {
   return {
     project: {
       metadata: { ...pick(project.metadata, ['game_mode', 'theme', 'generator', 'design_rationale']),
-        ...(project.metadata?.nature_plan !== undefined ? { nature_plan: canonicalNaturePlan(project.metadata.nature_plan) } : {}) },
+        ...(project.metadata?.nature_plan !== undefined ? { nature_plan: canonicalNaturePlan(project.metadata.nature_plan) } : {}),
+        // (2026-12-22) the gallery work this one was tried from (kept so a later 学内に公開 links to it)
+        ...(galleryOriginFrom(project.metadata) ? { galleryOrigin: galleryOriginFrom(project.metadata) } : {}) },
       objects: project.objects.map(object => pick(object, objectFields)),
       logs: pick(project.logs, ['participantId', 'aiGenerateCount', 'aiCallCount', 'manualEditCount', 'undoCount', 'redoCount', 'generationTimes', 'promptHistory']),
       aiReview: project.aiReview ?? null,

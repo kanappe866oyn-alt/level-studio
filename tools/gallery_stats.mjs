@@ -35,13 +35,30 @@ const field = value => {
 };
 export const toCsv = rows => [CSV_HEADER.join(','), ...rows.map(row => CSV_HEADER.map(name => field(row[name])).join(','))].join('\n') + '\n';
 
+/** The results of wrangler's --json output: the first line starting with '[' or '{' from which the rest parses (wrangler
+ * may print notes before it). Throws a clear error when there is no JSON at all. */
+export function parseWranglerJson(out) {
+  const text = String(out ?? '');
+  const lines = text.split(/\r?\n/);
+  for (let n = 0; n < lines.length; n++) {
+    if (!/^\s*[[{]/.test(lines[n])) continue;
+    let parsed;
+    try { parsed = JSON.parse(lines.slice(n).join('\n')); } catch { continue; }
+    const first = Array.isArray(parsed) ? parsed[0] : parsed;
+    if (first?.error) throw new Error(`wrangler: ${first.error.text ?? JSON.stringify(first.error)}`);
+    if (!Array.isArray(first?.results)) throw new Error('wrangler printed JSON without results');
+    return first.results;
+  }
+  throw new Error(`wrangler printed no JSON (is it signed in, and does the database exist?):\n${text.slice(0, 500)}`);
+}
+
 /** Runs wrangler's own script with node (no shell, so the SQL reaches wrangler unchanged on Windows too). */
 function query(sql, local) {
   const wranglerDir = path.dirname(createRequire(import.meta.url).resolve('wrangler/package.json'));
   const oneLine = sql.replace(/\s+/g, ' ').trim();
   const args = [path.join(wranglerDir, 'bin', 'wrangler.js'), 'd1', 'execute', 'level-studio', local ? '--local' : '--remote', '--json', '--command', oneLine];
   const out = execFileSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-  return JSON.parse(out.slice(out.indexOf('[')))[0].results;
+  return parseWranglerJson(out);
 }
 
 function main() {
@@ -53,9 +70,10 @@ function main() {
   const sentences = query('SELECT school, sentence_key, compare_opens FROM gallery_sentences', local);
   const labels = new Map();
   for (const school of new Set([...items, ...sentences].map(row => row.school))) {
+    // the same range as the server (functions/_lib/gallery.js schoolLabel): no LIKE wildcards from the school id
     const safe = school.replaceAll("'", "''");
     const [top] = query(`SELECT lower(substr(email, instr(email, '@') + 1)) AS domain, COUNT(*) AS n FROM users
-      WHERE google_sub LIKE 'microsoft:${safe}:%' AND lower(email) LIKE '%.ac.jp' GROUP BY domain ORDER BY n DESC, domain LIMIT 1`, local);
+      WHERE google_sub >= 'microsoft:${safe}:' AND google_sub < 'microsoft:${safe};' AND lower(email) LIKE '%.ac.jp' GROUP BY domain ORDER BY n DESC, domain LIMIT 1`, local);
     labels.set(school, top?.domain ?? '');
   }
   mkdirSync(path.dirname(file), { recursive: true });

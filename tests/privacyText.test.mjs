@@ -43,3 +43,10 @@ test('the privacy page says admins can see and remove works of every school, and
   assert.ok(page.includes('公開をやめると、写しはサーバーから消えます。'));
   assert.ok(!page.includes('作品は一覧から消えます'));
 });
+
+test('the gallery counting lines are soft and the 使い道 line names the research counts', () => {
+  assert.ok(!page.includes('7日より古い記録は消えます'));
+  assert.ok(page.includes('数えるための記録は7日ほどで消えます'));
+  assert.ok(page.includes('学内ギャラリーの数'));
+  assert.ok(page.includes('卒業研究に使います'));
+});

@@ -16,17 +16,19 @@ export const GALLERY_MESSAGES = {
   network: 'つながりませんでした。もう一度試してください。',
   timeout: 'つながりませんでした。もう一度試してください。',
   bad_sentence: '1文は1〜200文字で、改行や見えない文字なしにしてください。',
+  bad_title: '題名は1〜60文字で、改行や見えない文字なしにしてください。',
   other: 'うまくいきませんでした。もう一度試してください。',
 };
 export const galleryMessageFor = code => (Object.hasOwn(GALLERY_MESSAGES, code) && code !== 'other' ? GALLERY_MESSAGES[code] : GALLERY_MESSAGES.other);
 
-/** A copy of the project without what a gallery copy must not carry: logs, design_rationale, nature_plan, aiReview. */
+/** A copy of the project without what a gallery copy must not carry: logs, design_rationale, nature_plan, aiReview and
+ * galleryOrigin (the try link of the person's own saved work). */
 export function publishableProject(project) {
   const { logs, aiReview, metadata, ...rest } = project ?? {};
   void logs; void aiReview;
   if (metadata && typeof metadata === 'object') {
-    const { design_rationale, nature_plan, ...keep } = metadata;
-    void design_rationale; void nature_plan;
+    const { design_rationale, nature_plan, galleryOrigin, ...keep } = metadata;
+    void design_rationale; void nature_plan; void galleryOrigin;
     return { ...rest, metadata: keep };
   }
   return metadata === undefined ? rest : { ...rest, metadata };
@@ -86,10 +88,10 @@ function desktopClient(desktop) {
     }),
     thumbUrl: () => null,
     thumb: id => run(() => desktop.thumb(id)),
-    publish: ({ stageId, title, sentence, fromItem, project, thumbDataUrl }) => run(async () => {
+    publish: ({ stageId, title, sentence, fromItem, noSentence = false, project, thumbDataUrl }) => run(async () => {
       const packed = await pack(publishableProject(project));
       if (packed.fail) return packed.fail;
-      return desktop.publish({ stageId, title, sentence, ...(fromItem ? { fromItem } : {}), bytes: packed.bytes, thumbDataUrl });
+      return desktop.publish({ stageId, title, sentence, ...(noSentence ? { noSentence: true } : fromItem ? { fromItem } : {}), bytes: packed.bytes, thumbDataUrl });
     }),
     remove: id => run(() => desktop.remove(id)),
     profile: () => run(() => desktop.profile()),
@@ -132,13 +134,15 @@ function webClient(fetchImpl, timeoutMs, longMs) {
     }),
     thumbUrl: item => `${path(item.id, '/thumb')}?v=${encodeURIComponent(String(item.updatedAt ?? ''))}`,
     thumb: async id => ({ ok: true, dataUrl: path(id, '/thumb') }),
-    async publish({ stageId, title, sentence, fromItem, project, thumbDataUrl }) {
+    async publish({ stageId, title, sentence, fromItem, noSentence = false, project, thumbDataUrl }) {
       if (typeof thumbDataUrl !== 'string' || !thumbDataUrl.startsWith(JPEG_PREFIX)) return failure('bad_request');
       const packed = await pack(publishableProject(project));
       if (packed.fail) return packed.fail;
       const headers = {
         'Content-Type': 'text/plain; charset=us-ascii', 'X-Gallery-Stage': String(stageId),
-        'X-Gallery-Title': encodeURIComponent(title), 'X-Gallery-Sentence': encodeURIComponent(sentence), ...(fromItem ? { 'X-Gallery-From': String(fromItem) } : {}),
+        'X-Gallery-Title': encodeURIComponent(title), 'X-Gallery-Sentence': encodeURIComponent(sentence),
+        // a work with no sentence of its own (the title stands in): never tried, never grouped
+        ...(noSentence ? { 'X-Gallery-No-Sentence': '1' } : fromItem ? { 'X-Gallery-From': String(fromItem) } : {}),
       };
       const posted = await call('/api/gallery', { method: 'POST', headers, body: toBase64(packed.bytes) }, longMs, asJson(b => ({ item: b.item })));
       if (!posted.ok) return posted;

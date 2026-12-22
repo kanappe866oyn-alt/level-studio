@@ -8,7 +8,7 @@ import '../cloudStages.css';
 const errorText = code => (code === 'not_school' ? GALLERY_MESSAGES.not_school : galleryMessageFor(code));
 
 /** The window drawn from its step: 'save_first' | 'loading' | 'nickname' | 'confirm' | 'done' | 'error'. */
-export function PublishView({ step, nickname, name, message, busy, titleId, onName, onSaveName, onRename, onCancelName, onPublish, onClose }) {
+export function PublishView({ step, nickname, name, message, busy, titleId, stripped = false, onName, onSaveName, onRename, onCancelName, onPublish, onClose }) {
   const close = <button type="button" className="tbtn" onClick={onClose} autoFocus>{T.close}</button>;
   return <>
     <header><h2 id={titleId}>{T.title}</h2></header>
@@ -36,6 +36,7 @@ export function PublishView({ step, nickname, name, message, busy, titleId, onNa
     </form>}
     {step === 'confirm' && <>
       <p>{publishConfirmText(nickname)}</p>
+      {stripped && <p className="cloud-note">{T.stripped}</p>}
       {busy && <p className="cloud-busy" role="status">{T.busy}</p>}
       {message && <p className="cloud-message" role="alert">{message}</p>}
       <div className="cloud-buttons">
@@ -52,7 +53,8 @@ export function PublishView({ step, nickname, name, message, busy, titleId, onNa
 }
 
 /** blocked: the open work is not a saved stage without changes. onPublish() → { ok } | { ok:false, code }. */
-export default function PublishDialog({ gallery, blocked, onPublish, onSignedOut, onClose }) {
+/** stripped: invisible characters were taken out of the title or sentence (one line in the confirm step). */
+export default function PublishDialog({ gallery, blocked, stripped = false, onPublish, onSignedOut, onClose }) {
   const titleId = useId();
   const dialog = useRef(null);
   const [step, setStep] = useState(blocked ? 'save_first' : 'loading');
@@ -108,7 +110,7 @@ export default function PublishDialog({ gallery, blocked, onPublish, onSignedOut
   };
   // Escape does nothing while sending (closing then would leave the send running unseen)
   return <dialog ref={dialog} className="cloud-dialog cloud-save gallery-publish" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
-    <PublishView step={step} nickname={nickname} name={name} message={message} busy={busy} titleId={titleId}
+    <PublishView step={step} nickname={nickname} name={name} message={message} busy={busy} titleId={titleId} stripped={stripped}
       onName={setName} onSaveName={saveName} onRename={rename} onCancelName={cancelName} onPublish={publish} onClose={onClose} />
   </dialog>;
 }

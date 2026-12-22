@@ -1,6 +1,6 @@
 # LEVEL STUDIO / my-ai-world
 
-[公開Web版](https://level-studio.pages.dev) ／ [Windows版](https://github.com/kanappe866oyn-alt/level-studio/releases/tag/v0.1.105)
+[公開Web版](https://level-studio.pages.dev) ／ [Windows版](https://github.com/kanappe866oyn-alt/level-studio/releases/tag/v0.1.106)
 
 自然言語や参考画像から3Dステージを生成し、手動編集・設計理由の確認・一人称視点での検証を行うReactアプリです。対戦アリーナ、立体アスレチック、自由制作に対応しています。
 

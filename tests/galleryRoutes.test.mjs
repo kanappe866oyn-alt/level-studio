@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { createTestDB } from './helpers/d1Stub.mjs';
+import { sha256Hex } from '../functions/_lib/crypto.js';
 import { upsertUser, createSession } from '../functions/_lib/session.js';
 import { PERSONAL_TENANT, sentenceKey } from '../functions/_lib/gallery.js';
 import {
@@ -42,15 +43,18 @@ async function setNickname(db, who, nickname = 'ゆき') {
   assert.equal(res.status, 200);
 }
 /** Publishes (and puts a thumb) for who. Returns the item id. */
-async function publish(db, who, { stage, sentence = '雪の町', title = '作品', from, now = NOW, body = gz('{"a":1}'), thumb = jpeg(1000), extra } = {}) {
+async function publish(db, who, { stage, sentence = '雪の町', title = '作品', from, now = NOW, body = gz('{"a":1}'), thumb = jpeg(1000), extra, noSentence = false } = {}) {
   const headers = { 'x-gallery-stage': stage, 'x-gallery-title': encodeURIComponent(title), 'x-gallery-sentence': encodeURIComponent(sentence) };
   if (from) headers['x-gallery-from'] = from;
+  if (noSentence) headers['x-gallery-no-sentence'] = '1';
   const res = await handleGalleryPublish(ctx(db, req('POST', '/api/gallery', { bearer: who.bearer, body, headers }), {}, extra), { now });
   if (res.status !== 200) return { res };
   const { item } = await res.json();
   if (thumb) {
-    const put = await handleGalleryThumbPut(ctx(db, req('PUT', `/api/gallery/${item.id}/thumb`, { bearer: who.bearer, body: thumb }), { id: item.id }));
+    const put = await handleGalleryThumbPut(ctx(db, req('PUT', `/api/gallery/${item.id}/thumb`, { bearer: who.bearer, body: thumb }), { id: item.id }), { now });
     assert.equal(put.status, 200);
+    // the picture moves updatedAt again (the ?v= of its URL)
+    item.updatedAt = (await put.json()).updatedAt;
   }
   return { res, item };
 }
@@ -252,7 +256,7 @@ test('the list is newest first, 24 per page, next cursor continues, and carries 
   assert.equal(page1.items.length, 24);
   assert.equal(page1.items[0].title, 't24');
   assert.equal(page1.items[23].title, 't1');
-  assert.equal(page1.next, NOW + 1000);
+  assert.equal(page1.next, `${NOW + 1000}:${page1.items[23].id}`);
   assert.ok(page1.items.every(item => !('thumb' in item)));
   const page2 = (await list(db, who, `?cursor=${page1.next}`)).data;
   assert.deepEqual(page2.items.map(item => item.title), ['t0']);
@@ -464,4 +468,171 @@ test('?mine=1 lists only own items with their stageId; nobody else sees a stage 
   // an admin looking at another school with ?mine=1 still gets only own items
   const extra = { GALLERY_ADMINS: a2.user.id };
   assert.deepEqual((await list(db, a2, `?mine=1&school=${TID_B}`, extra)).data.items.map(i => i.stageId), ['st-a2']);
+});
+
+// ---- (2026-12-22) polish round ----
+
+test('title-only works: hasSentence false, a key of their own, never grouped, never a From original', async () => {
+  const db = createTestDB();
+  const a1 = await member(db, TID_A, 'a1');
+  const a2 = await member(db, TID_A, 'a2');
+  const a3 = await member(db, TID_A, 'a3');
+  const t1 = await publish(db, a1, { stage: 'st-a1', title: '雪の町', sentence: '雪の町', noSentence: true });
+  const t2 = await publish(db, a2, { stage: 'st-a2', title: '雪の町', sentence: '雪の町', noSentence: true, now: NOW + 1 });
+  const typed = await publish(db, a3, { stage: 'st-a3', sentence: '雪の町', now: NOW + 2 });
+  const items = (await list(db, a1)).data.items;
+  const byId = id => items.find(item => item.id === id);
+  assert.equal(byId(t1.item.id).hasSentence, false);
+  assert.equal(byId(t2.item.id).hasSentence, false);
+  assert.equal(byId(typed.item.id).hasSentence, true);
+  assert.deepEqual(items.map(item => item.sameCount), [0, 0, 0]);
+  assert.equal(new Set(items.map(item => item.sentenceKey)).size, 3);
+  assert.equal(byId(t1.item.id).sentenceKey, await sha256Hex(`title:${t1.item.id}`));
+  assert.equal(db.raw.prepare('SELECT has_sentence FROM gallery_items WHERE id = ?').get(t1.item.id).has_sentence, 0);
+  // a From that points at a title-only work is ignored
+  const b = await member(db, TID_A, 'b');
+  const fromTitle = await publish(db, b, { stage: 'st-b', sentence: '雪の町', from: t1.item.id, now: NOW + 3 });
+  assert.equal(db.raw.prepare('SELECT from_item FROM gallery_items WHERE id = ?').get(fromTitle.item.id).from_item, null);
+  assert.equal((await list(db, a1)).data.items.find(item => item.id === typed.item.id).sameCount, 1);
+  // republished with a sentence: it joins the group
+  await publish(db, a1, { stage: 'st-a1', sentence: '雪の町', now: NOW + 10 });
+  const after = (await list(db, a1)).data.items.find(item => item.id === t1.item.id);
+  assert.equal(after.hasSentence, true);
+  assert.equal(after.sentenceKey, await sentenceKey('雪の町'));
+  assert.equal(after.sameCount, 2);
+});
+
+test('a title with invisible format characters (U+202E, U+200B) is 400 bad_title', async () => {
+  const db = createTestDB();
+  const a1 = await member(db, TID_A, 'a1');
+  for (const title of ['雪\u202Eの町', '雪\u200Bの町']) {
+    const { res } = await publish(db, a1, { stage: 'st-a1', title });
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: 'bad_title' });
+  }
+});
+
+test('paging: works of the same millisecond are neither skipped nor repeated; an old createdAt-only cursor still works', async () => {
+  const db = createTestDB();
+  const who = await member(db, TID_A, 'a1');
+  for (let n = 0; n < 26; n++) {
+    const m = await member(db, TID_A, `m${n}`);
+    await publish(db, m, { stage: `st-m${n}`, title: `t${n}`, now: n < 2 ? NOW - 1000 : NOW });
+  }
+  const page1 = (await list(db, who)).data;
+  assert.equal(page1.items.length, 24);
+  const page2 = (await list(db, who, `?cursor=${encodeURIComponent(page1.next)}`)).data;
+  assert.equal(page2.items.length, 2);
+  assert.equal(page2.next, null);
+  const ids = [...page1.items, ...page2.items].map(item => item.id);
+  assert.equal(new Set(ids).size, 26);
+  // an old plain createdAt cursor: everything older than that millisecond
+  const old = (await list(db, who, `?cursor=${NOW}`)).data;
+  assert.deepEqual(old.items.map(item => item.title).sort(), ['t0', 't1']);
+  // nonsense is the first page
+  assert.equal((await list(db, who, '?cursor=abc')).data.items.length, 24);
+});
+
+test('two first publishes of one stage at once: the second becomes a republish, not a 500', async () => {
+  const db = createTestDB();
+  const a1 = await member(db, TID_A, 'a1');
+  const first = await publish(db, a1, { stage: 'st-a1', title: '一回目' });
+  // the second request looked for an existing row before the first one was written
+  let hide = true;
+  const racing = {
+    ...db,
+    prepare: sql => {
+      const statement = db.prepare(sql);
+      if (!sql.includes('WHERE user_id = ? AND stage_id = ?')) return statement;
+      return { bind: (...args) => { const bound = statement.bind(...args); return { ...bound, first: async () => (hide ? (hide = false, null) : bound.first()) }; } };
+    },
+  };
+  const headers = { 'x-gallery-stage': 'st-a1', 'x-gallery-title': encodeURIComponent('二回目'), 'x-gallery-sentence': encodeURIComponent('雪の町') };
+  const res = await handleGalleryPublish(ctx(racing, req('POST', '/api/gallery', { bearer: a1.bearer, body: gz('{"b":2}'), headers })), { now: NOW + 50 });
+  assert.equal(res.status, 200);
+  const { item } = await res.json();
+  assert.equal(item.id, first.item.id);
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM gallery_items').get().n, 1);
+  assert.equal(db.raw.prepare('SELECT title FROM gallery_items').get().title, '二回目');
+});
+
+test('thumb PUT: moves updatedAt, refuses a too-large declared size unread, caps a body without a size, counts in the site cap', async () => {
+  const db = createTestDB();
+  const a1 = await member(db, TID_A, 'a1');
+  const { item } = await publish(db, a1, { stage: 'st-a1', thumb: null });
+  const put = (body, { headers = {}, now = NOW } = {}) => handleGalleryThumbPut(ctx(db, req('PUT', `/api/gallery/${item.id}/thumb`, { bearer: a1.bearer, body, headers }), { id: item.id }), { now });
+  const ok = await put(jpeg(1000), { now: NOW - 5 });
+  assert.equal(ok.status, 200);
+  const moved = (await ok.json()).updatedAt;
+  assert.ok(moved > item.updatedAt);
+  const again = await (await put(jpeg(1000), { now: NOW - 5 })).json();
+  assert.ok(again.updatedAt > moved);
+  // a declared size over the limit: 413 and the body is never read
+  let read = false;
+  const stream = new ReadableStream({ pull(controller) { read = true; controller.enqueue(new TextEncoder().encode('/9j/AAAA')); controller.close(); } }, { highWaterMark: 0 });
+  const declared = await handleGalleryThumbPut(ctx(db, new Request(`${SITE}/api/gallery/${item.id}/thumb`, { method: 'PUT', duplex: 'half', body: stream,
+    headers: { authorization: a1.bearer, origin: SITE, 'content-length': String(300000) } }), { id: item.id }));
+  assert.equal(declared.status, 413);
+  assert.equal(read, false);
+  // no size given: read only up to thumbBytes * 1.4, then 413
+  const endless = new ReadableStream({ pull(controller) { controller.enqueue(new TextEncoder().encode('A'.repeat(65536))); } });
+  const capped = await handleGalleryThumbPut(ctx(db, new Request(`${SITE}/api/gallery/${item.id}/thumb`, { method: 'PUT', duplex: 'half', body: endless,
+    headers: { authorization: a1.bearer, origin: SITE } }), { id: item.id }));
+  assert.equal(capped.status, 413);
+  assert.deepEqual(await capped.json(), { error: 'too_big' });
+  // the pictures count in the 60 MB site cap: copies just under it, plus pictures over it
+  db.raw.prepare('UPDATE gallery_items SET bytes = ? WHERE id = ?').run(60 * 1024 * 1024 - 500, item.id);
+  const full = await put(jpeg(1000));
+  assert.equal(full.status, 507);
+  const a2 = await member(db, TID_A, 'a2');
+  db.raw.prepare('UPDATE gallery_items SET bytes = ?, thumb = ? WHERE id = ?').run(60 * 1024 * 1024 - 2000, jpeg(3000), item.id);
+  const { res } = await publish(db, a2, { stage: 'st-a2', thumb: null });
+  assert.equal(res.status, 507);
+});
+
+test('every JSON reply says no-store, also 401 and 403', async () => {
+  const db = createTestDB();
+  const out = await handleGalleryList(ctx(db, req('GET', '/api/gallery')));
+  assert.equal(out.status, 401);
+  assert.equal(out.headers.get('cache-control'), 'no-store');
+  const g = await addUser(db, 'google-1', 'g@x.ac.jp');
+  const no = await handleGalleryList(ctx(db, req('GET', '/api/gallery', { bearer: g.bearer })));
+  assert.equal(no.status, 403);
+  assert.equal(no.headers.get('cache-control'), 'no-store');
+  const a1 = await member(db, TID_A, 'a1');
+  assert.equal((await list(db, a1)).res.headers.get('cache-control'), 'no-store');
+});
+
+test("admin ?school= with % or _ matches no other school's label", async () => {
+  const db = createTestDB();
+  const admin = await member(db, TID_A, 'a1');
+  await school(db, TID_B, 'b1', 'b1@b.ac.jp');
+  const env = { GALLERY_ADMINS: admin.user.id };
+  assert.deepEqual((await list(db, admin, `?school=${TID_B}`, env)).data.school, { label: 'b.ac.jp' });
+  assert.deepEqual((await list(db, admin, '?school=%25', env)).data.school, { label: '' });
+  assert.deepEqual((await list(db, admin, '?school=bbbb_tid', env)).data.school, { label: '' });
+});
+
+test('republish: a kept From whose original is gone, hidden or of another school is dropped and the key is the own sentence', async () => {
+  const db = createTestDB();
+  const a1 = await member(db, TID_A, 'a1');
+  const a2 = await member(db, TID_A, 'a2');
+  const orig = await publish(db, a1, { stage: 'st-a1', sentence: 'ＡＢＣ の町' });
+  const copy = await publish(db, a2, { stage: 'st-a2', sentence: 'ＡＢＣ の町', from: orig.item.id, now: NOW + 10 });
+  const fromOf = () => db.raw.prepare('SELECT from_item, sentence_key FROM gallery_items WHERE id = ?').get(copy.item.id);
+  // still there: kept
+  await publish(db, a2, { stage: 'st-a2', sentence: 'ＡＢＣ の町', now: NOW + 20 });
+  assert.equal(fromOf().from_item, orig.item.id);
+  // hidden (no picture): dropped
+  db.raw.prepare("UPDATE gallery_items SET thumb = '' WHERE id = ?").run(orig.item.id);
+  await publish(db, a2, { stage: 'st-a2', sentence: 'ＡＢＣ の町', now: NOW + 30 });
+  assert.equal(fromOf().from_item, null);
+  assert.equal(fromOf().sentence_key, await sentenceKey('ＡＢＣ の町'));
+  // gone: stays dropped (and a From of another school is never kept either)
+  db.raw.prepare("UPDATE gallery_items SET from_item = ?, sentence_key = 'k' WHERE id = ?").run(orig.item.id, copy.item.id);
+  db.raw.prepare('UPDATE gallery_items SET school = ? WHERE id = ?').run(TID_B, orig.item.id);
+  db.raw.prepare("UPDATE gallery_items SET thumb = ? WHERE id = ?").run(jpeg(100), orig.item.id);
+  await publish(db, a2, { stage: 'st-a2', sentence: 'ＡＢＣ の町', now: NOW + 40 });
+  assert.equal(fromOf().from_item, null);
+  assert.equal(fromOf().sentence_key, await sentenceKey('ＡＢＣ の町'));
 });

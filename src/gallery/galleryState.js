@@ -16,8 +16,22 @@ export function setGalleryState(patch) {
 }
 export function resetGalleryState() {
   state = EMPTY;
+  desktopThumbs.clear();
   for (const listener of listeners) listener();
 }
+// desktop app: the pictures come through the main process as data URLs; kept so a remount (back from a walk) does not
+// fetch them again. Leaving the gallery clears them; at most THUMB_CACHE_MAX are kept (the oldest go first).
+export const THUMB_CACHE_MAX = 200;
+const desktopThumbs = new Map();
+export const getDesktopThumb = key => desktopThumbs.get(key) ?? null;
+export const hasDesktopThumb = key => desktopThumbs.has(key);
+export function setDesktopThumb(key, dataUrl) {
+  desktopThumbs.delete(key);
+  desktopThumbs.set(key, dataUrl);
+  while (desktopThumbs.size > THUMB_CACHE_MAX) desktopThumbs.delete(desktopThumbs.keys().next().value);
+}
+export const desktopThumbCount = () => desktopThumbs.size;
+
 const subscribe = listener => { listeners.add(listener); return () => listeners.delete(listener); };
 
 /** → [state, setGalleryState] */

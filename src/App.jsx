@@ -98,7 +98,7 @@ const GuidePage = React.lazy(() => import('./guide/GuidePage.jsx'));
 const GalleryPage = React.lazy(() => import('./gallery/GalleryPage.jsx'));
 import { createGalleryCloud, publishableProject, thumbFromCanvasDataUrl, GALLERY_MESSAGES } from './core/galleryCloud.js';
 // (2026-12-22) walking a gallery work (play-only), 「この1文で作ってみる」 and その他の操作 › 学内に公開
-import { playOnlyFlags, tryOrigin, originForPublish, publishSentence, publishBlocker, openForWalk, walkFailureMessage, playOnlyHint, galleryOriginAfter, PLAY_ONLY_TEXT } from './gallery/playOnly.js';
+import { playOnlyFlags, tryOrigin, originForPublish, publishSentence, publishTitle, publishBlocker, openForWalk, walkFailureMessage, playOnlyHint, galleryOriginAfter, stoppedEarly, hasOwnSentence, PLAY_ONLY_TEXT } from './gallery/playOnly.js';
 import { resetGalleryState, setGalleryState } from './gallery/galleryState.js';
 import './gallery/playOnly.css';
 const PublishDialog = React.lazy(() => import('./gallery/PublishDialog.jsx'));
@@ -194,7 +194,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const [cloudLink, setCloudLink] = useState(null); // { documentId, stageId, title, updatedAt, userId, entry }
   // (2026-12-22) the gallery work 「この1文で作ってみる」 started from (tryOrigin), a gallery work being walked over the
   // editor (a play-only editor drawn on top, so this work is not touched), and the 「学内に公開」 window
-  const [galleryOrigin, setGalleryOrigin] = useState(() => initialGalleryTry);
+  // the link is also kept in the project file (metadata.galleryOrigin), so a saved or restored work keeps it
+  const [galleryOrigin, setGalleryOrigin] = useState(() => initialGalleryTry ?? galleryOriginAfter('open', null, { metadata: initialWorkspace?.project.metadata }));
   const [galleryWalk, setGalleryWalk] = useState(null);
   const [publishing, setPublishing] = useState(null); // null | { blocked }
   // (2026-12-14, ch.79) AI through the proxy for a signed-in person without an own key (core/aiRoute.js): one client,
@@ -453,9 +454,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const countAiCall = () => setLogs(prev => ({ ...prev, aiCallCount: (prev.aiCallCount || 0) + 1 }));
 
   const projectSnapshot = useMemo(() => ({
-    metadata: { game_mode: generationMode, theme: stageTheme, generator: aiMode, design_rationale: designRationale, ...(naturePlan ? { nature_plan: naturePlan } : {}) },
+    metadata: { game_mode: generationMode, theme: stageTheme, generator: aiMode, design_rationale: designRationale, ...(naturePlan ? { nature_plan: naturePlan } : {}),
+      ...(galleryOrigin ? { galleryOrigin } : {}) },
     objects, logs, aiReview,
-  }), [generationMode, stageTheme, aiMode, designRationale, naturePlan, objects, logs, aiReview]);
+  }), [generationMode, stageTheme, aiMode, designRationale, naturePlan, galleryOrigin, objects, logs, aiReview]);
   const editorSnapshot = useMemo(() => ({ inputText, dummyPos, showDummy, isPartialEdit }), [inputText, dummyPos, showDummy, isPartialEdit]);
   const autosave = useAutosave({
     documentId, project: projectSnapshot, editor: editorSnapshot,
@@ -1037,7 +1039,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         quality_rating: aiReview ? aiReview.score : null,
 
         design_rationale: designRationale,
-        ...(naturePlan ? { nature_plan: naturePlan } : {})
+        ...(naturePlan ? { nature_plan: naturePlan } : {}),
+        // (2026-12-22) the gallery work this was tried from (publishableProject leaves it out of the gallery copy)
+        ...(galleryOrigin ? { galleryOrigin } : {})
 
       },
 
@@ -1106,7 +1110,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     setPlayProgress(null);
     setViewRequest(previous => ({ kind: 'overview', revision: previous.revision + 1 }));
     setDocumentId(workspace.id || crypto.randomUUID());
-    setGalleryOrigin(galleryOriginAfter('open')); // (2026-12-22) another work: not built from a gallery work's sentence
+    setGalleryOrigin(galleryOriginAfter('open', null, { metadata: workspace.project.metadata })); // (2026-12-22) the link that work kept, if any
     setHasOpenedProject(true);
     setObjects(restoredObjects);
     setHistory([restoredObjects]);
@@ -1423,8 +1427,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const handleDioramaGenerate = async ({ text, mode, themeId, variation, useAI, retryAI = false, layout = null, seed: fixedSeed, modules, mood, escape, blueprint: givenBlueprint = null, vary: givenVary, fromPanel = false, galleryTry = null }) => {
     if (dioramaBusy) return;
     if (objectsRef.current.length && !canLeaveWorkspace()) return;
-    // (2026-12-22) a new build: the gallery original is kept only for the build 「この1文で作ってみる」 started
-    setGalleryOrigin(galleryOriginAfter('generate', galleryTry));
+    // (2026-12-22) a new build: the gallery original is kept for the build 「この1文で作ってみる」 started and for a plain
+    // rebuild of the same sentence (a new seed, another type or world); another sentence forgets it
+    setGalleryOrigin(current => galleryOriginAfter('generate', galleryTry, { current, text }));
     dioramaControllerRef.current?.abort();
     const controller = new AbortController();
     dioramaControllerRef.current = controller;
@@ -2110,6 +2115,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     try { entry = openProjectData(walk.project, { id: crypto.randomUUID() }); } catch { entry = null; }
     if (!entry) { setGalleryState({ notice: walkFailureMessage('bad_stage') }); onGalleryBack?.(); return; }
     setInputText(walk.sentence || '');
+    setStageLoading(true); // 「読み込み中…」 in the corner until the models have loaded and a frame is drawn
     if (playOnly.startPlaying) setIsPlaying(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // play-only: Esc (once the view is unlocked) and the end of the walk go back to the gallery, which shows the same list
@@ -2123,11 +2129,14 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [isLocked, onGalleryBack, playOnly.hideChrome]);
-  const walkedRef = useRef(false);
+  // a walk that stopped by itself right after it started (a start check failed) says so in the gallery
+  const walkedRef = useRef(false), walkStartRef = useRef(null);
   React.useEffect(() => {
     if (!playOnly.hideChrome) return;
-    if (isPlaying) walkedRef.current = true;
-    else if (walkedRef.current) onGalleryBack?.();
+    if (isPlaying) { walkedRef.current = true; walkStartRef.current = Date.now(); return; }
+    if (!walkedRef.current) return;
+    if (stoppedEarly(walkStartRef.current)) setGalleryState({ notice: PLAY_ONLY_TEXT.stopped });
+    onGalleryBack?.();
   }, [isPlaying]); // eslint-disable-line react-hooks/exhaustive-deps
   // the gallery opened in this editor: a walk is a play-only editor drawn over this one (this work stays as it is)
   const walkFromGallery = async item => {
@@ -2145,12 +2154,18 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   </div>;
   // 「学内に公開」: only the saved stage open now, with no changes since it was saved (else 「先に保存してください」)
   const publishCheck = () => publishBlocker({ cloudLink, documentId, userId: account?.user?.id, currentEntry: historyRef.current[historyStepRef.current] });
-  const openPublish = () => { setIsPlaying(false); setPublishing({ blocked: !publishCheck().ok }); };
+  // the title and sentence sent: invisible characters are taken out (the confirm step says so when there were any)
+  const publishWords = () => {
+    const titled = publishTitle(cloudLink?.title || defaultTitle(inputText || logs.promptHistory?.[0]));
+    const said = publishSentence({ inputText, promptHistory: logs.promptHistory, title: titled.title });
+    return { title: titled.title, sentence: said.sentence, hasSentence: said.hasSentence, stripped: titled.stripped || said.stripped };
+  };
+  const openPublish = () => { setIsPlaying(false); setPublishing({ blocked: !publishCheck().ok, stripped: publishWords().stripped }); };
   const publishToGallery = async () => {
     const check = publishCheck();
     if (!check.ok) return { ok: false, code: 'save_first' };
-    const title = cloudLink.title || defaultTitle(inputText || logs.promptHistory?.[0]);
-    const { sentence } = publishSentence({ inputText, promptHistory: logs.promptHistory, title });
+    const { title, sentence, hasSentence } = publishWords();
+    if (!title) return { ok: false, code: 'bad_title' };
     // the picture: the whole stage (as the 全体 view), from the 3D view as drawn
     if (dioramaSession) setDioramaCamera({ ...dioramaSession.report.camera, revision: Date.now() });
     else setViewRequest(previous => ({ kind: 'overview', revision: previous.revision + 1 }));
@@ -2159,7 +2174,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     if (!shot?.data) return { ok: false, code: 'no_picture' };
     let thumbDataUrl;
     try { thumbDataUrl = await thumbFromCanvasDataUrl(`data:${shot.mimeType || 'image/jpeg'};base64,${shot.data}`); } catch { return { ok: false, code: 'no_picture' }; }
-    const result = await galleryCloud.publish({ stageId: check.stageId, title, sentence, fromItem: originForPublish(galleryOrigin, sentence), project: publishableProject(buildProjectFile()), thumbDataUrl });
+    // a work with no sentence of its own (the title stands in) is never linked or grouped
+    const result = await galleryCloud.publish({ stageId: check.stageId, title, sentence, noSentence: !hasSentence, fromItem: hasSentence ? originForPublish(galleryOrigin, sentence) : null,
+      project: publishableProject(buildProjectFile()), thumbDataUrl });
     if (result?.code === 'signed_out') refreshAccount();
     return result;
   };
@@ -2203,7 +2220,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       {galleryPage}
       {cloudSave && <CloudSaveDialog initialTitle={cloudSave.target?.title || defaultTitle(inputText || logs.promptHistory?.[0])} overwriting={cloudSave.target?.title || null}
         onSave={title => saveToCloud(title, cloudSave.asNew)} onSignedOut={refreshAccount} onClose={() => setCloudSave(null)} />}
-      {publishing && <React.Suspense fallback={null}><PublishDialog gallery={galleryCloud} blocked={publishing.blocked} onPublish={publishToGallery} onSignedOut={refreshAccount} onClose={() => setPublishing(null)} /></React.Suspense>}
+      {publishing && <React.Suspense fallback={null}><PublishDialog gallery={galleryCloud} blocked={publishing.blocked} stripped={publishing.stripped} onPublish={publishToGallery} onSignedOut={refreshAccount} onClose={() => setPublishing(null)} /></React.Suspense>}
       {showCloudList && <CloudStagesDialog cloud={stageCloud} gallery={galleryCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
 
       {!playOnly.hideChrome && <SidebarLeft
@@ -2355,7 +2372,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
 
         {/* (2026-11-23, docs chapter 47) after a build, until the pieces and models are drawn (the grid alone showed for seconds) */}
-        {stageLoading && !isLoading && <div className="stage-loading" role="status" aria-live="polite"><div className="spinner" /><span>ステージを読み込んでいます…</span></div>}
+        {stageLoading && !isLoading && !playOnly.hideChrome && <div className="stage-loading" role="status" aria-live="polite"><div className="spinner" /><span>ステージを読み込んでいます…</span></div>}
         {isLoading && (
 
           <div className="overlay">
@@ -2392,9 +2409,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
           {playOnly.hideChrome ? <div className="play-only-corner" role="group" aria-label={PLAY_ONLY_TEXT.label}>
             <p className="play-only-hint">{playOnlyHint({ isLocked, isPlaying })}</p>
+            {(stageLoading || loadingModels) && <p className="play-only-loading" role="status">{PLAY_ONLY_TEXT.loading}</p>}
             {!isLocked && <div className="play-only-buttons">
               <button type="button" className="tbtn" onClick={() => onGalleryBack?.()}>{PLAY_ONLY_TEXT.backButton}</button>
-              {initialGallery?.item?.sentence && onGalleryTry && <button type="button" className="tbtn" onClick={() => onGalleryTry(initialGallery.item)}>{PLAY_ONLY_TEXT.tryThis}</button>}
+              {hasOwnSentence(initialGallery?.item) && onGalleryTry && <button type="button" className="tbtn" onClick={() => onGalleryTry(initialGallery.item)}>{PLAY_ONLY_TEXT.tryThis}</button>}
               {onGalleryEdit && <button type="button" className="tbtn" onClick={() => onGalleryEdit(initialGallery)}>{PLAY_ONLY_TEXT.edit}</button>}
             </div>}
           </div> : <div className="scene-review-row">

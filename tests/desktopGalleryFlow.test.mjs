@@ -90,3 +90,15 @@ test('list mine and the admin schools list', async () => {
   assert.deepEqual(await flow.schools(), { ok: true, schools: [{ school: 't', label: 'a.ac.jp', items: 1 }] });
   assert.deepEqual(urls, [`${SERVER}/api/gallery?mine=1`, `${SERVER}/api/gallery/schools`]);
 });
+
+test('publish: noSentence sends X-Gallery-No-Sentence: 1 and drops From', async () => {
+  const calls = [];
+  const fetch = async (url, init) => { calls.push(init); return init.method === 'POST' ? jsonResponse({ item: { id: 'g1', updatedAt: 4 } }) : jsonResponse({ ok: true }); };
+  const args = { stageId: 's1', title: '題', sentence: '題', fromItem: 'x', bytes: new Uint8Array([0x1f, 0x8b, 8, 1]), thumbDataUrl: 'data:image/jpeg;base64,/9j/AAAA' };
+  await flowWith(fetch).publish({ ...args, noSentence: true });
+  assert.equal(calls[0].headers['X-Gallery-No-Sentence'], '1');
+  assert.equal('X-Gallery-From' in calls[0].headers, false);
+  await flowWith(fetch).publish(args);
+  assert.equal('X-Gallery-No-Sentence' in calls[2].headers, false);
+  assert.equal(calls[2].headers['X-Gallery-From'], 'x');
+});

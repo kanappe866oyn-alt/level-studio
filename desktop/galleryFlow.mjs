@@ -50,11 +50,13 @@ export function createGalleryFlow({ server, fetch: rawFetch, token, shortMs = 15
       return { ok: true, bytes, title: decoded(response.headers.get('X-Gallery-Title')), sentence: decoded(response.headers.get('X-Gallery-Sentence')), updatedAt: Number.isFinite(updatedAt) ? updatedAt : null };
     }),
     thumb: itemId => call(`/${id(itemId)}/thumb`, { method: 'GET' }, shortMs, async response => ({ ok: true, dataUrl: `${JPEG_PREFIX}${Buffer.from(await response.arrayBuffer()).toString('base64')}` })),
-    async publish({ stageId, title, sentence, fromItem, bytes, thumbDataUrl } = {}) {
+    async publish({ stageId, title, sentence, fromItem, noSentence = false, bytes, thumbDataUrl } = {}) {
       if (typeof stageId !== 'string' || typeof title !== 'string' || typeof sentence !== 'string' || !(bytes instanceof Uint8Array) || typeof thumbDataUrl !== 'string' || !thumbDataUrl.startsWith(JPEG_PREFIX)) return { ok: false, code: 'bad_request' };
       const posted = await call('', {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain; charset=us-ascii', 'X-Gallery-Stage': stageId, 'X-Gallery-Title': encodeURIComponent(title), 'X-Gallery-Sentence': encodeURIComponent(sentence), ...(fromItem ? { 'X-Gallery-From': String(fromItem) } : {}) },
+        headers: { 'Content-Type': 'text/plain; charset=us-ascii', 'X-Gallery-Stage': stageId, 'X-Gallery-Title': encodeURIComponent(title), 'X-Gallery-Sentence': encodeURIComponent(sentence),
+          // a work with no sentence of its own (the title stands in): never tried, never grouped
+          ...(noSentence === true ? { 'X-Gallery-No-Sentence': '1' } : fromItem ? { 'X-Gallery-From': String(fromItem) } : {}) },
         body: Buffer.from(bytes).toString('base64'),
       }, longMs, asJson(b => ({ item: b.item })));
       if (!posted.ok) return posted;

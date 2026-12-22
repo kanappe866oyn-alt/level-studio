@@ -153,3 +153,35 @@ test('list({ mine }) asks for own items; schools() reads the admin list (web and
   assert.deepEqual(asked, [{ mine: true }]);
   assert.deepEqual(await desktop.schools(), { ok: true, schools: [] });
 });
+
+// ---- (2026-12-22) polish round ----
+
+test('a title-only publish sends X-Gallery-No-Sentence: 1 and no From (web and desktop)', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => { calls.push(init); return init.method === 'POST' ? jsonResponse({ item: { id: 'g1', updatedAt: 5 } }) : jsonResponse({ ok: true, updatedAt: 6 }); };
+  const web = createGalleryCloud({ fetchImpl, desktop: null });
+  await web.publish({ stageId: 's1', title: 't', sentence: 't', fromItem: 'x9', noSentence: true, project: { objects: [] }, thumbDataUrl: 'data:image/jpeg;base64,/9j/AAAA' });
+  assert.equal(calls[0].headers['X-Gallery-No-Sentence'], '1');
+  assert.equal('X-Gallery-From' in calls[0].headers, false);
+  await web.publish({ stageId: 's1', title: 't', sentence: '森', project: { objects: [] }, thumbDataUrl: 'data:image/jpeg;base64,/9j/AAAA' });
+  assert.equal('X-Gallery-No-Sentence' in calls[2].headers, false);
+  const sent = [];
+  const desktop = createGalleryCloud({ desktop: { publish: async request => { sent.push(request); return { ok: true, item: { id: 'g' } }; } } });
+  await desktop.publish({ stageId: 's1', title: 't', sentence: 't', fromItem: 'x9', noSentence: true, project: { objects: [] }, thumbDataUrl: 'data:image/jpeg;base64,/9j/AAAA' });
+  assert.equal(sent[0].noSentence, true);
+  assert.equal('fromItem' in sent[0], false);
+});
+
+test('the list cursor travels as given (createdAt:id)', async () => {
+  const urls = [];
+  const cloud = createGalleryCloud({ fetchImpl: async url => { urls.push(url); return jsonResponse({ items: [], next: null }); }, desktop: null });
+  await cloud.list({ cursor: '1766400000000:ab-1' });
+  assert.equal(urls[0], `/api/gallery?cursor=${encodeURIComponent('1766400000000:ab-1')}`);
+});
+
+test('publishableProject drops metadata.galleryOrigin; bad_title has its own line', () => {
+  const copy = publishableProject({ objects: [], metadata: { galleryOrigin: { itemId: 'g', sentence: 's' }, keep: 1 } });
+  assert.deepEqual(copy.metadata, { keep: 1 });
+  assert.equal(galleryMessageFor('bad_title'), GALLERY_MESSAGES.bad_title);
+  assert.ok(GALLERY_MESSAGES.bad_title.includes('題名'));
+});

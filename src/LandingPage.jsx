@@ -175,7 +175,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
         <div className="lp-wrap lp-header-row">
           <a className="lp-brand" href="#lp-main"><img src={brand('logo-mark-128.webp')} alt="" width="36" height="36" /><span>LEVEL STUDIO</span></a>
           <nav aria-label="トップページ">
-            <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#guide" onClick={event => { event.preventDefault(); onOpenGuide?.(); }}>使い方</a><a href="#lp-starters">サンプル</a>{onOpenGallery && <a href="#gallery" onClick={event => { event.preventDefault(); onOpenGallery(); }}>ギャラリー</a>}{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
+            <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#guide" onClick={event => { event.preventDefault(); onOpenGuide?.(); }}>使い方</a><a href="#lp-starters">サンプル</a>{onOpenGallery && <a href="#gallery" data-gallery-opener="" onClick={event => { event.preventDefault(); onOpenGallery(); }}>ギャラリー</a>}{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
           <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} onAIKeyChange={onAIKeyChange} />
           <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>

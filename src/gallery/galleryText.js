@@ -11,6 +11,7 @@ export const GALLERY_TEXT = {
   walksLabel: n => `歩いた数 ${n}`,
   same: n => `同じ1文 ${n}件`,
   sameHeading: '同じ1文の作品',
+  sameEmpty: 'この1文の作品は、いまはありません。',
   all: 'すべて',
   more: 'ほかの操作',
   tryThis: 'この1文で作ってみる',
@@ -21,6 +22,7 @@ export const GALLERY_TEXT = {
   ownSchool: '自分の学校',
   schoolOption: s => `${s.label || s.school}（${s.items}）`,
   published: '公開中',
+  publishHint: 'エディタで開くと学内に公開できます',
 };
 
 export const unpublishConfirmText = title => `「${title}」の公開をやめます。歩いた数も消えます。`;

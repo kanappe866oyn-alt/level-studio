@@ -28,7 +28,7 @@ export default function TopToolbar({
     <div className="toolbar-options" ref={wrapper} onKeyDown={event => {
       if (event.key === 'Escape' && optionsOpen) { event.preventDefault(); event.stopPropagation(); setOptionsOpen(false); toggle.current?.focus(); }
     }}>
-      <button type="button" className="tbtn" ref={toggle} aria-expanded={optionsOpen} aria-controls={optionsId} onClick={() => setOptionsOpen(value => !value)}>その他の操作</button>
+      <button type="button" className="tbtn" ref={toggle} data-gallery-opener="" aria-expanded={optionsOpen} aria-controls={optionsId} onClick={() => setOptionsOpen(value => !value)}>その他の操作</button>
       {optionsOpen && <div id={optionsId} className="toolbar-options-panel" role="group" aria-label="その他の操作">
         <section className="toolbar-option-section"><strong>ファイル・ヘルプ</strong>
         <button type="button" className="tbtn" onClick={() => { setOptionsOpen(false); fileInputRef.current.click(); }}>保存したファイルを開く</button>

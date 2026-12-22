@@ -12,3 +12,4 @@
 .play-only-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .play-only-buttons .tbtn { font-size: 13px; }
 .play-only-buttons .tbtn:focus-visible { outline: 2px solid #2ce6f2; outline-offset: 2px; }
+.play-only-loading { margin: 0; font-size: 12.5px; line-height: 1.5; color: #ecebf7; }

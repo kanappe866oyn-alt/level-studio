@@ -5,9 +5,9 @@ import { gzipSync } from 'node:zlib';
 import { createTestDB } from './helpers/d1Stub.mjs';
 import { upsertUser, createSession } from '../functions/_lib/session.js';
 import {
-  handleGalleryPublish, handleGalleryThumbPut, handleProfilePut, handleGalleryWalk, handleGalleryTry, handleGalleryCompare, sentenceKey,
+  handleGalleryPublish, handleGalleryThumbPut, handleProfilePut, handleGalleryWalk, handleGalleryTry, handleGalleryCompare, sentenceKey, countOnce,
 } from '../functions/_lib/gallery.js';
-import { statsRows, toCsv, CSV_HEADER } from '../tools/gallery_stats.mjs';
+import { statsRows, toCsv, CSV_HEADER, parseWranglerJson } from '../tools/gallery_stats.mjs';
 
 const SITE = 'https://level-studio.pages.dev';
 const NOW = Date.UTC(2026, 11, 22, 12, 0, 0);
@@ -141,4 +141,33 @@ test('CSV cells that a spreadsheet would read as a formula start with a quote', 
   const rows = ['=1+1', '+x', '-x', '@x', '\tx', '\rx', 'ok', '=a,b'].map(sentence => ({ school_label: 'x.ac.jp', sentence, items: 1, walks: 0, tries: 0, published_from_tries: 0, compare_opens: 0 }));
   const cells = toCsv(rows).split('\n').slice(1, -1).map(line => line.slice('x.ac.jp,'.length, line.indexOf(',1,0,0,0,0')));
   assert.deepEqual(cells, ["'=1+1", "'+x", "'-x", "'@x", "'\tx", "\"'\rx\"", 'ok', "\"'=a,b\""]);
+});
+
+test('countOnce tidies old daily rows only when it actually added a row', async () => {
+  const db = createTestDB();
+  const deletes = [];
+  const spy = { ...db, prepare: sql => { if (/^DELETE FROM gallery_daily/.test(sql)) deletes.push(sql); return db.prepare(sql); } };
+  assert.equal(await countOnce(spy, { target: 't', kind: 'walk', userId: 'u', day: '2026-12-22' }), true);
+  assert.equal(deletes.length, 1);
+  assert.equal(await countOnce(spy, { target: 't', kind: 'walk', userId: 'u', day: '2026-12-22' }), false);
+  assert.equal(deletes.length, 1);
+});
+
+test('compare on the key of a title-only work is 404 (it has no group)', async () => {
+  const { db, a, b } = await setup();
+  const headers = { 'x-gallery-stage': 'st-a', 'x-gallery-title': encodeURIComponent('作品'), 'x-gallery-sentence': encodeURIComponent('作品'), 'x-gallery-no-sentence': '1' };
+  const res = await handleGalleryPublish(ctx(db, req('POST', '/api/gallery', { bearer: a.bearer, body: gzipSync('{}').toString('base64'), headers })), { now: NOW });
+  const { item } = await res.json();
+  await handleGalleryThumbPut(ctx(db, req('PUT', `/api/gallery/${item.id}/thumb`, { bearer: a.bearer, body: jpeg }), { id: item.id }));
+  const key = db.raw.prepare('SELECT sentence_key FROM gallery_items WHERE id = ?').get(item.id).sentence_key;
+  assert.equal((await call(handleGalleryCompare, db, b, `/api/gallery/sentence/${key}/compare`, { key }, NOW)).status, 404);
+});
+
+test('parseWranglerJson skips notes before the JSON and says clearly when there is none', () => {
+  const rows = [{ school: 's', n: 1 }];
+  const out = `▲ [WARNING] a note [with brackets]\n{ not json\n${JSON.stringify([{ results: rows, success: true }], null, 2)}\n`;
+  assert.deepEqual(parseWranglerJson(out), rows);
+  assert.deepEqual(parseWranglerJson(JSON.stringify({ results: rows })), rows);
+  assert.throws(() => parseWranglerJson('✘ [ERROR] You are not logged in.\n'), /wrangler printed no JSON/);
+  assert.throws(() => parseWranglerJson(JSON.stringify([{ error: { text: 'no such table' } }])), /no such table/);
 });

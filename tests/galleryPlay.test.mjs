@@ -38,9 +38,9 @@ test('「この1文で作ってみる」 then the sentence changed before buildi
 });
 
 test('publishSentence: inputText, else the first prompt, else the title (hasSentence false)', () => {
-  assert.deepEqual(publishSentence({ inputText: '', promptHistory: [], title: '手で組んだ' }), { sentence: '手で組んだ', hasSentence: false });
-  assert.deepEqual(publishSentence({ inputText: '  雪の町 ', promptHistory: ['森'], title: 't' }), { sentence: '雪の町', hasSentence: true });
-  assert.deepEqual(publishSentence({ inputText: '', promptHistory: ['森の道'], title: 't' }), { sentence: '森の道', hasSentence: true });
+  assert.deepEqual(publishSentence({ inputText: '', promptHistory: [], title: '手で組んだ' }), { sentence: '手で組んだ', hasSentence: false, stripped: false });
+  assert.deepEqual(publishSentence({ inputText: '  雪の町 ', promptHistory: ['森'], title: 't' }), { sentence: '雪の町', hasSentence: true, stripped: false });
+  assert.deepEqual(publishSentence({ inputText: '', promptHistory: ['森の道'], title: 't' }), { sentence: '森の道', hasSentence: true, stripped: false });
   // the server takes 1-200 plain characters: line breaks become spaces and a longer one is cut
   assert.equal(publishSentence({ inputText: '雪の\n町', promptHistory: [], title: 't' }).sentence, '雪の 町');
   assert.equal([...publishSentence({ inputText: 'あ'.repeat(250), promptHistory: [], title: 't' }).sentence].length, 200);
@@ -54,13 +54,18 @@ test('playOnlyHint: while the view is locked the first Esc only frees the mouse,
   assert.equal(playOnlyHint({ isLocked: false, isPlaying: false }), 'Esc でギャラリーへ');
 });
 
-test('galleryOriginAfter: opening another work or another build forgets the original; the build 「この1文で作ってみる」 starts keeps it', () => {
+test('galleryOriginAfter: opening another work takes the link its file kept; a build keeps it for a try or the same sentence', () => {
   const origin = tryOrigin(ITEM);
   assert.equal(galleryOriginAfter('open'), null);
-  assert.equal(galleryOriginAfter('open', origin), null);
+  assert.equal(galleryOriginAfter('open', origin), null, 'a try never carries over to another work');
+  assert.deepEqual(galleryOriginAfter('open', null, { metadata: { galleryOrigin: origin } }), origin);
+  assert.equal(galleryOriginAfter('open', null, { metadata: { galleryOrigin: { itemId: 5 } } }), null, 'a broken link is dropped');
   assert.equal(galleryOriginAfter('generate'), null);
   assert.deepEqual(galleryOriginAfter('generate', origin), origin);
   assert.equal(galleryOriginAfter('generate', { itemId: null }), null);
+  // a plain rebuild (new seed, type or world on the result card) of the same sentence keeps the link
+  assert.deepEqual(galleryOriginAfter('generate', null, { current: origin, text: ' 雪の町 ' }), origin);
+  assert.equal(galleryOriginAfter('generate', null, { current: origin, text: '森の城' }), null);
 });
 
 test('playOnlyFlags: play-only hides the editor, does not autosave and starts walking', () => {
@@ -179,8 +184,8 @@ test('wiring: launcher opens the editor play-only, the editor hides its parts an
   assert.match(app, /playOnlyFlags\(/);
   assert.match(app, /enabled: playOnly\.autosave && \(/, 'the play-only editor never writes the autosave');
   assert.match(app, /playOnlyHint\(\{ isLocked, isPlaying \}\)/);
-  assert.match(app, /setGalleryOrigin\(galleryOriginAfter\('open'\)\)/, 'opening another work forgets the original');
-  assert.match(app, /setGalleryOrigin\(galleryOriginAfter\('generate', galleryTry\)\)/, 'a build keeps it only when 「この1文で作ってみる」 started it');
+  assert.match(app, /setGalleryOrigin\(galleryOriginAfter\('open', null, \{ metadata: workspace\.project\.metadata \}\)\)/, 'opening another work takes the link it kept');
+  assert.match(app, /setGalleryOrigin\(current => galleryOriginAfter\('generate', galleryTry, \{ current, text \}\)\)/, 'a build keeps it for a try or the same sentence');
   assert.match(app, /originForPublish\(galleryOrigin, /);
   assert.match(app, /publishableProject\(buildProjectFile\(\)\)/);
   assert.match(app, /thumbFromCanvasDataUrl\(/);

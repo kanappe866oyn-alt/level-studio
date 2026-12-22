@@ -19,6 +19,8 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
   const [message, setMessage] = useState('');
   const [renaming, setRenaming] = useState(null); // { id, title }
   const [published, setPublished] = useState(() => new Map()); // stageId -> own gallery item
+  // the own-items call answered: a school account (only then the hint 「エディタで開くと学内に公開できます」 shows)
+  const [canPublish, setCanPublish] = useState(false);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
@@ -43,6 +45,7 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
     if (!gallery) return;
     const result = await gallery.list({ mine: true });
     if (!live.current || !result?.ok) return;
+    setCanPublish(true);
     setPublished(new Map((result.items ?? []).filter(item => item.mine && item.stageId).map(item => [item.stageId, item])));
   }, [gallery]);
   useEffect(() => {
@@ -108,7 +111,7 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
           <button type="submit" className="tbtn" disabled={!!busy}>決定</button>
           <button type="button" className="tbtn" onClick={() => setRenaming(null)}>やめる</button>
         </form>
-        : <div className="cloud-info"><strong>{stage.title}{published.has(stage.id) && <span className="cloud-published">{GALLERY_TEXT.published}</span>}</strong><span>{formatSavedAt(stage.updatedAt)}・{formatBytes(stage.bytes)}</span></div>}
+        : <CloudStageInfo stage={stage} isPublished={published.has(stage.id)} canPublish={canPublish} />}
       {renaming?.id !== stage.id && <div className="cloud-actions">
         <button type="button" className="tbtn cloud-open" disabled={!!busy} onClick={() => open(stage)}>開く</button>
         <button type="button" className="tbtn" disabled={!!busy} onClick={() => { setMessage(''); setRenaming({ id: stage.id, title: stage.title }); }}>名前を変える</button>
@@ -117,6 +120,15 @@ export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut
       </div>}
     </li>)}</ul>}
   </Frame>;
+}
+
+/** A saved stage's name, 「公開中」 when it is in the school gallery, else (school accounts only) the hint how to publish it. */
+export function CloudStageInfo({ stage, isPublished, canPublish }) {
+  return <div className="cloud-info">
+    <strong>{stage.title}{isPublished && <span className="cloud-published">{GALLERY_TEXT.published}</span>}</strong>
+    <span>{formatSavedAt(stage.updatedAt)}・{formatBytes(stage.bytes)}</span>
+    {canPublish && !isPublished && <span className="cloud-hint">{GALLERY_TEXT.publishHint}</span>}
+  </div>;
 }
 
 function useModal(onClose) {
