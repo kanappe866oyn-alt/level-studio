@@ -16,4 +16,4 @@ GOOGLE_CLIENT_ID = "909236761953-9iebuievhmf2mifsc076hnsaq2csc425.apps.googleuse
 # Its client secret is a Pages secret only, never written in this file. Steps: docs/Microsoftログインの準備手順_2026-12-22.md
 MICROSOFT_CLIENT_ID = "810692c2-eb69-4c16-be54-de9c7780b091"
 # (2026-12-22) 学内ギャラリーの管理者の users.id をカンマで区切る。管理者の users.id。秘密ではない。空なら誰も管理者でない。
-GALLERY_ADMINS = ""
+GALLERY_ADMINS = "de82fb50-74fc-46e3-93e5-7c3465917d59"
