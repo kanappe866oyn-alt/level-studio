@@ -59,3 +59,12 @@ test('Microsoft: the secret never in wrangler.toml, the id a GUID, the privacy p
   assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}MICROSOFT_CLIENT_ID = "abc"\n`, page: `${ok.page}Microsoft` }).some(p => p.includes('MICROSOFT_CLIENT_ID')));
   assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}MICROSOFT_CLIENT_SECRET = "x"\n` }).some(p => p.includes('MICROSOFT_CLIENT_SECRET')));
 });
+
+// (2026-12-22) School gallery admins: GALLERY_ADMINS holds users.id values (UUIDs), comma separated; empty = nobody
+test('GALLERY_ADMINS: empty or user ids are fine, anything else is a problem', () => {
+  const id = '1b2c3d4e-0000-4000-8000-123456789abc';
+  assert.deepEqual(readinessProblems({ ...ok, toml: `${ok.toml}GALLERY_ADMINS = ""\n` }), []);
+  assert.deepEqual(readinessProblems({ ...ok, toml: `${ok.toml}GALLERY_ADMINS = "${id}, ${id}"\n` }), []);
+  assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}GALLERY_ADMINS = "not an id"\n` }).some(p => p.includes('GALLERY_ADMINS')));
+  assert.ok(readinessProblems({ ...ok, toml: `${ok.toml}GALLERY_ADMINS = "${id},me@example.com"\n` }).some(p => p.includes('GALLERY_ADMINS')));
+});

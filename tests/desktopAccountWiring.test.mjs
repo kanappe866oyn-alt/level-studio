@@ -41,18 +41,19 @@ test('preload exposes only the four account calls, the five stage calls and the 
   for (const channel of ['account:me', 'account:sign-in', 'account:cancel', 'account:sign-out']) assert.ok(text.includes(`'${channel}'`), channel);
   assert.deepEqual([...text.matchAll(/require\('([^']+)'\)/g)].map(m => m[1]), ['electron']);
   for (const channel of ['stages:list', 'stages:save', 'stages:open', 'stages:rename', 'stages:remove']) assert.ok(text.includes(`'${channel}'`), channel);
+  for (const channel of ['gallery:list', 'gallery:open', 'gallery:thumb', 'gallery:publish', 'gallery:remove', 'gallery:profile', 'gallery:set-profile', 'gallery:count', 'gallery:schools']) assert.ok(text.includes(`'${channel}'`), channel);
   // (ch.79) plus the two AI calls
   for (const channel of ['ai:ask', 'ai:usage']) assert.ok(text.includes(`'${channel}'`), channel);
   // (ch.80) plus the four my page calls
   for (const channel of ['account-page:get', 'account-page:set-key', 'account-page:delete-key', 'account-page:delete-account']) assert.ok(text.includes(`'${channel}'`), channel);
   assert.match(text, /account: \{\s*get:[^]*setKey:[^]*deleteKey:[^]*deleteAccount:/);
-  assert.equal([...text.matchAll(/ipcRenderer\.invoke\('/g)].length, 15);
+  assert.equal([...text.matchAll(/ipcRenderer\.invoke\('/g)].length, 24);
   assert.doesNotMatch(text, /ipcRenderer\.(send|on)\b/);
 });
 
 test('package script ships the new desktop files', () => {
   const text = fs.readFileSync('tools/package_desktop.mjs', 'utf8');
-  for (const name of ['preload.cjs', 'accountFlow.mjs', 'accountStore.mjs', 'stageFlow.mjs', 'aiFlow.mjs', 'accountPageFlow.mjs']) assert.ok(text.includes(`'${name}'`), name);
+  for (const name of ['preload.cjs', 'accountFlow.mjs', 'accountStore.mjs', 'stageFlow.mjs', 'galleryFlow.mjs', 'aiFlow.mjs', 'accountPageFlow.mjs']) assert.ok(text.includes(`'${name}'`), name);
 });
 
 test('application wires the preload, the IPC handlers and the server override', () => {
@@ -63,6 +64,7 @@ test('application wires the preload, the IPC handlers and the server override', 
   for (const channel of ['account:me', 'account:sign-in', 'account:cancel', 'account:sign-out']) assert.ok(text.includes(`'${channel}'`), channel);
   // (ch.78) the stage channels go through the same isAppURL guard, with their arguments passed along
   for (const channel of ['stages:list', 'stages:save', 'stages:open', 'stages:rename', 'stages:remove']) assert.ok(text.includes(`'${channel}'`), channel);
+  for (const channel of ['gallery:list', 'gallery:open', 'gallery:thumb', 'gallery:publish', 'gallery:remove', 'gallery:profile', 'gallery:set-profile', 'gallery:count', 'gallery:schools']) assert.ok(text.includes(`'${channel}'`), channel);
   for (const channel of ['ai:ask', 'ai:usage']) assert.ok(text.includes(`'${channel}'`), channel);
   for (const channel of ['account-page:get', 'account-page:set-key', 'account-page:delete-key', 'account-page:delete-account']) assert.ok(text.includes(`'${channel}'`), channel);
   assert.match(text, /onDeleted: \(\) => flow\.forget\(\)/);

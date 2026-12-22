@@ -28,3 +28,18 @@ test('the 30 day line is not stronger than the delete-count sentence above it', 
   assert.ok(page.includes('30日より古い回数の記録は、順に消します'));
   assert.ok(page.includes('アカウントを消した時はすぐに消えます'));
 });
+
+// (2026-12-22, ch.93) The school gallery: what others see, what stays hidden, how to remove, what is counted.
+test('the privacy page explains the school gallery', () => {
+  assert.ok(page.includes('学内に公開'));
+  assert.ok(page.includes('ニックネーム'));
+  assert.ok(page.includes('7日'));
+  assert.ok(page.includes('メールアドレス・本名・学籍番号は見えません'));
+  assert.ok(page.includes('公開をやめる'));
+});
+
+test('the privacy page says admins can see and remove works of every school, and that a withdrawn copy leaves the server', () => {
+  assert.ok(page.includes('管理者（運営者が決めた人）は、どの大学の作品も見たり消したりできます。'));
+  assert.ok(page.includes('公開をやめると、写しはサーバーから消えます。'));
+  assert.ok(!page.includes('作品は一覧から消えます'));
+});

@@ -1,0 +1,14 @@
+/* (2026-12-22) Walking a gallery work: the play-only editor (no panels, no toolbar) and its corner. The site's colours
+   (landing.css): black, the white solid, the cyan focus ring. */
+.gallery-walk-layer { position: fixed; inset: 0; z-index: 1100; background: #000; }
+.gallery-walk-layer > .app { width: 100%; height: 100%; }
+.app.play-only .viewport { width: 100%; }
+.play-only-corner {
+  position: absolute; top: 14px; left: 14px; z-index: 20; display: grid; gap: 8px; justify-items: start;
+  max-width: min(520px, calc(100% - 28px)); padding: 10px 12px; border-radius: 10px;
+  background: rgba(0, 0, 0, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset; color: #ecebf7;
+}
+.play-only-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: #aeacc4; }
+.play-only-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.play-only-buttons .tbtn { font-size: 13px; }
+.play-only-buttons .tbtn:focus-visible { outline: 2px solid #2ce6f2; outline-offset: 2px; }

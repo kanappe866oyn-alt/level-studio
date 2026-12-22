@@ -50,7 +50,7 @@ const generateContext = (proxy, usage, areas) => {
     aiMode: 'gemini', userApiKey: '', API_KEY: '', window: {}, cloudModel: 'test', signedIn: true,
     chooseAIRoute, proxyCanRead, proxyBlockKind, PROXY_STOP_KINDS, requestReadingViaProxy, blueprintFailure, failureNote,
     aiProxy: proxy, proxyUsageFor: async () => usage, takeAIUsage: noop, noteProxyFailure: noop, countAiCall: noop,
-    explainAIError: () => '', setDioramaBusy: noop, setDioramaStatus: noop, setTimeout: cb => cb(), editorSeed: () => 1,
+    explainAIError: () => '', setDioramaBusy: noop, setGalleryOrigin: noop, galleryOriginAfter: () => null, setDioramaStatus: noop, setTimeout: cb => cb(), editorSeed: () => 1,
     joinAreas: () => ({ areas }), dioramaSession: null, reusableBlueprint, pressKeepsLocal, fidelityScore: () => 0,
     townWanted: () => false, generateNovel: () => null, readPrints: () => [], stageFingerprint: () => ({}), stageCell: () => '', recordPrint: () => false,
     generateDiorama: request => ({ report: {}, request }), generateJoined: request => ({ report: { joined: {} }, request }),
@@ -86,7 +86,7 @@ const editContext = (proxy, usage) => {
     aiMode: 'gemini', signedIn: true, window: {}, countAiCall: noop, unitWords: () => '',
     chooseAIRoute, proxyCanRead, proxyBlockKind, proxyReason, requestReadingViaProxy, blueprintFailure, ownKeyNote, withOwnKeyFailNote,
     aiProxy: proxy, proxyUsageFor: async () => usage, takeAIUsage: noop, noteProxyFailure: noop,
-    currentChecks: () => null, setDioramaBusy: noop, setDioramaEditNote: note => notes.push(note), setTimeout: cb => cb(),
+    currentChecks: () => null, setDioramaBusy: noop, setGalleryOrigin: noop, galleryOriginAfter: () => null, setDioramaEditNote: note => notes.push(note), setTimeout: cb => cb(),
     objects: [], dioramaSerialRef: { current: 0 }, applyEdit: () => ({ ok: false, reason: '空きがありません' }),
   } };
 };

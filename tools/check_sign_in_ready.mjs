@@ -25,6 +25,9 @@ export function readinessProblems({ toml, code, page, personal = [], stagesMigra
   const microsoftId = /MICROSOFT_CLIENT_ID\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';
   if (microsoftId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(microsoftId)) problems.push('wrangler.toml: MICROSOFT_CLIENT_ID is not an Application (client) ID (a GUID)');
   if (microsoftId && !page.includes('Microsoft')) problems.push('public/privacy.html does not mention the Microsoft sign-in');
+  // (2026-12-22) School gallery admins: users.id values (UUIDs), comma separated; empty = nobody
+  const admins = (/GALLERY_ADMINS\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '').split(',').map(id => id.trim()).filter(Boolean);
+  if (admins.some(id => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) problems.push('wrangler.toml: GALLERY_ADMINS must be users.id values (UUIDs) separated by commas, or empty');
   if (toml.includes('GEMINI_PROXY_KEY')) problems.push('wrangler.toml: GEMINI_PROXY_KEY must not be here; it is a Pages secret (Production only)');
   if (page.includes('AIのキーは、今もサーバーに送っていません')) problems.push('public/privacy.html still says the AI key is never sent to the server; rewrite it for the AI proxy');
   const databaseId = /database_id\s*=\s*"([^"]*)"/.exec(toml)?.[1] ?? '';

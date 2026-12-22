@@ -104,12 +104,12 @@ const failure = code => ({ ok: false, code });
 const errorCode = error => (error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'timeout' : 'network');
 
 /** Turns the bytes of a saved stage into the project object, or null. */
-async function unpack(bytes) {
+export async function unpack(bytes) {
   try { return JSON.parse(new TextDecoder().decode(await gunzip(bytes))); } catch { return null; }
 }
 
 /** Gzipped project bytes, or a failure when it is too big or cannot be written. */
-async function pack(project) {
+export async function pack(project) {
   let bytes;
   try { bytes = await gzip(JSON.stringify(project)); } catch { return { fail: failure('bad_request') }; }
   if (bytes.length > STAGE_LIMITS.bytes) return { fail: failure('too_big') };

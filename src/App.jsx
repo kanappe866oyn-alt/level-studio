@@ -94,6 +94,14 @@ import DummyCharacter from './components/ReferenceCharacter';
 import AISettings from './components/AISettings';
 // (2026-12-20) その他の操作 › 操作ガイド opens the how-to page over the editor (the work stays); loaded only when opened
 const GuidePage = React.lazy(() => import('./guide/GuidePage.jsx'));
+// (2026-12-22) その他の操作 › 学内ギャラリー opens the school gallery the same way
+const GalleryPage = React.lazy(() => import('./gallery/GalleryPage.jsx'));
+import { createGalleryCloud, publishableProject, thumbFromCanvasDataUrl, GALLERY_MESSAGES } from './core/galleryCloud.js';
+// (2026-12-22) walking a gallery work (play-only), 「この1文で作ってみる」 and その他の操作 › 学内に公開
+import { playOnlyFlags, tryOrigin, originForPublish, publishSentence, publishBlocker, openForWalk, walkFailureMessage, playOnlyHint, galleryOriginAfter, PLAY_ONLY_TEXT } from './gallery/playOnly.js';
+import { resetGalleryState, setGalleryState } from './gallery/galleryState.js';
+import './gallery/playOnly.css';
+const PublishDialog = React.lazy(() => import('./gallery/PublishDialog.jsx'));
 import { appendEditHistory } from './core/editHistory.js';
 import { DEFAULT_CLOUD_MODEL } from './core/modelProfiles';
 import { readSessionKey, explainAIError, shouldRetryAIError } from './core/aiSettings';
@@ -161,7 +169,12 @@ const API_KEY = import.meta.env.DEV ? (import.meta.env.VITE_GEMINI_API_KEY || ''
 
 
 
-export default function App({ initialWorkspace: preparedWorkspace = null, initialDraft = null, initialDiorama = null, initialCloudStage = null }) {
+// (2026-12-22) school gallery: initialGallery = { item, project, title, sentence } opens play-only (no panels, no toolbar,
+// no autosave, walking at once; onGalleryBack on Esc). initialGalleryTry = tryOrigin(item) builds its sentence;
+// initialGalleryCopy = a walked work opened as a new unsaved work. onGalleryTry / onGalleryEdit leave the play-only editor.
+export default function App({ initialWorkspace: preparedWorkspace = null, initialDraft = null, initialDiorama = null, initialCloudStage = null,
+  initialGallery = null, initialGalleryTry = null, initialGalleryCopy = null, onGalleryBack = null, onGalleryTry = null, onGalleryEdit = null }) {
+  const [playOnly] = useState(() => playOnlyFlags(initialGallery));
   const [initialWorkspace] = useState(() => initialDraft ? validateDraft(initialDraft) : preparedWorkspace);
   const [sampleJob, setSampleJob] = useState(null), sampleControllerRef = useRef(null);
   React.useEffect(() => () => sampleControllerRef.current?.abort(), []);
@@ -173,10 +186,17 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   // it ask the server again (a stage call answered signed_out). cloudLink ties this very work (documentId) to the
   // saved stage that 「サーバーに保存」 overwrites; opening a file or making a new stage changes documentId, so it goes stale.
   const stageCloud = useMemo(() => createStageCloud(), []);
+  const galleryCloud = useMemo(() => createGalleryCloud(), []);
   const [account, setAccount] = useState(null);
   const [accountRefreshKey, setAccountRefreshKey] = useState(0);
   const refreshAccount = useCallback(() => setAccountRefreshKey(key => key + 1), []);
-  const [cloudLink, setCloudLink] = useState(null); // { documentId, stageId, title, updatedAt, userId }
+  // (2026-12-22) entry: the history entry (objects) the stage was saved or opened at; another one = changed since (学内に公開)
+  const [cloudLink, setCloudLink] = useState(null); // { documentId, stageId, title, updatedAt, userId, entry }
+  // (2026-12-22) the gallery work 「この1文で作ってみる」 started from (tryOrigin), a gallery work being walked over the
+  // editor (a play-only editor drawn on top, so this work is not touched), and the 「学内に公開」 window
+  const [galleryOrigin, setGalleryOrigin] = useState(() => initialGalleryTry);
+  const [galleryWalk, setGalleryWalk] = useState(null);
+  const [publishing, setPublishing] = useState(null); // null | { blocked }
   // (2026-12-14, ch.79) AI through the proxy for a signed-in person without an own key (core/aiRoute.js): one client,
   // and the calls left ({ ready, used, limit, resetAt }), asked when the person signs in and set from every answer
   const signedIn = account?.status === 'signed_in';
@@ -310,6 +330,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const [showDummy, setShowDummy] = useState(initialWorkspace?.editor.showDummy ?? true);
   const [showGuide, setShowGuide] = useState(false);
   const showGuideRef = useRef(false); showGuideRef.current = showGuide; // the how-to page is open: no editor shortcuts under it
+  const [showGallery, setShowGallery] = useState(false);
+  // the gallery is open (or a gallery work is walked over the editor): no editor shortcuts under it
+  const showGalleryRef = useRef(false); showGalleryRef.current = showGallery || !!galleryWalk;
   const [isExporting, setIsExporting] = useState(false);
   const exportInProgress = useRef(false);
   const [exportStatus, setExportStatus] = useState('');
@@ -436,7 +459,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const editorSnapshot = useMemo(() => ({ inputText, dummyPos, showDummy, isPartialEdit }), [inputText, dummyPos, showDummy, isPartialEdit]);
   const autosave = useAutosave({
     documentId, project: projectSnapshot, editor: editorSnapshot,
-    enabled: hasOpenedProject || objects.length > 0 || inputText.trim().length > 0 || stageTheme.trim().length > 0 || history.length > 1 || logs.participantId !== 'User_01',
+    enabled: playOnly.autosave && (hasOpenedProject || objects.length > 0 || inputText.trim().length > 0 || stageTheme.trim().length > 0 || history.length > 1 || logs.participantId !== 'User_01'),
     initialSavedAt: initialWorkspace?.savedAt,
   });
   const autosaveRef = useRef(autosave);
@@ -484,7 +507,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   React.useEffect(() => {
 
     const handleKeyDown = (e) => {
-      if (showGuideRef.current) return;
+      if (showGuideRef.current || showGalleryRef.current) return;
 
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
 
@@ -1073,6 +1096,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     return false;
   };
 
+  // returns the objects the editor now holds (its first history entry)
   const applyWorkspace = (workspace) => {
     const { objects: restoredObjects } = validateProjectImport(workspace.project, SEMANTIC_PREFABS, MODE_CONFIG);
     sampleControllerRef.current?.abort(); sampleControllerRef.current = null; setSampleJob(null);
@@ -1082,6 +1106,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     setPlayProgress(null);
     setViewRequest(previous => ({ kind: 'overview', revision: previous.revision + 1 }));
     setDocumentId(workspace.id || crypto.randomUUID());
+    setGalleryOrigin(galleryOriginAfter('open')); // (2026-12-22) another work: not built from a gallery work's sentence
     setHasOpenedProject(true);
     setObjects(restoredObjects);
     setHistory([restoredObjects]);
@@ -1103,6 +1128,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     setImageFile(null);
     setGenerationStatus('');
     setIsEditorStarted(true);
+    return restoredObjects;
   };
 
   const handleRestoreDraft = (draft) => {
@@ -1110,7 +1136,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   };
 
   // Replaces the workspace with a project object (a JSON file or a stage saved to the account). Throws when the
-  // project is not valid; returns false when the current work could not be kept first. `id` = the new documentId.
+  // project is not valid; returns false when the current work could not be kept first, else the objects now held
+  // (the history entry a cloud link keeps). `id` = the new documentId.
   const openProjectData = (project, { id } = {}) => {
     const { objects: importedObjects, unknownRoles } = validateProjectImport(project, SEMANTIC_PREFABS, MODE_CONFIG);
     // Preserve edits made while the file was being read before replacing the scene.
@@ -1118,9 +1145,9 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       alert('自動保存できませんでした。今の作業をJSONファイルに保存してから開き直してください。');
       return false;
     }
-    applyWorkspace({ id, project: { ...project, objects: importedObjects, logs: project.logs || { ...createEmptyLogs(), participantId: logs.participantId, aiGenerateCount: 1 } } });
+    const entry = applyWorkspace({ id, project: { ...project, objects: importedObjects, logs: project.logs || { ...createEmptyLogs(), participantId: logs.participantId, aiGenerateCount: 1 } } });
     if (unknownRoles.length) alert('未定義のroleをwallに置き換えました: ' + unknownRoles.join(', '));
-    return true;
+    return entry;
   };
 
   const handleLoadProject = (event) => {
@@ -1140,7 +1167,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   // (2026-12-13, ch.78) 「サーバーに保存」: overwrites the stage this work is linked to, otherwise (or asNew) makes a new
   // one. A newer copy on the server (409) is overwritten only after asking. Returns { ok } or { ok:false, code }.
   const saveToCloud = async (title, asNew) => {
-    const savedDocument = documentId, userId = account?.user?.id;
+    const savedDocument = documentId, userId = account?.user?.id, entry = historyRef.current[historyStepRef.current];
     const target = asNew ? null : cloudSaveTarget(cloudLink, savedDocument, userId);
     let result = await stageCloud.save({ id: target?.stageId, title, base: target?.updatedAt, project: buildProjectFile() });
     if (!result.ok && result.code === 'newer_on_server' && target) {
@@ -1148,7 +1175,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       result = await stageCloud.save({ id: target.stageId, title, base: 'force', project: buildProjectFile() });
     }
     if (!result.ok && result.code === 'not_found' && target) setCloudLink(null); // deleted elsewhere: the next save makes a new one
-    if (result.ok) setCloudLink({ documentId: savedDocument, stageId: result.stage.id, title: result.stage.title, updatedAt: result.stage.updatedAt, userId });
+    if (result.ok) setCloudLink({ documentId: savedDocument, stageId: result.stage.id, title: result.stage.title, updatedAt: result.stage.updatedAt, userId, entry });
     return result;
   };
 
@@ -1161,10 +1188,12 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     const prepared = prepareCloudOpen(result.project);
     if (!prepared.ok) return prepared;
     const id = crypto.randomUUID();
+    let entry;
     try {
-      if (!openProjectData(prepared.project, { id })) return { ok: false, code: 'cancelled' };
+      entry = openProjectData(prepared.project, { id });
+      if (!entry) return { ok: false, code: 'cancelled' };
     } catch { return { ok: false, code: 'bad_stage' }; }
-    setCloudLink({ documentId: id, stageId: stage.id, title: result.title || stage.title, updatedAt: result.updatedAt ?? stage.updatedAt, userId: account?.user?.id });
+    setCloudLink({ documentId: id, stageId: stage.id, title: result.title || stage.title, updatedAt: result.updatedAt ?? stage.updatedAt, userId: account?.user?.id, entry });
     setShowCloudList(false);
     setIsEditorStarted(true);
     return { ok: true };
@@ -1391,9 +1420,11 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
   // One sentence -> whole diorama stage (AI blueprint when available, local reading otherwise).
   // `blueprint` given: build with that AI reading again (switching type / world on the card) without asking the AI
-  const handleDioramaGenerate = async ({ text, mode, themeId, variation, useAI, retryAI = false, layout = null, seed: fixedSeed, modules, mood, escape, blueprint: givenBlueprint = null, vary: givenVary, fromPanel = false }) => {
+  const handleDioramaGenerate = async ({ text, mode, themeId, variation, useAI, retryAI = false, layout = null, seed: fixedSeed, modules, mood, escape, blueprint: givenBlueprint = null, vary: givenVary, fromPanel = false, galleryTry = null }) => {
     if (dioramaBusy) return;
     if (objectsRef.current.length && !canLeaveWorkspace()) return;
+    // (2026-12-22) a new build: the gallery original is kept only for the build 「この1文で作ってみる」 started
+    setGalleryOrigin(galleryOriginAfter('generate', galleryTry));
     dioramaControllerRef.current?.abort();
     const controller = new AbortController();
     dioramaControllerRef.current = controller;
@@ -1578,6 +1609,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   const dioramaGenerateRef = useRef(handleDioramaGenerate);
   dioramaGenerateRef.current = handleDioramaGenerate;
   React.useEffect(() => {
+    if (playOnly.hideChrome) return; // (2026-12-22) a play-only editor over this one leaves the tools on this one
     window.levelStudioDev = { ...(window.levelStudioDev || {}), catalogIds: () => CATALOG.map(e => e.id), openCatalogMap: id => {
       const entry = CATALOG.find(e => e.id === id);
       if (!entry) return false;
@@ -1612,7 +1644,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
       setSelectedIds([o.id]);
       return { id: o.id, pos: o.pos, point };
     } };
-  }, [refreshShelf]);
+  }, [refreshShelf, playOnly.hideChrome]);
   // started from a map on the top page: generate it once the editor is up
   const initialDioramaRef = useRef(initialDiorama);
   React.useEffect(() => {
@@ -1629,10 +1661,12 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
     if (!request) return;
     initialCloudStageRef.current = null;
     const id = crypto.randomUUID();
+    let entry;
     try {
-      if (!openProjectData(request.project, { id })) return;
+      entry = openProjectData(request.project, { id });
+      if (!entry) return;
     } catch { alert(messageFor('bad_stage')); return; }
-    setCloudLink({ documentId: id, stageId: request.stageId, title: request.title, updatedAt: request.updatedAt, userId: request.userId });
+    setCloudLink({ documentId: id, stageId: request.stageId, title: request.title, updatedAt: request.updatedAt, userId: request.userId, entry });
     setIsEditorStarted(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -2030,6 +2064,105 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
 
 
+  // (2026-12-22) the school gallery over the top page or the editor (the work stays).
+  // 「この1文で作ってみる」: the usual build of the work's sentence (a new seed); the original work is remembered so that a
+  // publish made with the same sentence is linked to it (originForPublish decides at publish time).
+  const startTry = origin => {
+    if (!origin?.sentence) return;
+    setIsEditorStarted(true);
+    handleDioramaGenerate({ text: origin.sentence, mode: 'auto', useAI: chooseAIRoute({ aiMode, apiKey: userApiKey.trim() || API_KEY, signedIn }) === 'own', fromPanel: true, galleryTry: origin });
+  };
+  const startTryRef = useRef(startTry);
+  startTryRef.current = startTry;
+  // from the top page's gallery: built once the account corner has said who is signed in (the AI route depends on it)
+  const pendingTryRef = useRef(initialGalleryTry);
+  React.useEffect(() => {
+    const origin = pendingTryRef.current;
+    if (!origin) return undefined;
+    const go = () => { if (pendingTryRef.current !== origin) return; pendingTryRef.current = null; startTryRef.current(origin); };
+    if (account) { go(); return undefined; }
+    const timer = setTimeout(go, 4000); // no answer: built with what is known
+    return () => clearTimeout(timer);
+  }, [account]);
+  // 「エディタで開く」: the copy as a new work that is not saved anywhere (no cloud link; the current work is kept first)
+  const openGalleryCopy = walk => {
+    let entry = null;
+    try { entry = openProjectData(walk.project, { id: crypto.randomUUID() }); } catch { alert(GALLERY_MESSAGES.bad_stage); return; }
+    if (!entry) return;
+    setCloudLink(null);
+    setInputText(walk.sentence || '');
+    setIsEditorStarted(true);
+  };
+  const initialGalleryCopyRef = useRef(initialGalleryCopy);
+  React.useEffect(() => {
+    const walk = initialGalleryCopyRef.current;
+    if (!walk) return;
+    initialGalleryCopyRef.current = null;
+    openGalleryCopy(walk);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // play-only: the copy is opened (no autosave in this editor) and walked at once; a copy that cannot be read goes back
+  const initialGalleryRef = useRef(initialGallery);
+  React.useEffect(() => {
+    const walk = initialGalleryRef.current;
+    if (!walk) return;
+    initialGalleryRef.current = null;
+    let entry = null;
+    try { entry = openProjectData(walk.project, { id: crypto.randomUUID() }); } catch { entry = null; }
+    if (!entry) { setGalleryState({ notice: walkFailureMessage('bad_stage') }); onGalleryBack?.(); return; }
+    setInputText(walk.sentence || '');
+    if (playOnly.startPlaying) setIsPlaying(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // play-only: Esc (once the view is unlocked) and the end of the walk go back to the gallery, which shows the same list
+  React.useEffect(() => {
+    if (!playOnly.hideChrome) return undefined;
+    const key = event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || isLocked || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      onGalleryBack?.();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [isLocked, onGalleryBack, playOnly.hideChrome]);
+  const walkedRef = useRef(false);
+  React.useEffect(() => {
+    if (!playOnly.hideChrome) return;
+    if (isPlaying) walkedRef.current = true;
+    else if (walkedRef.current) onGalleryBack?.();
+  }, [isPlaying]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the gallery opened in this editor: a walk is a play-only editor drawn over this one (this work stays as it is)
+  const walkFromGallery = async item => {
+    const walk = await openForWalk(galleryCloud, item);
+    if (walk) { setIsPlaying(false); setGalleryWalk(walk); }
+  };
+  const leaveGalleryFor = () => { setGalleryWalk(null); resetGalleryState(); setShowGallery(false); };
+  const tryFromGallery = item => { void galleryCloud.count('try', item.id); leaveGalleryFor(); startTry(tryOrigin(item)); };
+  const editFromGallery = walk => { leaveGalleryFor(); openGalleryCopy(walk); };
+  const closeGallery = () => setShowGallery(false);
+  const galleryPage = showGallery && !galleryWalk && <React.Suspense fallback={null}><GalleryPage cloud={galleryCloud} backLabel={isEditorStarted ? 'エディタに戻る' : 'トップへ戻る'}
+    onBack={closeGallery} onWalk={walkFromGallery} onTry={tryFromGallery} /></React.Suspense>;
+  const galleryWalkLayer = galleryWalk && <div className="gallery-walk-layer">
+    <App initialGallery={galleryWalk} onGalleryBack={() => setGalleryWalk(null)} onGalleryTry={tryFromGallery} onGalleryEdit={editFromGallery} />
+  </div>;
+  // 「学内に公開」: only the saved stage open now, with no changes since it was saved (else 「先に保存してください」)
+  const publishCheck = () => publishBlocker({ cloudLink, documentId, userId: account?.user?.id, currentEntry: historyRef.current[historyStepRef.current] });
+  const openPublish = () => { setIsPlaying(false); setPublishing({ blocked: !publishCheck().ok }); };
+  const publishToGallery = async () => {
+    const check = publishCheck();
+    if (!check.ok) return { ok: false, code: 'save_first' };
+    const title = cloudLink.title || defaultTitle(inputText || logs.promptHistory?.[0]);
+    const { sentence } = publishSentence({ inputText, promptHistory: logs.promptHistory, title });
+    // the picture: the whole stage (as the 全体 view), from the 3D view as drawn
+    if (dioramaSession) setDioramaCamera({ ...dioramaSession.report.camera, revision: Date.now() });
+    else setViewRequest(previous => ({ kind: 'overview', revision: previous.revision + 1 }));
+    await new Promise(resolve => setTimeout(resolve, 400));
+    const shot = captureRef.current ? await captureRef.current({ kind: 'overview' }) : null;
+    if (!shot?.data) return { ok: false, code: 'no_picture' };
+    let thumbDataUrl;
+    try { thumbDataUrl = await thumbFromCanvasDataUrl(`data:${shot.mimeType || 'image/jpeg'};base64,${shot.data}`); } catch { return { ok: false, code: 'no_picture' }; }
+    const result = await galleryCloud.publish({ stageId: check.stageId, title, sentence, fromItem: originForPublish(galleryOrigin, sentence), project: publishableProject(buildProjectFile()), thumbDataUrl });
+    if (result?.code === 'signed_out') refreshAccount();
+    return result;
+  };
   if (!isEditorStarted) {
     return (
       <><LandingPage
@@ -2040,9 +2173,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         onRestoreDraft={handleRestoreDraft}
         account={account} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey}
         cloudStages={stageCloud} onOpenCloudStage={openCloudStage} onRenamedCloudStage={renamedCloudStage} onDeletedCloudStage={deletedCloudStage} onSignedOut={refreshAccount} onAIKeyChange={refreshAIUsage}
+        gallery={galleryCloud} onOpenGallery={() => setShowGallery(true)}
         onLaunch={() => setIsEditorStarted(true)}
         onSelectScene={scene => { setIsEditorStarted(true); handleDioramaGenerate({ ...catalogRequest(scene.entry), useAI: false, catalogName: scene.title }); }}
-      /><SampleGenerationOverlay job={sampleJob} onCancel={() => sampleControllerRef.current?.abort()} /></>
+      /><SampleGenerationOverlay job={sampleJob} onCancel={() => sampleControllerRef.current?.abort()} />{galleryPage}{galleryWalkLayer}</>
     );
   }
   // (2026-12-14, ch.79) what the sentence box and AI settings say about the proxy (core/aiUsageText.js)
@@ -2058,20 +2192,21 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
   // (2026-12-15, ch.80) with a registered key AI settings says so on top (ownKeyLast4); without one the line adds how to get one
   const aiSettingsProxyLine = panelAIRoute === 'proxy' ? (proxyUsage?.ownKey ? '' : withRegisterHint(proxyUsageLine)) : !ownAIKey && account?.status === 'signed_out' ? signInHint() : '';
 
-  return (
-
-    <div className={`app ${canvasFocused ? 'canvas-focused' : ''} ${compactEditor ? 'compact-editor' : ''} ${compactInputOpen ? 'compact-input-open' : ''}`} onKeyDown={event => {
+  return (<>
+    {galleryWalkLayer}
+    <div className={`app ${canvasFocused ? 'canvas-focused' : ''} ${compactEditor ? 'compact-editor' : ''} ${compactInputOpen ? 'compact-input-open' : ''} ${playOnly.hideChrome ? 'play-only' : ''}`} inert={galleryWalk ? true : undefined} onKeyDown={event => {
       if (event.key === 'Escape' && compactEditor && !isPlaying && !event.target.closest('dialog')) closeCompactPanels();
     }}>
       {compactEditor && !canvasFocused && (isLeftSidebarOpen || isRightSidebarOpen) && <button type="button" className="compact-panel-backdrop" aria-label="パネルを閉じて地図に戻る" onClick={closeCompactPanels} />}
       {showAISettings && <AISettings mode={aiMode} setMode={setAiMode} model={cloudModel} setModel={setCloudModel} apiKey={userApiKey} setApiKey={setUserApiKey} environmentKey={API_KEY} localUrl={localAIUrl} setLocalUrl={setLocalAIUrl} connection={aiConnection} setConnection={setAIConnection} proxyLine={aiSettingsProxyLine} ownKeyLast4={proxyUsage?.ownKey?.last4 || ''} signedIn={signedIn} onClose={() => setShowAISettings(false)} />}
       {showGuide && <React.Suspense fallback={null}><GuidePage backLabel="エディタに戻る" onBack={() => setShowGuide(false)} /></React.Suspense>}
+      {galleryPage}
       {cloudSave && <CloudSaveDialog initialTitle={cloudSave.target?.title || defaultTitle(inputText || logs.promptHistory?.[0])} overwriting={cloudSave.target?.title || null}
         onSave={title => saveToCloud(title, cloudSave.asNew)} onSignedOut={refreshAccount} onClose={() => setCloudSave(null)} />}
-      {showCloudList && <CloudStagesDialog cloud={stageCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
+      {publishing && <React.Suspense fallback={null}><PublishDialog gallery={galleryCloud} blocked={publishing.blocked} onPublish={publishToGallery} onSignedOut={refreshAccount} onClose={() => setPublishing(null)} /></React.Suspense>}
+      {showCloudList && <CloudStagesDialog cloud={stageCloud} gallery={galleryCloud} onOpen={openCloudStage} onRenamed={renamedCloudStage} onDeleted={deletedCloudStage} onSignedOut={refreshAccount} onClose={() => setShowCloudList(false)} />}
 
-      <SidebarLeft
-
+      {!playOnly.hideChrome && <SidebarLeft
         isOpen={isLeftSidebarOpen}
 
         setIsOpen={openLeftPanel}
@@ -2127,13 +2262,13 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         coverProposal={{ state: coverState?.objects === objects && coverState?.plan === spatialPlan ? coverState : null, busy: coverSearching, onSearch: handleCoverSearch, onAdopt: handleCoverAdopt, onDiscard: () => setCoverState(null), onCancel: () => coverController.current?.abort() }}
         routeDisplay={{ ...routeDisplay, onShow: handleRouteDisplay, onHide: () => setRouteDisplay({ enabled: false, selected: null }) }}
 
-      />
+      />}
 
 
 
       <div className="viewport">
 
-        <TopToolbar
+        {!playOnly.hideChrome && <TopToolbar
           onOpenAISettings={() => { setIsPlaying(false); setShowAISettings(true); }}
           hasSelection={(selectedIds.length > 0 && !dioramaEnv) || isDummySelected}
           renderQuality={renderQuality}
@@ -2166,12 +2301,14 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
           autosaveStatus={autosave.status} autosaveFailed={autosave.failed}
           cloud={cloudActions} onAccountChange={setAccount} accountRefreshKey={accountRefreshKey} onAIKeyChange={refreshAIUsage}
           onOpenGuide={() => { setIsPlaying(false); setShowGuide(true); }}
+          onOpenGallery={() => { setIsPlaying(false); setShowGallery(true); }}
+          onPublishGallery={openPublish}
 
-        />
+        />}
 
 
 
-        {compactEditor && !canvasFocused && <div className="compact-panel-actions" role="group" aria-label="編集パネル">
+        {compactEditor && !canvasFocused && !playOnly.hideChrome && <div className="compact-panel-actions" role="group" aria-label="編集パネル">
           <button type="button" className="tbtn" aria-expanded={isLeftSidebarOpen} aria-controls="hierarchy-panel" onClick={() => openLeftPanel(!isLeftSidebarOpen)}>一覧・確認</button>
           <button type="button" className="tbtn" aria-expanded={isRightSidebarOpen} aria-controls="inspector-panel" onClick={() => openRightPanel(!isRightSidebarOpen)}>選択の詳細</button>
           <button type="button" className="tbtn" aria-expanded={compactInputOpen} aria-controls="ai-generation-panel" onClick={() => { setCompactInputOpen(value => !value); closeCompactPanels(); }}>{isLoading ? 'AI入力（生成中）' : 'AI入力'}</button>
@@ -2201,7 +2338,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
               </div>
             )}
 
-            {!isLocked && (
+            {!isLocked && !playOnly.hideChrome && (
 
               <div className="play-lock-hint">
 
@@ -2253,7 +2390,14 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
           {measuringPerformance && <RenderPerformanceReadout key={renderQuality} statsRef={renderStatsRef} />}
           {/* ▶ 右上のボタン群：テストプレイ関連とGLB出力を横並びに配置 */}
 
-          <div className="scene-review-row">
+          {playOnly.hideChrome ? <div className="play-only-corner" role="group" aria-label={PLAY_ONLY_TEXT.label}>
+            <p className="play-only-hint">{playOnlyHint({ isLocked, isPlaying })}</p>
+            {!isLocked && <div className="play-only-buttons">
+              <button type="button" className="tbtn" onClick={() => onGalleryBack?.()}>{PLAY_ONLY_TEXT.backButton}</button>
+              {initialGallery?.item?.sentence && onGalleryTry && <button type="button" className="tbtn" onClick={() => onGalleryTry(initialGallery.item)}>{PLAY_ONLY_TEXT.tryThis}</button>}
+              {onGalleryEdit && <button type="button" className="tbtn" onClick={() => onGalleryEdit(initialGallery)}>{PLAY_ONLY_TEXT.edit}</button>}
+            </div>}
+          </div> : <div className="scene-review-row">
           {hasReviewViews && !isPlaying && <div className="stage-view-buttons" role="group" aria-label="景観の確認視点">
             <span>確認視点</span>
             {[['overview', '全体'], ['eye', '人の目線'], ['entry', '入口'], ['rest', spatialPlan ? '中庭' : '休憩地点'], ['vista', '高台'], ...(spatialPlan ? [['lane', '裏道']] : [])].map(([kind, label]) => <button key={kind} type="button"
@@ -2333,7 +2477,7 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
 
 
-          </div>
+          </div>}
           {/* the result card, its reopen button and the edit bar sit inside the 3D view, never over the generator dock */}
           {dioramaSession && dioramaReportOpen && !isPlaying && dioramaEnv && <DioramaReportCard report={dioramaSession.report} recheck={dioramaRecheck?.objects === objects ? dioramaRecheck.result : null}
             edited={objects !== history[0]}
@@ -2349,7 +2493,8 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
             floorCount={floorCount} hasRoof={hasRoof} floorView={floorView} setFloorView={setFloorView} basementCount={basementCount} hasDeck={hasDeck} roofName={roofName} />}
 
           {missingAssetCount > 0 && <div className="missing-asset-note" role="status">古い形式のステージのため、この版に入っていないモデル・画像が {missingAssetCount} 個あり、箱や単色で表示しています。形と位置はそのままです。<button type="button" className="tbtn" onClick={() => setMissingAssetCount(0)}>閉じる</button></div>}
-          <Canvas shadows={quality.shadows} dpr={quality.dpr} camera={{ position: [15, 20, 15], fov: 50, far: viewDistances.camFar }} onPointerMissed={() => {
+          {/* (2026-12-22) not drawn while a gallery work is walked over this editor */}
+          <Canvas frameloop={galleryWalk ? 'never' : 'always'} shadows={quality.shadows} dpr={quality.dpr} camera={{ position: [15, 20, 15], fov: 50, far: viewDistances.camFar }} onPointerMissed={() => {
 
             if (!window.isDraggingGizmo && !isPlaying) {
 
@@ -2618,19 +2763,17 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
 
 
 
-        <BottomControl
+        {!playOnly.hideChrome && <BottomControl
           dioramaPanel={<DioramaGenerator onGenerate={request => handleDioramaGenerate({ ...request, fromPanel: true })} busy={dioramaBusy} status={dioramaStatus} canReadAI={panelCanReadAI}
             aiSummary={aiSummary}
             report={dioramaSession && dioramaEnv ? dioramaSession.report : null} checks={dioramaSession && dioramaEnv ? (dioramaRecheck?.objects === objects ? dioramaRecheck.result.checks : dioramaSession.report.checks) : undefined} lastText={dioramaSession?.request?.text || ''} onRebuild={handleDioramaRebuild} aiFailed={dioramaSession && dioramaEnv ? dioramaSession.request?.aiFailed || null : null}
             shelfLine={shelfLine} shelfUse={shelfUse} onShelfUse={setShelfUse} />}
-        />
-
+        />}
       </div>
 
 
 
-      <SidebarRight
-
+      {!playOnly.hideChrome && <SidebarRight
         isOpen={isRightSidebarOpen}
 
         setIsOpen={openRightPanel}
@@ -2658,14 +2801,10 @@ export default function App({ initialWorkspace: preparedWorkspace = null, initia
         onConnectionRemove={handleConnectionRemove}
         connectionDisabled={isLoading || isPlaying}
         diorama={dioramaEnv ? { onCommit: () => { beginDioramaEdit('位置・向きを数値で変えました'); handleCommit(); } } : null}
-
-      />
+      />}
       <SampleGenerationOverlay job={sampleJob} onCancel={() => sampleControllerRef.current?.abort()} />
-
     </div>
-
-  );
-
+  </>);
 }
 
 

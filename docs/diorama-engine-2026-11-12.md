@@ -5030,3 +5030,27 @@ functions・D1・Cloudflare設定・シークレットを変更せず、公開�
 - `tests/islandAlone92.test.mjs`：島1つの言葉の見分け、型（島・湖・島めぐり・洞窟・港町・近道の湖の町、FPS とアスレチックは島にならない）、海に囲まれた地面・無人島に家が無い・見出し・湖の村と似ていない、3文の歩き。
 - 全テスト（`npm run test:nowrite`）：2830件中 2824 合格・5 飛ばし・1 失敗。失敗は worktree に無い `training_source_projects/` を読むテストの ENOENT で、この変更とは関係ない（`test_nowrite.log`、約47分）。新しいテストはその後に足したので別に流した（6/6 合格）。`npx eslint .` はエラーなし。
 - 写真は撮っていない（似ている度合いと地面の部品で形の違いを確かめた）。exe は作っていない。
+
+## 93. 学内ギャラリー（2026-12-22）
+
+同じ大学の人の作品を並べ、ワンクリックで歩け、同じ1文で作ってみて比べられる「学内ギャラリー」を Web 版と exe に足した（卒業研究で「1文から作ったものの違い」を見るための場）。設計は `docs/superpowers/specs/2026-12-22-school-gallery-design.md`。サーバーは Cloudflare Pages Functions + D1（`migrations/0005_gallery.sql`）。
+
+- **入れる人**：`users.google_sub` が `microsoft:<tid>:<sub>` で、`tid` が個人 Microsoft アカウントの組織（`9188040d-…`）でなく、`users.email` が `.ac.jp` で**終わる**（大文字小文字は見ない）人。学校 = `tid`。学校はサーバーがセッションから出し、ブラウザからは受け取らない（管理者の `?school=` だけ例外）。それ以外は `403 not_school`（`functions/_lib/gallery.js`、入口は `functions/api/gallery/**`）。
+- **公開**：1人10作品まで（`too_many`, 413）。1つの保存作品から1件（`UNIQUE(user_id, stage_id)`）で、公開し直すと同じ行を上書きし `walks`・`tries` は残す。写しは保存（ch.78）と同じ「gzip → base64 → 1MB の chunk」で 20MB まで。ギャラリー全体の写しは 60MB（gzip）まで、超えたら 507 `server_full`（D1 の 500MB のうち保存が 300MB を使うため）。写しから除くのは `logs` 全部、`metadata.design_rationale`、`metadata.nature_plan`、`aiReview`。
+- **ニックネーム**：1〜20 文字、制御文字・改行なし。作者として出すのはこれだけで、本名・メール・学籍番号は出さない。
+- **絵**：公開するとき全景の視点にそろえて 480×270 の JPEG（品質 0.8）で撮る。サーバーは戻した大きさで 150KB 超を `too_big`（413）。一覧の JSON には入れず、`GET /api/gallery/:id/thumb`（`Cache-Control: private, max-age=86400`）で1枚ずつ。絵の URL に `updated_at` を付け、公開し直したあとに古い絵が残らないようにした。
+- **一覧**：自分の学校の作品を新しい順に24件ずつ。1文の `sentence_key`（NFKC＋前後の空白を削った文の SHA-256）が同じ作品は、「同じ1文」で並べて比べる。「この1文で作ってみる」から作って公開した作品は元の `sentence_key` と `from_item` を持つ。作ったあと1文を書き換えたら元とつながない。
+- **画面（`src/gallery/`）**：`GalleryPage.jsx`（`#gallery`、トップのナビ「ギャラリー」、エディタ「その他の操作」の「学内ギャラリー」）、`PublishDialog.jsx`（「学内に公開」）、`playOnly.js`（既存エディタを「遊ぶだけ」で開いてすぐ歩く。Esc でギャラリーの同じ位置に戻り、一覧は読み直さない）、`galleryState.js`。マイページの保存した作品には「公開中」と「公開をやめる」。写しが壊れている・大きすぎる時は「開けませんでした」と出して一覧に戻り、エディタの作業中のものは消さない。通信は `src/core/galleryCloud.js`（Web は fetch、exe は `desktop/galleryFlow.mjs` 経由の `gallery:*`）。
+- **数**：歩いた（`walks`）・作ってみた（`tries`）・比べた（`gallery_sentences.compare_opens`）。同じ人・同じ対象・同じ UTC 日で1回。自分の作品の歩き・作ってみたは数えない。重複を見る記録は `gallery_daily` に日付つきで持ち、7日より古い行は書き込みのついでに消す。誰が押したかは数に残さない。`node tools/gallery_stats.mjs` で学校ごと・1文ごとの CSV（ニックネーム・メールなし）に書き出す。
+- **消す**：本人は「公開をやめる」、管理者はどの学校の作品も消せる。管理者は `wrangler.toml` の `GALLERY_ADMINS`（`users.id` のカンマ区切り。秘密ではない。空なら誰も管理者でない）。報告ボタンは付けない。
+- **プライバシー（`/privacy`）**：学内に公開した作品が同じ大学の人に何を見せ（ステージ・絵・1文・ニックネーム・歩いた数）、何を見せないか（メール・本名・学籍番号）、公開をやめる・アカウントを消すと消えること、数のための記録は7日だけ残して他の人に見せないことを足した。`tools/check_sign_in_ready.mjs` は `GALLERY_ADMINS` に UUID でないものがあると問題として出す。
+- **似た作品が増えすぎない前提**：30文で測ると、似た組が 435 組中 2 組になった（ch.92）。
+- テスト：`tests/privacyText.test.mjs`、`tests/signInReady.test.mjs` ほか、ギャラリーの各タスクのテスト。全テストは別に流す。本物の大学のアカウントでの公開→一覧→歩くは、公開後に本人が確かめる。exe は作っていない。
+
+### 残り（あとで）
+
+- ポインタを閉じ込める歩きで、Esc を2回押さないとギャラリーに戻れない。
+- 「この1文で作ってみる」の元のつながりは、エディタを開いている間だけ覚える。
+- タイトルだけの作品（1文が無い）にも「この1文で作ってみる」「同じ1文」が出る。
+- 歩き始めて数秒、モデルが遅れて出る。読み込み中の表示は無い。
+- 管理者の `users.id` は、公開後に本人の行を D1 で確かめて `GALLERY_ADMINS` に入れる。

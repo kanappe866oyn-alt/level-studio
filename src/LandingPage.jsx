@@ -161,7 +161,7 @@ function PlayMark() { return <span className="lp-play" aria-hidden="true" />; }
 // (2026-12-13, ch.78) account / onAccountChange / accountRefreshKey come from App; cloudStages is the stage client and
 // onOpenCloudStage(stage) opens one in the editor. The saved-stages section shows only for a signed-in account.
 export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = [], storageWarning = '', onRestoreDraft, hasCurrentWork = false,
-  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange, onOpenGuide }) {
+  account = null, onAccountChange, accountRefreshKey = 0, cloudStages = null, onOpenCloudStage, onRenamedCloudStage, onDeletedCloudStage, onSignedOut, onAIKeyChange, onOpenGuide, onOpenGallery, gallery = null }) {
   const desktop = isDesktopApp();
   const download = desktopDownload({ url: import.meta.env.VITE_DESKTOP_DOWNLOAD_URL || '', hostname: globalThis.location?.hostname || '' });
   const page = useRef(null);
@@ -175,7 +175,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
         <div className="lp-wrap lp-header-row">
           <a className="lp-brand" href="#lp-main"><img src={brand('logo-mark-128.webp')} alt="" width="36" height="36" /><span>LEVEL STUDIO</span></a>
           <nav aria-label="トップページ">
-            <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#guide" onClick={event => { event.preventDefault(); onOpenGuide?.(); }}>使い方</a><a href="#lp-starters">サンプル</a>{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
+            <a href="#lp-build">1文から作る</a><a href="#lp-modes">できること</a><a href="#guide" onClick={event => { event.preventDefault(); onOpenGuide?.(); }}>使い方</a><a href="#lp-starters">サンプル</a>{onOpenGallery && <a href="#gallery" onClick={event => { event.preventDefault(); onOpenGallery(); }}>ギャラリー</a>}{!desktop && <a href="#lp-desktop">Windowsアプリ</a>}
           </nav>
           <AccountButton variant="landing" onAccountChange={onAccountChange} refreshKey={accountRefreshKey} onAIKeyChange={onAIKeyChange} />
           <button type="button" className="lp-button lp-button-small" onClick={onLaunch}><PlayMark />エディタを開く</button>
@@ -193,7 +193,7 @@ export default function LandingPage({ scenes, onLaunch, onSelectScene, drafts = 
             </button>)}</div>
           </section>}
         </div>}
-        <div className="lp-wrap">{account?.status === 'signed_in' && cloudStages && <CloudStages cloud={cloudStages} onOpen={onOpenCloudStage} onRenamed={onRenamedCloudStage} onDeleted={onDeletedCloudStage} onSignedOut={onSignedOut} variant="landing" className="lp-cloud" labelledBy="lp-cloud-title">
+        <div className="lp-wrap">{account?.status === 'signed_in' && cloudStages && <CloudStages cloud={cloudStages} onOpen={onOpenCloudStage} onRenamed={onRenamedCloudStage} onDeleted={onDeletedCloudStage} onSignedOut={onSignedOut} gallery={gallery} variant="landing" className="lp-cloud" labelledBy="lp-cloud-title">
           <h2 id="lp-cloud-title">アカウントに保存した作品</h2>
           <p>エディタ右上のアカウントから「サーバーに保存」した作品です。別の端末やアプリ版からも開けます。</p>
         </CloudStages>}</div>

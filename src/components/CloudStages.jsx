@@ -3,6 +3,8 @@
 // Every failure is shown in plain words (messageFor) and never touches the work in progress.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { checkTitle, deleteConfirmText, formatBytes, formatSavedAt, messageFor, usageText, STAGE_LIMITS } from '../core/stageCloud.js';
+import { galleryMessageFor } from '../core/galleryCloud.js';
+import { GALLERY_TEXT, unpublishConfirmText } from '../gallery/galleryText.js';
 import '../cloudStages.css';
 
 const QUIET = new Set(['cancelled']);
@@ -10,11 +12,13 @@ const QUIET = new Set(['cancelled']);
 /** The list. variant 'landing' is a whole section (children = its heading) and shows nothing, heading too, until the
  * first list answer arrives, so an unreachable server never flashes a heading or 「読み込んでいます…」. */
 // onRenamed(id, title) / onDeleted(id) tell App, so the link to the stage this work came from stays right.
-export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onDeleted, variant = 'dialog', className = '', labelledBy, children }) {
+// (2026-12-22) gallery (optional, the school gallery client): a stage published there shows 「公開中」 and 「公開をやめる」.
+export default function CloudStages({ cloud, gallery = null, onOpen, onSignedOut, onRenamed, onDeleted, variant = 'dialog', className = '', labelledBy, children }) {
   const [list, setList] = useState(null); // { stages, usage } once loaded
   const [busy, setBusy] = useState('読み込んでいます…');
   const [message, setMessage] = useState('');
   const [renaming, setRenaming] = useState(null); // { id, title }
+  const [published, setPublished] = useState(() => new Map()); // stageId -> own gallery item
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
@@ -34,11 +38,18 @@ export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onD
     if (result?.ok) setList({ stages: result.stages ?? [], usage: result.usage ?? { count: 0, bytes: 0 } });
     else fail(result);
   }, [cloud, fail]);
+  // own gallery items (at most 10, one page); anyone outside a school simply sees no marks
+  const loadPublished = useCallback(async () => {
+    if (!gallery) return;
+    const result = await gallery.list({ mine: true });
+    if (!live.current || !result?.ok) return;
+    setPublished(new Map((result.items ?? []).filter(item => item.mine && item.stageId).map(item => [item.stageId, item])));
+  }, [gallery]);
   useEffect(() => {
     let cancelled = false;
-    queueMicrotask(() => { if (!cancelled) void load(); });
+    queueMicrotask(() => { if (!cancelled) { void load(); void loadPublished(); } });
     return () => { cancelled = true; };
-  }, [load]);
+  }, [load, loadPublished]);
 
   const open = async stage => {
     setMessage(''); setBusy('読み込んでいます…');
@@ -66,6 +77,16 @@ export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onD
     if (result?.ok) { onDeleted?.(stage.id); await load(); } else fail(result);
   };
 
+  const unpublish = async (stage, item) => {
+    if (!window.confirm(unpublishConfirmText(item.title))) return;
+    setMessage(''); setBusy('消しています…');
+    const result = await gallery.remove(item.id);
+    if (!live.current) return;
+    setBusy('');
+    if (!result?.ok && result?.code !== 'not_found') { setMessage(galleryMessageFor(result?.code)); return; }
+    await loadPublished();
+  };
+
   // the top page shows nothing until the first list answer, and nothing at all when the server cannot be reached
   if (variant === 'landing' && !list) return null;
 
@@ -87,10 +108,11 @@ export default function CloudStages({ cloud, onOpen, onSignedOut, onRenamed, onD
           <button type="submit" className="tbtn" disabled={!!busy}>決定</button>
           <button type="button" className="tbtn" onClick={() => setRenaming(null)}>やめる</button>
         </form>
-        : <div className="cloud-info"><strong>{stage.title}</strong><span>{formatSavedAt(stage.updatedAt)}・{formatBytes(stage.bytes)}</span></div>}
+        : <div className="cloud-info"><strong>{stage.title}{published.has(stage.id) && <span className="cloud-published">{GALLERY_TEXT.published}</span>}</strong><span>{formatSavedAt(stage.updatedAt)}・{formatBytes(stage.bytes)}</span></div>}
       {renaming?.id !== stage.id && <div className="cloud-actions">
         <button type="button" className="tbtn cloud-open" disabled={!!busy} onClick={() => open(stage)}>開く</button>
         <button type="button" className="tbtn" disabled={!!busy} onClick={() => { setMessage(''); setRenaming({ id: stage.id, title: stage.title }); }}>名前を変える</button>
+        {published.has(stage.id) && <button type="button" className="tbtn" disabled={!!busy} onClick={() => unpublish(stage, published.get(stage.id))}>{GALLERY_TEXT.unpublish}</button>}
         <button type="button" className="tbtn" disabled={!!busy} onClick={() => remove(stage)}>消す</button>
       </div>}
     </li>)}</ul>}
@@ -108,12 +130,12 @@ function useModal(onClose) {
 }
 
 /** The editor's 「保存した作品」 window. */
-export function CloudStagesDialog({ cloud, onOpen, onSignedOut, onRenamed, onDeleted, onClose }) {
+export function CloudStagesDialog({ cloud, gallery = null, onOpen, onSignedOut, onRenamed, onDeleted, onClose }) {
   const modal = useModal(onClose);
   const titleId = useId();
   return <dialog {...modal} className="cloud-dialog" aria-labelledby={titleId}>
     <header><h2 id={titleId}>保存した作品</h2><button type="button" className="tbtn" onClick={onClose}>閉じる</button></header>
-    <CloudStages cloud={cloud} onOpen={onOpen} onSignedOut={onSignedOut} onRenamed={onRenamed} onDeleted={onDeleted} variant="dialog" />
+    <CloudStages cloud={cloud} gallery={gallery} onOpen={onOpen} onSignedOut={onSignedOut} onRenamed={onRenamed} onDeleted={onDeleted} variant="dialog" />
   </dialog>;
 }
 

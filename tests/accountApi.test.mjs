@@ -199,7 +199,7 @@ test('DELETE key answers { key: null }, removes the row, and again is 200', asyn
   assert.equal(res.status, 200);
 });
 
-const TABLES = [['user_keys', 'user_id'], ['ai_user_usage', 'user_id'], ['stages', 'user_id'], ['sessions', 'user_id'], ['desktop_codes', 'user_id'], ['users', 'id']];
+const TABLES = [['user_keys', 'user_id'], ['ai_user_usage', 'user_id'], ['stages', 'user_id'], ['sessions', 'user_id'], ['desktop_codes', 'user_id'], ['gallery_profiles', 'user_id'], ['gallery_items', 'user_id'], ['gallery_daily', 'user_id'], ['users', 'id']];
 
 async function fill(s, who, tag) {
   const { db } = s;
@@ -211,11 +211,19 @@ async function fill(s, who, tag) {
     db.raw.exec(`INSERT INTO stage_chunks (stage_id, n, data) VALUES ('${tag}${n}',0,'x')`);
   }
   db.raw.exec(`INSERT INTO desktop_codes (code_hash, user_id, challenge, expires_at) VALUES ('${tag}code','${id}','c',${NOW + 1000})`);
+  // (2026-12-22) school gallery: profile, items with chunks, and the per-day count records
+  db.raw.exec(`INSERT INTO gallery_profiles (user_id, nickname, updated_at) VALUES ('${id}','nick',1)`);
+  for (const n of [1, 2]) {
+    db.raw.exec(`INSERT INTO gallery_items (id, user_id, school, stage_id, sentence, sentence_key, title, bytes, chunks, thumb, created_at, updated_at) VALUES ('${tag}g${n}','${id}','tid','s${tag}${n}','s','k','t',1,1,'x',1,1)`);
+    db.raw.exec(`INSERT INTO gallery_chunks (item_id, n, data) VALUES ('${tag}g${n}',0,'x')`);
+  }
+  db.raw.exec(`INSERT INTO gallery_daily (target, kind, user_id, day) VALUES ('${tag}g1','walk','${id}','2026-12-22'), ('k','compare','${id}','2026-12-22')`);
 }
 
 const tally = (s, who, tag) => ({
   ...Object.fromEntries(TABLES.map(([table, column]) => [table, count(s, table, column, who.user.id)])),
   stage_chunks: s.db.raw.prepare('SELECT COUNT(*) AS n FROM stage_chunks WHERE stage_id LIKE ?').get(`${tag}%`).n,
+  gallery_chunks: s.db.raw.prepare('SELECT COUNT(*) AS n FROM gallery_chunks WHERE item_id LIKE ?').get(`${tag}g%`).n,
 });
 
 test('DELETE account needs the exact confirm word', async () => {

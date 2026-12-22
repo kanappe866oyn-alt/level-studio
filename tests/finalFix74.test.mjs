@@ -45,7 +45,7 @@ test('actual generate handler stays local for first build, variation, retry, sav
       dioramaBusy: false, objectsRef: { current: [] }, dioramaControllerRef: { current: null }, AbortController,
       aiMode: 'local', userApiKey: aiKey, API_KEY: 'test-environment-key', window: {}, cloudModel: 'test',
       GoogleGenerativeAI, countAiCall: () => calls++, requestBlueprint, cloudReadingEnabled,
-      setDioramaBusy: noop, setDioramaStatus: noop, setTimeout: cb => cb(), editorSeed: () => 1,
+      setDioramaBusy: noop, setGalleryOrigin: noop, galleryOriginAfter: () => null, setDioramaStatus: noop, setTimeout: cb => cb(), editorSeed: () => 1,
       joinAreas: () => ({ areas: action.startsWith('joined') ? [text, '広場'] : [text] }),
       dioramaSession: session, reusableBlueprint, pressKeepsLocal, fidelityScore: () => 0,
       townWanted: () => false, generateNovel: () => null, readPrints: () => [],
@@ -69,7 +69,7 @@ test('actual selected-place edit handler reads locally with a configured cloud k
     dioramaSession: {}, dioramaBusy: false, readShelfWords: () => null, selectedDioramaPiece: { id: 'test' },
     dioramaPickRef: { current: null }, readEditLocal: () => ({ action: 'local-edit' }), userApiKey: 'test-public-key', API_KEY: '',
     aiMode: 'local', cloudReadingEnabled, window: {}, GoogleGenerativeAI, requestEditReading, countAiCall: () => calls++,
-    currentChecks: () => null, setDioramaBusy: noop, setDioramaEditNote: noop, setTimeout: cb => cb(),
+    currentChecks: () => null, setDioramaBusy: noop, setGalleryOrigin: noop, galleryOriginAfter: () => null, setDioramaEditNote: noop, setTimeout: cb => cb(),
     objects: [], dioramaSerialRef: { current: 0 }, applyEdit: args => { reading = args.reading; return { ok: false, reason: '空きがありません' }; },
   };
   await handler('handleDioramaRegenerate', '// (2026-12-02, docs chapter 60 stage 4)', context)('木を増やす');

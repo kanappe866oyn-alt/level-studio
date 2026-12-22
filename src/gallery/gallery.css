@@ -1,0 +1,72 @@
+/* (2026-12-22) 学内ギャラリー. The site's own colours, type and motion (landing.css, guide.css): black, the white solid,
+   one glow from cyan through blue to violet. No university colours or logos. */
+.gl {
+  --black: #000; --solid: #ecebf7; --ink-2: #aeacc4; --ink-3: #807e98; --line: #24233a; --panel: #0c0c14;
+  --cyan: #2ce6f2; --blue: #3d6bff; --violet: #9b3bff;
+  --glow: linear-gradient(118deg, var(--cyan), var(--blue) 55%, var(--violet));
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --latin: 'Unbounded', 'Segoe UI', sans-serif; --ja: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overflow-x: hidden; outline: none;
+  background: var(--black); color: var(--solid); font-family: var(--ja); line-height: 1.7; -webkit-font-smoothing: antialiased;
+}
+.gl *, .gl *::before, .gl *::after { box-sizing: border-box; }
+.gl h1, .gl h2, .gl p, .gl ul { margin: 0; padding: 0; }
+.gl button, .gl select { font: inherit; color: inherit; }
+.gl button { cursor: pointer; }
+.gl :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+.gl-wrap { width: min(1280px, 100%); margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
+
+.gl-header { position: sticky; top: 0; z-index: 5; background: #000000c4; backdrop-filter: blur(12px); border-bottom: 1px solid #ffffff12; }
+.gl-header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
+.gl-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; padding: 8px 0; }
+.gl h1 { font-size: 18px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+.gl-school { color: var(--ink-2); font: 500 12.5px var(--latin); letter-spacing: .03em; overflow-wrap: anywhere; }
+.gl-pick { padding: 5px 8px; border: 0; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line) inset; font-size: 13px; }
+.gl-back { flex: none; padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; font-size: 14px; box-shadow: 0 0 0 1px #ffffff38 inset; transition: background .15s, box-shadow .15s; }
+.gl-back:hover { background: #ffffff0d; box-shadow: 0 0 0 1px #ffffff70 inset; }
+
+.gl-main { padding-top: clamp(20px, 3vw, 32px); padding-bottom: 72px; }
+/* (2026-12-22) over the list under the header (no shift of the cards), so a line left by a walk that could not open is seen at any scroll place */
+.gl-message { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 6; width: min(640px, calc(100% - 32px)); box-shadow: 0 0 0 1px #6b2340 inset, 0 8px 24px #0008; padding: 10px 14px; border-radius: 10px; background: #2a0f1a; font-size: 14px; }
+.gl-state { display: grid; justify-items: start; gap: 14px; padding: 40px 0; color: var(--ink-2); font-size: 15px; }
+.gl-state-small { padding: 18px 0; font-size: 13px; }
+
+.gl-sentence-head { display: grid; justify-items: start; gap: 6px; margin-bottom: 26px; }
+.gl-all { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--panel); box-shadow: 0 0 0 1px var(--line) inset; font-size: 13px; }
+.gl-all:hover { box-shadow: 0 0 0 1px #3a3960 inset; }
+.gl-kicker { margin-top: 10px !important; font-size: 12px; font-weight: 700; letter-spacing: .08em; background: var(--glow); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gl h2 { font-size: clamp(22px, 3vw, 34px); line-height: 1.35; font-weight: 800; overflow-wrap: anywhere; }
+
+.gl-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 26px 20px; }
+.gl-card { position: relative; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.gl-card.menu-open { z-index: 2; }
+.gl-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #07070d;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 44px -28px #4a3aff66; transition: box-shadow .2s var(--ease-out), transform .2s var(--ease-out); }
+.gl-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gl-thumb-empty { position: absolute; inset: 0; background: linear-gradient(110deg, #0c0c14 30%, #15152a 50%, #0c0c14 70%); background-size: 200% 100%; animation: gl-wait 1.4s linear infinite; }
+.gl-thumb:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px #2ce6f2aa, 0 22px 50px -26px #4a3aff99; }
+.gl-sentence { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14.5px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.gl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; color: var(--ink-2); font-size: 13px; }
+.gl-name { min-width: 0; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-walks { white-space: nowrap; }
+.gl-same { padding: 2px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--cyan); font-size: 12.5px; box-shadow: 0 0 0 1px #2ce6f266 inset; white-space: nowrap; }
+.gl-same:hover { background: #2ce6f214; }
+.gl-menu { position: relative; margin-left: auto; }
+.gl-more { width: 30px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font-size: 16px; line-height: 1; }
+.gl-more:hover, .gl-more[aria-expanded="true"] { background: #ffffff12; color: var(--solid); }
+.gl-menu-panel { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 3; display: grid; min-width: 190px; padding: 6px; border-radius: 10px;
+  background: #0d0d18f2; box-shadow: 0 0 0 1px #3a3960, 0 12px 30px #000c; animation: gl-in .16s var(--ease-out); }
+.gl-menu-panel button { padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; text-align: left; font-size: 13.5px; white-space: nowrap; }
+.gl-menu-panel button:hover { background: #ffffff10; }
+.gl-menu-panel .gl-danger { color: #ff8fb0; }
+.gl-sentinel { height: 1px; }
+
+@keyframes gl-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gl-wait { to { background-position: -200% 0; } }
+@media (max-width: 560px) {
+  .gl-grid { grid-template-columns: minmax(0, 1fr); }
+  .gl h1 { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl *, .gl *::before, .gl *::after { animation: none !important; transition: none !important; }
+}

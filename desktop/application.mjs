@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { APP_URL, CONTENT_POLICY, isAppURL, resolveBundleFile, safeExternalURL } from './bundlePaths.mjs';
 import { createAccountFlow, isAllowedPictureUrl } from './accountFlow.mjs';
 import { createStageFlow } from './stageFlow.mjs';
+import { createGalleryFlow } from './galleryFlow.mjs';
 import { createAIFlow } from './aiFlow.mjs';
 import { createAccountPageFlow } from './accountPageFlow.mjs';
 import { createAccountStore } from './accountStore.mjs';
@@ -44,6 +45,17 @@ function registerAccount(getWindow) {
   handleWith('stages:open', id => stages.open(id));
   handleWith('stages:rename', (id, title) => stages.rename(id, title));
   handleWith('stages:remove', id => stages.remove(id));
+  // (2026-12-22) school gallery: same guard, same token
+  const gallery = createGalleryFlow({ server: ACCOUNT_SERVER, fetch: (url, init) => net.fetch(url, init), token: flow.token });
+  handleWith('gallery:list', request => gallery.list(request ?? {}));
+  handleWith('gallery:open', id => gallery.open(id));
+  handleWith('gallery:thumb', id => gallery.thumb(id));
+  handleWith('gallery:publish', request => gallery.publish(request ?? {}));
+  handleWith('gallery:remove', id => gallery.remove(id));
+  handleWith('gallery:profile', () => gallery.profile());
+  handleWith('gallery:set-profile', nickname => gallery.setProfile(nickname));
+  handleWith('gallery:count', (kind, target) => gallery.count(kind, target));
+  handleWith('gallery:schools', () => gallery.schools());
   // (2026-12-14, ch.79) AI proxy: the flow itself drops every field it does not know
   const ai = createAIFlow({ server: ACCOUNT_SERVER, fetch: (url, init) => net.fetch(url, init), token: flow.token });
   handleWith('ai:ask', request => ai.ask(request));

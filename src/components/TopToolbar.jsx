@@ -4,7 +4,7 @@ import AccountButton from './AccountButton.jsx';
 export default function TopToolbar({
   editorMode, setEditorMode, transformType, setTransformType, hasSelection,
   handleSaveProject, fileInputRef, handleLoadProject, setIsEditorStarted,
-  onOpenGuide, autosaveStatus, autosaveFailed,
+  onOpenGuide, onOpenGallery = null, onPublishGallery = null, autosaveStatus, autosaveFailed,
   canvasFocused, onToggleCanvasFocus, showGrid, onToggleGrid, gridDisabled,
   renderQuality, onRenderQualityChange, measuringPerformance, onTogglePerformance,
   glbCover = false, onToggleGlbCover, cloud, onAccountChange, accountRefreshKey, onAIKeyChange, onOpenAISettings = null
@@ -33,6 +33,9 @@ export default function TopToolbar({
         <section className="toolbar-option-section"><strong>ファイル・ヘルプ</strong>
         <button type="button" className="tbtn" onClick={() => { setOptionsOpen(false); fileInputRef.current.click(); }}>保存したファイルを開く</button>
         <button type="button" className="tbtn" onClick={run(onOpenGuide)}>操作ガイド</button>
+        {onOpenGallery && <button type="button" className="tbtn" onClick={run(onOpenGallery)}>学内ギャラリー</button>}
+        {/* (2026-12-22) the saved stage open now, to the school gallery (src/gallery/PublishDialog.jsx) */}
+        {onPublishGallery && <button type="button" className="tbtn" onClick={run(onPublishGallery)}>学内に公開</button>}
         <button type="button" className="tbtn" onClick={run(() => setIsEditorStarted(false))}>トップへ</button>
         </section><section className="toolbar-option-section"><strong>表示設定</strong>
         <button type="button" className={`tbtn ${showGrid && !gridDisabled ? 'on' : ''}`} aria-label="編集用の補助線" aria-pressed={showGrid && !gridDisabled} onClick={run(onToggleGrid)} disabled={gridDisabled}>補助線</button>

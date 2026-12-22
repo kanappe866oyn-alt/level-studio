@@ -17,6 +17,18 @@ contextBridge.exposeInMainWorld('levelStudioDesktop', {
     rename: (id, title) => ipcRenderer.invoke('stages:rename', id, title),
     remove: id => ipcRenderer.invoke('stages:remove', id),
   },
+  // (2026-12-22) School gallery: the page passes only data; the main process holds the token.
+  gallery: {
+    list: request => ipcRenderer.invoke('gallery:list', request),
+    open: id => ipcRenderer.invoke('gallery:open', id),
+    thumb: id => ipcRenderer.invoke('gallery:thumb', id),
+    publish: request => ipcRenderer.invoke('gallery:publish', request),
+    remove: id => ipcRenderer.invoke('gallery:remove', id),
+    profile: () => ipcRenderer.invoke('gallery:profile'),
+    setProfile: nickname => ipcRenderer.invoke('gallery:set-profile', nickname),
+    count: (kind, target) => ipcRenderer.invoke('gallery:count', kind, target),
+    schools: () => ipcRenderer.invoke('gallery:schools'),
+  },
   // (2026-12-14, ch.79) AI proxy: the page passes only data; the main process holds the token and the deadline.
   ai: {
     ask: request => ipcRenderer.invoke('ai:ask', request),

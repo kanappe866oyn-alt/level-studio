@@ -40,8 +40,15 @@ const findStage = (db, id, userId) => db.prepare('SELECT * FROM stages WHERE id 
 /** Gzip bytes held by a base64 text (length checked to be a multiple of 4 already). */
 const gzipSize = text => text.length / 4 * 3 - (text.endsWith('==') ? 2 : text.endsWith('=') ? 1 : 0);
 
+/** Cuts a base64 text into chunks of LIMITS.chunk characters (shared with the school gallery). */
+export function splitChunks(body) {
+  const parts = [];
+  for (let at = 0; at < body.length; at += LIMITS.chunk) parts.push(body.slice(at, at + LIMITS.chunk));
+  return parts;
+}
+
 /** Reads the base64 gzip body. Returns { body, size } (size in gzip bytes) or { response }. No regex over the whole body. */
-async function readBody(request) {
+export async function readBody(request) {
   // (ch.78) refuse before reading when the declared size is already too big
   if (Number(request.headers.get('content-length')) > MAX_TEXT) return { response: error('too_big', 413) };
   const body = await request.text();
@@ -72,8 +79,7 @@ async function checkLimits(db, userId, size, old) {
 
 /** One batch: drop old chunks, upsert the stage row, insert the new chunks (pieces of the base64 text). */
 async function save(db, { id, userId, title, body, size, createdAt, updatedAt }) {
-  const parts = [];
-  for (let at = 0; at < body.length; at += LIMITS.chunk) parts.push(body.slice(at, at + LIMITS.chunk));
+  const parts = splitChunks(body);
   await db.batch([
     db.prepare('DELETE FROM stage_chunks WHERE stage_id = ?').bind(id),
     db.prepare(`INSERT INTO stages (id, user_id, title, bytes, chunks, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)

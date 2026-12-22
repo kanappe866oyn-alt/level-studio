@@ -96,6 +96,11 @@ export async function handleDeleteAccount(context, { now = Date.now() } = {}) {
     db.prepare('DELETE FROM ai_user_usage WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM stage_chunks WHERE stage_id IN (SELECT id FROM stages WHERE user_id = ?)').bind(id),
     db.prepare('DELETE FROM stages WHERE user_id = ?').bind(id),
+    // school gallery: chunks before items; gallery_daily has no FK, so it is deleted by hand
+    db.prepare('DELETE FROM gallery_chunks WHERE item_id IN (SELECT id FROM gallery_items WHERE user_id = ?)').bind(id),
+    db.prepare('DELETE FROM gallery_items WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM gallery_profiles WHERE user_id = ?').bind(id),
+    db.prepare('DELETE FROM gallery_daily WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM desktop_codes WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM users WHERE id = ?').bind(id),

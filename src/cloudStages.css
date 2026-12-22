@@ -69,3 +69,6 @@
 .account-landing .my-page .tbtn:disabled { opacity: .5; cursor: default; }
 .account-landing .my-page .tbtn.on { color: var(--cyan, #2ce6f2); border-color: #2ce6f266; }
 .account-landing .my-page .my-page-delete, .account-landing .my-page .my-page-open-danger { color: #fff; background: #c0392b; border-color: #c0392b; }
+/* (2026-12-22) a saved stage that is in the school gallery */
+.cloud-published { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.7; vertical-align: 2px;
+  color: #2ce6f2; box-shadow: 0 0 0 1px #2ce6f266 inset; }
